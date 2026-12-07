@@ -1,5 +1,5 @@
 {
-  "name": "superhive",
+  "name": "styxroom",
   "version": "0.8.1",
   "description": "An open-source shared workspace for humans and AI coding agents. Run it on your own computer or a cloud server and open it in the browser.",
   "type": "module",
@@ -11,6 +11,7 @@
     "LICENSE"
   ],
   "bin": {
+    "styxroom": "dist/cli.js",
     "superhive": "dist/cli.js",
     "hive": "dist/cli.js",
     "hive-agent": "dist/cli.js",
@@ -23,7 +24,7 @@
     "access": "public"
   },
   "keywords": [
-    "superhive",
+    "styxroom",
     "codex",
     "claude-code",
     "copilot",
@@ -34,12 +35,12 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wangrongding/SuperHive.git",
+    "url": "git+https://github.com/DarthSandD/styxroom.git",
     "directory": "packages/superhive"
   },
-  "homepage": "https://superhive.dev/",
+  "homepage": "https://github.com/DarthSandD/styxroom",
   "bugs": {
-    "url": "https://github.com/wangrongding/SuperHive/issues"
+    "url": "https://github.com/DarthSandD/styxroom/issues"
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
