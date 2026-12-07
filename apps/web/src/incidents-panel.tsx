@@ -894,7 +894,7 @@ function IncidentRow({
         {onFeedback && (
           <span className="incident-actions-end">
             <Button variant="ghost" size="sm" onClick={() => onFeedback(incident)}>
-              {t("反馈给 SuperHive")}
+              {t("反馈给 StyxRoom")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => onFeedback(incident, true)}>
               {t("让我的 Agent 来修")}

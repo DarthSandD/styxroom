@@ -197,7 +197,7 @@ export function ShareBar({
           <div ref={shareCardRef} className="share-card">
             <header className="share-card-header">
               <strong># {currentRoomName}</strong>
-              <span>{t("SUPERHIVE · 对话分享")}</span>
+              <span>{t("STYXROOM · 对话分享")}</span>
             </header>
             {selectedMessages.map((message) => {
               const mail = message.kind === "mail";
@@ -263,7 +263,7 @@ export function ShareBar({
             })}
             <footer className="share-card-footer">
               <span>{t("导出于 {0}", { 0: formatShareTimestamp(new Date().toISOString()) })}</span>
-              <span>SuperHive</span>
+              <span>StyxRoom</span>
             </footer>
           </div>
         </div>

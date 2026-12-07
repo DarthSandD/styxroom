@@ -444,9 +444,9 @@ function OpenInClient() {
       <p className="fine-print" role={missed ? "status" : undefined}>
         {missed
           ? t(
-              "没有唤起客户端：可能没装 SuperHive 客户端，或浏览器拦下了。直接在上面用网页加入就行。",
+              "没有唤起客户端：可能没装 StyxRoom 客户端，或浏览器拦下了。直接在上面用网页加入就行。",
             )
-          : t("装了 SuperHive 客户端时，会在客户端里确认后加入；没装就直接在上面用网页加入。")}
+          : t("装了 StyxRoom 客户端时，会在客户端里确认后加入；没装就直接在上面用网页加入。")}
       </p>
     </div>
   );

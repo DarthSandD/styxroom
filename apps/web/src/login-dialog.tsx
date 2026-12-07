@@ -38,7 +38,7 @@ export function LoginDialog({
         <section className="login-intro">
           <div className="login-brand">
             <HiveLogo />
-            <strong>SuperHive</strong>
+            <strong>StyxRoom</strong>
           </div>
           <div className="login-thesis">
             <h1>
@@ -48,7 +48,7 @@ export function LoginDialog({
             <p>{t("把消息、协作者与本地 Agent 放进一个实时工作区，所有人都看见同一份上下文。")}</p>
           </div>
           <LoginShowcase still={reduceMotion} />
-          <ul className="login-points" aria-label={t("SuperHive 能做什么")}>
+          <ul className="login-points" aria-label={t("StyxRoom 能做什么")}>
             <li>
               <Icon name="at" size={15} />
               <span>{t("@ 一下，Agent 就接活")}</span>
@@ -70,7 +70,7 @@ export function LoginDialog({
               <span className="login-form-mark">
                 <HiveLogo />
               </span>
-              <h2>{t("进入 SuperHive")}</h2>
+              <h2>{t("进入 StyxRoom")}</h2>
               <p className="login-copy">{t("选择一个在当前房间中可识别的名字。")}</p>
             </div>
             <form

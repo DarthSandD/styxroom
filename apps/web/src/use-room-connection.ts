@@ -453,7 +453,7 @@ export function useRoomConnection({
             if (shouldNotify && document.visibilityState !== "visible") {
               const shown = showBrowserNotification(
                 mentioned
-                  ? t("{0} 在 SuperHive 提到了你", { 0: event.message.senderName })
+                  ? t("{0} 在 StyxRoom 提到了你", { 0: event.message.senderName })
                   : `${event.message.senderName} · # ${event.message.roomId}`,
                 event.message.content.slice(0, 180) ||
                   (event.message.attachments?.length

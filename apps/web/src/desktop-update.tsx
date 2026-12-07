@@ -149,14 +149,14 @@ export function installReasonText(reason: DesktopInstallFailure): string {
   switch (reason) {
     case "translocated":
       return t(
-        "SuperHive 是从「下载」等位置直接打开的，系统把它放在只读的临时位置，没法原地更新。把 SuperHive 拖进「应用程序」再打开，以后就能直接更新。",
+        "StyxRoom 是从「下载」等位置直接打开的，系统把它放在只读的临时位置，没法原地更新。把 StyxRoom 拖进「应用程序」再打开，以后就能直接更新。",
       );
     case "read-only":
-      return t("SuperHive 在只读的磁盘（比如 dmg）里运行，没法原地更新。先把它拖进「应用程序」。");
+      return t("StyxRoom 在只读的磁盘（比如 dmg）里运行，没法原地更新。先把它拖进「应用程序」。");
     case "not-writable":
-      return t("SuperHive 所在的文件夹没有写权限，没法原地更新。");
+      return t("StyxRoom 所在的文件夹没有写权限，没法原地更新。");
     case "not-installed":
-      return t("这个 SuperHive 不是用安装包装的，没法直接更新。");
+      return t("这个 StyxRoom 不是用安装包装的，没法直接更新。");
     case "no-package":
       return t("这个版本没有提供应用内更新包。");
     case "network":
@@ -848,8 +848,8 @@ function DesktopUpdateDialog({
   let hint: string;
   if (state.phase === "ready") {
     hint = isWindows
-      ? t("新版本已下载好。现在不重启的话，下次打开 SuperHive 就是新版本。")
-      : t("新版本已下载好。现在不重启的话，下次退出 SuperHive 时自动换上新版本。");
+      ? t("新版本已下载好。现在不重启的话，下次打开 StyxRoom 就是新版本。")
+      : t("新版本已下载好。现在不重启的话，下次退出 StyxRoom 时自动换上新版本。");
   } else if (state.phase === "downloading" && state.fallback) {
     hint = t(
       "改用系统自带的下载方式（只认系统代理）在后台下载，看不到进度，也不能取消。可以关掉这个窗口继续用。",
@@ -868,9 +868,9 @@ function DesktopUpdateDialog({
         );
   } else {
     hint = isWindows
-      ? t("下载后直接运行安装包，会关掉正在运行的 SuperHive 并覆盖安装，房间、消息和设置都会保留。")
+      ? t("下载后直接运行安装包，会关掉正在运行的 StyxRoom 并覆盖安装，房间、消息和设置都会保留。")
       : t(
-          "下载后打开 dmg，把 SuperHive 拖进「应用程序」替换旧版，再重新打开。房间、消息和设置都会保留。",
+          "下载后打开 dmg，把 StyxRoom 拖进「应用程序」替换旧版，再重新打开。房间、消息和设置都会保留。",
         );
   }
   // 为什么只能手动下载：位置不对、开发版这些要说；Release 没传更新包就不打扰了

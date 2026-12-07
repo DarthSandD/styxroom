@@ -80,7 +80,7 @@ export function OnboardingGuide({
         <p className="onboarding-eyebrow">
           {t("第一次使用 · 已完成 {0}/{1}", { 0: doneCount, 1: steps.length })}
         </p>
-        <h2 id={titleId}>{t("三步开始用 SuperHive")}</h2>
+        <h2 id={titleId}>{t("三步开始用 StyxRoom")}</h2>
         <p>{t("每一步都可以以后再做，在右侧栏和设置里都能找到。")}</p>
       </header>
       <ol className="onboarding-steps">

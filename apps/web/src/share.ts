@@ -16,7 +16,7 @@ export function formatShareTimestamp(iso: string): string {
 export function buildShareMarkdown(messages: ChatMessage[], roomName: string): string {
   const sorted = [...messages].sort((a, b) => a.seq - b.seq);
   const lines: string[] = [
-    t("# SuperHive · #{0} 对话分享", { 0: roomName }),
+    t("# StyxRoom · #{0} 对话分享", { 0: roomName }),
     "",
     t("> 共 {0} 条消息 · 导出于 {1}", {
       0: sorted.length,
@@ -42,7 +42,7 @@ export function shareFilename(roomId: string, extension: string): string {
   const now = new Date();
   const pad = (value: number) => String(value).padStart(2, "0");
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-  return `superhive-${roomId}-${stamp}.${extension}`;
+  return `styxroom-${roomId}-${stamp}.${extension}`;
 }
 
 export function downloadFile(filename: string, content: Blob | string): void {

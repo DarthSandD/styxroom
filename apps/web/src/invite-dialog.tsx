@@ -827,7 +827,7 @@ export function GuestAgentDialog({
                 return target?.kind === "agent" ? (
                   <>
                     <strong>
-                      {t("装了 SuperHive 客户端的话，点这里选一个本机 Agent，它会在后台加入：")}
+                      {t("装了 StyxRoom 客户端的话，点这里选一个本机 Agent，它会在后台加入：")}
                     </strong>
                     <a
                       className={buttonClass(
@@ -836,7 +836,7 @@ export function GuestAgentDialog({
                       )}
                       href={agentJoinLink(target)}
                     >
-                      {t("用 SuperHive 客户端加入")}
+                      {t("用 StyxRoom 客户端加入")}
                     </a>
                     <span>{t("没装客户端，就在你自己的电脑上运行下面的命令：")}</span>
                   </>

@@ -115,7 +115,7 @@ export function FeedbackDialog({
     description:
       prefill?.description ??
       (prefillIncident && recentIncident
-        ? t("SuperHive 记录了一次 {0} 故障，请协助复现和排查。", { 0: recentIncident.source })
+        ? t("StyxRoom 记录了一次 {0} 故障，请协助复现和排查。", { 0: recentIncident.source })
         : ""),
     steps: "",
     expected: "",
@@ -458,7 +458,7 @@ export function FeedbackDialog({
               rows={3}
               maxLength={20_000}
               onChange={(event) => update("description", event.target.value)}
-              placeholder={t("只描述 SuperHive 的行为，不粘贴房间消息或凭据。")}
+              placeholder={t("只描述 StyxRoom 的行为，不粘贴房间消息或凭据。")}
             />
           </label>
           {fields.type === "bug" && (
@@ -562,7 +562,7 @@ export function FeedbackDialog({
       )}
       <section className="feedback-contribute">
         <div className="feedback-contribute-heading">
-          <h3>{t("一起建设 SuperHive")}</h3>
+          <h3>{t("一起建设 StyxRoom")}</h3>
           <DocsLink to="contributing">{t("反馈与贡献指南")}</DocsLink>
         </div>
         <Button onClick={() => setContributing((current) => !current)} aria-expanded={contributing}>
@@ -601,7 +601,7 @@ export function FeedbackDialog({
                 value={directory}
                 maxLength={1_000}
                 onChange={(event) => setDirectory(event.target.value)}
-                placeholder={t("用于克隆或更新 SuperHive 的专用目录")}
+                placeholder={t("用于克隆或更新 StyxRoom 的专用目录")}
                 disabled={sent || busy}
               />
             </label>
@@ -616,7 +616,7 @@ export function FeedbackDialog({
               />
             </label>
             {issue && !contributionIssue(issue) && (
-              <p className="error">{t("请填写 SuperHive 仓库中已提交的 issue 链接。")}</p>
+              <p className="error">{t("请填写 StyxRoom 仓库中已提交的 issue 链接。")}</p>
             )}
             <p className="settings-note">
               {t(

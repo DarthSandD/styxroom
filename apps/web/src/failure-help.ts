@@ -159,10 +159,10 @@ export function explainFailure(input: {
         kind,
         tag: t("CLI 版本对不上"),
         text: t(
-          "{0} 不认识 SuperHive 传给它的参数：多半是 {0} 版本太旧（也可能太新），和这个版本的 SuperHive 对不上。",
+          "{0} 不认识 StyxRoom 传给它的参数：多半是 {0} 版本太旧（也可能太新），和这个版本的 StyxRoom 对不上。",
           { 0: cli },
         ),
-        fix: t("先把 {0} 升到最新再重试；已经是最新的，再把 SuperHive 升到最新。", { 0: cli }),
+        fix: t("先把 {0} 升到最新再重试；已经是最新的，再把 StyxRoom 升到最新。", { 0: cli }),
         actions: tool ? ["upgrade_cli", ...logs] : logs,
       };
     case "not_installed":

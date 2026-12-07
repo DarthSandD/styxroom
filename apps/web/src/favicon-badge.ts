@@ -46,7 +46,7 @@ export function faviconHref(badge: FaviconBadge | undefined): string {
 
 /** 标题前缀：有需要你处理的就写「(n) 」，没有就去掉 */
 export function badgedTitle(base: string, attention: number): string {
-  const plain = base.replace(/^\(\d+\+?\)\s*/, "") || "SuperHive";
+  const plain = base.replace(/^\(\d+\+?\)\s*/, "") || "StyxRoom";
   if (attention <= 0) return plain;
   return `(${attention > 99 ? "99+" : attention}) ${plain}`;
 }

@@ -261,7 +261,7 @@ export function RoomSidebar({
       <div className="sidebar-header">
         <div className="brand">
           <HiveLogo compact />
-          <strong>SuperHive</strong>
+          <strong>StyxRoom</strong>
         </div>
         <Tooltip
           content={

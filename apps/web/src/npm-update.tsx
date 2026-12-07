@@ -361,7 +361,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
         createPortal(
           <AppDialog
             size="sm"
-            title={t("更新 SuperHive")}
+            title={t("更新 StyxRoom")}
             className="npm-update-dialog"
             onClose={close}
             footer={

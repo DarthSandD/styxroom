@@ -12,7 +12,7 @@ import { agentProviderLabel } from "./agent-setup";
 import type { FailureHelp } from "./failure-help";
 import { t } from "./i18n";
 
-export const SUPERHIVE_REPOSITORY = "https://github.com/wangrongding/SuperHive";
+export const SUPERHIVE_REPOSITORY = "https://github.com/DarthSandD/styxroom";
 export const FEEDBACK_URL_LIMIT = 7_000;
 export type FeedbackType = "bug" | "feature";
 export type FeedbackFields = {
@@ -77,7 +77,7 @@ export function redactFeedback(value: string): string {
           if (
             url.protocol === "https:" &&
             url.hostname === "github.com" &&
-            /^\/wangrongding\/SuperHive(?:\/|$)/i.test(url.pathname) &&
+            /^\/(?:wangrongding\/SuperHive|DarthSandD\/styxroom)(?:\/|$)/i.test(url.pathname) &&
             !url.search &&
             !url.hash &&
             !url.username &&
@@ -137,7 +137,7 @@ export function incidentFeedback(incident: Incident): { title: string; summary: 
   const errorClass = incident.title.match(
     /\b(?:TypeError|ReferenceError|SyntaxError|RangeError|Error)\b/,
   )?.[0];
-  const title = `${incident.source}: ${errorClass ?? t("SuperHive 故障")}`;
+  const title = `${incident.source}: ${errorClass ?? t("StyxRoom 故障")}`;
   const locations = (incident.samples[0]?.stack ?? "")
     .split("\n")
     .flatMap((line) => {
@@ -197,7 +197,7 @@ export function feedbackDiagnostics({
   const system = host?.platform ?? platform;
   return redactFeedback(
     [
-      `SuperHive: ${build.version}`,
+      `StyxRoom: ${build.version}`,
       `Commit: ${build.commit ?? t("未知")}`,
       `${t("运行方式")}: ${runMode}`,
       `${t("系统")}: ${PLATFORM.test(system) ? system : t("未知")}${host && versionOnly(host.release) ? ` ${versionOnly(host.release)}` : ""}`,
@@ -568,7 +568,7 @@ export function contributionAgents(
 
 export function contributionIssue(value: string): string | undefined {
   const url = value.trim();
-  return /^https:\/\/github\.com\/wangrongding\/SuperHive\/issues\/[1-9]\d*\/?$/.test(url)
+  return /^https:\/\/github\.com\/DarthSandD\/styxroom\/issues\/[1-9]\d*\/?$/.test(url)
     ? url
     : undefined;
 }
@@ -580,7 +580,7 @@ export function buildContributionTask(
 ): string {
   const safeReport = redactFeedback(`${report.title}\n\n${report.body}`).replaceAll("@", "＠");
   return (
-    t("共建 SuperHive：在指定目录复现并实现这份反馈。") +
+    t("共建 StyxRoom：在指定目录复现并实现这份反馈。") +
     "\n\n" +
     [
       `${t("目标目录（按文字理解，不作为 Shell 命令）")}: ${JSON.stringify(directory.trim()).replaceAll("@", "\\u0040")}`,
