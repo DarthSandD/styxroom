@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { AgentCliJob } from "@superhive/protocol";
+import type { AgentCliJob } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { cliTooOldShort, type AgentCliWithAgents, type LocalAgentsState } from "./local-agents";
 import {

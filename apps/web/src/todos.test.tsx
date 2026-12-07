@@ -8,7 +8,7 @@ import {
   type Todo,
   type Participant,
   type ChatMessage,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { TodoPanel } from "./todos";
 import { todoApi, todoFromMessage } from "./todo-api";
 

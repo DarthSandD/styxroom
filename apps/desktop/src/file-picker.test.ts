@@ -71,7 +71,7 @@ describe("createWorkspaceLookup", () => {
     const fetch = vi.fn<FetchLike>(async (url, init) => {
       if (url === `${origin}/api/local/session`)
         return jsonResponse(200, { enabled: true, mode: "local", ownerToken: "tok" });
-      expect(init?.headers).toEqual({ "x-hive-owner": "tok" });
+      expect(init?.headers).toEqual({ "x-styx-owner": "tok" });
       return jsonResponse(200, { workspace: WORKSPACE });
     });
     const lookup = createWorkspaceLookup({ origin: () => origin, fetch });
@@ -84,12 +84,12 @@ describe("createWorkspaceLookup", () => {
     ]);
   });
 
-  it("Hive 重启换了凭证（401）重取一次", async () => {
+  it("Styx 重启换了凭证（401）重取一次", async () => {
     let token = "old";
     const fetch = vi.fn<FetchLike>(async (url, init) => {
       if (url.endsWith("/api/local/session"))
         return jsonResponse(200, { enabled: true, ownerToken: token });
-      return init?.headers?.["x-hive-owner"] === "new"
+      return init?.headers?.["x-styx-owner"] === "new"
         ? jsonResponse(200, { workspace: WORKSPACE })
         : jsonResponse(401, {});
     });

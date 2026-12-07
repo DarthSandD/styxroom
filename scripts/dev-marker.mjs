@@ -1,6 +1,6 @@
-// 开发版 Hive「这个端口归我」的标记：pnpm dev 运行期间一直在，桌面端和 `hive start` 看到它，
+// 开发版 Styx「这个端口归我」的标记：pnpm dev 运行期间一直在，桌面端和 `styx start` 看到它，
 // 就不会趁换代那几秒端口空着自己起一个 Server 占走端口（rd #8876），而是等开发版起来再连。
-// 读的一方：apps/desktop/src/dev-marker.ts、packages/superhive/src/dev-marker.ts，格式要改三处一起改。
+// 读的一方：apps/desktop/src/dev-marker.ts、packages/styxroom/src/dev-marker.ts，格式要改三处一起改。
 import console from "node:console";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,13 +13,13 @@ export const DEV_MARKER_HEARTBEAT_MS = 10_000;
 export const DEV_MARKER_STALE_MS = 30_000;
 
 /**
- * 标记目录 ~/.superhive/dev-supervisors，一个端口一个文件（几个 pnpm dev 用不同端口时互不覆盖）。
- * 只有改名前的 ~/.ai-hive 在、~/.superhive 不在时放进旧目录：这里要是先建出 ~/.superhive，
+ * 标记目录 ~/.styxroom/dev-supervisors，一个端口一个文件（几个 pnpm dev 用不同端口时互不覆盖）。
+ * 只有改名前的 ~/.ai-styx 在、~/.styxroom 不在时放进旧目录：这里要是先建出 ~/.styxroom，
  * CLI 就不会再把旧目录迁过来，桌面端也会以为数据是空的。
  */
 export function devMarkerDir(home = os.homedir()) {
-  const current = path.join(home, ".superhive");
-  const legacy = path.join(home, ".ai-hive");
+  const current = path.join(home, ".styxroom");
+  const legacy = path.join(home, ".ai-styx");
   const base = !fs.existsSync(current) && fs.existsSync(legacy) ? legacy : current;
   return path.join(base, "dev-supervisors");
 }

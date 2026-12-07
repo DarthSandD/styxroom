@@ -9,12 +9,12 @@ describe("launchClient", () => {
     vi.restoreAllMocks();
   });
 
-  it("用隐藏 iframe 打开 superhive:// 链接，不动当前页，到时自己移除", () => {
+  it("用隐藏 iframe 打开 styxroom:// 链接，不动当前页，到时自己移除", () => {
     vi.useFakeTimers();
     const before = window.location.href;
-    launchClient("superhive://join?server=https%3A%2F%2Fa.example");
+    launchClient("styxroom://join?server=https%3A%2F%2Fa.example");
     const frame = document.querySelector("iframe");
-    expect(frame?.getAttribute("src")).toBe("superhive://join?server=https%3A%2F%2Fa.example");
+    expect(frame?.getAttribute("src")).toBe("styxroom://join?server=https%3A%2F%2Fa.example");
     expect(frame?.style.display).toBe("none");
     expect(window.location.href).toBe(before);
     vi.advanceTimersByTime(2_000);
@@ -25,7 +25,7 @@ describe("launchClient", () => {
     vi.useFakeTimers();
     vi.spyOn(document, "hasFocus").mockReturnValue(true);
     const onMissed = vi.fn();
-    launchClient("superhive://join", { onMissed });
+    launchClient("styxroom://join", { onMissed });
     vi.advanceTimersByTime(2_000);
     expect(onMissed).toHaveBeenCalledTimes(1);
   });
@@ -34,7 +34,7 @@ describe("launchClient", () => {
     vi.useFakeTimers();
     vi.spyOn(document, "hasFocus").mockReturnValue(true);
     const onMissed = vi.fn();
-    launchClient("superhive://join", { onMissed });
+    launchClient("styxroom://join", { onMissed });
     window.dispatchEvent(new Event("blur"));
     vi.advanceTimersByTime(2_000);
     expect(onMissed).not.toHaveBeenCalled();

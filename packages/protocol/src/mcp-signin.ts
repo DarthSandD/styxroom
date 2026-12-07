@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /**
- * 要在浏览器里登录的远程 MCP（Notion、Linear 这类，OAuth）：Hive 照常把地址写进各 CLI 的配置，
- * 登录由人在各 CLI 里自己完成，token 也由 CLI 自己保存，Hive 不经手。
- * 之后 Hive 只问 CLI 自己「登录了没有」，按 CLI 分别记。
+ * 要在浏览器里登录的远程 MCP（Notion、Linear 这类，OAuth）：Styx 照常把地址写进各 CLI 的配置，
+ * 登录由人在各 CLI 里自己完成，token 也由 CLI 自己保存，Styx 不经手。
+ * 之后 Styx 只问 CLI 自己「登录了没有」，按 CLI 分别记。
  *
- * 各 CLI 怎么登录、Hive 能不能读回状态（2026-12 按本机实际版本核对）：
+ * 各 CLI 怎么登录、Styx 能不能读回状态（2026-12 按本机实际版本核对）：
  * - Claude Code 2.1.332：终端 `claude mcp login <名字>`；`claude mcp get <名字>` 读状态
  * - Codex 0.173.0：终端 `codex mcp login <名字>`；`codex mcp list --json` 的 auth_status 读状态
  * - opencode 1.19.6：终端 `opencode mcp auth <名字>`；`opencode mcp list` 读状态
@@ -13,7 +13,7 @@ import { z } from "zod";
  * - Copilot 1.0.118：只能在 copilot 里输入 `/mcp auth <名字>`；`copilot mcp list/get` 不显示登录状态
  * - OpenClaw：不支持全局 MCP
  * - 内置的 Bee（pi 1.8.0）：不用人去哪儿输命令——下一轮 Bee 自己在房间里发登录链接，人在浏览器里登录完
- *   把跳转后的地址贴回来；token 存在 Bee 数据目录的 mcp-auth.json（pi 自己的格式），Hive 看有没有就知道登录了没有
+ *   把跳转后的地址贴回来；token 存在 Bee 数据目录的 mcp-auth.json（pi 自己的格式），Styx 看有没有就知道登录了没有
  */
 
 /**
@@ -80,7 +80,7 @@ export function mcpSignInCommand(
   }
 }
 
-/** Hive 能不能不进界面读回这个 CLI 的登录状态（能读的才会算进「需要登录」的角标） */
+/** Styx 能不能不进界面读回这个 CLI 的登录状态（能读的才会算进「需要登录」的角标） */
 export function mcpSignInReadable(provider: z.infer<typeof providerSchema>): boolean {
   return (
     provider === "claude" || provider === "codex" || provider === "opencode" || provider === "bee"

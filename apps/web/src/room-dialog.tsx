@@ -7,7 +7,7 @@ import { Select } from "./select";
 import { AvatarGlyph } from "./avatar";
 import { DirectoryPicker, type LocalAgentsState } from "./local-agents";
 import { useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
-import type { RoomSummary } from "@superhive/protocol";
+import type { RoomSummary } from "@styxroom/protocol";
 import { Tooltip } from "./tooltip";
 import { Button, IconButton } from "./button";
 import { RoomImGroups } from "./im-groups-panel";
@@ -298,7 +298,7 @@ export function RoomDialog({
               <small>
                 {roomDialog.room.id === currentRoomId
                   ? t(
-                      "人发的、没有 @ 任何人的消息交给它接话，由它决定自己做还是用 hive_invoke 分派给其他 Agent；带 @ 的消息照常只发给被 @ 的成员。",
+                      "人发的、没有 @ 任何人的消息交给它接话，由它决定自己做还是用 styx_invoke 分派给其他 Agent；带 @ 的消息照常只发给被 @ 的成员。",
                     )
                   : t("进入这个房间后才能从它的 Agent 里选择。")}
               </small>

@@ -11,11 +11,11 @@ import {
   type NetworkProxySettings,
   type NetworkProxySource,
   type NetworkProxyState,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 /**
  * 本机 Agent 的网络代理：按「跟随系统 / 手动 / 不用代理」算出 Agent 子进程要补上、要去掉的环境变量。
- * 只影响 Hive 拉起的本机 Agent（及它再拉起的 claude、agy、grok 等 CLI），不改系统设置。
+ * 只影响 Styx 拉起的本机 Agent（及它再拉起的 claude、agy、grok 等 CLI），不改系统设置。
  * 各 CLI 认哪些变量、为什么这样做，见 docs/research/agent-proxy.md。
  */
 
@@ -154,8 +154,8 @@ export function readSystemProxy(
   return undefined;
 }
 
-/** Agent 连 Hive 用的地址里的主机名（回环之外，例如用局域网地址起的 Server） */
-export function hiveNoProxyHosts(serverUrl: string | undefined): string[] {
+/** Agent 连 Styx 用的地址里的主机名（回环之外，例如用局域网地址起的 Server） */
+export function styxNoProxyHosts(serverUrl: string | undefined): string[] {
   if (!serverUrl) return [];
   try {
     const host = new URL(serverUrl).hostname;
@@ -178,16 +178,16 @@ export type ProxyPlan = {
  * - none：代理相关变量全部去掉
  * - manual：去掉原有的，换成手填的；socks 地址同时写进 ALL_PROXY
  * - system：环境里已有就沿用，只补 NO_PROXY；没有再用系统代理
- * 有代理时 NO_PROXY 强制带上回环和 Hive 自己的地址。
+ * 有代理时 NO_PROXY 强制带上回环和 Styx 自己的地址。
  */
 export function planProxyEnv(options: {
   settings: NetworkProxySettings;
   env: NodeJS.ProcessEnv;
   system: SystemProxy | undefined;
-  hiveHosts: readonly string[];
+  styxHosts: readonly string[];
 }): ProxyPlan {
   const { settings, env, system } = options;
-  const forced = [...LOOPBACK_NO_PROXY, ...options.hiveHosts];
+  const forced = [...LOOPBACK_NO_PROXY, ...options.styxHosts];
   const removeAll = [...PROXY_ENV_KEYS];
   const both = (name: string, value: string) => ({ [name]: value, [name.toLowerCase()]: value });
 
@@ -269,7 +269,7 @@ export class NetworkProxy {
     private readonly deps: {
       load(): StoredNetworkProxy | undefined;
       save(settings: StoredNetworkProxy): void;
-      /** 启动 Hive 的环境（桌面端已从登录 shell 补上代理变量） */
+      /** 启动 Styx 的环境（桌面端已从登录 shell 补上代理变量） */
       env: () => NodeJS.ProcessEnv;
       readSystem?: SystemProxyReader;
       platform?: NodeJS.Platform;
@@ -300,7 +300,7 @@ export class NetworkProxy {
       settings: this.stored,
       env: this.deps.env(),
       system: this.stored.mode === "system" ? this.system() : undefined,
-      hiveHosts: hiveNoProxyHosts(this.deps.serverUrl),
+      styxHosts: styxNoProxyHosts(this.deps.serverUrl),
     });
   }
 
@@ -310,7 +310,7 @@ export class NetworkProxy {
       settings: this.stored,
       env: this.deps.env(),
       system: this.stored.mode === "system" ? system : undefined,
-      hiveHosts: hiveNoProxyHosts(this.deps.serverUrl),
+      styxHosts: styxNoProxyHosts(this.deps.serverUrl),
     });
     const systemUrl = system?.https ?? system?.http ?? system?.socks;
     const envUrl = envProxyUrl(this.deps.env());

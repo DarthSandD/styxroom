@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { ChatMessage, Invocation, Participant } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant } from "@styxroom/protocol";
 import {
   applyMention,
   draftMentions,

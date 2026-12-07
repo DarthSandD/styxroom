@@ -3,7 +3,7 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, DataUsage, RoomPrunePreview, RoomStorage } from "@superhive/protocol";
+import type { ChatMessage, DataUsage, RoomPrunePreview, RoomStorage } from "@styxroom/protocol";
 import { DataUsageSettingsGroup, RoomStorageSection } from "./room-storage";
 import { withoutRemoved } from "./use-room-connection";
 import type { LocalAgentsState } from "./local-agents";
@@ -49,7 +49,7 @@ function fakeLocal(overrides: Partial<LocalAgentsState> = {}) {
     roomPrunePreview: vi.fn(async () => preview(120)),
     pruneRoom: vi.fn(async () => ({ ...preview(120), freedBytes: 6 * 1024 * 1024 })),
     dataUsage: vi.fn(async (): Promise<DataUsage> => ({
-      dir: "/Users/me/hive/data",
+      dir: "/Users/me/styx/data",
       database: { bytes: 129 * 1024 * 1024, freeBytes: 12 * 1024 * 1024 },
       attachments: { bytes: 975 * 1024 * 1024, files: 2983 },
       logs: { bytes: 51 * 1024 * 1024 },
@@ -237,13 +237,13 @@ describe("自动删暂停、本机 Agent 关着", () => {
     );
     cleanup();
     render(<DataUsageSettingsGroup local={local} />);
-    expect(await screen.findByText(/都存在 \/Users\/me\/hive\/data/)).toBeTruthy();
+    expect(await screen.findByText(/都存在 \/Users\/me\/styx\/data/)).toBeTruthy();
   });
 });
 
 describe("设置里的数据占用", () => {
   const usage = (compact?: NonNullable<DataUsage["database"]["compact"]>): DataUsage => ({
-    dir: "/Users/me/hive/data",
+    dir: "/Users/me/styx/data",
     database: { bytes: 2 * 1024 ** 3, freeBytes: 0, ...(compact ? { compact } : {}) },
     attachments: { bytes: 0, files: 0 },
     logs: { bytes: 0 },
@@ -262,10 +262,10 @@ describe("设置里的数据占用", () => {
       compactDatabase,
     } as Partial<LocalAgentsState>);
     render(<DataUsageSettingsGroup local={local} />);
-    expect(await screen.findByText(/整理时 Hive 暂停约 41 秒，要 5\.0 GB 空余空间/)).toBeTruthy();
+    expect(await screen.findByText(/整理时 Styx 暂停约 41 秒，要 5\.0 GB 空余空间/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "整理数据库" }));
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog.textContent).toContain("整理时 Hive 会暂停约 41 秒");
+    expect(dialog.textContent).toContain("整理时 Styx 会暂停约 41 秒");
     await user.click(within(dialog).getByRole("button", { name: "整理" }));
     await waitFor(() => expect(compactDatabase).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole("button", { name: "整理数据库" })).toBeNull());
@@ -299,12 +299,12 @@ describe("设置里的数据占用", () => {
         })}
       />,
     );
-    expect(await screen.findByText("上次整理到一半 Hive 被关掉了，不会再自动整理。")).toBeTruthy();
+    expect(await screen.findByText("上次整理到一半 Styx 被关掉了，不会再自动整理。")).toBeTruthy();
   });
 
   it("数据库、附件、日志、其他各多大，占地方多的房间", async () => {
     render(<DataUsageSettingsGroup local={fakeLocal()} />);
-    expect(await screen.findByText(/都存在 \/Users\/me\/hive\/data，共 1\.1 GB/)).toBeTruthy();
+    expect(await screen.findByText(/都存在 \/Users\/me\/styx\/data，共 1\.1 GB/)).toBeTruthy();
     expect(screen.getByText("129.0 MB")).toBeTruthy();
     expect(screen.getByText(/其中 12\.0 MB 是删掉后空出来的/)).toBeTruthy();
     expect(screen.getByText("975.0 MB")).toBeTruthy();

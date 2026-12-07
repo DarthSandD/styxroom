@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Invocation, TraceStep } from "@superhive/protocol";
+import type { Invocation, TraceStep } from "@styxroom/protocol";
 import {
   ThinkingCard,
   TraceRecap,
@@ -65,7 +65,7 @@ const betweenSteps = (): TraceStep[] => [
   }),
   step("c1", {
     tool: "command",
-    summary: "cd ~/Coding/ai-hive-wt/x; grep -n registerProvider dist/main.js",
+    summary: "cd ~/Coding/ai-styx-wt/x; grep -n registerProvider dist/main.js",
     status: "ok",
     startedAt: ago(40_000),
     endedAt: ago(39_000),
@@ -73,7 +73,7 @@ const betweenSteps = (): TraceStep[] => [
   step("k1", { kind: "thinking", status: "ok", startedAt: ago(39_000), endedAt: ago(14_000) }),
   step("c2", {
     tool: "command",
-    summary: "cd ~/Coding/ai-hive-wt/x; sed -n 1,80p dist/main.js",
+    summary: "cd ~/Coding/ai-styx-wt/x; sed -n 1,80p dist/main.js",
     status: "ok",
     startedAt: ago(13_000),
     endedAt: ago(12_000),

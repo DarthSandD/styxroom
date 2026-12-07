@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { RoomDeletePreview, RoomSummary } from "@superhive/protocol";
+import type { RoomDeletePreview, RoomSummary } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Button } from "./button";
 import { Input } from "./input";

@@ -13,7 +13,7 @@ import {
 
 describe("modelVendor", () => {
   it.each([
-    // 本机 Hive 账本里真实出现过的模型名
+    // 本机 Styx 账本里真实出现过的模型名
     ["zhipu-coding-plan/glm-5.4", "zhipu"],
     ["zhipu-coding-plan/glm-5.3-flash", "zhipu"],
     ["claude-opus-5-5[1m]", "anthropic"],

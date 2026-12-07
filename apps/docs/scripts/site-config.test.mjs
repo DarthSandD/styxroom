@@ -15,9 +15,9 @@ test("unconfigured previews cannot be indexed", () => {
 });
 
 test("HTTPS production origin enables indexing, explicit noindex disables it", () => {
-  assert.equal(getSiteConfig({ DOCS_SITE_URL: "https://docs.superhive.org" }).indexable, true);
+  assert.equal(getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io/styxroom" }).indexable, true);
   assert.equal(
-    getSiteConfig({ DOCS_SITE_URL: "https://docs.superhive.org", DOCS_NOINDEX: "true" }).indexable,
+    getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io/styxroom", DOCS_NOINDEX: "true" }).indexable,
     false,
   );
   assert.equal(getSiteConfig({ DOCS_SITE_URL: "http://localhost:4321" }).indexable, false);
@@ -155,21 +155,21 @@ test("promo images expand into themed 2x pairs too, English pages take the Engli
 
 test("only the official site carries the visit statistics script", () => {
   assert.equal(
-    analyticsFor(getSiteConfig({ DOCS_SITE_URL: "https://superhive.dev" }).site),
+    analyticsFor(getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io/styxroom" }).site),
     docsAnalytics,
   );
   for (const site of [
     "https://docs.example.invalid",
     "http://localhost:4321",
-    "http://superhive.dev",
-    "https://docs.superhive.org",
-    "https://superhive-docs.pages.dev",
-    "https://preview.superhive.dev",
+    "https://DarthSandD.github.io/styxroom",
+    "https://DarthSandD.github.io/styxroom",
+    "https://styxroom-docs.pages.dev",
+    "https://DarthSandD.github.io/styxroom",
   ]) {
     assert.equal(analyticsFor(site), undefined, site);
   }
   // 统计按 data-domains 再核对一遍当前域名，必须和正式站一致
-  assert.equal(docsAnalytics.domain, "superhive.dev");
+  assert.equal(docsAnalytics.domain, "DarthSandD.github.io/styxroom");
   assert.match(docsAnalytics.src, /^https:\/\//);
   assert.match(docsAnalytics.websiteId, /^[0-9a-f-]{36}$/);
 });

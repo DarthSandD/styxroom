@@ -8,7 +8,7 @@ import type {
   RuntimeMcpServer,
   RuntimeMcpServerInput,
   RuntimeMcpStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { ConfirmPopover } from "./confirm-popover";
 import { McpHealthMark } from "./mcp-health";
 import { t } from "./i18n";
@@ -492,7 +492,7 @@ function FieldsSection({
           variant="primary"
           disabled={!changed || busy}
           aria-expanded={builtin ? undefined : confirming}
-          // 内置 Bee 的配置只给 Hive 用：不用先确认会不会影响终端里的 CLI
+          // 内置 Bee 的配置只给 Styx 用：不用先确认会不会影响终端里的 CLI
           onClick={() => (builtin ? void save() : setConfirming(true))}
         >
           {t("保存")}
@@ -605,7 +605,7 @@ function McpStatusLine({ status }: { status: McpServerStatus }) {
     status.state === "needs-auth"
       ? t("Bee 下一轮会在房间里发登录链接，登录完把跳转后的地址贴回去。")
       : status.state === "reserved"
-        ? t("hive 这个名字留给 Hive 自己的协作工具，换个名字。")
+        ? t("styx 这个名字留给 Styx 自己的协作工具，换个名字。")
         : status.state === "failed"
           ? status.error
           : undefined;
@@ -982,7 +982,7 @@ function PromptSection({ api, provider, config, onSaved }: SectionProps) {
       <p className="settings-note">
         {isBuiltinRuntime(provider)
           ? t("对这台电脑上内置 Bee 的所有会话生效。")
-          : t("对这台电脑上这个 CLI 的所有会话生效，包括 Hive 里的 Agent 和终端里的 CLI。")}
+          : t("对这台电脑上这个 CLI 的所有会话生效，包括 Styx 里的 Agent 和终端里的 CLI。")}
       </p>
       <FileEditor api={api} provider={provider} file={prompt} onSaved={onSaved} />
     </div>

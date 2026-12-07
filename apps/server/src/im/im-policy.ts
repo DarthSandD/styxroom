@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import type { StoredConnection } from "./im-store.js";
 
 export type ImMessageContext = {

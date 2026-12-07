@@ -25,13 +25,13 @@ const marker = (overrides: Partial<DevMarker> = {}): DevMarker => ({
 });
 
 describe("dev marker files", () => {
-  it("reads ~/.superhive/dev-supervisors/<port>.json, the legacy dir only when it is the one there", () => {
-    home = mkdtempSync(path.join(os.tmpdir(), "hive-dev-marker-"));
-    expect(devMarkerDir(home)).toBe(path.join(home, ".superhive", "dev-supervisors"));
-    mkdirSync(path.join(home, ".ai-hive", "dev-supervisors"), { recursive: true });
-    expect(devMarkerDir(home)).toBe(path.join(home, ".ai-hive", "dev-supervisors"));
+  it("reads ~/.styxroom/dev-supervisors/<port>.json, the legacy dir only when it is the one there", () => {
+    home = mkdtempSync(path.join(os.tmpdir(), "styx-dev-marker-"));
+    expect(devMarkerDir(home)).toBe(path.join(home, ".styxroom", "dev-supervisors"));
+    mkdirSync(path.join(home, ".ai-styx", "dev-supervisors"), { recursive: true });
+    expect(devMarkerDir(home)).toBe(path.join(home, ".ai-styx", "dev-supervisors"));
     writeFileSync(
-      path.join(home, ".ai-hive", "dev-supervisors", "8787.json"),
+      path.join(home, ".ai-styx", "dev-supervisors", "8787.json"),
       JSON.stringify(marker({ repo: "/repo" })),
     );
     expect(devMarkerFor(8787, home)).toMatchObject({ pid: 4242, repo: "/repo" });
@@ -39,7 +39,7 @@ describe("dev marker files", () => {
   });
 
   it("rejects malformed markers", () => {
-    home = mkdtempSync(path.join(os.tmpdir(), "hive-dev-marker-"));
+    home = mkdtempSync(path.join(os.tmpdir(), "styx-dev-marker-"));
     const dir = devMarkerDir(home);
     mkdirSync(dir, { recursive: true });
     for (const content of ["not json", JSON.stringify({ pid: "1" }), JSON.stringify({ pid: 1 })]) {
@@ -80,7 +80,7 @@ describe("waitForDevHive", () => {
     expect(probes).toBe(0);
   });
 
-  it("waits until the dev Hive passes its health check", async () => {
+  it("waits until the dev Styx passes its health check", async () => {
     const time = clock();
     let probes = 0;
     const waits: DevMarker[] = [];

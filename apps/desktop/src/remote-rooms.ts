@@ -4,8 +4,8 @@
  *
  * 对方窗口不给 preload（见 remote-servers.ts 开头），页面和主进程之间没有 IPC；主进程能从对方页面拿到的
  * 只有它打到控制台的日志（webContents 的 console-message）。所以约定：页面用 console.debug 打一行
- *   `[superhive-rooms] {"kind":"rooms", …}`、`[superhive-rooms] {"kind":"open","roomId":"kx001"}`
- *   或 `[superhive-rooms] {"kind":"notify","roomId":"kx001"}`
+ *   `[styxroom-rooms] {"kind":"rooms", …}`、`[styxroom-rooms] {"kind":"open","roomId":"kx001"}`
+ *   或 `[styxroom-rooms] {"kind":"notify","roomId":"kx001"}`
  * 主进程这边只认：自己开的远程窗口（按 origin 登记）的主框架、debug 级别、带前缀、总长不超限、
  * 每个字段都过校验的数据；其余一律丢掉。房间汇报和通知报备是对方说什么是什么，但最多让自己那一组
  * 显示不对。「打开这个房间」会让主进程切那个窗口的房间；页面在通知的 onclick 里自己调的 window.focus()
@@ -16,7 +16,7 @@
  */
 import type { RemoteServer } from "./remote-servers.js";
 
-export const ROOMS_PREFIX = "[superhive-rooms]";
+export const ROOMS_PREFIX = "[styxroom-rooms]";
 /** 一条汇报最多多长（字符）：页面刷出一大段也不去解析 */
 export const ROOMS_MAX_CHARS = 16_384;
 /** 一个服务器最多列多少个房间；再多的丢掉 */
@@ -51,7 +51,7 @@ export type RemoteRoomView = {
   current: boolean;
 };
 
-/** 一份汇报：对方 Hive 的名字（可选）和房间 */
+/** 一份汇报：对方 Styx 的名字（可选）和房间 */
 export type RemoteRoomsReport = { name?: string; rooms: RemoteRoomView[] };
 
 export type RemoteRoomsMessage =

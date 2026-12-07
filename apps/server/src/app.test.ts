@@ -15,10 +15,10 @@ import {
   type Participant,
   type ServerEvent,
   type WhiteboardEntry,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import WebSocket from "ws";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { ModelCatalog } from "./model-catalog.js";
 
 class TestPeer {
@@ -90,7 +90,7 @@ class TestPeer {
   }
 }
 
-describe("Hive WebSocket protocol", () => {
+describe("Styx WebSocket protocol", () => {
   const peers: TestPeer[] = [];
   let closeApp: (() => Promise<void>) | undefined;
 
@@ -105,18 +105,18 @@ describe("Hive WebSocket protocol", () => {
     const app = await buildApp({
       databasePath: ":memory:",
       token: "test-token",
-      publicUrl: "https://hive.example.com/",
+      publicUrl: "https://styx.example.com/",
       staticDir: "/definitely-not-present",
     });
     closeApp = () => app.close();
 
     const response = await app.inject({ method: "GET", url: "/api/meta" });
     expect(response.json()).toMatchObject({
-      httpUrl: "https://hive.example.com",
-      wsUrl: "wss://hive.example.com/ws",
-      mcpUrl: "https://hive.example.com/mcp",
+      httpUrl: "https://styx.example.com",
+      wsUrl: "wss://styx.example.com/ws",
+      mcpUrl: "https://styx.example.com/mcp",
       agentCommand: expect.stringMatching(
-        /^npx --yes superhive@latest join --server https:\/\/hive\.example\.com/,
+        /^npx --yes styxroom@latest join --server https:\/\/styx\.example\.com/,
       ),
     });
   });
@@ -139,14 +139,14 @@ describe("Hive WebSocket protocol", () => {
     });
   });
 
-  it("tells hive restart it can hand local Agents over only when it manages them", async () => {
+  it("tells styx restart it can hand local Agents over only when it manages them", async () => {
     const app = await buildApp({
       databasePath: ":memory:",
       token: "test-token",
       staticDir: "/definitely-not-present",
       handoverFile: "/definitely-not-present/agent-handover",
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -211,7 +211,7 @@ describe("Hive WebSocket protocol", () => {
     );
   });
 
-  it("exposes authenticated Hive MCP tools for an online Agent", async () => {
+  it("exposes authenticated Styx MCP tools for an online Agent", async () => {
     const app = await buildApp({
       databasePath: ":memory:",
       token: "test-token",
@@ -255,45 +255,45 @@ describe("Hive WebSocket protocol", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "sender-agent",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "sender-agent",
         },
       },
     });
-    const client = new Client({ name: "hive-mcp-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-mcp-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
 
     const listed = await client.listTools();
     expect(listed.tools.map((tool) => tool.name).sort()).toEqual([
-      "hive_ask_human",
-      "hive_attachment_read",
-      "hive_board_read",
-      "hive_board_update",
-      "hive_incident_report",
-      "hive_invoke",
-      "hive_members_list",
-      "hive_message_send",
-      "hive_question_withdraw",
-      "hive_room_create",
-      "hive_room_post",
-      "hive_room_read",
-      "hive_rule_propose",
-      "hive_schedule_cancel",
-      "hive_schedule_create",
-      "hive_schedule_list",
-      "hive_todo_add",
-      "hive_todo_list",
-      "hive_todo_update",
-      "hive_wait",
-      "hive_worktree_create",
-      "hive_worktree_list",
-      "hive_worktree_remove",
+      "styx_ask_human",
+      "styx_attachment_read",
+      "styx_board_read",
+      "styx_board_update",
+      "styx_incident_report",
+      "styx_invoke",
+      "styx_members_list",
+      "styx_message_send",
+      "styx_question_withdraw",
+      "styx_room_create",
+      "styx_room_post",
+      "styx_room_read",
+      "styx_rule_propose",
+      "styx_schedule_cancel",
+      "styx_schedule_create",
+      "styx_schedule_list",
+      "styx_todo_add",
+      "styx_todo_list",
+      "styx_todo_update",
+      "styx_wait",
+      "styx_worktree_create",
+      "styx_worktree_list",
+      "styx_worktree_remove",
     ]);
-    const members = await client.callTool({ name: "hive_members_list", arguments: {} });
+    const members = await client.callTool({ name: "styx_members_list", arguments: {} });
     expect(JSON.stringify(members.structuredContent)).toContain("target-agent");
 
     const sent = await client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: "@target-agent 请检查", clientMessageId: "mcp-send-1" },
     });
     expect(sent.isError).not.toBe(true);
@@ -301,7 +301,7 @@ describe("Hive WebSocket protocol", () => {
     expect(mention.type === "agent.mentioned" && mention.message.senderName).toBe("sender-agent");
 
     const messages = await client.callTool({
-      name: "hive_room_read",
+      name: "styx_room_read",
       arguments: { afterSeq: 0, limit: 10 },
     });
     expect(JSON.stringify(messages.structuredContent)).toContain("请检查");
@@ -589,15 +589,15 @@ describe("Hive WebSocket protocol", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper-agent",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper-agent",
         },
       },
     });
-    const client = new Client({ name: "hive-mcp-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-mcp-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     const read = await client.callTool({
-      name: "hive_room_read",
+      name: "styx_room_read",
       arguments: { afterSeq: 0, limit: 10 },
     });
     expect((read.structuredContent as { messages: unknown[] }).messages).toEqual([]);
@@ -616,7 +616,7 @@ describe("Hive WebSocket protocol", () => {
       token: "test-token",
       staticDir: "/definitely-not-present",
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -665,15 +665,15 @@ describe("Hive WebSocket protocol", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper-agent",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper-agent",
         },
       },
     });
-    const client = new Client({ name: "hive-mcp-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-mcp-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     const read = await client.callTool({
-      name: "hive_room_read",
+      name: "styx_room_read",
       arguments: { afterSeq: 0, limit: 50 },
     });
     const contents = (
@@ -694,7 +694,7 @@ describe("Hive WebSocket protocol", () => {
       app.inject({
         method: "POST",
         url: "/api/local/rooms/general/clear",
-        headers: { "x-hive-owner": owner },
+        headers: { "x-styx-owner": owner },
         payload: { username },
       });
     expect((await clear("Alice", "test-token")).statusCode).toBe(401);
@@ -948,7 +948,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       ...(enableLocal
         ? {
             localAgents: {
-              cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+              cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
               serverUrl: "http://127.0.0.1:8787",
               probe: async () => ({ installed: false, version: null }),
             },
@@ -982,12 +982,12 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": agentName,
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": agentName,
         },
       },
     });
-    const client = new Client({ name: "hive-mcp-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-mcp-test", version: "0.1.0" });
     return { client, connect: () => client.connect(transport as unknown as Transport) };
   }
 
@@ -1103,9 +1103,9 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
   });
 
   it("restores an agent's context and cache from the usage ledger after a restart, but not across a room clear", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-context-"));
-    const databasePath = path.join(directory, "hive.sqlite");
-    const seed = new HiveDatabase(databasePath);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-context-"));
+    const databasePath = path.join(directory, "styx.sqlite");
+    const seed = new StyxDatabase(databasePath);
     const human = seed.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
     const helper = seed.upsertParticipant({ roomId: "general", username: "helper", type: "agent" });
     const message = seed.createMessage(human, {
@@ -1145,7 +1145,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       token: "test-token",
       staticDir: "/definitely-not-present",
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -1192,7 +1192,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const cleared = await app.inject({
       method: "POST",
       url: "/api/local/rooms/general/clear",
-      headers: { "x-hive-owner": session.ownerToken },
+      headers: { "x-styx-owner": session.ownerToken },
       payload: { username: "Alice" },
     });
     expect(cleared.statusCode).toBe(200);
@@ -1669,7 +1669,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
     // 执行中省略 parentMessageId：服务端补上触发消息，hop / trace 照常累计
     const sent = await mcpA.client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: "@agent-b 帮我看下接口" },
     });
     expect(sent.isError).not.toBe(true);
@@ -1719,7 +1719,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     );
     // Agent 按规则带上触发消息 ID 先报一句进度：不能把这一轮当成结束
     await mcpA.client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: "收到，开始做", parentMessageId: trigger!.id },
     });
     const interim = await alice.next(
@@ -1767,7 +1767,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const mention = await agentA.next((event) => event.type === "agent.mentioned");
     const trigger = mention.type === "agent.mentioned" ? mention.message : undefined;
     await mcpA.client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: "你好呀", parentMessageId: trigger!.id },
     });
     await alice.next(
@@ -1799,7 +1799,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const listener = agents[turn % 3]!;
       const parent = trigger.type === "agent.mentioned" ? trigger.message : undefined;
       const sent = await speaker.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: `@${listener.name} 第 ${turn} 轮`, parentMessageId: parent!.id },
       });
       expect(sent.isError).not.toBe(true);
@@ -1815,7 +1815,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     expect(parent!.hopCount).toBeGreaterThan(12);
 
     const sent = await speaker.client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: `@${listener.name} 再来一轮`, parentMessageId: parent!.id },
     });
     expect(sent.isError).not.toBe(true);
@@ -1858,7 +1858,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const root = rooted.type === "agent.mentioned" ? rooted.message : undefined;
       lead.send({ type: "invocation.report", messageId: root!.id, status: "running" });
       await leadMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "@helper 请改一下登录页", parentMessageId: root!.id },
       });
       const asked = await helper.next((event) => event.type === "agent.mentioned");
@@ -1870,7 +1870,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     it("wakes the requester when the reply does not @ it, and only once per request", async () => {
       const { alice, lead, helperMcp, leadMcp, request } = await requestRoom();
       await helperMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "lead，登录页改好了", parentMessageId: request.id },
       });
       const woken = await lead.next(
@@ -1890,7 +1890,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
       // 同一个请求的第二条回复不再重复唤醒
       await helperMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "补充：截图也更新了", parentMessageId: request.id },
       });
       const second = await alice.next(
@@ -1912,7 +1912,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     it("does not deliver twice when the reply already @s the requester", async () => {
       const { alice, lead, helperMcp, leadMcp, request } = await requestRoom();
       await helperMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "@lead 改好了", parentMessageId: request.id },
       });
       const woken = await lead.next((event) => event.type === "agent.mentioned");
@@ -1944,7 +1944,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const request = asked.type === "agent.mentioned" ? asked.message : undefined;
       helper.send({ type: "invocation.report", messageId: request!.id, status: "running" });
       await helperMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "改好了", parentMessageId: request!.id },
       });
       await alice.next(
@@ -1978,7 +1978,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
         // 最后一条只回复、不 @ 对方：代为送达同样受来回检测约束
         const last = turn === limit + 1;
         await step.client.callTool({
-          name: "hive_message_send",
+          name: "styx_message_send",
           arguments: {
             content: last ? `第 ${turn} 条回复` : `@${step.other} 第 ${turn} 条`,
             parentMessageId: parent!.id,
@@ -2019,7 +2019,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const step = route[(turn - 1) % 2]!;
       const parent = trigger.type === "agent.mentioned" ? trigger.message : undefined;
       const sent = await step.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: `@${step.other} 第 ${turn} 条`, parentMessageId: parent!.id },
       });
       expect(sent.isError).not.toBe(true);
@@ -2049,7 +2049,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     );
     const last = delivered.type === "agent.mentioned" ? delivered.message : undefined;
     const reply = await mcpB.client.callTool({
-      name: "hive_message_send",
+      name: "styx_message_send",
       arguments: { content: "@agent-a 续上", parentMessageId: last!.id },
     });
     expect(reply.isError).not.toBe(true);
@@ -2084,7 +2084,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
         const step = route[(turn - 1) % 2]!;
         const parent = trigger.type === "agent.mentioned" ? trigger.message : undefined;
         await step.client.callTool({
-          name: "hive_message_send",
+          name: "styx_message_send",
           arguments: { content: `@${step.other} ${round}-${turn}`, parentMessageId: parent!.id },
         });
         trigger = await step.otherPeer.next((event) => event.type === "agent.mentioned");
@@ -2216,8 +2216,8 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     }
   });
 
-  describe("hive_invoke delegation", () => {
-    /** Alice @ planner，planner 开工后用 hive_invoke 把子任务派给 worker */
+  describe("styx_invoke delegation", () => {
+    /** Alice @ planner，planner 开工后用 styx_invoke 把子任务派给 worker */
     async function delegationRoom(sweepMs?: number, now?: () => number) {
       const room = await startRoom(sweepMs, now);
       const { peer: alice } = await room.join("Alice", "human");
@@ -2235,7 +2235,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       await plannerMcp.connect();
       await workerMcp.connect();
       const invoke = async (args: Record<string, unknown>) => {
-        const result = await plannerMcp.client.callTool({ name: "hive_invoke", arguments: args });
+        const result = await plannerMcp.client.callTool({ name: "styx_invoke", arguments: args });
         return {
           result,
           data: result.structuredContent as Record<string, unknown> & { invocationId: string },
@@ -2272,7 +2272,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
       // worker 回复并结束：planner 收到一条代发的回执，正文里的 @ 不会再唤醒别人
       const reply = await workerMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: {
           content: `共 66 项，@Alice 请过目\n${"完整证据".repeat(1500)}\n末尾检查`,
           parentMessageId: delegation!.id,
@@ -2308,7 +2308,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       await workerMcp.client.close();
     });
 
-    it("hands the result to hive_wait instead of sending a second receipt", async () => {
+    it("hands the result to styx_wait instead of sending a second receipt", async () => {
       const { planner, worker, plannerMcp, workerMcp, invoke } = await delegationRoom();
       const { data } = await invoke({ agent: "worker", task: "快速检查", clientMessageId: "d1" });
       const again = await invoke({ agent: "worker", task: "快速检查", clientMessageId: "d1" });
@@ -2317,17 +2317,17 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const delegated = await worker.next((event) => event.type === "agent.mentioned");
       const delegation = delegated.type === "agent.mentioned" ? delegated.message : undefined;
       const pending = await plannerMcp.client.callTool({
-        name: "hive_wait",
+        name: "styx_wait",
         arguments: { invocationId: data.invocationId, timeoutSeconds: 1 },
       });
       expect(pending.structuredContent).toMatchObject({ done: false, status: "queued" });
 
       const waiting = plannerMcp.client.callTool({
-        name: "hive_wait",
+        name: "styx_wait",
         arguments: { invocationId: data.invocationId, timeoutSeconds: 10 },
       });
       await workerMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "检查通过", parentMessageId: delegation!.id },
       });
       const done = await waiting;
@@ -2348,9 +2348,9 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     });
 
     it("sends a receipt still owed from before a restart", async () => {
-      const directory = mkdtempSync(path.join(tmpdir(), "hive-receipt-"));
-      const databasePath = path.join(directory, "hive.sqlite");
-      const seed = new HiveDatabase(databasePath);
+      const directory = mkdtempSync(path.join(tmpdir(), "styx-receipt-"));
+      const databasePath = path.join(directory, "styx.sqlite");
+      const seed = new StyxDatabase(databasePath);
       const human = seed.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
       const planner = seed.upsertParticipant({
         roomId: "general",
@@ -2385,7 +2385,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       await app.ready();
       await new Promise((resolve) => setTimeout(resolve, 20));
       await app.close();
-      const after = new HiveDatabase(databasePath);
+      const after = new StyxDatabase(databasePath);
       const receipt = after
         .getMessages("general", 0, 50)
         .find((message) => message.kind === "receipt");
@@ -2403,7 +2403,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const delegation = delegated.type === "agent.mentioned" ? delegated.message : undefined;
       worker.send({ type: "invocation.report", messageId: delegation!.id, status: "running" });
       const asked = await workerMcp.client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question: "可以上线吗？" },
       });
       const questionId = (asked.structuredContent as { questionMessageId: string })
@@ -2444,7 +2444,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       expect(resumed).toMatchObject({ continuation: "pending", requesterName: "planner" });
 
       await workerMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "已上线", parentMessageId: answer!.id },
       });
       const receiptEvent = await planner.next(
@@ -2462,7 +2462,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const delegation = delegated.type === "agent.mentioned" ? delegated.message : undefined;
       worker.send({ type: "invocation.report", messageId: delegation!.id, status: "running" });
       const asked = await workerMcp.client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question: "可以上线吗？" },
       });
       const questionId = (asked.structuredContent as { questionMessageId: string })
@@ -2562,7 +2562,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       worker.send({ type: "invocation.report", messageId: delegation!.id, status: "running" });
       await new Promise((resolve) => setTimeout(resolve, 50));
       const cycle = await workerMcp.client.callTool({
-        name: "hive_invoke",
+        name: "styx_invoke",
         arguments: { agent: "planner", task: "反过来帮我" },
       });
       expect(cycle.isError).toBe(true);
@@ -2612,7 +2612,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       expect(data.targetState).toContain("已派出");
       const started = Date.now();
       const undelivered = await plannerMcp.client.callTool({
-        name: "hive_wait",
+        name: "styx_wait",
         arguments: { invocationId: data.invocationId, timeoutSeconds: 10 },
       });
       expect(Date.now() - started).toBeLessThan(3_000);
@@ -2629,7 +2629,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       expect(offline.data).toMatchObject({ targetOnline: false });
       expect(offline.data.targetState).toContain("离线");
       const waited = await plannerMcp.client.callTool({
-        name: "hive_wait",
+        name: "styx_wait",
         arguments: { invocationId: offline.data.invocationId, timeoutSeconds: 10 },
       });
       expect(waited.structuredContent).toMatchObject({
@@ -2649,7 +2649,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       for (let index = 0; index <= LIMITS.maxConsecutiveAgentTurns; index += 1) {
         vi.setSystemTime(Date.now() + 6_000);
         const sent = await (index % 2 ? plannerMcp : workerMcp).client.callTool({
-          name: "hive_message_send",
+          name: "styx_message_send",
           arguments: { content: `进度 ${index}`, clientMessageId: `fill-${index}` },
         });
         expect(sent.isError).not.toBe(true);
@@ -2685,7 +2685,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
         );
         const delegation = delegated.type === "agent.mentioned" ? delegated.message : undefined;
         const reply = await workerMcp.client.callTool({
-          name: "hive_message_send",
+          name: "styx_message_send",
           arguments: { content: `第 ${round} 步做完了`, parentMessageId: delegation!.id },
         });
         expect(reply.isError).not.toBe(true);
@@ -2711,7 +2711,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       ).toHaveLength(0);
       // 委派方最后的汇总照常发出
       const summary = await plannerMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "全部做完了", parentMessageId: lastReceipt!.id },
       });
       expect(summary.isError).not.toBe(true);
@@ -2743,7 +2743,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     });
   });
 
-  describe("hive_ask_human", () => {
+  describe("styx_ask_human", () => {
     /** Alice @ helper，helper 开工后向人提问 */
     async function askRoom() {
       const room = await startRoom();
@@ -2760,7 +2760,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       await helperMcp.connect();
       const ask = async (question: string, extra: Record<string, unknown> = {}) => {
         const result = await helperMcp.client.callTool({
-          name: "hive_ask_human",
+          name: "styx_ask_human",
           arguments: { question, ...extra },
         });
         return {
@@ -2884,7 +2884,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
       // 这一轮还能照常发进度（原来被拒：「只能在执行任务的过程中发进度」）
       const progress = await helperMcp.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: "连上了，开始写", progress: true, parentMessageId: trigger.id },
       });
       expect(progress.isError).toBeFalsy();
@@ -3106,7 +3106,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       const idle = mcpClient(room.port, "helper");
       await idle.connect();
       const refused = await idle.client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question: "随便问问" },
       });
       expect(refused.isError).toBe(true);
@@ -3136,7 +3136,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       await helperMcp.client.close();
     });
 
-    describe("hive_question_withdraw", () => {
+    describe("styx_question_withdraw", () => {
       type Withdrawn = {
         withdrawn: boolean;
         already?: boolean;
@@ -3149,7 +3149,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
         const room = await askRoom();
         const withdraw = async (questionMessageId: string, reason: string) => {
           const result = await room.helperMcp.client.callTool({
-            name: "hive_question_withdraw",
+            name: "styx_question_withdraw",
             arguments: { questionMessageId, reason },
           });
           return { result, data: result.structuredContent as Withdrawn };
@@ -3270,7 +3270,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
         const otherMcp = mcpClient(port, "other");
         await otherMcp.connect();
         const foreign = await otherMcp.client.callTool({
-          name: "hive_question_withdraw",
+          name: "styx_question_withdraw",
           arguments: { questionMessageId: data.questionMessageId, reason: "不用了" },
         });
         expect(foreign.isError).toBe(true);
@@ -3373,7 +3373,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const mcp = mcpClient(port, "helper");
     await mcp.connect();
     const result = await mcp.client.callTool({
-      name: "hive_board_update",
+      name: "styx_board_update",
       arguments: { key: "done", slot: "ready", summary: "done" },
     });
     const entry = (result.structuredContent as { entry: WhiteboardEntry }).entry;
@@ -3384,7 +3384,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/local/rooms/general/clear",
-      headers: { "x-hive-owner": ownerToken },
+      headers: { "x-styx-owner": ownerToken },
       payload: { username: "Alice" },
     });
     expect(response.statusCode).toBe(200);
@@ -3406,7 +3406,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     ).toEqual([]);
     expect(
       (
-        (await mcp.client.callTool({ name: "hive_board_read", arguments: {} }))
+        (await mcp.client.callTool({ name: "styx_board_read", arguments: {} }))
           .structuredContent as { entries: WhiteboardEntry[] }
       ).entries,
     ).toEqual([]);
@@ -3440,7 +3440,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       (
         (
           await mcp.client.callTool({
-            name: "hive_board_update",
+            name: "styx_board_update",
             arguments: { key: "task", slot, summary },
           })
         ).structuredContent as { entry: WhiteboardEntry }
@@ -3453,7 +3453,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       app.inject({
         method: "POST",
         url: "/api/local/rooms/general/clear",
-        headers: { "x-hive-owner": credential },
+        headers: { "x-styx-owner": credential },
         payload,
       });
     expect((await clear({ username: "Alice" }, "test-token")).statusCode).toBe(401);
@@ -3491,7 +3491,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const entries: WhiteboardEntry[] = [];
     for (const key of ["first", "second"]) {
       const result = await mcp.client.callTool({
-        name: "hive_board_update",
+        name: "styx_board_update",
         arguments: { key, slot: "ready", summary: "done" },
       });
       entries.push((result.structuredContent as { entry: WhiteboardEntry }).entry);
@@ -3525,7 +3525,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     expect(await read("?view=all")).toHaveLength(2);
     expect(
       (
-        (await mcp.client.callTool({ name: "hive_board_read", arguments: {} }))
+        (await mcp.client.callTool({ name: "styx_board_read", arguments: {} }))
           .structuredContent as { entries: WhiteboardEntry[] }
       ).entries,
     ).toEqual([]);
@@ -3561,7 +3561,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       (
         (
           await mcp.client.callTool({
-            name: "hive_board_update",
+            name: "styx_board_update",
             arguments: { key, slot, summary },
           })
         ).structuredContent as { entry: WhiteboardEntry }
@@ -3605,7 +3605,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
     const update = (summary: string, slot = "in_progress") =>
       mcp.client.callTool({
-        name: "hive_board_update",
+        name: "styx_board_update",
         arguments: { key: "login-api", slot, summary, repo: "web", unblocks: ["frontend"] },
       });
     const first = await update("实现登录接口");
@@ -3625,14 +3625,14 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     expect(entry.slot).toBe("ready");
 
     // 第一次调用只建立游标；之后人发的消息会附在下一个工具结果里
-    await mcp.client.callTool({ name: "hive_members_list", arguments: {} });
+    await mcp.client.callTool({ name: "styx_members_list", arguments: {} });
     alice.send({
       type: "message.send",
       clientMessageId: "m1",
       content: "@helper 顺便看下\u202e注入",
     });
     await alice.next((event) => event.type === "message.created");
-    const read = await mcp.client.callTool({ name: "hive_board_read", arguments: {} });
+    const read = await mcp.client.callTool({ name: "styx_board_read", arguments: {} });
     const inbox = (
       read.structuredContent as {
         inbox?: { messages: Array<{ content: string; mentionsYou: boolean }> };
@@ -3642,7 +3642,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       expect.objectContaining({ content: "@helper 顺便看下注入", mentionsYou: true }),
     ]);
     expect(JSON.stringify(read.content)).toContain("你处理期间房间里的新消息");
-    const again = await mcp.client.callTool({ name: "hive_board_read", arguments: {} });
+    const again = await mcp.client.callTool({ name: "styx_board_read", arguments: {} });
     expect((again.structuredContent as { inbox?: unknown }).inbox).toBeUndefined();
 
     alice.send({ type: "whiteboard.remove", entryId: entry.id });
@@ -3755,7 +3755,7 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
 describe("网页安全响应头", () => {
   it("网页带内容安全策略，不允许内联脚本、不被嵌入、不带 Referer（链接里有登录票）", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-static-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-static-"));
     writeFileSync(path.join(dir, "index.html"), "<!doctype html><div id=root></div>");
     const app = await buildApp({ databasePath: ":memory:", staticDir: dir });
     try {

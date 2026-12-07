@@ -11,17 +11,17 @@ import {
   waitForSuccessor,
   type OwnedServer,
   type ServiceState,
-} from "./hive-server.js";
+} from "./styx-server.js";
 import { acquireStartLock, startLockPath } from "./start-lock.js";
 
 /**
- * CLI（hive start / restart / stop）和桌面端同时用一份 ~/.superhive 时的几种情况（rd #8909）：
- * 同时启动只起一个、hive restart 换掉桌面端起的 Server 后窗口自己连回去、hive stop 才盖出错页、启动锁失效后接管。
+ * CLI（styx start / restart / stop）和桌面端同时用一份 ~/.styxroom 时的几种情况（rd #8909）：
+ * 同时启动只起一个、styx restart 换掉桌面端起的 Server 后窗口自己连回去、styx stop 才盖出错页、启动锁失效后接管。
  */
 
 const dirs: string[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "hive-coexist-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "styx-coexist-"));
   dirs.push(dir);
   return dir;
 }
@@ -67,18 +67,18 @@ function ownedServer(dataDir: string, port: number, instanceId: string): OwnedSe
   };
 }
 
-describe("starting at the same time as hive start", () => {
-  it("waits for the Server hive start is bringing up and connects to it instead of starting a second one", async () => {
+describe("starting at the same time as styx start", () => {
+  it("waits for the Server styx start is bringing up and connects to it instead of starting a second one", async () => {
     const dataDir = tempDir();
     const machine = fakeMachine(dataDir);
-    // hive start 先拿到了启动锁，正在起
-    const cli = await acquireStartLock({ dataDir, by: "hive start", pid: 999, alive: () => true });
+    // styx start 先拿到了启动锁，正在起
+    const cli = await acquireStartLock({ dataDir, by: "styx start", pid: 999, alive: () => true });
     const waits: unknown[] = [];
     let started = 0;
     const desktop = connectOrStart({
       dataDir,
       preferredPort: 8787,
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
       health: machine.health,
       alive: machine.alive,
       discover: async () => ({ kind: "start", port: 8787 }),
@@ -90,7 +90,7 @@ describe("starting at the same time as hive start", () => {
       lockPollMs: 5,
     });
     await new Promise((resolve) => setTimeout(resolve, 40));
-    // hive start 的 Server 起好了：写 server.json、健康检查通过、放锁
+    // styx start 的 Server 起好了：写 server.json、健康检查通过、放锁
     writeFileSync(statePathFor(dataDir), JSON.stringify(state(dataDir)));
     machine.healthy.add("cli");
     cli!.release();
@@ -101,16 +101,16 @@ describe("starting at the same time as hive start", () => {
       source: "state",
       origin: "http://127.0.0.1:8787",
     });
-    expect(waits).toEqual([expect.objectContaining({ by: "hive start", pid: 999 })]);
+    expect(waits).toEqual([expect.objectContaining({ by: "styx start", pid: 999 })]);
   });
 
-  it("starts on a computer that has never run SuperHive (no data directory yet)", async () => {
+  it("starts on a computer that has never run StyxRoom (no data directory yet)", async () => {
     // 0.6.1：数据目录要等起 Server 时才建，拿启动锁在它之前，新电脑上第一次打开就 ENOENT
-    const dataDir = path.join(tempDir(), "home", ".superhive");
+    const dataDir = path.join(tempDir(), "home", ".styxroom");
     const result = await connectOrStart({
       dataDir,
       preferredPort: 8787,
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
       alive: () => true,
       discover: async () => ({ kind: "start", port: 8787 }),
       start: async (port) => ownedServer(dataDir, port, "desktop"),
@@ -120,13 +120,13 @@ describe("starting at the same time as hive start", () => {
     expect(existsSync(startLockPath(dataDir))).toBe(false);
   });
 
-  it("starts its own while holding the lock, so a hive start arriving meanwhile waits", async () => {
+  it("starts its own while holding the lock, so a styx start arriving meanwhile waits", async () => {
     const dataDir = tempDir();
     let release!: () => void;
     const desktop = connectOrStart({
       dataDir,
       preferredPort: 8787,
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
       alive: () => true,
       discover: async () => ({ kind: "start", port: 8787 }),
       start: (port) =>
@@ -137,7 +137,7 @@ describe("starting at the same time as hive start", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     // 桌面端起 Server 期间锁在它手上
     expect(JSON.parse(readFileSync(startLockPath(dataDir), "utf8"))).toMatchObject({
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
     });
     release();
     expect(await desktop).toMatchObject({ kind: "started", origin: "http://127.0.0.1:8787" });
@@ -145,21 +145,21 @@ describe("starting at the same time as hive start", () => {
     expect(() => readFileSync(startLockPath(dataDir))).toThrow();
   });
 
-  it("uses the Server an old hive start brought up at the same moment when its own could not start", async () => {
+  it("uses the Server an old styx start brought up at the same moment when its own could not start", async () => {
     const dataDir = tempDir();
     const machine = fakeMachine(dataDir);
     const result = await connectOrStart({
       dataDir,
       preferredPort: 8787,
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
       health: machine.health,
       alive: machine.alive,
       discover: async () => ({ kind: "start", port: 8787 }),
       start: async () => {
-        // 不认启动锁的旧版 hive start 抢先起好了，桌面端自己的 Server 拿不到数据目录退出了
+        // 不认启动锁的旧版 styx start 抢先起好了，桌面端自己的 Server 拿不到数据目录退出了
         writeFileSync(statePathFor(dataDir), JSON.stringify(state(dataDir)));
         machine.healthy.add("cli");
-        throw new Error("SuperHive Server exited early (code 1)");
+        throw new Error("StyxRoom Server exited early (code 1)");
       },
     });
     expect(result).toMatchObject({ kind: "existing", source: "state" });
@@ -169,12 +169,12 @@ describe("starting at the same time as hive start", () => {
     const dataDir = tempDir();
     writeFileSync(
       startLockPath(dataDir),
-      JSON.stringify({ pid: 999_999, at: new Date().toISOString(), by: "hive start" }),
+      JSON.stringify({ pid: 999_999, at: new Date().toISOString(), by: "styx start" }),
     );
     const result = await connectOrStart({
       dataDir,
       preferredPort: 8787,
-      by: "SuperHive Desktop",
+      by: "StyxRoom Desktop",
       alive: (pid) => pid !== 999_999,
       discover: async () => ({ kind: "start", port: 8787 }),
       start: async (port) => ownedServer(dataDir, port, "desktop"),
@@ -229,14 +229,14 @@ describe("after the Server the app started exits", () => {
     };
   }
 
-  it("reconnects to the Server hive restart brought up on the same data", async () => {
+  it("reconnects to the Server styx restart brought up on the same data", async () => {
     const dataDir = tempDir();
     const machine = fakeMachine(dataDir);
     const time = clock();
-    // hive restart 停旧 Server 之前就拿了启动锁
+    // styx restart 停旧 Server 之前就拿了启动锁
     const restart = await acquireStartLock({
       dataDir,
-      by: "hive restart",
+      by: "styx restart",
       pid: 777,
       alive: () => true,
     });
@@ -263,10 +263,10 @@ describe("after the Server the app started exits", () => {
     });
     expect(successor).toMatchObject({ kind: "existing", origin: "http://127.0.0.1:8787" });
     expect(successor?.state?.instanceId).toBe("new");
-    expect(announced).toEqual([expect.objectContaining({ by: "hive restart" })]);
+    expect(announced).toEqual([expect.objectContaining({ by: "styx restart" })]);
   });
 
-  it("also reconnects when an older hive restart (no start lock) brings the new one up within the grace period", async () => {
+  it("also reconnects when an older styx restart (no start lock) brings the new one up within the grace period", async () => {
     const dataDir = tempDir();
     const machine = fakeMachine(dataDir);
     const time = clock();
@@ -290,7 +290,7 @@ describe("after the Server the app started exits", () => {
     expect(successor?.state?.instanceId).toBe("new");
   });
 
-  it("gives up after the grace period when hive stop left nothing behind", async () => {
+  it("gives up after the grace period when styx stop left nothing behind", async () => {
     const dataDir = tempDir();
     const time = clock();
     const started = time.now();
@@ -309,7 +309,7 @@ describe("after the Server the app started exits", () => {
     const dataDir = tempDir();
     writeFileSync(
       startLockPath(dataDir),
-      JSON.stringify({ pid: 999_999, at: new Date().toISOString(), by: "hive restart" }),
+      JSON.stringify({ pid: 999_999, at: new Date().toISOString(), by: "styx restart" }),
     );
     const time = clock();
     const started = time.now();
@@ -323,7 +323,7 @@ describe("after the Server the app started exits", () => {
     expect(time.now() - started).toBeLessThan(20_000);
   });
 
-  it("does not reconnect to a Hive on another data directory", async () => {
+  it("does not reconnect to a Styx on another data directory", async () => {
     const dataDir = tempDir();
     const time = clock();
     // server.json 记的进程还在，但健康检查答的是别的实例（端口上换成了 pnpm dev 之类）
@@ -340,16 +340,16 @@ describe("after the Server the app started exits", () => {
 });
 
 describe("start lock shared with the CLI", () => {
-  it("is the same code as packages/superhive/src/start-lock.ts", () => {
+  it("is the same code as packages/styxroom/src/start-lock.ts", () => {
     const here = fileURLToPath(new URL("./start-lock.ts", import.meta.url));
     const cli = fileURLToPath(
-      new URL("../../../packages/superhive/src/start-lock.ts", import.meta.url),
+      new URL("../../../packages/styxroom/src/start-lock.ts", import.meta.url),
     );
     expect(readFileSync(here, "utf8")).toBe(readFileSync(cli, "utf8"));
   });
 });
 
-describe("a Hive on the preferred port that is still starting", () => {
+describe("a Styx on the preferred port that is still starting", () => {
   it("waits for it instead of moving on to the next port", async () => {
     const dataDir = tempDir();
     let calls = 0;

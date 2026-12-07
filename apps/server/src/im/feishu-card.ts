@@ -148,7 +148,7 @@ function columnSet(columns: Element[], spacing = "8px"): Element {
 const spacer = () => column([markdown("")], { weight: 1 });
 
 /** 卡片回调里认这个字段：只处理我们自己发出的按钮 */
-export const CARD_ACTION_KEY = "hive";
+export const CARD_ACTION_KEY = "styx";
 /** 表单里「其它答案」输入框与选项勾选框的字段名 */
 export const OTHER_FIELD = "other";
 export const OPTION_FIELD_PREFIX = "opt_";

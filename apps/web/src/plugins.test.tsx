@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LocalPlugin, PluginSummary } from "@superhive/protocol";
+import type { LocalPlugin, PluginSummary } from "@styxroom/protocol";
 import {
   PluginSidePanel,
   PluginsSettingsPanel,
@@ -42,7 +42,7 @@ describe("右侧栏插件面板", () => {
       plugins: [summary],
       active: undefined,
       setActive: vi.fn(),
-      base: "http://hive.test",
+      base: "http://styx.test",
       authToken: "token",
       roomId: "general",
       context,
@@ -51,14 +51,14 @@ describe("右侧栏插件面板", () => {
     const { container, rerender } = render(<PluginSidePanel {...props} command={undefined} />);
     await waitFor(() => expect(container.querySelector("iframe")).not.toBeNull());
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://hive.test/api/rooms/general/plugins/dice/panels/main/frame",
+      "http://styx.test/api/rooms/general/plugins/dice/panels/main/frame",
       expect.objectContaining({
         method: "POST",
         headers: { Authorization: "Bearer token" },
       }),
     );
     const frame = container.querySelector("iframe")!;
-    expect(frame.getAttribute("src")).toBe("http://hive.test/api/plugin-frames/tok/panel.html");
+    expect(frame.getAttribute("src")).toBe("http://styx.test/api/plugin-frames/tok/panel.html");
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
     expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
     // 权限说明随面板一起显示
@@ -71,7 +71,7 @@ describe("右侧栏插件面板", () => {
     expect(post).not.toHaveBeenCalledWith(expect.objectContaining({ event: "command" }), "*");
     fireEvent.load(frame);
     expect(post).toHaveBeenCalledWith(
-      { superhive: 1, kind: "event", event: "command", data: { name: "roll", args: "2d6" } },
+      { styxroom: 1, kind: "event", event: "command", data: { name: "roll", args: "2d6" } },
       "*",
     );
     // 同一个 nonce 不重复送；再输一次（新 nonce）照送

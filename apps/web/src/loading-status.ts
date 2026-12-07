@@ -8,7 +8,7 @@ export const LOADING_COPY_MIN_MS = 1_500;
 
 const titles: Record<LoadingPhase, string> = {
   starting: "打开蜂巢",
-  connecting: "连接 Hive",
+  connecting: "连接 Styx",
   joining: "准备房间",
   messages: "载入房间消息",
 };
@@ -20,7 +20,7 @@ const hints: Record<LoadingPhase, string[]> = {
 };
 const slowHints: Record<LoadingPhase, string> = {
   starting: "网页资源还在载入，请检查网络或重新加载。",
-  connecting: "正在等待 Hive Server 响应，请确认服务已启动、网络可用。",
+  connecting: "正在等待 Styx Server 响应，请确认服务已启动、网络可用。",
   joining: "正在建立房间连接，请检查网络；连接中断后会自动重试。",
   messages: "已连接，正在等待房间消息；暂时还没有收到消息快照。",
 };
@@ -61,7 +61,7 @@ export function mountLoadingStatus(root: HTMLElement, initial: LoadingStatus, el
       status.error
         ? status.retrying
           ? "连接中断，正在重试"
-          : "暂时无法载入 Hive"
+          : "暂时无法载入 Styx"
         : titles[status.phase],
       doc,
     );

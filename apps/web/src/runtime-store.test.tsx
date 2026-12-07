@@ -10,7 +10,7 @@ import type {
   RuntimeInstallResult,
   RuntimeOverview,
   VerifyRuntimeMcpResult,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { LocalApiError } from "./local-agents";
 import { mcpProblems, mcpRowProblem } from "./mcp-health";
 import { RuntimeHubDialog, type RuntimeHubApi } from "./runtime-hub";
@@ -589,7 +589,7 @@ describe("要在浏览器里登录的 MCP", () => {
     fireEvent.click(within(grid).getByRole("button", { name: "安装 Notion" }));
     const drawer = screen.getByRole("dialog", { name: "安装 Notion" });
     expect(drawer.textContent).toContain("装好后在每个 CLI 里用浏览器登录一次你的 Notion 账号");
-    expect(drawer.textContent).toContain("Hive 不经手");
+    expect(drawer.textContent).toContain("Styx 不经手");
     expect(within(drawer).queryByRole("textbox")).toBeNull();
     // omp 也能装；OpenClaw 不支持全局 MCP，收进「为什么没有」
     const targets = within(drawer).getByRole("group", { name: "装到哪些 CLI" });
@@ -741,7 +741,7 @@ describe("要在浏览器里登录的 MCP", () => {
     });
     expect(api.openMcpSignIn).toHaveBeenCalledWith("notion", "codex");
 
-    // 登录好了、再测一次：Hive 自己连还是 401，但各 CLI 都说已登录，就不再标
+    // 登录好了、再测一次：Styx 自己连还是 401，但各 CLI 都说已登录，就不再标
     api.runtimeOverview.mockResolvedValue({
       ...withOmp,
       mcp: [

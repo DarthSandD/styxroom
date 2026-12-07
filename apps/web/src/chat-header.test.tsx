@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createRef, type ComponentProps } from "react";
-import type { ChatMessage, Participant } from "@superhive/protocol";
+import type { ChatMessage, Participant } from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatHeader } from "./chat-header";
 import type { LocalAgentsState } from "./local-agents";
@@ -22,7 +22,7 @@ function props(overrides: Partial<ComponentProps<typeof ChatHeader>> = {}) {
     currentRoomName: "build",
     online: [{ id: "u1" }] as unknown as Participant[],
     messages: [{ id: "m1", kind: "chat" }] as unknown as ChatMessage[],
-    currentRoomWorkspace: "/Users/rd/Coding/ai-hive",
+    currentRoomWorkspace: "/Users/rd/Coding/ai-styx",
     currentRoom: { id: "build", name: "build", branch: "main" } as never,
     isOwner: false,
     local: { enabled: false, keepAwake: undefined } as unknown as LocalAgentsState,

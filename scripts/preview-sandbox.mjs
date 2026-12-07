@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 沙箱预览：用一份数据副本（或空库）起一个临时 Hive Server，给 Agent 做 UI 验证、截图用。
+// 沙箱预览：用一份数据副本（或空库）起一个临时 Styx Server，给 Agent 做 UI 验证、截图用。
 //
 //   pnpm preview:sandbox                                  # 空库
-//   pnpm preview:sandbox --from-data ~/Coding/ai-hive/apps/server/data
+//   pnpm preview:sandbox --from-data ~/Coding/ai-styx/apps/server/data
 //   pnpm preview:sandbox --from-data <dir> -- node scripts/screenshot.mjs --url {url} --room build
 //
 // Server 以 HIVE_SANDBOX=1 启动：不连 IM、不起本机 Agent、不跑定时任务、不建删任务目录（服务端硬开关，
@@ -21,7 +21,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const WEB_DIST = path.join(ROOT, "apps/web/dist");
 const HELP = `用法：pnpm preview:sandbox [选项] [-- 命令 ...]
 
-  --from-data <目录|文件>  从这个数据目录（含 hive.sqlite）拷一份副本；不给就用空库
+  --from-data <目录|文件>  从这个数据目录（含 styx.sqlite）拷一份副本；不给就用空库
   --no-attachments         不拷附件（默认连附件一起拷，APFS 上是写时复制）
   --port <端口>            指定端口；默认自动挑一个空闲端口
   --no-build               不重新构建 protocol 与网页，直接用现有的 apps/web/dist
@@ -87,14 +87,14 @@ function run(command, args, options = {}) {
 
 async function build() {
   const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-  for (const pkg of ["@superhive/protocol", "@superhive/web"]) {
+  for (const pkg of ["@styxroom/protocol", "@styxroom/web"]) {
     console.log(`[sandbox] 构建 ${pkg} …`);
     if ((await run(pnpm, ["--filter", pkg, "build"])) !== 0) throw new Error(`${pkg} 构建失败`);
   }
 }
 
 /**
- * 子进程的环境：去掉外面带进来的 HIVE_*（比如 Agent 自己连 Hive 用的配置），只留沙箱要的。
+ * 子进程的环境：去掉外面带进来的 HIVE_*（比如 Agent 自己连 Styx 用的配置），只留沙箱要的。
  * 慢操作阈值（HIVE_SLOW_*）例外：调低了好在沙箱里造出慢操作看提醒的样子
  */
 function sandboxEnv(dataDir, port) {
@@ -109,7 +109,7 @@ function sandboxEnv(dataDir, port) {
     HIVE_HOST: "127.0.0.1",
     HIVE_PORT: String(port),
     HIVE_PUBLIC_URL: `http://127.0.0.1:${port}`,
-    HIVE_DATABASE: path.join(dataDir, "hive.sqlite"),
+    HIVE_DATABASE: path.join(dataDir, "styx.sqlite"),
     HIVE_STATIC_DIR: WEB_DIST,
     // 服务端在沙箱下本来就不会加载这些，这里再关一道
     HIVE_LOCAL_AGENTS: "0",
@@ -165,7 +165,7 @@ async function main() {
   if (!fs.existsSync(path.join(WEB_DIST, "index.html")))
     fail(`没有网页构建产物（${WEB_DIST}），去掉 --no-build 重新构建`);
 
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "hive-sandbox-"));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "styx-sandbox-"));
   let server;
   let cleaned = false;
   const cleanup = async () => {

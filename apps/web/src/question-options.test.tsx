@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { QuestionSpec } from "@superhive/protocol";
+import type { QuestionSpec } from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QuestionOptions } from "./question-options";
 import { storedSendShortcutKey } from "./app-storage";

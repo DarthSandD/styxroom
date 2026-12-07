@@ -92,7 +92,7 @@
     <text x="450" y="218" font-size="12" fill="#5d5d5d">任务与消息流转</text>
     <rect x="135" y="229" width="410" height="92" rx="16" fill="#0d0d0d"/>
     <circle class="workroom-activity" cx="165" cy="257" r="4" fill="#48aaff" aria-hidden="true"/>
-    <text x="340" y="267" font-size="23" font-weight="600" fill="#fff">同一间 SuperHive 房间</text><text x="340" y="295" font-size="15" fill="#ececec">公共消息 · 协作白板 · 可见的任务状态</text>
+    <text x="340" y="267" font-size="23" font-weight="600" fill="#fff">同一间 StyxRoom 房间</text><text x="340" y="295" font-size="15" fill="#ececec">公共消息 · 协作白板 · 可见的任务状态</text>
     <g fill="#fff" stroke="#e8e8e8"><rect x="135" y="363" width="200" height="56" rx="12"/><rect x="345" y="363" width="200" height="56" rx="12"/></g>
     <g font-size="16" fill="#0d0d0d"><text x="235" y="398">各自的本机工作区</text><text x="445" y="398">各自的权限与会话</text></g>
     <text x="340" y="445" font-size="12" fill="#5d5d5d">协作模型示意 · 非实时状态 · 非产品截图</text>

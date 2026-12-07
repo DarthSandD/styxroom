@@ -8,7 +8,7 @@ import { AccessGate } from "./access-gate";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const OWNER_TOKEN_KEY = "superhive.owner-token";
+const OWNER_TOKEN_KEY = "styxroom.owner-token";
 
 /**
  * 假 Server：接入令牌是 join-token，换出来的设备令牌是 hod_from_token。
@@ -17,7 +17,7 @@ const OWNER_TOKEN_KEY = "superhive.owner-token";
 function fakeServer(options: { local?: boolean; exchange?: "ok" | "down" } = {}) {
   const exchanges: Array<{ token: string; deviceName: string }> = [];
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
-    const path = new URL(String(url), "http://hive.test").pathname;
+    const path = new URL(String(url), "http://styx.test").pathname;
     if (path === "/api/owner-token/login") {
       if (options.exchange === "down") throw new TypeError("Failed to fetch");
       const body = JSON.parse(String(init?.body)) as { token: string; deviceName: string };

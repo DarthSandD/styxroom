@@ -2,7 +2,7 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation, TraceStep } from "@superhive/protocol";
+import type { ChatMessage, Invocation, TraceStep } from "@styxroom/protocol";
 import { MessageList } from "./message-list";
 import { ContextMenu, type ContextMenuState } from "./context-menu";
 import { LONG_PRESS_MS, dispatchContextMenu } from "./long-press";
@@ -21,7 +21,7 @@ vi.mock("./message-markdown-lazy", async () => {
           part.startsWith("portal:") ? (
             createPortal(
               <div role="dialog" key={part}>
-                <img alt="预览大图" src="blob:http://hive/big" />
+                <img alt="预览大图" src="blob:http://styx/big" />
                 <p>{part.slice(7)}</p>
               </div>,
               document.body,
@@ -29,7 +29,7 @@ vi.mock("./message-markdown-lazy", async () => {
             )
           ) : part.startsWith("img:") ? (
             <button type="button" key={part}>
-              <img alt={part.slice(4)} src="blob:http://hive/thumb" />
+              <img alt={part.slice(4)} src="blob:http://styx/thumb" />
             </button>
           ) : part.startsWith("```") ? (
             <pre key={part}>

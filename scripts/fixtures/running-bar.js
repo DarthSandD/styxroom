@@ -152,7 +152,7 @@
       requester: "rd-claude",
       startedAgo: 36 * 60 + 33,
       steps: [
-        tool("e1", "read", "packages/superhive/src/stream-command-runner.ts", 2100, 2099, "Read"),
+        tool("e1", "read", "packages/styxroom/src/stream-command-runner.ts", 2100, 2099, "Read"),
         said(
           "e2",
           "text",
@@ -209,7 +209,7 @@
         tool(
           "t2",
           "command",
-          "cd ~/Coding/ai-hive-wt/rd-claude3-telemetry-visible-usage && git rebase origin/main",
+          "cd ~/Coding/ai-styx-wt/rd-claude3-telemetry-visible-usage && git rebase origin/main",
           20,
           undefined,
           "Bash",

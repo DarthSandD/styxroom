@@ -2,8 +2,8 @@
 // 宣传截图：起「两步验证从需求到上线」的演示 Server（promo/stills-server.mjs），用独立的无头 Chrome 按 2 倍像素
 // 截客户端界面：主界面、终端、代码 diff、产物预览、进展、手机版，浅色深色各一张，16:10 和 16:9 各一套。
 //
-//   pnpm --filter @superhive/docs promo:stills                    # 全部
-//   pnpm --filter @superhive/docs promo:stills --only code,terminal --format 16x10 --theme dark
+//   pnpm --filter @styxroom/docs promo:stills                    # 全部
+//   pnpm --filter @styxroom/docs promo:stills --only code,terminal --format 16x10 --theme dark
 //
 // 成品在仓库根的 output/promo/（已被 .gitignore 忽略）。演示 Server 的 HOME、数据库、演示仓库都在临时目录，
 // 只监听 127.0.0.1，不连 IM、不起真实 Agent；截图前检查画面里没有本机路径和用户名。
@@ -41,7 +41,7 @@ export const SHOTS = [
   },
   {
     name: "delegation",
-    title: "派活与回执：主 Agent 拆分后用 hive_invoke 派出四个子任务，林夏点选回答 claude-2 的提问",
+    title: "派活与回执：主 Agent 拆分后用 styx_invoke 派出四个子任务，林夏点选回答 claude-2 的提问",
     prepare: [
       `__shot.find("article.message.question")`,
       // 滚到开头：需求、拆分、派活卡片和提问在一屏里
@@ -177,7 +177,7 @@ const FAKE_DESKTOP = (cwd, log) => {
   ].join("");
   return `(() => {
     const listeners = new Set();
-    window.superhiveDesktop = {
+    window.styxroomDesktop = {
       version: 1,
       platform: "darwin",
       terminal: {
@@ -310,10 +310,10 @@ async function capture(cdp, demo, shot, { theme, viewport, mobile, file }) {
       ${EXTRA_HELPERS}
       if (location.origin === ${JSON.stringify(url.origin)}) {
         ${mobile ? "" : FAKE_DESKTOP(path.join(demo.home, "work/web"), demo.log)}
-        localStorage.setItem("superhive.terminal-layout", JSON.stringify({ position: "bottom", maximized: false, height: 490, width: 560 }));
-        for (const key of Object.keys(localStorage)) if (key.startsWith("superhive.draft.")) localStorage.removeItem(key);
-        localStorage.removeItem("superhive.preview-docked");
-        localStorage.removeItem("superhive.workspace");
+        localStorage.setItem("styxroom.terminal-layout", JSON.stringify({ position: "bottom", maximized: false, height: 490, width: 560 }));
+        for (const key of Object.keys(localStorage)) if (key.startsWith("styxroom.draft.")) localStorage.removeItem(key);
+        localStorage.removeItem("styxroom.preview-docked");
+        localStorage.removeItem("styxroom.workspace");
         for (const [key, value] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(key, value);
       }`,
   });
@@ -357,9 +357,9 @@ async function capture(cdp, demo, shot, { theme, viewport, mobile, file }) {
 async function main() {
   const options = parseOptions(process.argv.slice(2));
   if (options.build)
-    for (const pkg of ["@superhive/protocol", "@superhive/web"])
+    for (const pkg of ["@styxroom/protocol", "@styxroom/web"])
       await run("pnpm", ["--filter", pkg, "build"]);
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hive-promo-stills-")));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "styx-promo-stills-")));
   let chrome;
   let demo;
   try {

@@ -1,12 +1,12 @@
 /**
  * Windows 应用内更新：桌面端自己下载，Electron 自带的 autoUpdater（Squirrel.Windows）只管装，不需要签名。
  *
- * 1. 从新版 Release 的下载目录拿 `RELEASES`，找到 `SuperHive-<版本>-full.nupkg` 那一行（sha1、大小）；
+ * 1. 从新版 Release 的下载目录拿 `RELEASES`，找到 `StyxRoom-<版本>-full.nupkg` 那一行（sha1、大小）；
  * 2. 下载 nupkg：走底栏「网络代理」设好的专用 session（Squirrel 的 Update.exe 只认 IE / 系统代理，
  *    套不上手动代理），有进度、能取消；边下边核对 RELEASES 里的 sha1，GitHub 给了 sha256 也一起核对；
  *    断线、卡住（30 秒没数据）时用 Range 从已下的位置接着下，重试几次（间隔递增），见 update-download.ts；
  * 3. 把这一行写成本地目录里的 RELEASES，feed 设成这个目录交给 Squirrel：Update.exe 从本地复制、再核对一遍 sha1，
- *    解到 `%LOCALAPPDATA%\SuperHive\app-<新版本>`。这一步不能中断（停在一半会留下装了一半的 app-x.y.z，
+ *    解到 `%LOCALAPPDATA%\StyxRoom\app-<新版本>`。这一步不能中断（停在一半会留下装了一半的 app-x.y.z，
  *    启动壳可能去打开它），所以界面上校验 / 安装中不给「取消」。
  * 4. 兜底：上面哪一步没走通（重试用完还是下不下来、连不上代理、本地目录装不上……），退回原来的做法——feed 设成 Release 的
  *    下载目录，Update.exe 自己联网下载（只认系统代理、没有进度、不能取消），界面和日志都写明改用了它，保证不比

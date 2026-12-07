@@ -6,7 +6,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import { sortParticipantsByLastSeen } from "@superhive/protocol";
+import { sortParticipantsByLastSeen } from "@styxroom/protocol";
 import type {
   ChatMessage,
   Invocation,
@@ -16,7 +16,7 @@ import type {
   RoomSummary,
   Schedule,
   ServerEvent,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localizeServerPayload } from "./server-text";
 import { upsertInvocation } from "./invocations";
 import { upsertWhiteboardEntry } from "./whiteboard";

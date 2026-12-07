@@ -2,7 +2,7 @@
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AGENT_AVATARS } from "@superhive/protocol";
+import { AGENT_AVATARS } from "@styxroom/protocol";
 import { AvatarGlyph, agentAvatarKey } from "./avatar";
 import { ProviderLogo, providerLogoName } from "./provider-logos";
 

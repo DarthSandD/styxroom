@@ -1,15 +1,15 @@
 import { z } from "zod";
 
 /**
- * 本机 Agent 的网络代理（设置 → 这台电脑 → 网络代理）。只影响 Hive 拉起的本机 Agent 子进程的环境变量，
+ * 本机 Agent 的网络代理（设置 → 这台电脑 → 网络代理）。只影响 Styx 拉起的本机 Agent 子进程的环境变量，
  * 不改系统设置。调研与各 CLI 的支持情况见 docs/research/agent-proxy.md。
  *
- * - system：跟随系统（默认）。启动 Hive 的环境里已有代理变量就沿用；没有就读系统代理（macOS 网络设置、
+ * - system：跟随系统（默认）。启动 Styx 的环境里已有代理变量就沿用；没有就读系统代理（macOS 网络设置、
  *   Windows 的「代理服务器」设置）补上 HTTPS_PROXY / HTTP_PROXY
  * - manual：用这里填的地址，原有的代理变量先全部去掉
  * - none：不用代理，代理相关变量全部去掉
  *
- * 不管哪种，只要有代理，NO_PROXY 都强制带上本机回环和 Hive 自己的地址，免得 Agent 连 Hive 被代理截走。
+ * 不管哪种，只要有代理，NO_PROXY 都强制带上本机回环和 Styx 自己的地址，免得 Agent 连 Styx 被代理截走。
  */
 export const networkProxyModeSchema = z.enum(["system", "manual", "none"]);
 export type NetworkProxyMode = z.infer<typeof networkProxyModeSchema>;
@@ -28,7 +28,7 @@ export const PROXY_ENV_KEYS = [
   "no_proxy",
 ] as const;
 
-/** 必须直连的地址：Agent 连 Hive、MCP 都走本机回环 */
+/** 必须直连的地址：Agent 连 Styx、MCP 都走本机回环 */
 export const LOOPBACK_NO_PROXY = ["localhost", "127.0.0.1", "::1", "[::1]"] as const;
 
 /** 手动模式下 NO_PROXY 的默认值（回环之外，再加常见的内网写法） */
@@ -43,7 +43,7 @@ export const networkProxySettingsSchema = z.object({
 });
 export type NetworkProxySettings = z.infer<typeof networkProxySettingsSchema>;
 
-/** 生效的代理从哪来：env=启动 Hive 的环境变量；system=系统代理设置；manual=手填；none=直连 */
+/** 生效的代理从哪来：env=启动 Styx 的环境变量；system=系统代理设置；manual=手填；none=直连 */
 export const networkProxySourceSchema = z.enum(["env", "system", "manual", "none"]);
 export type NetworkProxySource = z.infer<typeof networkProxySourceSchema>;
 
@@ -68,7 +68,7 @@ export const networkProxyStateSchema = z.object({
     /** 系统用的是自动代理配置（PAC），读不出具体地址 */
     pac: z.boolean().optional(),
   }),
-  /** 启动 Hive 的环境里已经有的代理变量（打码） */
+  /** 启动 Styx 的环境里已经有的代理变量（打码） */
   env: z.object({ url: z.string().optional() }),
 });
 export type NetworkProxyState = z.infer<typeof networkProxyStateSchema>;

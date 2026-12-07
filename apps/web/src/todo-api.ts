@@ -1,4 +1,4 @@
-import { LIMITS, type ChatMessage, type TodoInput, type TodoUpdate } from "@superhive/protocol";
+import { LIMITS, type ChatMessage, type TodoInput, type TodoUpdate } from "@styxroom/protocol";
 import { createClientMessageId } from "./client-id";
 import { plainPreview } from "./activity";
 import { getLocale, t } from "./i18n";

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
-import type { Attachment, ChatMessage } from "@superhive/protocol";
+import type { Attachment, ChatMessage } from "@styxroom/protocol";
 import type { SidePanelTab } from "./app-storage";
 
 /**
@@ -31,7 +31,7 @@ export const MAX_ROOMS = 20;
 const TABS: readonly SidePanelTab[] = ["members", "whiteboard", "plugins"];
 
 export function roomSideStorageKey(username: string): string {
-  return `superhive.room-side.${username.toLocaleLowerCase()}`;
+  return `styxroom.room-side.${username.toLocaleLowerCase()}`;
 }
 
 function validAttachment(value: unknown): value is Attachment {

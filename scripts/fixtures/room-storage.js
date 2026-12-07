@@ -10,7 +10,7 @@
 //   ?hold=notice     build 里还没发出清理提示，暂不清理
 //   ?compact=1       老库没自动整理（2.1 GB）：「数据占用」里有「整理数据库」，点了 1.5 秒后整理完
 //   ?compact=space   空余磁盘不够，上次整理失败过
-//   ?compact=interrupted  上次整理到一半 Hive 被关掉了
+//   ?compact=interrupted  上次整理到一半 Styx 被关掉了
 //   ?local-agents=off  本机 Agent 关着（--no-local-agents），页面只拿到房主凭证（放在 local-agents.js 后面加载）
 // 没改过设置的房间按默认值「保留 30 天 · 全部消息」，都是升级前就有的房间：7 天后才开始清理
 // 改保留设置、预览、删除都只改页面里的数，删除 800 毫秒后成功。
@@ -143,7 +143,7 @@
   const usage = () => {
     const database = databaseUsage();
     return {
-      dir: "/Users/rd/Coding/ai-hive/apps/server/data",
+      dir: "/Users/rd/Coding/ai-styx/apps/server/data",
       database,
       attachments: { bytes: 977 * MB, files: 2983 },
       logs: { bytes: 51 * MB },

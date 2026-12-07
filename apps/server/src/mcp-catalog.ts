@@ -1,14 +1,14 @@
-import type { McpCatalog, McpCatalogEntry, RuntimeCredentialProvider } from "@superhive/protocol";
+import type { McpCatalog, McpCatalogEntry, RuntimeCredentialProvider } from "@styxroom/protocol";
 
 /**
  * MCP 快速安装的精选清单：每条是一份「配方」——固定版本的启动命令（逐项 argv）或远程地址、
  * 要填的参数和密钥字段、能装进哪些 CLI、发布者文档。这里不存任何密钥，也不是另一份 MCP 主列表：
- * 装完以后照旧从各 CLI 自己的配置文件读回来，在 Hive 外改了也以文件为准。
+ * 装完以后照旧从各 CLI 自己的配置文件读回来，在 Styx 外改了也以文件为准。
  *
  * 维护约定：
  * - 版本写死（npm 用 pkg@x.y.z，PyPI 用 pkg==x.y.z），升级就改这里并升 MCP_CATALOG_VERSION；
  * - secret 类参数只能出现在 env / headers 模板里，不能进 args（测试会检查）；
- * - 要在浏览器里登录账号（OAuth）的远程服务标 signIn: "browser"：Hive 只写地址，登录由人在各 CLI 里做、
+ * - 要在浏览器里登录账号（OAuth）的远程服务标 signIn: "browser"：Styx 只写地址，登录由人在各 CLI 里做、
  *   token 由 CLI 自己存，装完再问各 CLI 登录了没有（mcp-signin.ts）。只收厂商官方的远程服务，
  *   地址照厂商文档写，并且要支持动态注册客户端（不支持的 CLI 登不上，例如 Asana v2、只放行特定客户端的 Figma 远程版不收）。
  */

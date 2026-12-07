@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import faviconSvg from "virtual:hive-favicon";
+import faviconSvg from "virtual:styx-favicon";
 
 /**
  * 标签页图标上的状态小圆点：按「跟你有关」的最重要的一种状态显示，优先级从高到低：
@@ -32,9 +32,9 @@ const badgeColors: Record<FaviconBadge, string> = {
  */
 export function badgedFaviconSvg(badge: FaviconBadge): string {
   const dot =
-    `<style>.hive-badge-ring{fill:#ffffff}` +
-    `@media (prefers-color-scheme: dark){.hive-badge-ring{fill:#202124}}</style>` +
-    `<circle class="hive-badge-ring" cx="37" cy="37" r="11"/>` +
+    `<style>.styx-badge-ring{fill:#ffffff}` +
+    `@media (prefers-color-scheme: dark){.styx-badge-ring{fill:#202124}}</style>` +
+    `<circle class="styx-badge-ring" cx="37" cy="37" r="11"/>` +
     `<circle cx="37" cy="37" r="8" fill="${badgeColors[badge]}"/>`;
   return faviconSvg.replace(/<\/svg>\s*$/, `${dot}</svg>`);
 }

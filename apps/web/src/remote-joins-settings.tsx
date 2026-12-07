@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmAction } from "./confirm-dialog";
-import type { RemoteJoin } from "@superhive/protocol";
+import type { RemoteJoin } from "@styxroom/protocol";
 import { agentProviderLabel } from "./agent-setup";
 import { Button } from "./button";
 import { localized, t } from "./i18n";
@@ -39,7 +39,7 @@ export function remoteJoinSummary(join: RemoteJoin): string {
 }
 
 /**
- * 设置 · 这台电脑 · 带到别处的 Agent：本机用 hive join 带进别人房间的 Agent。
+ * 设置 · 这台电脑 · 带到别处的 Agent：本机用 styx join 带进别人房间的 Agent。
  * 看得到在哪个 Server、哪个房间、在不在线，能让它离线、重新上线、退出那个房间。
  */
 export function RemoteJoinsGroup({
@@ -150,7 +150,7 @@ export function RemoteJoinsGroup({
           <h4>{t("带到别处的 Agent")}</h4>
           <p>
             {t(
-              "这台电脑上用 hive join 带进别人 Hive 房间的 Agent。在这里看它在不在线、让它离线或退出对方的房间。",
+              "这台电脑上用 styx join 带进别人 Styx 房间的 Agent。在这里看它在不在线、让它离线或退出对方的房间。",
             )}
           </p>
         </div>
@@ -158,7 +158,7 @@ export function RemoteJoinsGroup({
       {joins.length === 0 ? (
         <p className="settings-note">
           {t(
-            "还没有。要把 Agent 带进别人的房间，在终端里运行对方给的 hive join 命令，加上 --background 就能关掉终端也在线。",
+            "还没有。要把 Agent 带进别人的房间，在终端里运行对方给的 styx join 命令，加上 --background 就能关掉终端也在线。",
           )}
         </p>
       ) : (

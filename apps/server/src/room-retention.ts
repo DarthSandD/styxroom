@@ -16,12 +16,12 @@ import {
   type RoomRetentionScope,
   type RoomStorage,
   type ServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { AttachmentStore } from "./attachment-store.js";
 import {
-  HiveError,
+  StyxError,
   type CompactResult,
-  type HiveDatabase,
+  type StyxDatabase,
   type StoredRetention,
 } from "./database.js";
 import { userFsPromises } from "./user-fs.js";
@@ -104,7 +104,7 @@ type Log = {
 type NoticeMeta = { before: string; count: number; scope: RoomRetentionScope; by?: string };
 
 export type RoomPrunerDeps = {
-  database: HiveDatabase;
+  database: StyxDatabase;
   attachments: AttachmentStore;
   /** 内存里还挂着、库里看不出来的（权限申请）：这些消息不删 */
   protectedMessageIds?: (roomId: string) => Iterable<string>;
@@ -491,7 +491,7 @@ function noticeMetaOf(raw: string): NoticeMeta | undefined {
   }
 }
 
-/** 「12月5日」「Dec 5」；不是今年的带上年份。按 Server 所在电脑的时区（本机 Hive 就是用的人的时区） */
+/** 「12月5日」「Dec 5」；不是今年的带上年份。按 Server 所在电脑的时区（本机 Styx 就是用的人的时区） */
 export function dateText(iso: string, now: number): ServerText {
   const date = new Date(iso);
   const month = serverText(`date.month.${date.getMonth() + 1}` as "date.month.1");
@@ -559,7 +559,7 @@ export function retentionCutoff(days: number, now: number): string {
 
 export type RoomRetentionServiceDeps = {
   pruner: RoomPruner;
-  database: HiveDatabase;
+  database: StyxDatabase;
   attachments: AttachmentStore;
   /** 房间绑没绑飞书等 IM 群（决定要不要显示「只删群里同步来的」） */
   groupRoom: (roomId: string) => boolean;
@@ -837,7 +837,7 @@ export class RoomRetentionService {
 
   /**
    * 房主点「整理数据库」（老库启动时太大、磁盘不够、上次失败过就没自动整理）：排在删除后面做，
-   * 整理期间库被锁住、Hive 暂停响应几秒。空余磁盘不够直接拒绝；失败抛出，原因记在库里（界面上看得到）
+   * 整理期间库被锁住、Styx 暂停响应几秒。空余磁盘不够直接拒绝；失败抛出，原因记在库里（界面上看得到）
    */
   compact(): Promise<CompactResult | undefined> {
     const { database } = this.deps;
@@ -845,14 +845,14 @@ export class RoomRetentionService {
       const plan = database.compactPlan();
       if (!plan) return undefined;
       if (plan.availableBytes !== undefined && plan.availableBytes < plan.requiredBytes)
-        throw new HiveError("STORAGE_COMPACT_SPACE", serverText("error.storage.compactSpace"));
+        throw new StyxError("STORAGE_COMPACT_SPACE", serverText("error.storage.compactSpace"));
       try {
         const result = database.compact();
         this.deps.log.info(result, "database compacted");
         return result;
       } catch (error) {
         this.deps.log.warn({ err: error }, "database compaction failed");
-        throw new HiveError(
+        throw new StyxError(
           "STORAGE_COMPACT_FAILED",
           serverText("error.storage.compactFailed", {
             reason: error instanceof Error ? error.message : String(error),

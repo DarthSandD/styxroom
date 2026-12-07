@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { englishForms, englishHardcodedPlurals, type ServerTextEntry } from "@superhive/protocol";
+import { englishForms, englishHardcodedPlurals, type ServerTextEntry } from "@styxroom/protocol";
 import { imText, imTexts, parseImLocale, renderImMessage } from "./im-texts.js";
 
 const CJK = /[㐀-鿿、-〿！（），：；？]/u;

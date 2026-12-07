@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { RoomGroupPinId } from "@superhive/protocol";
+import type { RoomGroupPinId } from "@styxroom/protocol";
 import { storedRoomGroupsCollapsedKey } from "./app-storage";
 
 /**

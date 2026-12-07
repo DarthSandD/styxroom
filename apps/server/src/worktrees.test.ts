@@ -14,8 +14,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { ManagedWorktree, Participant } from "@superhive/protocol";
-import { HiveDatabase } from "./database.js";
+import type { ManagedWorktree, Participant } from "@styxroom/protocol";
+import { StyxDatabase } from "./database.js";
 import {
   WorktreeManager,
   blockingIgnored,
@@ -30,7 +30,7 @@ const idOf = (value: unknown) => (value as { id?: string } | undefined)?.id;
 describe("managed worktrees", () => {
   let root: string;
   let repo: string;
-  let database: HiveDatabase;
+  let database: StyxDatabase;
   let agent: Participant;
   let manager: WorktreeManager;
   let active: string[];
@@ -42,7 +42,7 @@ describe("managed worktrees", () => {
   }
 
   beforeEach(async () => {
-    root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-worktree-")));
+    root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-worktree-")));
     repo = path.join(root, "example repo");
     mkdirSync(repo);
     await git(repo, "init", "-b", "main");
@@ -54,7 +54,7 @@ describe("managed worktrees", () => {
     writeFileSync(path.join(repo, ".gitignore"), "ignored\n");
     await git(repo, "add", ".");
     await git(repo, "commit", "-m", "initial");
-    database = new HiveDatabase(":memory:");
+    database = new StyxDatabase(":memory:");
     agent = database.upsertParticipant({ roomId: "general", username: "agent-a", type: "agent" });
     active = [];
     manager = new WorktreeManager({ database, activeInvocations: () => active });
@@ -147,7 +147,7 @@ describe("managed worktrees", () => {
         switched: { registered: worktree.branch, current: "feat/agent-a-other" },
       });
       await expect(refusal).rejects.toThrow(
-        /登记的分支是 feat\/agent-a-switched，现在却在 feat\/agent-a-other.*hive_worktree_create/,
+        /登记的分支是 feat\/agent-a-switched，现在却在 feat\/agent-a-other.*styx_worktree_create/,
       );
       expect(board(worktree.id)).toMatchObject({ slot: "blocked", branch: worktree.branch });
       expect(board(worktree.id)?.summary).toContain(
@@ -1757,7 +1757,7 @@ describe("managed worktrees", () => {
       await git(repo, "commit", "-m", "node project");
     }
 
-    it("installs dependencies for a new task line and lets Hive-installed ones be cleaned", async () => {
+    it("installs dependencies for a new task line and lets Styx-installed ones be cleaned", async () => {
       await nodeProject();
       const prepare = vi.fn(async ({ worktree }: { worktree: string }) => {
         mkdirSync(path.join(worktree, "node_modules", "left-pad"), { recursive: true });
@@ -1795,7 +1795,7 @@ describe("managed worktrees", () => {
       expect(manager.dependencies(created.worktree.id)).toBeUndefined();
     });
 
-    it("never cleans a checkout whose branch was switched, even with Hive-installed dependencies", async () => {
+    it("never cleans a checkout whose branch was switched, even with Styx-installed dependencies", async () => {
       await nodeProject();
       manager = new WorktreeManager({
         database,

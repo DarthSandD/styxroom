@@ -1,8 +1,8 @@
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
-import type { Invite } from "@superhive/protocol";
-import { HiveError } from "./database.js";
+import type { Invite } from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 
 /**
  * 限时邀请与访客会话。
@@ -247,16 +247,16 @@ export class AccessStore {
         .run(now, id);
     })();
     const invite = this.getInvite(id);
-    if (!invite) throw new HiveError("INVITE_NOT_FOUND", serverText("error.invite.notFound"));
+    if (!invite) throw new StyxError("INVITE_NOT_FOUND", serverText("error.invite.notFound"));
     return invite;
   }
 
   /** 续期邀请：链接与凭它进来的所有人一起延到新的截止时间 */
   renewInvite(id: string, expiresAt: string | null): Invite {
     const invite = this.getInvite(id);
-    if (!invite) throw new HiveError("INVITE_NOT_FOUND", serverText("error.invite.notFound"));
+    if (!invite) throw new StyxError("INVITE_NOT_FOUND", serverText("error.invite.notFound"));
     if (invite.revokedAt)
-      throw new HiveError("INVITE_REVOKED", serverText("error.invite.revokedReinvite"));
+      throw new StyxError("INVITE_REVOKED", serverText("error.invite.revokedReinvite"));
     this.db.transaction(() => {
       this.db.prepare("UPDATE invites SET expires_at = ? WHERE id = ?").run(expiresAt, id);
       this.db
@@ -301,13 +301,13 @@ export class AccessStore {
       const row = this.db
         .prepare("SELECT * FROM invites WHERE token_hash = ?")
         .get(digest(token)) as InviteRow | undefined;
-      if (!row) throw new HiveError("INVITE_INVALID", serverText("error.invite.invalid"));
-      if (row.revoked_at) throw new HiveError("INVITE_REVOKED", serverText("error.invite.revoked"));
+      if (!row) throw new StyxError("INVITE_INVALID", serverText("error.invite.invalid"));
+      if (row.revoked_at) throw new StyxError("INVITE_REVOKED", serverText("error.invite.revoked"));
       if (row.expires_at && Date.parse(row.expires_at) <= now) {
-        throw new HiveError("INVITE_EXPIRED", serverText("error.invite.expired"));
+        throw new StyxError("INVITE_EXPIRED", serverText("error.invite.expired"));
       }
       if (isNameTaken(row.room_id, username)) {
-        throw new HiveError("USERNAME_TAKEN", serverText("error.name.takenInRoom"));
+        throw new StyxError("USERNAME_TAKEN", serverText("error.name.takenInRoom"));
       }
       const created = this.insertSession({
         roomId: row.room_id,
@@ -475,12 +475,12 @@ export class AccessStore {
   /** 续期只改访客本人；其 Agent 自动跟随 */
   renew(sessionId: string, expiresAt: string | null): AccessSession {
     const session = this.getSession(sessionId);
-    if (!session) throw new HiveError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
+    if (!session) throw new StyxError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
     if (session.kind !== "human") {
-      throw new HiveError("SESSION_NOT_RENEWABLE", serverText("error.guest.agentNotRenewable"));
+      throw new StyxError("SESSION_NOT_RENEWABLE", serverText("error.guest.agentNotRenewable"));
     }
     if (session.revokedAt)
-      throw new HiveError("SESSION_REVOKED", serverText("error.guest.removed"));
+      throw new StyxError("SESSION_REVOKED", serverText("error.guest.removed"));
     this.db
       .prepare("UPDATE access_sessions SET expires_at = ? WHERE id = ?")
       .run(expiresAt, sessionId);
@@ -492,19 +492,19 @@ export class AccessStore {
       .prepare("UPDATE access_sessions SET revoked_at = COALESCE(revoked_at, ?) WHERE id = ?")
       .run(new Date().toISOString(), sessionId);
     const session = this.getSession(sessionId);
-    if (!session) throw new HiveError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
+    if (!session) throw new StyxError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
     return session;
   }
 
   /** 暂停或恢复访客带入的 Agent；只有 Agent 会话能暂停（访客本人用续期和移除管理） */
   setPaused(sessionId: string, paused: boolean): AccessSession {
     const session = this.getSession(sessionId);
-    if (!session) throw new HiveError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
+    if (!session) throw new StyxError("SESSION_NOT_FOUND", serverText("error.guest.notFound"));
     if (session.kind !== "agent") {
-      throw new HiveError("SESSION_NOT_PAUSABLE", serverText("error.guest.notPausable"));
+      throw new StyxError("SESSION_NOT_PAUSABLE", serverText("error.guest.notPausable"));
     }
     if (session.revokedAt)
-      throw new HiveError("SESSION_REVOKED", serverText("error.guest.removed"));
+      throw new StyxError("SESSION_REVOKED", serverText("error.guest.removed"));
     this.db
       .prepare("UPDATE access_sessions SET paused_at = ? WHERE id = ?")
       .run(paused ? (session.pausedAt ?? new Date().toISOString()) : null, sessionId);

@@ -8,8 +8,8 @@ import {
   type RuntimeInstallRequest,
   type RuntimeMcpServerInput,
   type ServerText,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { MCP_CATALOG_VERSION } from "./mcp-catalog.js";
 import { RUNTIME_LABELS } from "./runtime-skills.js";
 
@@ -48,9 +48,9 @@ export type ResolvedMcp = {
   };
 };
 
-function paramError(param: McpCatalogParam | string, reason: ServerText): HiveError {
+function paramError(param: McpCatalogParam | string, reason: ServerText): StyxError {
   const field = typeof param === "string" ? param : param.label.zh;
-  return new HiveError(
+  return new StyxError(
     "RUNTIME_CONFIG_INVALID",
     serverText("error.runtimeInstall.param", { field, reason }),
   );
@@ -171,7 +171,7 @@ export function resolveRecipe(
 /** 能不能装进这个 CLI：配方没声明的直接拒绝（CLI 本身支不支持 MCP、有没有同名由 preflight 查） */
 export function checkRuntime(entry: McpCatalogEntry, target: RuntimeCredentialProvider) {
   if (!entry.runtimes.includes(target)) {
-    throw new HiveError(
+    throw new StyxError(
       "RUNTIME_CREDENTIALS_NOT_EDITABLE",
       serverText("error.runtimeInstall.runtime", {
         name: entry.title,
@@ -224,10 +224,10 @@ export class InstallPlans {
   }
 }
 
-export function stalePlan(): HiveError {
-  return new HiveError("RUNTIME_INSTALL_PLAN_STALE", serverText("error.runtimeInstall.stale"));
+export function stalePlan(): StyxError {
+  return new StyxError("RUNTIME_INSTALL_PLAN_STALE", serverText("error.runtimeInstall.stale"));
 }
 
-export function unknownRecipe(): HiveError {
-  return new HiveError("RUNTIME_INSTALL_UNKNOWN", serverText("error.runtimeInstall.unknown"));
+export function unknownRecipe(): StyxError {
+  return new StyxError("RUNTIME_INSTALL_UNKNOWN", serverText("error.runtimeInstall.unknown"));
 }

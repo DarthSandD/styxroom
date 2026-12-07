@@ -61,7 +61,7 @@ const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest(
 
 /** 造一个最小的 .app：Info.plist + 可执行文件 */
 function fakeApp(parent: string, version: string, bundleId = BUNDLE_ID): string {
-  const app = path.join(parent, "SuperHive.app");
+  const app = path.join(parent, "StyxRoom.app");
   mkdirSync(path.join(app, "Contents/MacOS"), { recursive: true });
   writeFileSync(
     path.join(app, "Contents/Info.plist"),
@@ -70,10 +70,10 @@ function fakeApp(parent: string, version: string, bundleId = BUNDLE_ID): string 
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>${bundleId}</string>
 <key>CFBundleShortVersionString</key><string>${version}</string>
-<key>CFBundleExecutable</key><string>SuperHive</string>
+<key>CFBundleExecutable</key><string>StyxRoom</string>
 </dict></plist>`,
   );
-  writeFileSync(path.join(app, "Contents/MacOS/SuperHive"), `#!/bin/sh\necho ${version}\n`, {
+  writeFileSync(path.join(app, "Contents/MacOS/StyxRoom"), `#!/bin/sh\necho ${version}\n`, {
     mode: 0o755,
   });
   // 和正式包一样整体 ad-hoc 签名：更新时会核对签名
@@ -88,8 +88,8 @@ function zipApp(app: string, zip: string): Uint8Array {
 
 describe("appBundlePath / locationProblem", () => {
   it("从可执行文件往上找到 .app", () => {
-    expect(appBundlePath("/Applications/SuperHive.app/Contents/MacOS/SuperHive")).toBe(
-      "/Applications/SuperHive.app",
+    expect(appBundlePath("/Applications/StyxRoom.app/Contents/MacOS/StyxRoom")).toBe(
+      "/Applications/StyxRoom.app",
     );
     expect(appBundlePath("/Users/me/dev/electron/dist/Electron")).toBeUndefined();
   });
@@ -99,24 +99,24 @@ describe("appBundlePath / locationProblem", () => {
     const fail = (code: string) => () => {
       throw Object.assign(new Error(code), { code });
     };
-    expect(locationProblem("/Applications/SuperHive.app", ok)).toBeUndefined();
+    expect(locationProblem("/Applications/StyxRoom.app", ok)).toBeUndefined();
     expect(locationProblem(undefined, ok)).toBe("not-installed");
     expect(
-      locationProblem("/private/var/folders/x/T/AppTranslocation/ABC/d/SuperHive.app", ok),
+      locationProblem("/private/var/folders/x/T/AppTranslocation/ABC/d/StyxRoom.app", ok),
     ).toBe("translocated");
-    expect(locationProblem("/Volumes/SuperHive/SuperHive.app", fail("EROFS"))).toBe("read-only");
-    expect(locationProblem("/Applications/SuperHive.app", fail("EACCES"))).toBe("not-writable");
+    expect(locationProblem("/Volumes/StyxRoom/StyxRoom.app", fail("EROFS"))).toBe("read-only");
+    expect(locationProblem("/Applications/StyxRoom.app", fail("EACCES"))).toBe("not-writable");
   });
 
   it("暂存目录在 .app 旁边，不以 .app 结尾", () => {
-    expect(stagedPathFor("/Applications/SuperHive.app", "0.4.8")).toBe(
-      "/Applications/.SuperHive-update-0.4.8",
+    expect(stagedPathFor("/Applications/StyxRoom.app", "0.4.8")).toBe(
+      "/Applications/.StyxRoom-update-0.4.8",
     );
   });
 });
 
 describe("downloadVerified", () => {
-  const bytes = new TextEncoder().encode("hello superhive");
+  const bytes = new TextEncoder().encode("hello styxroom");
 
   it("大小和 sha256 都对上才算下好，进度一路报上来", async () => {
     const dest = path.join(tempDir(), "a.zip");
@@ -280,7 +280,7 @@ describe.runIf(isMac)("extractAndVerify（真的用 ditto / plutil / xattr）", 
     const out = path.join(root, "out");
     mkdirSync(out);
     const extracted = await extractAndVerify(defaultExec, path.join(root, "u.zip"), out, "0.4.8");
-    expect(extracted).toBe(path.join(out, "SuperHive.app"));
+    expect(extracted).toBe(path.join(out, "StyxRoom.app"));
     const left = execFileSync("/usr/bin/find", [
       extracted,
       "-xattrname",
@@ -320,7 +320,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     const spawnSwap = vi.fn();
     const quit = vi.fn();
     const backend = createMacUpdater({
-      exePath: path.join(installed, "Contents/MacOS/SuperHive"),
+      exePath: path.join(installed, "Contents/MacOS/StyxRoom"),
       pid: 4242,
       workDir: path.join(root, "work"),
       logFile: path.join(root, "install.log"),
@@ -334,7 +334,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
       {
         kind: "mac-zip",
         version: "0.4.8",
-        url: "https://github.com/wangrongding/SuperHive/releases/download/v0.4.8/x.zip",
+        url: "https://github.com/DarthSandD/styxroom/releases/download/v0.4.8/x.zip",
         size: zipBytes.length,
         sha256: sha256(zipBytes),
       },
@@ -402,7 +402,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     };
     const log = vi.fn();
     const backend = createMacUpdater({
-      exePath: path.join(installed, "Contents/MacOS/SuperHive"),
+      exePath: path.join(installed, "Contents/MacOS/StyxRoom"),
       pid: 4242,
       workDir: path.join(root, "work"),
       logFile: path.join(root, "install.log"),
@@ -422,7 +422,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
       {
         kind: "mac-zip",
         version: "0.4.8",
-        url: "https://github.com/wangrongding/SuperHive/releases/download/v0.4.8/x.zip",
+        url: "https://github.com/DarthSandD/styxroom/releases/download/v0.4.8/x.zip",
         size: zipBytes.length,
         sha256: sha256(zipBytes),
       },
@@ -444,7 +444,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     const installed = fakeApp(path.join(root, "Applications"), "0.4.7");
     const zipBytes = zipApp(fakeApp(path.join(root, "build"), "0.4.8"), path.join(root, "u.zip"));
     const backend = createMacUpdater({
-      exePath: path.join(installed, "Contents/MacOS/SuperHive"),
+      exePath: path.join(installed, "Contents/MacOS/StyxRoom"),
       pid: 1,
       workDir: path.join(root, "work"),
       logFile: path.join(root, "install.log"),
@@ -468,7 +468,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
         },
       ),
     ).rejects.toMatchObject({ reason: "checksum" });
-    expect(readdirSync(path.join(root, "Applications"))).toEqual(["SuperHive.app"]);
+    expect(readdirSync(path.join(root, "Applications"))).toEqual(["StyxRoom.app"]);
     backend.applyOnQuit();
   });
 
@@ -477,7 +477,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     const installed = fakeApp(path.join(root, "Applications"), "0.4.7");
     const controller = new AbortController();
     const backend = createMacUpdater({
-      exePath: path.join(installed, "Contents/MacOS/SuperHive"),
+      exePath: path.join(installed, "Contents/MacOS/StyxRoom"),
       pid: 1,
       workDir: path.join(root, "work"),
       logFile: path.join(root, "install.log"),
@@ -504,7 +504,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     ).rejects.toMatchObject({ reason: "canceled" });
     expect(progress).toHaveBeenCalled();
     expect(readdirSync(path.join(root, "work"))).toEqual([]);
-    expect(readdirSync(path.join(root, "Applications"))).toEqual(["SuperHive.app"]);
+    expect(readdirSync(path.join(root, "Applications"))).toEqual(["StyxRoom.app"]);
   });
 
   it("校验中取消：正在跑的解压被结束，不留暂存", async () => {
@@ -514,7 +514,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
     const controller = new AbortController();
     const calls: string[] = [];
     const backend = createMacUpdater({
-      exePath: path.join(installed, "Contents/MacOS/SuperHive"),
+      exePath: path.join(installed, "Contents/MacOS/StyxRoom"),
       pid: 1,
       workDir: path.join(root, "work"),
       logFile: path.join(root, "install.log"),
@@ -553,7 +553,7 @@ describe.runIf(isMac)("createMacUpdater 下载到暂存", () => {
 describe.runIf(process.platform !== "win32")("SWAP_SCRIPT（真的跑 /bin/sh）", () => {
   function runSwap(args: string[]): Promise<{ code: number | null; output: string }> {
     return new Promise((resolve) => {
-      const child = spawn("/bin/sh", ["-c", SWAP_SCRIPT, "superhive-update", ...args]);
+      const child = spawn("/bin/sh", ["-c", SWAP_SCRIPT, "styxroom-update", ...args]);
       let output = "";
       child.stdout.on("data", (chunk) => (output += chunk));
       child.stderr.on("data", (chunk) => (output += chunk));
@@ -563,8 +563,8 @@ describe.runIf(process.platform !== "win32")("SWAP_SCRIPT（真的跑 /bin/sh）
 
   it("等主进程退出后换上新版本，删掉旧的", async () => {
     const root = tempDir();
-    const app = path.join(root, "SuperHive.app");
-    const staged = path.join(root, ".SuperHive-update-0.4.8");
+    const app = path.join(root, "StyxRoom.app");
+    const staged = path.join(root, ".StyxRoom-update-0.4.8");
     mkdirSync(app);
     writeFileSync(path.join(app, "v"), "old");
     mkdirSync(staged);
@@ -575,12 +575,12 @@ describe.runIf(process.platform !== "win32")("SWAP_SCRIPT（真的跑 /bin/sh）
     expect(result).toMatchObject({ code: 0 });
     expect(Date.now() - started).toBeGreaterThanOrEqual(400);
     expect(readFileSync(path.join(app, "v"), "utf8")).toBe("new");
-    expect(readdirSync(root)).toEqual(["SuperHive.app"]);
+    expect(readdirSync(root)).toEqual(["StyxRoom.app"]);
   });
 
   it("新版本挪不进去时把旧的挪回来", async () => {
     const root = tempDir();
-    const app = path.join(root, "SuperHive.app");
+    const app = path.join(root, "StyxRoom.app");
     mkdirSync(app);
     writeFileSync(path.join(app, "v"), "old");
     // 暂存目录放在没有写权限的目录里：挪出来会失败
@@ -592,7 +592,7 @@ describe.runIf(process.platform !== "win32")("SWAP_SCRIPT（真的跑 /bin/sh）
       const result = await runSwap(["999999", app, staged, "0"]);
       expect(result.code).toBe(6);
       expect(readFileSync(path.join(app, "v"), "utf8")).toBe("old");
-      expect(readdirSync(root).sort()).toEqual(["SuperHive.app", "locked"]);
+      expect(readdirSync(root).sort()).toEqual(["StyxRoom.app", "locked"]);
     } finally {
       chmodSync(locked, 0o755);
     }
@@ -600,7 +600,7 @@ describe.runIf(process.platform !== "win32")("SWAP_SCRIPT（真的跑 /bin/sh）
 
   it("暂存的新版本不见了就什么都不动", async () => {
     const root = tempDir();
-    const app = path.join(root, "SuperHive.app");
+    const app = path.join(root, "StyxRoom.app");
     mkdirSync(app);
     writeFileSync(path.join(app, "v"), "old");
     const result = await runSwap(["999999", app, path.join(root, "missing"), "0"]);

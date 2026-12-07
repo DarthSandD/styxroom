@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useRef, useState } from "react";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { buildShareMarkdown, downloadFile, formatShareTimestamp, shareFilename } from "./share";
 import { copyTextToClipboard } from "./clipboard";
 import { AvatarGlyph, avatarHueStyle } from "./avatar";

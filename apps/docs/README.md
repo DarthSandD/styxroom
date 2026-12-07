@@ -1,6 +1,6 @@
-# SuperHive 文档站
+# StyxRoom 文档站
 
-Monorepo 中的独立应用 `@superhive/docs`，使用 Astro + Starlight 构建静态 HTML。运行时只有 HTML、CSS、JS 和图片；**不需要 Hive Server、SQLite、模型账号、Agent Token 或 Node 服务**。正文、导航和 SEO 元数据在构建阶段生成，站内搜索使用静态 Pagefind 索引，无外部搜索账号。
+Monorepo 中的独立应用 `@styxroom/docs`，使用 Astro + Starlight 构建静态 HTML。运行时只有 HTML、CSS、JS 和图片；**不需要 Styx Server、SQLite、模型账号、Agent Token 或 Node 服务**。正文、导航和 SEO 元数据在构建阶段生成，站内搜索使用静态 Pagefind 索引，无外部搜索账号。
 
 产品能力依据源码基线 `c2f68dd` 编写；npm 已发布版本可能存在时间差，不能把源码核对当成所有平台、真实模型或生产环境的端到端验证。
 
@@ -8,9 +8,9 @@ Monorepo 中的独立应用 `@superhive/docs`，使用 Astro + Starlight 构建�
 
 配色和系统字体对齐主项目 `apps/web/src/styles/tokens.css`：浅色使用白底、浅灰侧栏与黑色主按钮；深色使用中性深灰底和浅色主按钮。蓝色仅用于链接和少量强调，键盘焦点使用中性灰，不使用青绿色品牌色。文档字号与行距针对长文阅读保留独立设置。
 
-这些色值保存在文档自己的 `src/styles/custom.css`，不在构建或运行时导入主应用，仍可单独构建、部署。原创示意图、标志及分享图采用同一配色；真实界面截图不改色。修改分享图源文件后运行 `pnpm --filter @superhive/docs social:image` 同步 PNG。
+这些色值保存在文档自己的 `src/styles/custom.css`，不在构建或运行时导入主应用，仍可单独构建、部署。原创示意图、标志及分享图采用同一配色；真实界面截图不改色。修改分享图源文件后运行 `pnpm --filter @styxroom/docs social:image` 同步 PNG。
 
-品牌图标使用主项目 `HiveLogo` 的双层六边形与中心点，不另绘制文档专用图标。页头和分享图复用 `src/assets/hive-mark.svg`；页头图标随文档明暗主题继承正文色。浏览器图标与 `apps/web/public/favicon.svg` 保持一致，沿用主项目针对小尺寸的线宽及系统明暗适配。`scripts/branding.test.mjs` 核对主项目图形、favicon 与分享图引用，防止后续出现另一套品牌图标；这些检查只在源码验收时读取主项目，不引入运行时依赖。
+品牌图标使用主项目 `StyxLogo` 的双层六边形与中心点，不另绘制文档专用图标。页头和分享图复用 `src/assets/styx-mark.svg`；页头图标随文档明暗主题继承正文色。浏览器图标与 `apps/web/public/favicon.svg` 保持一致，沿用主项目针对小尺寸的线宽及系统明暗适配。`scripts/branding.test.mjs` 核对主项目图形、favicon 与分享图引用，防止后续出现另一套品牌图标；这些检查只在源码验收时读取主项目，不引入运行时依赖。
 
 ## 界面配图
 
@@ -24,7 +24,7 @@ pnpm docs:screens --locale en          # 英文界面，存成 名字.en.主题.
 
 脚本 `scripts/screens.mjs` 先构建网页，再用 `scripts/screens/demo-server.mjs` 在临时目录里起一个演示 Server：独立 HOME、独立数据库和演示仓库，只监听 127.0.0.1，不连 IM（绑好的飞书群走不联网的假驱动，消息直接写进数据库）、不拉起真实 Agent、不联网。演示成员经真实协议上线、发消息、提问、上报执行过程，白板和任务目录在启动前写好；随后用独立的无头 Chrome 按 2 倍像素截取、转成 8 位调色板 PNG，结束后删除临时目录。改截图范围或演示数据就改这两个文件；新增配图在 `SHOTS` 里加一项。演示 Server 还开了一个只监听 127.0.0.1 的控制口，截每张图前按这张图的 `demo` 切换状态（如 `im-upgrade` 让飞书连接缺一项扫码能力，状态栏标「可更新授权」），别的图不受影响。英文截图把网页切到英文界面，演示数据里的中文在截图时按 `scripts/screens/demo-text.en.mjs` 换成英文（演示 Server 不变）；演示数据加了中文，脚本会打印截图范围里剩下的中文，照着补这个文件。
 
-飞书群宣传图（`public/media/promo/feishu-group.*.png`：16:9 中英、明暗四张，1:1 中文浅色一张）用 `pnpm --filter @superhive/docs promo:feishu` 重出，再跑 `pnpm --filter @superhive/docs home:media` 更新首页用的 WebP。右边的侧栏、消息流和成员栏是同一个演示 Server 里绑了飞书群的房间（房主名换成演示名字），左边的飞书手机群聊是画的示意；版式和中英文案在 `scripts/feishu-promo/layout.mjs`。演示数据里「今天」的消息按截图时刻往前排，凌晨跑会挤在零点之后，换个时区跑就行（如 `TZ=Europe/Berlin`）。
+飞书群宣传图（`public/media/promo/feishu-group.*.png`：16:9 中英、明暗四张，1:1 中文浅色一张）用 `pnpm --filter @styxroom/docs promo:feishu` 重出，再跑 `pnpm --filter @styxroom/docs home:media` 更新首页用的 WebP。右边的侧栏、消息流和成员栏是同一个演示 Server 里绑了飞书群的房间（房主名换成演示名字），左边的飞书手机群聊是画的示意；版式和中英文案在 `scripts/feishu-promo/layout.mjs`。演示数据里「今天」的消息按截图时刻往前排，凌晨跑会挤在零点之后，换个时区跑就行（如 `TZ=Europe/Berlin`）。
 
 ## 中英双语
 
@@ -32,7 +32,7 @@ pnpm docs:screens --locale en          # 英文界面，存成 名字.en.主题.
 
 - 侧栏文字在 `scripts/navigation.mjs`（`translations.en`），首页组件和协作图的文字在 `src/components/i18n.ts`、`src/components/collab-scenes.ts`。
 - 插图：有 `名字.en.svg` / `名字.en.png` 的，英文页自动换用；界面截图同理用 `名字.en.light.png` / `名字.en.dark.png`。
-- 只在中文首页自动跳：没选过语言、浏览器不是中文时（或选过英文）换到英文首页（`Head.astro` 里的内联脚本，爬虫不跳）。打开具体页面一律不跳，语言和浏览器对不上时在底部浮一条可关闭的提示（`LocaleHint.astro`）。右上角切换过语言后记在 `localStorage` 的 `superhive.docs.locale`，提示也不再出现。
+- 只在中文首页自动跳：没选过语言、浏览器不是中文时（或选过英文）换到英文首页（`Head.astro` 里的内联脚本，爬虫不跳）。打开具体页面一律不跳，语言和浏览器对不上时在底部浮一条可关闭的提示（`LocaleHint.astro`）。右上角切换过语言后记在 `localStorage` 的 `styxroom.docs.locale`，提示也不再出现。
 - `llms.txt`、`llms-full.txt` 中英各一份，英文的在 `/en/` 下。
 
 ## 本地预览
@@ -40,7 +40,7 @@ pnpm docs:screens --locale en          # 英文界面，存成 名字.en.主题.
 在仓库根目录，使用 Node.js 22.12+、pnpm 10：
 
 ```bash
-pnpm install --filter @superhive/docs --filter superhive-workspace --frozen-lockfile
+pnpm install --filter @styxroom/docs --filter styxroom-workspace --frozen-lockfile
 pnpm docs:dev
 ```
 
@@ -48,13 +48,13 @@ pnpm docs:dev
 
 文档开发模式接入 `@ai-ins/astro`：按住 macOS `Option` 或 Windows/Linux `Alt` 点选元素，可把页面需求和源码位置交给本机 Agent CLI。启动前准备好相应 CLI 与登录状态；发送需求会实际启动本机 Agent 并可能修改文件，只有确认后才提交。面板只在 `astro dev` 启用，正式构建与生产预览不注入客户端、源码定位标记或开发接口。
 
-`ai-ins` 以正在运行的文档应用目录为工作区。隔离修改时，从自己的 worktree 启动文档 dev，避免让 Agent 直接改承载 Hive 服务的主目录；`.ai-ins` 本地会话目录已在根 `.gitignore` 排除。
+`ai-ins` 以正在运行的文档应用目录为工作区。隔离修改时，从自己的 worktree 启动文档 dev，避免让 Agent 直接改承载 Styx 服务的主目录；`.ai-ins` 本地会话目录已在根 `.gitignore` 排除。
 
-根工具依赖尚未构建的业务 CLI 时，安装可能提示缺少 `hive` binary；这不影响文档构建，不必为此启动或构建整个 Hive。锁文件保持 pnpm 原生格式，用冻结安装验证，不交给 Prettier 重排。
+根工具依赖尚未构建的业务 CLI 时，安装可能提示缺少 `styx` binary；这不影响文档构建，不必为此启动或构建整个 Styx。锁文件保持 pnpm 原生格式，用冻结安装验证，不交给 Prettier 重排。
 
 ```bash
 pnpm docs:verify
-pnpm --filter @superhive/docs preview
+pnpm --filter @styxroom/docs preview
 ```
 
 未配置域名时使用不可访问的 `.invalid` canonical，**所有页面 `noindex` 且 robots 禁止抓取**，防止测试环境被误收录。这不是可发布的正式 SEO 配置。
@@ -64,16 +64,16 @@ pnpm --filter @superhive/docs preview
 把 `DOCS_SITE_URL` 换成你拥有的真实 HTTPS 域名（这里的地址只是占位示例，不代表现有官网）：
 
 ```bash
-DOCS_SITE_URL=https://docs.your-domain.com pnpm --filter @superhive/docs build:deploy
+DOCS_SITE_URL=https://docs.your-domain.com pnpm --filter @styxroom/docs build:deploy
 ```
 
 产物是 `apps/docs/dist/`。只上传这个目录即可，不必部署其他 workspace。构建时会检查域名、页面、链接、图片、结构化数据、sitemap 和 robots；未提供可索引 HTTPS 地址时，`build:deploy` 会拒绝发布。
 
 ### 官方文档站
 
-<https://superhive.dev/> 由 `.github/workflows/docs.yml` 发布：main 上文档有改动就用 `DOCS_SITE_URL=https://superhive.dev` 构建，用 wrangler 上传到 Cloudflare Pages 的 `superhive-docs` 项目（仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）。
+<https://DarthSandD.github.io/styxroom/> 由 `.github/workflows/docs.yml` 发布：main 上文档有改动就用 `DOCS_SITE_URL=https://DarthSandD.github.io/styxroom` 构建，用 wrangler 上传到 Cloudflare Pages 的 `styxroom-docs` 项目（仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）。
 
-以前的地址 `https://wangrongding.github.io/SuperHive/` 还在 GitHub Pages 上，只发跳转页：`scripts/legacy-redirects.mjs` 按 dist 里的每个 HTML 页面在同一路径生成一页，跳到新域名的同一页，查询参数和锚点照带；dist 里没有的路径由它生成的 `404.html` 去掉 `/SuperHive` 前缀后跳过去。0.6.1 及更早的安装包、npm 上的 README 里都是旧链接，这些跳转页不要删。换域名时同时改 workflow 里的站点地址、跳转页的 `--target` 和 `packages/protocol/src/docs-links.ts` 的 `DOCS_BASE_URL`，`scripts/docs-links.test.mjs` 核对三处一致。
+以前的地址 `https://DarthSandD.github.io/styxroom/` 还在 GitHub Pages 上，只发跳转页：`scripts/legacy-redirects.mjs` 按 dist 里的每个 HTML 页面在同一路径生成一页，跳到新域名的同一页，查询参数和锚点照带；dist 里没有的路径由它生成的 `404.html` 去掉 `/StyxRoom` 前缀后跳过去。0.6.1 及更早的安装包、npm 上的 README 里都是旧链接，这些跳转页不要删。换域名时同时改 workflow 里的站点地址、跳转页的 `--target` 和 `packages/protocol/src/docs-links.ts` 的 `DOCS_BASE_URL`，`scripts/docs-links.test.mjs` 核对三处一致。
 
 ### 静态托管平台
 
@@ -82,8 +82,8 @@ DOCS_SITE_URL=https://docs.your-domain.com pnpm --filter @superhive/docs build:d
 | 配置         | 值                                                        |
 | ------------ | --------------------------------------------------------- |
 | 项目根目录   | 仓库根目录                                                |
-| 安装命令     | `pnpm install --filter @superhive/docs --frozen-lockfile` |
-| 构建命令     | `pnpm --filter @superhive/docs build:deploy`              |
+| 安装命令     | `pnpm install --filter @styxroom/docs --frozen-lockfile` |
+| 构建命令     | `pnpm --filter @styxroom/docs build:deploy`              |
 | 发布目录     | `apps/docs/dist`                                          |
 | 构建环境变量 | `DOCS_SITE_URL=https://你的真实文档域名`                  |
 | Node 版本    | 22.12+                                                    |
@@ -97,8 +97,8 @@ DOCS_SITE_URL=https://docs.your-domain.com pnpm --filter @superhive/docs build:d
 ```bash
 docker build -f apps/docs/Dockerfile \
   --build-arg DOCS_SITE_URL=https://docs.your-domain.com \
-  -t superhive-docs .
-docker run --rm -p 8080:80 superhive-docs
+  -t styxroom-docs .
+docker run --rm -p 8080:80 styxroom-docs
 ```
 
 示例容器监听 HTTP，公网 HTTPS 交给你的反向代理或负载均衡。`nginx.conf` 提供真实 404、基本安全响应头和带内容哈希资源的长期缓存。Docker 示例默认部署在域名根目录。
@@ -110,7 +110,7 @@ docker run --rm -p 8080:80 superhive-docs
 ```bash
 DOCS_SITE_URL=https://www.your-domain.com \
 DOCS_BASE_PATH=/handbook/ \
-pnpm --filter @superhive/docs build:deploy
+pnpm --filter @styxroom/docs build:deploy
 ```
 
 `DOCS_SITE_URL` 只能是 origin，不要在其中加路径；`DOCS_BASE_PATH` 必须以 `/` 开头和结尾。页面、导航、Markdown 链接、图片、Pagefind、canonical 和 sitemap 使用同一个前缀。产物仍在 `dist/`，托管时将其挂到 `/handbook/`。站点地图位于 `/handbook/sitemap-index.xml`。
@@ -134,11 +134,11 @@ pnpm --filter @superhive/docs build:deploy
 
 图片放在 `public/media/`，在 Markdown 中用 `![有意义的替代文本](/media/作者目录/图片.svg)`。SVG 使用从零开始的 `viewBox`；构建会补原始尺寸和懒加载。截图必须使用隔离演示数据，禁止真实聊天、Token、账号或私有路径；示意图必须标明非实际截图。
 
-分享图源文件 `src/assets/social-card.svg`，修改后执行 `pnpm --filter @superhive/docs social:image` 更新 `public/social-card.png`。这一步需要 Sharp，不依赖在线图片服务。
+分享图源文件 `src/assets/social-card.svg`，修改后执行 `pnpm --filter @styxroom/docs social:image` 更新 `public/social-card.png`。这一步需要 Sharp，不依赖在线图片服务。
 
 ```bash
 pnpm docs:check
-pnpm --filter @superhive/docs test
+pnpm --filter @styxroom/docs test
 pnpm docs:verify
 pnpm exec prettier --check apps/docs
 ```

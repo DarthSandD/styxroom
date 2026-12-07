@@ -35,7 +35,7 @@ describe("login shell proxy variables", () => {
   it("picks PATH and proxy variables out of an env dump with noise around it", () => {
     const dump = [
       "Welcome to zsh!",
-      "__SUPERHIVE_PATH_START__",
+      "__STYXROOM_PATH_START__",
       "HOME=/Users/me",
       "PATH=/opt/homebrew/bin:/usr/bin",
       "https_proxy=http://127.0.0.1:7890",
@@ -43,7 +43,7 @@ describe("login shell proxy variables", () => {
       "NO_PROXY=localhost,127.0.0.1",
       "GREETING=multi",
       "line value",
-      "__SUPERHIVE_PATH_END__",
+      "__STYXROOM_PATH_END__",
     ].join("\n");
     expect(parseEnvDump(dump)).toEqual({
       PATH: "/opt/homebrew/bin:/usr/bin",

@@ -6,7 +6,7 @@ import type {
   PluginMcpProvider,
   PluginPermission,
   PluginSummary,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { agentProviderLabel } from "./agent-setup";
 import { Button } from "./button";
 import { DocsLink } from "./docs-link";

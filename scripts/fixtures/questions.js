@@ -30,7 +30,7 @@
     messages.push(message);
     return message;
   };
-  /** 和服务端 hive_ask_human 发出的正文、结构化文案一个样 */
+  /** 和服务端 styx_ask_human 发出的正文、结构化文案一个样 */
   const ask = (agent, trigger, question, options, minutesAgo, extra = {}) => {
     const choices = options
       ? `\n（单选）\n${options.map((label, index) => `${String.fromCharCode(65 + index)}. ${label}`).join("\n")}`

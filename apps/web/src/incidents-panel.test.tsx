@@ -8,7 +8,7 @@ import {
   type Incident,
   type IncidentsResponse,
   type RuleProposal,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   IncidentsPanel,
   groupIncidents,
@@ -134,11 +134,11 @@ describe("IncidentsPanel", () => {
       <IncidentsPanel data={response({ incidents: [item] })} {...calls} onFeedback={onFeedback} />,
     );
     // 一行只放派修，其余操作点开这一行才出现
-    expect(screen.queryByRole("button", { name: "反馈给 SuperHive" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "反馈给 StyxRoom" })).toBeNull();
     const toggle = screen.getByRole("button", { name: new RegExp(item.title) });
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "反馈给 SuperHive" }));
+    fireEvent.click(screen.getByRole("button", { name: "反馈给 StyxRoom" }));
     expect(onFeedback).toHaveBeenCalledWith(item);
     fireEvent.click(screen.getByRole("button", { name: "让我的 Agent 来修" }));
     expect(onFeedback).toHaveBeenCalledWith(item, true);
@@ -229,13 +229,13 @@ describe("IncidentsPanel", () => {
     const rule = proposal({
       id: "r1",
       status: "approved",
-      text: "交付前跑 pnpm typecheck（单测不查类型）；改 protocol 时同步改 hive-protocol.ts。",
+      text: "交付前跑 pnpm typecheck（单测不查类型）；改 protocol 时同步改 styx-protocol.ts。",
       reason: "#8556 漏改把 dev 卡死",
     });
     render(<IncidentsPanel data={response({ proposals: [rule] })} {...calls} />);
     fireEvent.click(screen.getByRole("button", { name: "已生效的补充规则 1" }));
     const row = screen.getByRole("button", { name: /交付前跑 pnpm typecheck/ });
-    expect(row.textContent).not.toContain("hive-protocol.ts");
+    expect(row.textContent).not.toContain("styx-protocol.ts");
     expect(screen.queryByRole("button", { name: "撤下" })).toBeNull();
     fireEvent.click(row);
     expect(screen.getByText(rule.text)).toBeTruthy();

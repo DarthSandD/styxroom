@@ -8,7 +8,7 @@
  */
 
 /** 放大后的 CJK 字体族名，排在英文等宽字体后面、普通中文字体前面 */
-export const CJK_FONT_FAMILY = "SuperHive Terminal CJK";
+export const CJK_FONT_FAMILY = "StyxRoom Terminal CJK";
 
 /** 只覆盖东亚宽字符：CJK 标点、假名、注音、CJK 字母与月份、扩展 A、统一汉字、兼容汉字、竖排与全角形式、扩展 B 之后 */
 export const CJK_UNICODE_RANGE = [

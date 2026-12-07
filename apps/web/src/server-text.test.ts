@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { serverText, zhText, type ChatMessage, type Invocation } from "@superhive/protocol";
+import { serverText, zhText, type ChatMessage, type Invocation } from "@styxroom/protocol";
 import { setLocalePreference } from "./i18n";
 import { machinePreview } from "./machine-message";
 import { localizeServerPayload, messageBodyContent, serverError } from "./server-text";

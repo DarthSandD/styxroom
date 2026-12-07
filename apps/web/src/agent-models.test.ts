@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LocalAgentModelsResponse } from "@superhive/protocol";
+import type { LocalAgentModelsResponse } from "@styxroom/protocol";
 import { memberModel, modelDisplayName } from "./agent-models";
 
 const omp: LocalAgentModelsResponse = {

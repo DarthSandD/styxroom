@@ -3,9 +3,9 @@ import { z } from "zod";
 /**
  * 带到别人房间的 Agent（设置 → 这台电脑 → 带到别处的 Agent）。
  *
- * 本机用 `hive join --server <别人的 Hive>` 运行的 Agent 会在 ~/.superhive/remote-joins/ 里各记一份：
- * CLI（hive agents / hive leave）和本机 Server（/api/local/remote-joins）读同一份清单。
- * 由本机 Hive Server 自己拉起、连本机 Server 的 Agent 不在这里，它们是「本机 Agent」。
+ * 本机用 `styx join --server <别人的 Styx>` 运行的 Agent 会在 ~/.styxroom/remote-joins/ 里各记一份：
+ * CLI（styx agents / styx leave）和本机 Server（/api/local/remote-joins）读同一份清单。
+ * 由本机 Styx Server 自己拉起、连本机 Server 的 Agent 不在这里，它们是「本机 Agent」。
  *
  * status：
  * - online：进程在，至少有一个房间连上了
@@ -19,7 +19,7 @@ export const remoteJoinSchema = z.object({
   /** 由 server + 房间 + 名字算出：重复运行同一条命令 id 不变 */
   id: z.string(),
   server: z.string(),
-  /** null：加入对方的所有房间（hive join 不带 --room） */
+  /** null：加入对方的所有房间（styx join 不带 --room） */
   roomId: z.string().nullable(),
   name: z.string(),
   runtime: z.string(),

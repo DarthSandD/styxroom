@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Participant } from "@superhive/protocol";
+import type { Participant } from "@styxroom/protocol";
 import { AUTO_LEAD, isAutoLead, leadChoiceOf, leadPatchOf, suggestLead } from "./lead-agent";
 import { buildTimeline } from "./timeline";
 

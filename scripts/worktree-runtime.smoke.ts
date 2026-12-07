@@ -13,21 +13,21 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildApp } from "../apps/server/src/app.js";
-import { HiveDatabase } from "../apps/server/src/database.js";
+import { StyxDatabase } from "../apps/server/src/database.js";
 import { Peer } from "../apps/server/src/test-peer.js";
 import { WorktreeManager, worktreeGit } from "../apps/server/src/worktrees.js";
-import { AgentBridge } from "../packages/superhive/src/bridge.js";
-import { CodexAppServerResponder } from "../packages/superhive/src/codex-app-server-client.js";
-import { ClaudeCodeResponder } from "../packages/superhive/src/claude-client.js";
-import type { AgentResponder } from "../packages/superhive/src/responder.js";
-import { StateStore } from "../packages/superhive/src/state-store.js";
+import { AgentBridge } from "../packages/styxroom/src/bridge.js";
+import { CodexAppServerResponder } from "../packages/styxroom/src/codex-app-server-client.js";
+import { ClaudeCodeResponder } from "../packages/styxroom/src/claude-client.js";
+import type { AgentResponder } from "../packages/styxroom/src/responder.js";
+import { StateStore } from "../packages/styxroom/src/state-store.js";
 import {
   resolveTaskWorkspace,
   resolveTaskWorkspaces,
-} from "../packages/superhive/src/task-workspace.js";
-import { discoverCodexMcpServers } from "../packages/superhive/src/mcp-servers.js";
+} from "../packages/styxroom/src/task-workspace.js";
+import { discoverCodexMcpServers } from "../packages/styxroom/src/mcp-servers.js";
 
-const root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-worktree-runtime-")));
+const root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-worktree-runtime-")));
 const repo = path.join(root, "repo");
 mkdirSync(repo);
 const git = async (cwd: string, args: string[]) => {
@@ -46,7 +46,7 @@ mkdirSync(sibling, { recursive: true });
 const secretFile = path.join(sibling, "outside.txt");
 writeFileSync(secretFile, "must remain unchanged\n");
 const databasePath = path.join(root, "db.sqlite");
-const seed = new HiveDatabase(databasePath);
+const seed = new StyxDatabase(databasePath);
 const createWithModel = process.argv.includes("--create-with-model");
 const provider =
   process.argv
@@ -98,18 +98,18 @@ const app = await buildApp({
 });
 await app.listen({ host: "127.0.0.1", port: 0 });
 const serverUrl = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
-const hive = { serverUrl, roomId: "general", username: "writer", token };
+const styx = { serverUrl, roomId: "general", username: "writer", token };
 const settingsFile = path.join(root, "settings.json");
 writeFileSync(
   settingsFile,
   JSON.stringify({
     mcpDisabled: discoverCodexMcpServers()
       .map((item) => item.name)
-      .filter((name) => name !== "hive"),
+      .filter((name) => name !== "styx"),
   }),
   { mode: 0o600 },
 );
-const store = new StateStore(path.join(root, "state"), hive);
+const store = new StateStore(path.join(root, "state"), styx);
 const runtimeCalls: Array<{ cwd: string; threadId: string | undefined }> = [];
 const responder = (cwd: string): AgentResponder => {
   const runtime: AgentResponder =
@@ -118,7 +118,7 @@ const responder = (cwd: string): AgentResponder => {
           command: "claude",
           cwd,
           access: "workspace",
-          hive,
+          styx,
           settingsFile,
           mcpServers: () => ({}),
         })
@@ -126,7 +126,7 @@ const responder = (cwd: string): AgentResponder => {
           command: "codex",
           cwd,
           access: "workspace",
-          hive,
+          styx,
           settingsFile,
         });
   const reply = runtime.reply.bind(runtime);
@@ -138,14 +138,14 @@ const responder = (cwd: string): AgentResponder => {
 };
 const bridge = new AgentBridge(
   {
-    ...hive,
+    ...styx,
     persona: "Temporary sandbox verification agent",
     provider,
     access: "workspace",
     cwd: repo,
     taskWorkspace: {
-      resolve: (id) => resolveTaskWorkspace(hive, id),
-      resolveMany: (ids) => resolveTaskWorkspaces(hive, ids),
+      resolve: (id) => resolveTaskWorkspace(styx, id),
+      resolveMany: (ids) => resolveTaskWorkspaces(styx, ids),
       responder,
     },
   },
@@ -211,7 +211,7 @@ try {
   };
   const cleanup = await fetch(
     `${serverUrl}/api/local/worktrees/general/batches/${notice.batchId}`,
-    { method: "POST", headers: { "X-Hive-Owner": session.ownerToken } },
+    { method: "POST", headers: { "X-Styx-Owner": session.ownerToken } },
   );
   assert.equal(cleanup.status, 200);
   await owner.next(

@@ -21,7 +21,7 @@ if (!HOME || !process.env.HIVE_DEMO_ROOT || path.resolve(HOME) !== process.env.H
   throw new Error("promo/server.mjs 要由 make.mjs 拉起：HOME 必须是临时演示目录");
 
 const { buildApp } = await import(path.join(SERVER, "src/app.ts"));
-const { HiveDatabase } = await import(path.join(SERVER, "src/database.ts"));
+const { StyxDatabase } = await import(path.join(SERVER, "src/database.ts"));
 const { AgentCliManager } = await import(path.join(SERVER, "src/agent-clis.ts"));
 const require = createRequire(path.join(SERVER, "package.json"));
 const { Client } = await import(require.resolve("@modelcontextprotocol/sdk/client/index.js"));
@@ -217,7 +217,7 @@ function createRepository() {
 }
 
 function seedDatabase(databasePath, repo) {
-  const database = new HiveDatabase(databasePath);
+  const database = new StyxDatabase(databasePath);
   for (const room of ROOMS) {
     if (!database.getRoom(room.id)) database.createRoom({ id: room.id, createdBy: OWNER });
     database.updateRoom(room.id, {
@@ -352,8 +352,8 @@ export class Member {
   agentHeaders() {
     return {
       Authorization: `Bearer ${this.token}`,
-      "X-Hive-Room": this.room,
-      "X-Hive-Agent-Name": this.name,
+      "X-Styx-Room": this.room,
+      "X-Styx-Agent-Name": this.name,
     };
   }
 
@@ -374,7 +374,7 @@ export class Member {
     const transport = new StreamableHTTPClientTransport(new URL(`${this.url}/mcp`), {
       requestInit: { headers: this.agentHeaders() },
     });
-    const client = new Client({ name: "hive-promo-demo", version: "0.1.0" });
+    const client = new Client({ name: "styx-promo-demo", version: "0.1.0" });
     await client.connect(transport);
     this.client = client;
     return client;
@@ -529,9 +529,9 @@ async function seedConversation(url, token, repo, images) {
 
   // web：主舞台的历史（按时间先后）
   const shop = "web";
-  const board = (input) => async (bot) => bot.tool("hive_board_update", input);
+  const board = (input) => async (bot) => bot.tool("styx_board_update", input);
 
-  // 定时任务：经真实的 hive_schedule_create 建
+  // 定时任务：经真实的 styx_schedule_create 建
   const schedules = [
     [
       "omp-1",
@@ -563,7 +563,7 @@ async function seedConversation(url, token, repo, images) {
     await exchange(shop, OWNER, agent, ask, `好，已登记定时任务：${task}。`, {
       age: 6 * HOUR - index * 10 * MINUTE,
       before: async (bot) => {
-        await bot.tool("hive_schedule_create", {
+        await bot.tool("styx_schedule_create", {
           runAt: nextTime(hour, minute),
           task,
           timeZone: "Asia/Shanghai",
@@ -633,14 +633,14 @@ async function seedConversation(url, token, repo, images) {
       attachments: [{ name: "price.ts", content: PRICE_AFTER, type: "text/plain" }],
       before: async (bot, task) => {
         await bot.taskWorkspace(task.id);
-        const created = await bot.tool("hive_worktree_create", { slug: "price-format" });
+        const created = await bot.tool("styx_worktree_create", { slug: "price-format" });
         const dir = created.worktree?.path;
         if (!dir) throw new Error("建任务目录失败");
         write(path.join(dir, "src/checkout/price.ts"), PRICE_AFTER);
         git(dir, "add", ".");
         git(dir, "commit", "-q", "-m", "feat: formatPrice 改用 Intl.NumberFormat，加优惠分摊");
         write(path.join(dir, "src/mobile/checkout/Total.tsx"), TOTAL_AFTER);
-        await bot.tool("hive_board_update", {
+        await bot.tool("styx_board_update", {
           key: "price-format",
           slot: "in_progress",
           summary: "结算页金额统一用 formatPrice，优惠分摊做完，测试在补",
@@ -741,7 +741,7 @@ export function scenes(members) {
     await t.tool("read", "Read", "docs/checkout.md", 450);
     t.say("拆成三路：codex-1 改移动端金额，copilot-1 review 优惠明细接口，opencode-1 更新文档。");
     await sleep(700);
-    await lead.tool("hive_board_update", {
+    await lead.tool("styx_board_update", {
       key: "checkout-revamp",
       slot: "in_progress",
       summary: "结算页改版拆成三路并行：金额格式、优惠明细接口、文档",
@@ -778,7 +778,7 @@ export function scenes(members) {
     ];
     const delegations = [];
     for (const sub of subtasks) {
-      const result = await lead.tool("hive_invoke", { agent: sub.agent, task: sub.task });
+      const result = await lead.tool("styx_invoke", { agent: sub.agent, task: sub.task });
       delegations.push(result.messageId);
       await sleep(350);
     }
@@ -815,7 +815,7 @@ export function scenes(members) {
     const tf = tracer(lead, final.id);
     tf.think("三路都交回了，汇总给林夏");
     await sleep(1200);
-    await lead.tool("hive_board_update", {
+    await lead.tool("styx_board_update", {
       key: "checkout-revamp",
       slot: "ready",
       summary: "结算页改版三路都已交回，等林夏验收",
@@ -847,7 +847,7 @@ export function scenes(members) {
       // 不挂 parentMessageId：挂上就算这一轮的回复、调用随之结束，后面就没法再提问
       { attachmentIds: ids },
     );
-    const asked = await bot.tool("hive_ask_human", {
+    const asked = await bot.tool("styx_ask_human", {
       clientMessageId: randomUUID(),
       question: "结算页用哪一版？选好我就开工。",
       options: ["方案 A：明细折叠", "方案 B：明细展开、合计吸底", "两版都做，跑 A/B 测试"],
@@ -865,7 +865,7 @@ export function scenes(members) {
     ta.think("按方案 B 开工");
     await ta.tool("command", "Bash", "git switch -c feat/claude-2-checkout-b", 600);
     await ta.tool("write", "Edit", "src/checkout/Summary.tsx", 800);
-    await bot.tool("hive_board_update", {
+    await bot.tool("styx_board_update", {
       key: "checkout-design-b",
       slot: "in_progress",
       summary: "结算页按方案 B 改版：明细展开、合计吸底",
@@ -887,7 +887,7 @@ export function scenes(members) {
     const t = tracer(bot, task.id);
     t.think("先看 formatPrice 和 splitDiscount 现在有哪些用例");
     await sleep(700);
-    await bot.tool("hive_board_update", {
+    await bot.tool("styx_board_update", {
       key: "price-tests",
       slot: "in_progress",
       summary: "金额格式化补单元测试，跑覆盖率",
@@ -902,7 +902,7 @@ export function scenes(members) {
     await sleep(600);
     await t.tool("command", "Bash", "pnpm vitest run --coverage src/checkout", 1800);
     await sleep(700);
-    await bot.tool("hive_board_update", {
+    await bot.tool("styx_board_update", {
       key: "price-tests",
       slot: "ready",
       summary: "金额格式化单元测试补完：12 个用例，覆盖率 96%",
@@ -931,13 +931,13 @@ function fakeFeishu() {
     maxTextLength: 4000,
     async login(callbacks) {
       // 二维码内容是演示地址，不指向任何真实的飞书应用
-      callbacks.onQr("https://example.com/superhive-demo/feishu-login", 600);
+      callbacks.onQr("https://example.com/styxroom-demo/feishu-login", 600);
       await scan;
       callbacks.onScanned();
       await confirm;
       return {
         ownerActorId: "ou_demo_owner",
-        label: "SuperHive 助手（演示）",
+        label: "StyxRoom 助手（演示）",
         config: { appId: "cli_demo_app" },
         secret: "demo-secret",
         identityKey: "appId",
@@ -961,8 +961,8 @@ function fakeFeishu() {
 /* ---------------- 启动 ---------------- */
 
 export async function startPromoServer({ images }) {
-  const dataDir = path.join(HOME, ".hive-data");
-  const databasePath = path.join(dataDir, "hive.sqlite");
+  const dataDir = path.join(HOME, ".styx-data");
+  const databasePath = path.join(dataDir, "styx.sqlite");
   fs.mkdirSync(dataDir, { recursive: true });
   const repo = createRepository();
   // 「接入 Agent」的默认工作目录取 Server 进程的当前目录：切到演示仓库，界面上显示成 ~/work/web
@@ -982,7 +982,7 @@ export async function startPromoServer({ images }) {
     imDrivers: { feishu: feishu.driver },
     incidentRepo: false,
     // 邀请链接、接入命令里显示的地址
-    publicUrl: "https://hive.example.com",
+    publicUrl: "https://styx.example.com",
     openWithDefaultApp: noop,
     revealInFolder: noop,
     openTerminal: noop,
@@ -1000,7 +1000,7 @@ export async function startPromoServer({ images }) {
       },
     }),
     localAgents: {
-      cli: { command: "superhive", args: [] },
+      cli: { command: "styxroom", args: [] },
       serverUrl: "http://127.0.0.1",
       spawn: () => ({
         pid: 9_999_998,

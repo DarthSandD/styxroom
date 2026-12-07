@@ -3,13 +3,13 @@ coverage
 node_modules
 .astro
 pnpm-lock.yaml
-packages/superhive/web
-packages/superhive/skills
+packages/styxroom/web
+packages/styxroom/skills
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
 ChatGPT.md
-.superhive-dev
+.styxroom-dev
 apps/desktop/.stage
 apps/desktop/out
 apps/desktop/screenshots

@@ -1,7 +1,7 @@
 /**
  * 「允许局域网设备访问」：新装、从老版本升上来（没存过选择）都默认开启，听 0.0.0.0；
  * 关掉后交接重启换到 127.0.0.1，存下的选择下次启动照旧。
- * 独立的数据目录和端口，不碰 ~/.superhive。
+ * 独立的数据目录和端口，不碰 ~/.styxroom。
  */
 import {
   _electron as electron,
@@ -36,8 +36,8 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
   });
@@ -58,23 +58,23 @@ const instanceId = async () =>
 test.skip(!lanIp, "这台机器没有局域网地址");
 
 test("新装默认能从局域网连上；关掉后只听本机，网页不用重开", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-lan-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-lan-"));
   const { app, page } = await launch(dataDir);
   try {
     await enterRoom(page);
     expect(await reachable("127.0.0.1")).toBe(true);
     expect(await reachable(lanIp!)).toBe(true);
     expect(JSON.parse(readFileSync(settingFile(dataDir), "utf8"))).toEqual({ enabled: true });
-    expect(await page.evaluate(() => (window as any).superhiveDesktop.lan.get())).toEqual({
+    expect(await page.evaluate(() => (window as any).styxroomDesktop.lan.get())).toEqual({
       enabled: true,
       managed: true,
       restarting: false,
     });
     // 不是 Windows：不查防火墙
-    expect(await page.evaluate(() => (window as any).superhiveDesktop.lan.firewall())).toBeNull();
+    expect(await page.evaluate(() => (window as any).styxroomDesktop.lan.firewall())).toBeNull();
     const before = await instanceId();
 
-    const after = await page.evaluate(() => (window as any).superhiveDesktop.lan.set(false));
+    const after = await page.evaluate(() => (window as any).styxroomDesktop.lan.set(false));
     expect(after).toEqual({ enabled: false, managed: true, restarting: false });
     expect(await reachable(lanIp!)).toBe(false);
     expect(await reachable("127.0.0.1")).toBe(true);
@@ -83,7 +83,7 @@ test("新装默认能从局域网连上；关掉后只听本机，网页不用�
     // 页面还连着（同一个地址，自己重连）
     await expect(page.locator("header.chat-header")).toBeVisible();
 
-    await page.evaluate(() => (window as any).superhiveDesktop.lan.set(true));
+    await page.evaluate(() => (window as any).styxroomDesktop.lan.set(true));
     expect(await reachable(lanIp!)).toBe(true);
   } finally {
     await app.close();
@@ -92,7 +92,7 @@ test("新装默认能从局域网连上；关掉后只听本机，网页不用�
 });
 
 test("存过的选择按存的来；老版本升上来没存过的按开启", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-lan-saved-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-lan-saved-"));
   try {
     // 先起一次造出数据库，再存成关闭：下次启动只听本机
     const first = await launch(dataDir);
@@ -110,7 +110,7 @@ test("存过的选择按存的来；老版本升上来没存过的按开启", as
 
     // 删掉存下的选择，假装是升级前的版本留下的数据：直接开启，只起一次
     rmSync(settingFile(dataDir));
-    expect(existsSync(path.join(dataDir, "hive.sqlite"))).toBe(true);
+    expect(existsSync(path.join(dataDir, "styx.sqlite"))).toBe(true);
     const third = await launch(dataDir);
     try {
       await enterRoom(third.page);

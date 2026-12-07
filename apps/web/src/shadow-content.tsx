@@ -55,10 +55,10 @@ async function collectDocumentCss(): Promise<string> {
 
 function applyCss(shadow: ShadowRoot, css: string): void {
   const transformed = adaptCssForShadow(css);
-  let styleElement = shadow.querySelector<HTMLStyleElement>("style[data-hive-shadow-styles]");
+  let styleElement = shadow.querySelector<HTMLStyleElement>("style[data-styx-shadow-styles]");
   if (!styleElement) {
     styleElement = document.createElement("style");
-    styleElement.setAttribute("data-hive-shadow-styles", "");
+    styleElement.setAttribute("data-styx-shadow-styles", "");
     shadow.appendChild(styleElement);
   }
   if (styleElement.textContent !== transformed) {

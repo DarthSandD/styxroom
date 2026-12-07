@@ -9,7 +9,7 @@ import {
   type ArtifactSender,
   type ArtifactsQuery,
   type ArtifactsResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { SentAttachment } from "./attachment-store.js";
 
 /**

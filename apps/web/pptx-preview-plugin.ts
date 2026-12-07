@@ -12,11 +12,11 @@ import type { Plugin } from "vite";
 const FILE = /[\\/]pptx-preview[\\/]dist[\\/]pptx-preview\.es\.js$/;
 const PATCHES: Array<[string, string]> = [
   ['s.innerHTML="string"==typeof c?c:""', 's.textContent="string"==typeof c?c:""'],
-  ['{renderer:"svg"});t.setOption(i)', '{renderer:"svg"});t.setOption(__superhiveChartOption(i))'],
+  ['{renderer:"svg"});t.setOption(i)', '{renderer:"svg"});t.setOption(__styxroomChartOption(i))'],
 ];
 
 /** 注入到 pptx-preview 模块开头，给上面第二处替换用 */
-const HELPER = `function __superhiveChartOption(o){var d=["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],c=Array.isArray(o.color)?o.color:[],n=Math.max(c.length,Array.isArray(o.series)?o.series.length:0,1),r=[];for(var k=0;k<n;k++){var v=c[k];r.push(typeof v==="string"&&v&&v!=="none"?v:d[k%d.length])}return Object.assign({},o,{animation:!1,color:r})}\n`;
+const HELPER = `function __styxroomChartOption(o){var d=["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],c=Array.isArray(o.color)?o.color:[],n=Math.max(c.length,Array.isArray(o.series)?o.series.length:0,1),r=[];for(var k=0;k<n;k++){var v=c[k];r.push(typeof v==="string"&&v&&v!=="none"?v:d[k%d.length])}return Object.assign({},o,{animation:!1,color:r})}\n`;
 
 export function patchPptxPreview(code: string): string {
   let patched = code;
@@ -29,12 +29,12 @@ export function patchPptxPreview(code: string): string {
       );
     patched = patched.replace(from, to);
   }
-  return patched.includes("function __superhiveChartOption") ? patched : HELPER + patched;
+  return patched.includes("function __styxroomChartOption") ? patched : HELPER + patched;
 }
 
 export function pptxPreviewPatches(): Plugin {
   return {
-    name: "superhive:pptx-preview-patches",
+    name: "styxroom:pptx-preview-patches",
     enforce: "pre",
     transform(code, id) {
       if (!FILE.test(id.split("?")[0]!)) return undefined;

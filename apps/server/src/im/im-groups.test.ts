@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import {
   GuestRateLimiter,
   decideGroupDelivery,
@@ -135,8 +135,8 @@ describe("群里不出现的内容", () => {
     expect(redactForGroup("打开 http://10.0.0.8:5188/?login=hoi_x#general 看")).toBe(
       "打开 http://10.0.0.8:5188/#general 看",
     );
-    expect(redactForGroup("https://hive.test/setup?setup=abc&x=1")).toBe(
-      "https://hive.test/setup?x=1",
+    expect(redactForGroup("https://styx.test/setup?setup=abc&x=1")).toBe(
+      "https://styx.test/setup?x=1",
     );
     expect(redactForGroup("普通链接 https://example.com/a?b=1")).toBe(
       "普通链接 https://example.com/a?b=1",
@@ -154,7 +154,7 @@ describe("群里不出现的内容", () => {
   const hop = `hop_${"p".repeat(43)}`;
   const hod = `hod_${"d".repeat(42)}-`;
 
-  it("Hive 签发的房主登录票：飞书票、配对票、设备令牌认得出来；形状不对的、访客邀请不算", () => {
+  it("Styx 签发的房主登录票：飞书票、配对票、设备令牌认得出来；形状不对的、访客邀请不算", () => {
     expect(isHiveOwnerToken(hoi)).toBe(true);
     expect(isHiveOwnerToken(hop)).toBe(true);
     expect(isHiveOwnerToken(hod)).toBe(true);
@@ -165,7 +165,7 @@ describe("群里不出现的内容", () => {
     expect(isHiveOwnerToken(`hvi_${"i".repeat(43)}`)).toBe(false);
   });
 
-  it("进房间的文字不管谁发的都去掉 Hive 房主登录票；别的应用的 token、ticket 参数原样", () => {
+  it("进房间的文字不管谁发的都去掉 Styx 房主登录票；别的应用的 token、ticket 参数原样", () => {
     expect(stripHiveTickets(`网页查看：http://10.0.0.8:5188/?login=${hoi}#build，帮我看看`)).toBe(
       "网页查看：http://10.0.0.8:5188/#build，帮我看看",
     );
@@ -444,7 +444,7 @@ describe("飞书群事件与 @", () => {
           id: "cli_self",
           id_type: "app_id",
           sender_type: "app",
-          sender_name: "Hive",
+          sender_name: "Styx",
           open_bot_id: "ou_bot",
         },
       },

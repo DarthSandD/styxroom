@@ -1,15 +1,15 @@
-// 这个文件在 packages/protocol/src 和 packages/superhive/src 各有一份，两份必须逐字节相同（Bridge 不依赖
-// @superhive/protocol；packages/superhive 的 cli-min-versions.test.ts 会比对）。改了一份就把另一份也改了。
+// 这个文件在 packages/protocol/src 和 packages/styxroom/src 各有一份，两份必须逐字节相同（Bridge 不依赖
+// @styxroom/protocol；packages/styxroom 的 cli-min-versions.test.ts 会比对）。改了一份就把另一份也改了。
 
 /**
- * Hive 能接的最低版本：更旧的要到起 Agent、跑一轮时才以看不懂的协议错误失败，所以检测时就标出来
+ * Styx 能接的最低版本：更旧的要到起 Agent、跑一轮时才以看不懂的协议错误失败，所以检测时就标出来
  * （接入向导、设置里「Agent 运行时」写明要升级，不当成正常可选），Bridge 每一轮也先看（Codex 在 codex-responder.ts，
  * 其余在 cli-version-gate.ts），太旧就在房间里说清楚。
- * - codex：app-server 里 Hive 用到的 thread/resume、turn/steer、turn/interrupt、codexErrorInfo、用量通知和
+ * - codex：app-server 里 Styx 用到的 thread/resume、turn/steer、turn/interrupt、codexErrorInfo、用量通知和
  *   default_tools_approval_mode 都齐了的那一版
  * - kimi：更早的版本启动期间收到请求，initialize 会失败
  * - qwen：0.16.0 起有现在这套会话模式（default / auto-edit / auto / yolo）；0.16.0、0.29.4 实测能跑
- * - codebuddy：2.121.0 起 ACP 有完全访问（fullAccess）模式，Hive 的完全访问档用它
+ * - codebuddy：2.121.0 起 ACP 有完全访问（fullAccess）模式，Styx 的完全访问档用它
  * - kiro：v3 引擎（--agent-engine v3）实测能跑的最早版本（更早的 v3 不认 KIRO_HOME）
  */
 export const AGENT_CLI_MIN_VERSIONS = {
@@ -27,7 +27,7 @@ function versionNumbers(raw: string): number[] | undefined {
 }
 
 /**
- * 这个版本低于 Hive 能接的最低版本：返回要求的和现在的（现在的是版本号本身）。没有门槛、
+ * 这个版本低于 Styx 能接的最低版本：返回要求的和现在的（现在的是版本号本身）。没有门槛、
  * 认不出版本号的不算（拿不准就不拦）；只比数字部分，预发布、构建号后缀不看
  */
 export function agentCliVersionGap(

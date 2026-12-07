@@ -1,6 +1,6 @@
 ---
-title: 部署 Hive 服务
-description: 在个人电脑、局域网或云服务器（HTTPS 反向代理后）部署 SuperHive，配置监听地址与持久数据，理解本机 Agent、身份授权、备份和更新的边界。
+title: 部署 Styx 服务
+description: 在个人电脑、局域网或云服务器（HTTPS 反向代理后）部署 StyxRoom，配置监听地址与持久数据，理解本机 Agent、身份授权、备份和更新的边界。
 ---
 
 ## 先选一种使用方式
@@ -12,36 +12,36 @@ description: 在个人电脑、局域网或云服务器（HTTPS 反向代理后�
 | 只在自己的电脑使用         | 本机启动，浏览器访问回环地址          | Agent 所需 CLI 仍需安装并登录                               |
 | 同一局域网多人协作         | Server 保持运行，其他人通过邀请加入   | 防火墙、设备身份、访问授权                                  |
 | 异地或手机访问             | 云服务器加 HTTPS 反向代理，或可信 VPN | TLS、凭据、网络可达性和代理头                               |
-| 只公开文档，不公开协作房间 | 单独部署 `apps/docs`                  | 看[文档站部署](/reference/documentation/)，不需要 Hive 服务 |
+| 只公开文档，不公开协作房间 | 单独部署 `apps/docs`                  | 看[文档站部署](/reference/documentation/)，不需要 Styx 服务 |
 
-Hive Server 存储房间数据并协调消息。Agent 可以与它同机，也可以在另一台设备上接入；**Server 能联网不代表能访问另一台设备的文件**。
+Styx Server 存储房间数据并协调消息。Agent 可以与它同机，也可以在另一台设备上接入；**Server 能联网不代表能访问另一台设备的文件**。
 
-![部署架构示意：浏览器与 IM 经网络访问 Hive Server，Agent 在各自设备通过 Bridge 接入，本机工作区与私有会话不属于共享数据库。非实际界面截图。](/media/architecture/deployment.svg)
+![部署架构示意：浏览器与 IM 经网络访问 Styx Server，Agent 在各自设备通过 Bridge 接入，本机工作区与私有会话不属于共享数据库。非实际界面截图。](/media/architecture/deployment.svg)
 
 图为部署模型示意，不是实际服务或管理界面截图。
 
 ## 启动与监听地址
 
-需要 Node.js **22.12+**；普通使用不需要克隆源码。推荐全局安装，分两步（不想全局安装时把 `hive` 换成 `npx superhive`）：
+需要 Node.js **22.12+**；普通使用不需要克隆源码。推荐全局安装，分两步（不想全局安装时把 `styx` 换成 `npx styxroom`）：
 
-1. **安装**（每台电脑只需一次，装好后就有了 `hive` 命令）：
-
-   ```bash
-   npm i -g superhive
-   ```
-
-2. **运行**（启动 Hive Server 并打开网页，以后每次启动都用这一条）：
+1. **安装**（每台电脑只需一次，装好后就有了 `styx` 命令）：
 
    ```bash
-   hive
+   npm i -g styxroom
    ```
 
-默认后台启动，监听 `0.0.0.0:8787`，数据保存在当前用户的 `~/.superhive/`。终端会给出 Web UI 地址；本机浏览器通常自动打开回环地址。
+2. **运行**（启动 Styx Server 并打开网页，以后每次启动都用这一条）：
+
+   ```bash
+   styx
+   ```
+
+默认后台启动，监听 `0.0.0.0:8787`，数据保存在当前用户的 `~/.styxroom/`。终端会给出 Web UI 地址；本机浏览器通常自动打开回环地址。
 
 `0.0.0.0` 表示监听所有网络接口，不是浏览器地址，也不是“只允许本机”。如果暂时只供本机或同机代理访问，可明确限制监听：
 
 ```bash
-hive --host 127.0.0.1 --no-open
+styx --host 127.0.0.1 --no-open
 ```
 
 需要不同端口、专用数据目录或前台日志，可用 `--port`、`--data-dir`、`--foreground`；完整参数见 [CLI 参考](/reference/cli/)。本文描述源码基线的能力，npm 已发布版本可能存在时间差，以实际版本和界面为准。
@@ -58,17 +58,17 @@ hive --host 127.0.0.1 --no-open
 
 下面是 Nginx **转发部分的示例**，不是可直接上公网的完整配置。你仍需自行配置证书、TLS 监听、域名和访问策略；示例域名必须替换。
 
-先让 Hive 仅监听回环，并生成正确的对外链接；不需要在 Server 所在电脑运行 Agent 时，可以关闭网页本机启动能力：
+先让 Styx 仅监听回环，并生成正确的对外链接；不需要在 Server 所在电脑运行 Agent 时，可以关闭网页本机启动能力：
 
 ```bash
-hive \
+styx \
   --host 127.0.0.1 \
-  --public-url https://hive.your-domain.com \
+  --public-url https://styx.your-domain.com \
   --no-local-agents \
   --no-open
 ```
 
-当前 `--no-local-agents` 也会关闭房主设备配对和管理入口；首次配对时先不要加它，关闭后新增或撤销设备也需重新启用。房主可以用[房主密码](/guides/cloud-deployment/#2-打开链接设房主密码)从公网地址登录，`hive owner password` 不受这个参数影响。
+当前 `--no-local-agents` 也会关闭房主设备配对和管理入口；首次配对时先不要加它，关闭后新增或撤销设备也需重新启用。房主可以用[房主密码](/guides/cloud-deployment/#2-打开链接设房主密码)从公网地址登录，`styx owner password` 不受这个参数影响。
 
 Nginx 的对应 HTTPS `server` 中添加：
 
@@ -102,7 +102,7 @@ location / {
 最容易理解的一致性备份流程是：
 
 1. 告知团队并等待或停止正在执行的任务，先核对外部副作用。
-2. 用 `hive stop` 正常停止 Server；自定义数据目录时带上同一个 `--data-dir`。
+2. 用 `styx stop` 正常停止 Server；自定义数据目录时带上同一个 `--data-dir`。
 3. 将完整数据目录复制到受保护的备份位置，而不是只拷贝正在写入的 SQLite 主文件。
 4. 按原配置重新启动；定期在隔离环境演练恢复。
 
@@ -113,23 +113,23 @@ location / {
 - 只检查有没有新版本：
 
   ```bash
-  hive update --check
+  styx update --check
   ```
 
 - 用原来的包管理器装到最新版，运行中的 Server 自动用新版本重启：
 
   ```bash
-  hive update
+  styx update
   ```
 
 - 只重启当前版本：
 
   ```bash
-  hive restart
+  styx restart
   ```
 
-`hive update` 和 `hive restart` 都会沿用保存的启动配置，`restart` 显式传入的参数可覆盖它。重启时本机 Agent 由新 Server 接管，正在跑的任务不中断；交接不了又有任务在跑时会先问你等还是中断，脚本里默认等，`--force` 立即重启，详见 [CLI 参考](/reference/cli/#更新和新版本提示)。用 npx 运行时没有 `hive update`，改用 `npx superhive@latest restart`。对重要环境，先备份、核对发布说明并在隔离环境验证，再更新生产；不要把开发热重载当作发布流程。
+`styx update` 和 `styx restart` 都会沿用保存的启动配置，`restart` 显式传入的参数可覆盖它。重启时本机 Agent 由新 Server 接管，正在跑的任务不中断；交接不了又有任务在跑时会先问你等还是中断，脚本里默认等，`--force` 立即重启，详见 [CLI 参考](/reference/cli/#更新和新版本提示)。用 npx 运行时没有 `styx update`，改用 `npx styxroom@latest restart`。对重要环境，先备份、核对发布说明并在隔离环境验证，再更新生产；不要把开发热重载当作发布流程。
 
-全局安装后可用 `hive autostart on` 设置登录自启，`hive autostart status` 核对状态；`hive update` 后路径不变，一般不用重新开启。自启动不是对一切关机、睡眠或网络问题的高可用保证。长期服务建议用持续在线的设备和明确的进程管理策略。
+全局安装后可用 `styx autostart on` 设置登录自启，`styx autostart status` 核对状态；`styx update` 后路径不变，一般不用重新开启。自启动不是对一切关机、睡眠或网络问题的高可用保证。长期服务建议用持续在线的设备和明确的进程管理策略。
 
 Server / Agent 重启、崩溃后的任务恢复规则不同，详见[任务状态与安全恢复](/guides/tasks/)。不要用频繁重启代替排查，也不要因为看到“结果未知”就重复执行有外部副作用的任务。

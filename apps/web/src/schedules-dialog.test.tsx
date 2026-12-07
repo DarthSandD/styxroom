@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Schedule } from "@superhive/protocol";
+import type { Schedule } from "@styxroom/protocol";
 import { SchedulesDialog } from "./schedules";
 
 afterEach(cleanup);

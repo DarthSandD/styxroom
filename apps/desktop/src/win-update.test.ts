@@ -25,14 +25,14 @@ import {
   type SquirrelUpdater,
 } from "./win-update.js";
 
-const EXEC = "C:\\Users\\me\\AppData\\Local\\SuperHive\\app-0.4.7\\SuperHive.exe";
-const UPDATE_EXE = "C:\\Users\\me\\AppData\\Local\\SuperHive\\Update.exe";
-const FEED = "https://github.com/wangrongding/SuperHive/releases/download/v0.4.8";
-const NUPKG = "SuperHive-0.4.8-full.nupkg";
+const EXEC = "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.4.7\\StyxRoom.exe";
+const UPDATE_EXE = "C:\\Users\\me\\AppData\\Local\\StyxRoom\\Update.exe";
+const FEED = "https://github.com/DarthSandD/styxroom/releases/download/v0.4.8";
+const NUPKG = "StyxRoom-0.4.8-full.nupkg";
 const bytes = new TextEncoder().encode("fake nupkg bytes");
 const sha1 = createHash("sha1").update(bytes).digest("hex");
 const sha256 = createHash("sha256").update(bytes).digest("hex");
-const RELEASES = `\uFEFF${sha1.toUpperCase()} SuperHive-0.4.7-full.nupkg 100\r\n${sha1.toUpperCase()} ${NUPKG} ${bytes.length}\r\n${"0".repeat(40)} SuperHive-0.4.8-delta.nupkg 5\r\n`;
+const RELEASES = `\uFEFF${sha1.toUpperCase()} StyxRoom-0.4.7-full.nupkg 100\r\n${sha1.toUpperCase()} ${NUPKG} ${bytes.length}\r\n${"0".repeat(40)} StyxRoom-0.4.8-delta.nupkg 5\r\n`;
 
 const squirrelPkg: InstallPackage = {
   kind: "squirrel",

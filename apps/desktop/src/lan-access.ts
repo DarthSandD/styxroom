@@ -44,7 +44,7 @@ export function resolveLanSetting(file: string): boolean {
 }
 
 /**
- * 「对外访问地址」：同 hive start --public-url。经 Tailscale Serve（https://<机器>.<tailnet>.ts.net）、
+ * 「对外访问地址」：同 styx start --public-url。经 Tailscale Serve（https://<机器>.<tailnet>.ts.net）、
  * Cloudflare Tunnel 等反代访问时，邀请链接、接入命令、登录二维码用它。
  * 只收 http(s) 的协议加主机（可带端口）：路径、查询串、账号密码都不要（链接是在后面拼 /#房间、/mcp 的）。
  * 空的表示不设。返回 undefined 是格式不对。
@@ -85,7 +85,7 @@ export function savePublicUrlSetting(file: string, url: string | undefined): voi
 /** 给网页看的状态 */
 export type LanAccessState = {
   enabled: boolean;
-  /** 连的是别人起的 Server（hive start）时不由桌面端管，开关不显示 */
+  /** 连的是别人起的 Server（styx start）时不由桌面端管，开关不显示 */
   managed: boolean;
   /** 正在换监听地址重启 Server */
   restarting: boolean;
@@ -123,7 +123,7 @@ type RawResult = { rules?: unknown; categories?: unknown };
 export const FIREWALL_SCRIPT = [
   "$ErrorActionPreference='Stop'",
   "$ProgressPreference='SilentlyContinue'",
-  "$p=$env:SUPERHIVE_FIREWALL_PROGRAM",
+  "$p=$env:STYXROOM_FIREWALL_PROGRAM",
   "$rules=@(Get-NetFirewallApplicationFilter -PolicyStore ActiveStore | Where-Object { $_.Program -ieq $p } | Get-NetFirewallRule | Where-Object { $_.Direction -eq 1 } | ForEach-Object { @{ Action=[int]$_.Action; Enabled=[int]$_.Enabled; Profile=[int]$_.Profile } })",
   "$cats=@(Get-NetConnectionProfile -ErrorAction SilentlyContinue | ForEach-Object { [int]$_.NetworkCategory })",
   "ConvertTo-Json -Compress -Depth 3 @{ rules=$rules; categories=$cats }",
@@ -177,7 +177,7 @@ export async function checkFirewall(options: {
   if (options.platform !== "win32") return null;
   try {
     const output = await options.run(FIREWALL_SCRIPT, {
-      SUPERHIVE_FIREWALL_PROGRAM: options.program,
+      STYXROOM_FIREWALL_PROGRAM: options.program,
     });
     return parseFirewallResult(output, options.program);
   } catch {

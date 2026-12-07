@@ -7,7 +7,7 @@ import type {
   LocalAgent,
   LocalAgentMcpResponse,
   LocalAgentModelsResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AgentSettingsDialog, McpChecklist, formatTokens } from "./agent-settings-dialog";
 import { setLocalePreference, t, type Locale } from "./i18n";
 
@@ -865,7 +865,7 @@ describe("AgentSettingsDialog", () => {
       rename: async (_id: string, name: string) => ({ ...agent, name }),
       act,
       canManage: true,
-      logs: vi.fn(async () => ["[hive] 已加入 #build"]),
+      logs: vi.fn(async () => ["[styx] 已加入 #build"]),
       remove: vi.fn(async () => undefined),
       models: vi.fn(async () => modelList),
     };

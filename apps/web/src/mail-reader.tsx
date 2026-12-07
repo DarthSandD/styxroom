@@ -20,7 +20,7 @@ import {
   type MailMessageView,
   type MailNotice,
   type MailOpenTarget,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AppDialog } from "./app-dialog";
 import { Icon } from "./app-icons";
 import { avatarHueStyle } from "./avatar";
@@ -47,7 +47,7 @@ import { Tooltip } from "./tooltip";
  *   一分钟内不重复查），打开阅读视图时再取一次；在别的邮件客户端改过的，下次看到卡片就对上了。
  * - 改标记先在界面上改掉，服务器回来以它的结果为准；失败就改回去，在按钮旁边写原因。
  * - 打开全文就标成已读（和常见的邮件客户端一样），可以再「标为未读」。
- *   Agent 用 hive_mail_read 读信不会改已读：服务端只读打开收件箱、用 BODY.PEEK 取正文。
+ *   Agent 用 styx_mail_read 读信不会改已读：服务端只读打开收件箱、用 BODY.PEEK 取正文。
  * - 阅读视图是弹层：长邮件在弹层里滚动，不把房间时间线撑开、不让列表跳；HTML 邮件放进 sandbox iframe，见 mail-html.ts。
  */
 

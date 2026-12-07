@@ -67,7 +67,7 @@
       "进度条重做 / New progress bar",
     ],
     assetName:
-      platform === "win32" ? "SuperHive-0.6.1-win-x64-Setup.exe" : "SuperHive-0.6.1-arm64.dmg",
+      platform === "win32" ? "StyxRoom-0.6.1-win-x64-Setup.exe" : "StyxRoom-0.6.1-arm64.dmg",
     assetSize: 160_000_000,
     install: {
       available: true,
@@ -105,7 +105,7 @@
     }, 120);
   };
   const noop = () => () => undefined;
-  window.superhiveDesktop = Object.freeze({
+  window.styxroomDesktop = Object.freeze({
     version: 1,
     platform,
     terminal: {

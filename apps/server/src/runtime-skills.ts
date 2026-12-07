@@ -21,9 +21,9 @@ import {
   type RuntimeSkillSource,
   type RuntimeSkills,
   type ServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { appendToml, parseJsonc, parseToml, parseYaml, setJsoncValue } from "./config-edit.js";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import {
   RUNTIME_CREDENTIAL_PROVIDERS,
   type RuntimeCredentialStore,
@@ -36,18 +36,18 @@ import {
  * - 启停：只用各运行时原生的开关，写在 CLI 自己的配置里，不挪目录：
  *   Claude Code settings.json 的 skillOverrides、Codex config.toml 的 [[skills.config]]、
  *   opencode 的 permission.skill、Copilot settings.json 的 disabledSkills、OpenClaw 的 skills.entries；
- *   omp 的 skills.ignoredSkills 在它自己管理的 config.yml 里，只读；内置 Bee 用 ~/.superhive/bee/settings.json
+ *   omp 的 skills.ignoredSkills 在它自己管理的 config.yml 里，只读；内置 Bee 用 ~/.styxroom/bee/settings.json
  *   skills 列表里的「-<skill 目录>」（pi 原生的精确排除写法）；
- * - 删除：把 skill 目录（或软链本身）挪进同级的 .superhive-skill-backups/，不真删，可以挪回来；
+ * - 删除：把 skill 目录（或软链本身）挪进同级的 .styxroom-skill-backups/，不真删，可以挪回来；
  * - 同步：把目录复制到另一个运行时自己的 skills 目录（软链会展开成实际文件）。
- * Hive 自带的 superhive skill（带 hive 的托管标记）只读；插件带的跟着插件启停，只读。
+ * Styx 自带的 styxroom skill（带 styx 的托管标记）只读；插件带的跟着插件启停，只读。
  * 配置写入沿用 RuntimeCredentialStore 的备份和原子替换。
  */
 
-const BACKUP_DIR = ".superhive-skill-backups";
+const BACKUP_DIR = ".styxroom-skill-backups";
 const MAX_SKILL_BYTES = 1024 * 1024;
-/** hive skill install 写进 SKILL.md 的托管标记 */
-const SUPERHIVE_MARKER = /id=superhive version=/;
+/** styx skill install 写进 SKILL.md 的托管标记 */
+const STYXROOM_MARKER = /id=styxroom version=/;
 
 export const RUNTIME_LABELS: Record<RuntimeCredentialProvider, string> = {
   claude: "Claude Code",
@@ -63,7 +63,7 @@ type Root = {
   /** 在 skill id 里用的目录来源名 */
   key: string;
   dir: string;
-  source: Exclude<RuntimeSkillSource, "superhive">;
+  source: Exclude<RuntimeSkillSource, "styxroom">;
   plugin?: { id: string; name: string; enabled: boolean };
   /** 跳过的子目录名（Codex 的 .system 单独作为一个来源） */
   skip?: string[];
@@ -95,7 +95,7 @@ type Found = {
   skillMd: string;
   name: string;
   description: string;
-  superhive: boolean;
+  styxroom: boolean;
   linkTarget?: string;
 };
 
@@ -150,15 +150,15 @@ function globMatch(pattern: string, value: string): boolean {
   return new RegExp(`^${source}$`).test(value);
 }
 
-function invalid(reason: string): HiveError {
-  return new HiveError(
+function invalid(reason: string): StyxError {
+  return new StyxError(
     "RUNTIME_CONFIG_INVALID",
     serverText("error.runtimeConfig.invalid", { reason }),
   );
 }
 
-function notEditable(field: string, reason: ServerText): HiveError {
-  return new HiveError(
+function notEditable(field: string, reason: ServerText): StyxError {
+  return new StyxError(
     "RUNTIME_CREDENTIALS_NOT_EDITABLE",
     serverText("error.runtimeCredentials.notEditable", { field, reason }),
   );
@@ -252,7 +252,7 @@ export class RuntimeSkillStore {
         return isDir(path.dirname(c.openclawFile()));
       case "copilot":
         return isDir(c.copilotDir());
-      // 内置的：跟着 Hive 一起装好了
+      // 内置的：跟着 Styx 一起装好了
       case "bee":
         return true;
     }
@@ -349,7 +349,7 @@ export class RuntimeSkillStore {
         };
       }
       case "bee": {
-        // pi 读自己数据目录下的 skills/ 和 ~/.agents/skills；项目里的不读（Hive 不给项目信任）
+        // pi 读自己数据目录下的 skills/ 和 ~/.agents/skills；项目里的不读（Styx 不给项目信任）
         const user = path.join(c.beeDir, "skills");
         return {
           roots: [
@@ -432,7 +432,7 @@ export class RuntimeSkillStore {
             skillMd,
             name: root.plugin ? `${root.plugin.name}:${baseName}` : baseName,
             description: front.description ?? "",
-            superhive: SUPERHIVE_MARKER.test(content),
+            styxroom: STYXROOM_MARKER.test(content),
             ...(linkTarget ? { linkTarget } : {}),
           },
         ];
@@ -570,11 +570,11 @@ export class RuntimeSkillStore {
     const canToggleRuntime = spec.toggle.kind !== "omp" && !state.unreadable;
     const label = RUNTIME_LABELS[provider];
     const skills = found.map((item): RuntimeSkill => {
-      const source: RuntimeSkillSource = item.superhive ? "superhive" : item.root.source;
+      const source: RuntimeSkillSource = item.styxroom ? "styxroom" : item.root.source;
       const pluginEnabled = item.root.plugin ? item.root.plugin.enabled : true;
       const reason: ServerText | undefined =
-        source === "superhive"
-          ? serverText("runtimeSkills.note.superhive")
+        source === "styxroom"
+          ? serverText("runtimeSkills.note.styxroom")
           : item.root.plugin
             ? serverText("runtimeSkills.note.plugin", { plugin: item.root.plugin.name })
             : source === "system"
@@ -591,7 +591,7 @@ export class RuntimeSkillStore {
         path: this.display(item.dir),
         ...(item.linkTarget ? { linkTarget: item.linkTarget } : {}),
         enabled: pluginEnabled && state.enabled(this.toggleKey(spec, item), item),
-        canToggle: canToggleRuntime && source !== "superhive" && source !== "plugin",
+        canToggle: canToggleRuntime && source !== "styxroom" && source !== "plugin",
         canDelete: source === "user" || source === "shared",
         canSync: source === "user" || source === "shared",
         sharedWith: source === "plugin" ? [] : this.sharedWith(item.root.dir, provider),
@@ -618,7 +618,7 @@ export class RuntimeSkillStore {
     const { spec, found } = this.findAll(provider);
     const item = found.find((entry) => `${entry.root.key}/${entry.dirName}` === id);
     if (!item) {
-      throw new HiveError("RUNTIME_SKILL_NOT_FOUND", serverText("error.runtimeSkills.notFound"));
+      throw new StyxError("RUNTIME_SKILL_NOT_FOUND", serverText("error.runtimeSkills.notFound"));
     }
     const info = this.list(provider).skills.find((skill) => skill.id === id)!;
     return { spec, item, info };
@@ -741,7 +741,7 @@ export class RuntimeSkillStore {
       // 软链只挪链接本身，指向的目录不动
       renameSync(item.dir, target);
     } catch (error) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_WRITE_FAILED",
         serverText("error.runtimeSkills.moveFailed", {
           path: this.display(item.dir),
@@ -781,12 +781,12 @@ export class RuntimeSkillStore {
   ): string {
     const target = this.installTarget(provider, name, dirName);
     if (target.exists) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_SKILL_EXISTS",
         serverText("error.runtimeSkills.exists", { target: RUNTIME_LABELS[provider], name }),
       );
     }
-    const temp = `${target.dir}.superhive-tmp-${randomBytes(6).toString("hex")}`;
+    const temp = `${target.dir}.styxroom-tmp-${randomBytes(6).toString("hex")}`;
     try {
       mkdirSync(path.dirname(target.dir), { recursive: true });
       mkdirSync(temp, { mode: 0o755 });
@@ -798,8 +798,8 @@ export class RuntimeSkillStore {
       }
       renameSync(temp, target.dir);
     } catch (error) {
-      if (error instanceof HiveError) throw error;
-      throw new HiveError(
+      if (error instanceof StyxError) throw error;
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_WRITE_FAILED",
         serverText("error.runtimeSkills.moveFailed", {
           path: target.path,
@@ -836,7 +836,7 @@ export class RuntimeSkillStore {
           readText(path.join(dir, "SKILL.md")) !== undefined ||
           isDir(dir)
         ) {
-          throw new HiveError(
+          throw new StyxError(
             "RUNTIME_SKILL_EXISTS",
             serverText("error.runtimeSkills.exists", {
               target: RUNTIME_LABELS[target],
@@ -852,7 +852,7 @@ export class RuntimeSkillStore {
       for (const { dir } of plan) {
         mkdirSync(path.dirname(dir), { recursive: true });
         // 先复制到临时目录再改名，中途失败不会留下半个 skill
-        const temp = `${dir}.superhive-tmp-${randomBytes(6).toString("hex")}`;
+        const temp = `${dir}.styxroom-tmp-${randomBytes(6).toString("hex")}`;
         try {
           cpSync(item.dir, temp, { recursive: true, dereference: true, errorOnExist: true });
           renameSync(temp, dir);
@@ -863,8 +863,8 @@ export class RuntimeSkillStore {
       }
     } catch (error) {
       for (const dir of done) rmSync(dir, { recursive: true, force: true });
-      if (error instanceof HiveError) throw error;
-      throw new HiveError(
+      if (error instanceof StyxError) throw error;
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_WRITE_FAILED",
         serverText("error.runtimeSkills.moveFailed", {
           path: this.display(item.dir),

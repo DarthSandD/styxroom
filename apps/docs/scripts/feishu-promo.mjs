@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // 飞书群宣传图（public/media/promo/feishu-group.*.png）：一条命令截界面、排版、出图。
 //
-//   pnpm --filter @superhive/docs promo:feishu                 # 全部重出：16:9 中英×浅深，1:1 中文浅色；之后跑 home:media 更新首页 WebP
-//   pnpm --filter @superhive/docs promo:feishu --keep-raw <目录>  # 界面截图留在这个目录
-//   pnpm --filter @superhive/docs promo:feishu --raw <目录>    # 不起演示 Server，用留下的界面截图只重新排版（改版式、文案时用）
+//   pnpm --filter @styxroom/docs promo:feishu                 # 全部重出：16:9 中英×浅深，1:1 中文浅色；之后跑 home:media 更新首页 WebP
+//   pnpm --filter @styxroom/docs promo:feishu --keep-raw <目录>  # 界面截图留在这个目录
+//   pnpm --filter @styxroom/docs promo:feishu --raw <目录>    # 不起演示 Server，用留下的界面截图只重新排版（改版式、文案时用）
 //
-// 右边的 SuperHive 界面是真的：和 docs:screens 同一个演示 Server（screens/demo-server.mjs）里绑了飞书群的
+// 右边的 StyxRoom 界面是真的：和 docs:screens 同一个演示 Server（screens/demo-server.mjs）里绑了飞书群的
 // 「结算改版项目群」，截侧栏，和消息流连同右边的成员栏（房间里在线的 Agent 和人）；左边的飞书手机群聊是
 // feishu-promo/layout.mjs 画的示意，不是飞书截图。
 // 版式、文案都在 layout.mjs；用同一个无头 Chrome 按 2 倍像素拍下来。
@@ -109,9 +109,9 @@ async function main() {
     return;
   }
   if (!values.raw && !fs.existsSync(path.join(ROOT, "apps/web/dist/index.html")))
-    throw new Error("没有网页构建产物（apps/web/dist），先跑 pnpm --filter @superhive/web build");
+    throw new Error("没有网页构建产物（apps/web/dist），先跑 pnpm --filter @styxroom/web build");
 
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hive-feishu-promo-")));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "styx-feishu-promo-")));
   const rawDir = values.raw
     ? path.resolve(values.raw)
     : (values["keep-raw"] ?? path.join(home, "raw"));

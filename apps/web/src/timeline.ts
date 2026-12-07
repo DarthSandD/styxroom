@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 
 export function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const byId = new Map(current.map((message) => [message.id, message]));

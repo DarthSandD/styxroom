@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import type { WorkspaceOverview, WorktreeStatus } from "@superhive/protocol";
+import type { WorkspaceOverview, WorktreeStatus } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Tooltip } from "./tooltip";
 import { formatRelativeTime } from "./whiteboard";
@@ -372,7 +372,7 @@ export function WorktreeSwitcher({
                 ))}
                 {rows.length === 1 && (
                   <li className="worktree-switcher-note">
-                    {t("还没有任务线。Agent 用 hive_worktree_create 开的目录会出现在这里。")}
+                    {t("还没有任务线。Agent 用 styx_worktree_create 开的目录会出现在这里。")}
                   </li>
                 )}
               </ul>

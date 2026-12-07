@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { WorktreeDiscardPreview, WorktreeStatus } from "@superhive/protocol";
+import type { WorktreeDiscardPreview, WorktreeStatus } from "@styxroom/protocol";
 import type { LocalAgentsState } from "./local-agents";
 import { ConfirmPopover } from "./confirm-popover";
 import { SheetPanel } from "./sheet-panel";
@@ -37,7 +37,7 @@ function dependencyLabel(state: NonNullable<WorktreeStatus["dependencies"]>["sta
 
 /**
  * 「任务目录」面板：从顶栏「⎇ 分支」下拉底部打开，只给本机房主、房间有仓库时用。
- * 列 Hive 登记的任务目录，清理、修复换过的分支、丢弃没合入的、这个房间的自动清理开关都在这里。
+ * 列 Styx 登记的任务目录，清理、修复换过的分支、丢弃没合入的、这个房间的自动清理开关都在这里。
  */
 export function WorktreePanel({
   roomId,
@@ -210,7 +210,7 @@ export function WorktreePanel({
   };
   return (
     <SheetPanel
-      storageKey="superhive.worktrees"
+      storageKey="styxroom.worktrees"
       className="worktree-sheet"
       defaultMaximized={false}
       icon={<BranchGlyph size={15} />}
@@ -303,7 +303,7 @@ export function WorktreePanel({
         {loading && <p role="status">{t("正在核对任务目录…")}</p>}
         {!loading && rows.length === 0 && !error && (
           <p className="worktree-empty">
-            {t("还没有 Hive 登记的任务目录。手工建立的目录不会被接管或删除。")}
+            {t("还没有 Styx 登记的任务目录。手工建立的目录不会被接管或删除。")}
           </p>
         )}
         <div className="worktree-rows">

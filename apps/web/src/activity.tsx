@@ -6,7 +6,7 @@ import type {
   RoomSummary,
   SearchMember,
   UsageSummary,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   SearchFilterBar,
   useMessageSearch,

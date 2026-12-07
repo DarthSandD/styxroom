@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgentCliJob } from "@superhive/protocol";
+import type { AgentCliJob } from "@styxroom/protocol";
 import { JOB_POLL_MS } from "./agent-clis";
 import {
   CARD_INTERVAL_MS,
@@ -160,9 +160,9 @@ describe("提醒节流", () => {
   });
 
   it("坏掉的存储按没记过算", () => {
-    localStorage.setItem("superhive.cliUpdateCard.v1", "{bad");
+    localStorage.setItem("styxroom.cliUpdateCard.v1", "{bad");
     expect(readCardMemory()).toEqual({ seen: [] });
-    localStorage.setItem("superhive.cliUpdateCard.v1", JSON.stringify({ at: "x", seen: [1, "a"] }));
+    localStorage.setItem("styxroom.cliUpdateCard.v1", JSON.stringify({ at: "x", seen: [1, "a"] }));
     expect(readCardMemory()).toEqual({ seen: ["a"] });
   });
 });

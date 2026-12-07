@@ -15,8 +15,8 @@ export interface DemoMember {
 }
 
 /**
- * 每个房间里的 Hive 成员（memberList 的 id），成员栏按这个列，在线人数也按它数，侧栏、顶栏、成员页签三处一致。
- * 演示里 Hive 成员都在线；飞书房间里群同步来的人是访客、不在线，从群消息里取，不写在这里。中英共用。
+ * 每个房间里的 Styx 成员（memberList 的 id），成员栏按这个列，在线人数也按它数，侧栏、顶栏、成员页签三处一致。
+ * 演示里 Styx 成员都在线；飞书房间里群同步来的人是访客、不在线，从群消息里取，不写在这里。中英共用。
  */
 const roomMembers = {
   api: [
@@ -51,7 +51,7 @@ const roomMembers = {
   "fs-oncall": ["rong", "zhou", "grok", "claude", "claude-3", "codex-3", "gemini"],
 };
 
-/** 飞书群房间里的一条消息：who 是群里的人（不是 Hive 成员，头像底色见 feishu.colors） */
+/** 飞书群房间里的一条消息：who 是群里的人（不是 Styx 成员，头像底色见 feishu.colors） */
 export interface DemoGroupMessage {
   who: string;
   text: string;
@@ -62,7 +62,7 @@ export interface DemoGroupMessage {
 export interface DemoGroupRoom {
   id: string;
   name: string;
-  /** 房间里的 Hive 成员，见 roomMembers；群里的人另算访客 */
+  /** 房间里的 Styx 成员，见 roomMembers；群里的人另算访客 */
   members: string[];
   /** 有未读：房间名右边一个蓝点，点开房间就清掉 */
   unread?: boolean;
@@ -408,7 +408,7 @@ const testOutput = [
 
 export const demoText: Record<"zh-CN" | "en", DemoText> = {
   "zh-CN": {
-    label: "SuperHive 可交互演示（演示数据）",
+    label: "StyxRoom 可交互演示（演示数据）",
     newRoom: "新建房间",
     search: "搜索",
     mentions: "提及我",
@@ -803,7 +803,7 @@ export const demoText: Record<"zh-CN" | "en", DemoText> = {
       seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`,
   },
   en: {
-    label: "Interactive SuperHive demo (demo data)",
+    label: "Interactive StyxRoom demo (demo data)",
     newRoom: "New room",
     search: "Search",
     mentions: "Mentions",

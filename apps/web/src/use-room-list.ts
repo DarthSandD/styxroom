@@ -8,7 +8,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import type { MetaResponse, RoomSummary, RoomsResponse } from "@superhive/protocol";
+import type { MetaResponse, RoomSummary, RoomsResponse } from "@styxroom/protocol";
 import {
   sortRoomsForSidebar,
   orderRooms,

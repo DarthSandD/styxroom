@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { NpmUpdateChoice, NpmUpdateInfo, NpmUpdateJob } from "@superhive/protocol";
+import type { NpmUpdateChoice, NpmUpdateInfo, NpmUpdateJob } from "@styxroom/protocol";
 import type { AgentCli } from "./local-agents.js";
 
 export interface NpmUpdates {
@@ -35,7 +35,7 @@ export class NpmUpdateManager implements NpmUpdates {
             error
               ? reject(
                   new Error(
-                    "Could not check or start the Hive update. Check web-update.log on the Server.",
+                    "Could not check or start the Styx update. Check web-update.log on the Server.",
                   ),
                 )
               : resolve(stdout),
@@ -96,7 +96,7 @@ export class NpmUpdateManager implements NpmUpdates {
       ) {
         job.phase = "failed";
         job.error =
-          "Update worker stopped unexpectedly. Check Hive status and web-update.log before updating manually.";
+          "Update worker stopped unexpectedly. Check Styx status and web-update.log before updating manually.";
         job.updatedAt = Date.now();
         const temporary = `${file}.${process.pid}.tmp`;
         writeFileSync(temporary, JSON.stringify(job), { mode: 0o600 });

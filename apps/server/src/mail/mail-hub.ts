@@ -14,8 +14,8 @@ import {
   type MailNotify,
   type Participant,
   type ServerText,
-} from "@superhive/protocol";
-import { HiveError } from "../database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "../database.js";
 import type { MailStore, StoredMailbox } from "./mail-store.js";
 import {
   MailError,
@@ -158,7 +158,7 @@ export class MailHub {
 
   private require(id: string): StoredMailbox {
     const mailbox = this.deps.store.get(id);
-    if (!mailbox) throw new HiveError("MAIL_NOT_FOUND", serverText("error.mail.notFound"));
+    if (!mailbox) throw new StyxError("MAIL_NOT_FOUND", serverText("error.mail.notFound"));
     return mailbox;
   }
 
@@ -166,7 +166,7 @@ export class MailHub {
   private owner(roomId: string, username: string): Participant {
     const owner = this.deps.findParticipant(roomId, username);
     if (!owner || owner.type !== "human" || this.deps.isGuest(owner)) {
-      throw new HiveError("NOT_A_MEMBER", serverText("error.mail.ownerIdentity"));
+      throw new StyxError("NOT_A_MEMBER", serverText("error.mail.ownerIdentity"));
     }
     return owner;
   }
@@ -174,18 +174,18 @@ export class MailHub {
   private liveRoom(roomId: string) {
     const room = this.deps.getRoom(roomId);
     if (!room || room.archivedAt) {
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFoundOrArchived"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFoundOrArchived"));
     }
     return room;
   }
 
   /** 填邮箱地址和授权码连接：先真的登录收信、发信，成功了才保存；同一个邮箱再连一次就是更新 */
   async connect(roomId: string, input: ConnectMailboxRequest): Promise<Mailbox> {
-    if (this.deps.disabled) throw new HiveError("MAIL_DISABLED", serverText("error.mail.disabled"));
+    if (this.deps.disabled) throw new StyxError("MAIL_DISABLED", serverText("error.mail.disabled"));
     const room = this.liveRoom(roomId);
     const owner = this.owner(room.id, input.ownerName);
     if (!mailAddressFits(input.channel, input.address)) {
-      throw new HiveError(
+      throw new StyxError(
         "MAIL_WRONG_PROVIDER",
         serverText("error.mail.wrongProvider", {
           address: input.address,
@@ -202,7 +202,7 @@ export class MailHub {
     try {
       cursor = await verifyMailAccount(account, this.deps.clients);
     } catch (error) {
-      if (error instanceof MailError) throw new HiveError("MAIL_LOGIN_FAILED", error.text);
+      if (error instanceof MailError) throw new StyxError("MAIL_LOGIN_FAILED", error.text);
       throw error;
     }
     const previous = this.deps.store.byAddress(input.address);
@@ -343,21 +343,21 @@ export class MailHub {
   private account(mailbox: StoredMailbox): MailAccount {
     const password = this.secretOf(mailbox);
     if (password === undefined)
-      throw new HiveError("MAIL_FAILED", serverText("error.mail.secretUnreadable"));
+      throw new StyxError("MAIL_FAILED", serverText("error.mail.secretUnreadable"));
     return { channel: mailbox.channel, address: mailbox.address, password };
   }
 
   /** 工具里没指定 mailbox 时：房间只接了一个就用它 */
   pick(roomId: string, address?: string): StoredMailbox {
     const mailboxes = this.inRoom(roomId);
-    if (!mailboxes.length) throw new HiveError("MAIL_NONE", serverText("error.mail.noMailbox"));
+    if (!mailboxes.length) throw new StyxError("MAIL_NONE", serverText("error.mail.noMailbox"));
     if (address) {
       const found = mailboxes.find((item) => item.address === address.trim().toLowerCase());
       if (found) return found;
     } else if (mailboxes.length === 1) {
       return mailboxes[0]!;
     }
-    throw new HiveError(
+    throw new StyxError(
       "MAIL_WHICH",
       serverText("error.mail.whichMailbox", {
         list: mailboxes.map((item) => item.address).join(", "),
@@ -378,7 +378,7 @@ export class MailHub {
             : error.text.key === "error.mail.messageMoved"
               ? "MAIL_MESSAGE_MOVED"
               : "MAIL_FAILED";
-        throw new HiveError(code, error.text);
+        throw new StyxError(code, error.text);
       }
       throw error;
     }

@@ -7,7 +7,7 @@ import type {
   SkillInstallPreview,
   SkillInstallResult,
   SkillSearchItem,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { RuntimeHubDialog, type RuntimeHubApi } from "./runtime-hub";
 import { defaultTargets, SkillStore, type SkillStoreApi } from "./runtime-skill-store";
 

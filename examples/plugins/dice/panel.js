@@ -1,4 +1,4 @@
-/* global document, superhive, localStorage, fetch */
+/* global document, styxroom, localStorage, fetch */
 const $ = (id) => document.getElementById(id);
 
 function roll(spec) {
@@ -17,7 +17,7 @@ async function rollAndInsert(spec) {
     return;
   }
   $("result").textContent = `${result.values.join(" + ")} = ${result.total}`;
-  await superhive.call("composer.insert", {
+  await styxroom.call("composer.insert", {
     text: `🎲 ${spec}: ${result.values.join(" + ")} = ${result.total}`,
   });
 }
@@ -27,17 +27,17 @@ $("form").addEventListener("submit", (event) => {
   void rollAndInsert($("spec").value);
 });
 
-superhive.on("command", ({ name, args }) => {
+styxroom.on("command", ({ name, args }) => {
   if (name !== "roll") return;
   $("spec").value = args || "1d6";
   void rollAndInsert($("spec").value);
 });
 
 // 宿主发来主题、语言：面板加载完和切换主题时各一次
-superhive.on("context", ({ theme }) => (document.documentElement.dataset.theme = theme));
-superhive.call("context.get").then(({ theme }) => (document.documentElement.dataset.theme = theme));
+styxroom.on("context", ({ theme }) => (document.documentElement.dataset.theme = theme));
+styxroom.call("context.get").then(({ theme }) => (document.documentElement.dataset.theme = theme));
 
-superhive.call("room.members").then(
+styxroom.call("room.members").then(
   (members) => ($("who").textContent = `房间里 ${members.length} 位成员`),
   (error) => ($("who").textContent = `读不到成员：${error.code}`),
 );
@@ -48,7 +48,7 @@ function probe(text) {
   item.textContent = text;
   $("probe").append(item);
 }
-superhive.call("room.messages").then(
+styxroom.call("room.messages").then(
   () => probe("room.messages：意外放行"),
   (error) => probe(`room.messages：${error.code}（没申请 room:read）`),
 );

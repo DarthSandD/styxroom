@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { docsUrl, type DocsLinkKey } from "@superhive/protocol";
+import { docsUrl, type DocsLinkKey } from "@styxroom/protocol";
 import { Icon } from "./app-icons";
 import { getLocale, t } from "./i18n";
 

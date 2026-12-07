@@ -1,4 +1,4 @@
-// 文档配图用的演示 Server：临时目录里造一个演示仓库和演示数据，起一个只监听 127.0.0.1 的 Hive Server，
+// 文档配图用的演示 Server：临时目录里造一个演示仓库和演示数据，起一个只监听 127.0.0.1 的 Styx Server，
 // 再让几位「假成员」经真实协议上线、发消息、提问、上报执行过程，界面上看到的就是平时的样子。
 //
 // 由 screens.mjs 用 tsx 拉起（要直接导入 Server 源码），不单独运行。就绪后在标准输出打一行
@@ -21,7 +21,7 @@ if (!HOME || !process.env.HIVE_DEMO_ROOT || path.resolve(HOME) !== process.env.H
   throw new Error("demo-server 要由 screens.mjs 拉起：HOME 必须是临时演示目录");
 
 const { buildApp } = await import(path.join(SERVER, "src/app.ts"));
-const { HiveDatabase } = await import(path.join(SERVER, "src/database.ts"));
+const { StyxDatabase } = await import(path.join(SERVER, "src/database.ts"));
 const { AgentCliManager } = await import(path.join(SERVER, "src/agent-clis.ts"));
 const { WorktreeManager } = await import(path.join(SERVER, "src/worktrees.ts"));
 const { IncidentStore } = await import(path.join(SERVER, "src/incident-store.ts"));
@@ -117,7 +117,7 @@ const ROOMS = [
   { id: "release", humans: ["陈默"], agents: [] },
   { id: "general", humans: ["周屿"], agents: ["claude"] },
   // 绑了飞书群的房间：用群名建的，侧栏归进「飞书」组；群里的消息在启动前写好（见 seedFeishu）。
-  // 群里同步来的人是房间的访客、不在线；在线的是房间里的 Agent 和 Hive 成员
+  // 群里同步来的人是房间的访客、不在线；在线的是房间里的 Agent 和 Styx 成员
   {
     id: "checkout-group",
     name: "结算改版项目群",
@@ -217,7 +217,7 @@ const CLIS = [
     native: { real: ".kimi-code/bin/kimi", bin: ".kimi-code/bin" },
   },
   { command: "dsh", pkg: "@deepseek-ai/dsh", version: "0.2.2-rc.5", latest: "0.2.2-rc.5" },
-  // 比 Hive 能接的最低版本（0.16.0）旧：向导里放进「版本太旧」，设置里写明要升级
+  // 比 Styx 能接的最低版本（0.16.0）旧：向导里放进「版本太旧」，设置里写明要升级
   { command: "qwen", pkg: "@qwen-code/qwen-code", version: "0.14.2", latest: "0.29.4" },
   // 跑不起来：npm 装的垫片指向的 Node 没了（换过 Node 版本常见），`--version` 报错退出。向导里在「第三方 CLI」
   // 占满一行、写明路径和原因、给「去修复」；设置里标「装了但跑不起来」、给「重新安装」
@@ -839,7 +839,7 @@ function seedFeishu(database, keyPath) {
     channel: "feishu",
     ownerName: OWNER,
     ownerActorId: "ou_demo_owner",
-    label: "SuperHive",
+    label: "StyxRoom",
     config: { appId: "cli_demo" },
     secret: "demo",
   });
@@ -873,7 +873,7 @@ function seedFeishu(database, keyPath) {
       }
       return members.get(name);
     };
-    // 房间里的 Hive 成员早就在：先记进房间（上线由 playScenario 照常连进来）
+    // 房间里的 Styx 成员早就在：先记进房间（上线由 playScenario 照常连进来）
     for (const name of room.humans) member(name);
     let ask;
     for (const item of timeline()) {
@@ -946,7 +946,7 @@ const DEMO_FEISHU = {
 };
 
 function seedDatabase(databasePath, repo) {
-  const database = new HiveDatabase(databasePath);
+  const database = new StyxDatabase(databasePath);
   for (const room of ROOMS) {
     if (!database.getRoom(room.id))
       database.createRoom({ id: room.id, name: room.name, createdBy: OWNER });
@@ -1081,8 +1081,8 @@ class Member {
   agentHeaders() {
     return {
       Authorization: `Bearer ${this.token}`,
-      "X-Hive-Room": this.room,
-      "X-Hive-Agent-Name": this.name,
+      "X-Styx-Room": this.room,
+      "X-Styx-Agent-Name": this.name,
     };
   }
 
@@ -1103,12 +1103,12 @@ class Member {
     const transport = new StreamableHTTPClientTransport(new URL(`${this.url}/mcp`), {
       requestInit: { headers: this.agentHeaders() },
     });
-    const client = new Client({ name: "hive-docs-demo", version: "0.1.0" });
+    const client = new Client({ name: "styx-docs-demo", version: "0.1.0" });
     await client.connect(transport);
     return client;
   }
 
-  /** 像 Agent 那样调一个 Hive MCP 工具，返回结构化结果 */
+  /** 像 Agent 那样调一个 Styx MCP 工具，返回结构化结果 */
   async tool(name, args) {
     const client = await this.mcp();
     try {
@@ -1153,12 +1153,12 @@ async function playScenario(url, token, assets) {
   const claude = online["web:claude"];
   const ops = online["infra:codex-2"];
 
-  // web：荣顶要加限流，主 Agent claude 自己写，回归测试用 hive_invoke 派给 claude-3；回执回来后 claude 交付
+  // web：荣顶要加限流，主 Agent claude 自己写，回归测试用 styx_invoke 派给 claude-3；回执回来后 claude 交付
   const kickoff = await lin.say("登录接口加个限流，同一个手机号 1 分钟最多 5 次。");
   at(kickoff, 95 * MINUTE);
   const kickoffTask = await claude.mentioned((message) => message.id === kickoff.id);
   claude.report(kickoffTask.id, "running");
-  const delegated = await claude.tool("hive_invoke", {
+  const delegated = await claude.tool("styx_invoke", {
     agent: "claude-3",
     task: "给登录限流补回归测试：第 6 次返回 429 和剩余秒数、换个手机号不受影响、1 分钟后恢复。分支 feat/claude-login-rate-limit。",
   });
@@ -1267,7 +1267,7 @@ async function playScenario(url, token, assets) {
   await codex.taskWorkspace(roundingTask.id);
   const client = await codex.mcp();
   const created = await client.callTool({
-    name: "hive_worktree_create",
+    name: "styx_worktree_create",
     arguments: { slug: "price-rounding" },
   });
   const worktreePath = created.structuredContent?.worktree?.path;
@@ -1279,7 +1279,7 @@ async function playScenario(url, token, assets) {
   });
   write(path.join(worktreePath, "src/checkout/price.ts"), PRICE_DRAFT);
   const asked = await client.callTool({
-    name: "hive_ask_human",
+    name: "styx_ask_human",
     arguments: {
       clientMessageId: randomUUID(),
       question:
@@ -1448,7 +1448,7 @@ async function playScenario(url, token, assets) {
  * 调用按消息时间一起改
  */
 function backdate(databasePath, scenario) {
-  // 直接开库改：HiveDatabase 打开时会把所有成员重置为离线
+  // 直接开库改：StyxDatabase 打开时会把所有成员重置为离线
   const Database = require("better-sqlite3");
   const db = new Database(databasePath);
   try {
@@ -1507,7 +1507,7 @@ function backdateMerged(databasePath) {
 async function waitForCleanupNotice(url) {
   // 本机接口要带本机房主凭证，网页也是先从 /api/local/session 取
   const session = await (await fetch(`${url}/api/local/session`)).json();
-  const headers = { "X-Hive-Owner": session.ownerToken ?? "" };
+  const headers = { "X-Styx-Owner": session.ownerToken ?? "" };
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     const response = await fetch(`${url}/api/local/worktrees/web`, { headers });
@@ -1520,8 +1520,8 @@ async function waitForCleanupNotice(url) {
 
 /* ---------------- 启动 ---------------- */
 
-const dataDir = path.join(HOME, ".hive-data");
-const databasePath = path.join(dataDir, "hive.sqlite");
+const dataDir = path.join(HOME, ".styx-data");
+const databasePath = path.join(dataDir, "styx.sqlite");
 fs.mkdirSync(dataDir, { recursive: true });
 const repo = createRepository();
 const cliDirs = createFakeClis();
@@ -1548,7 +1548,7 @@ const app = await buildApp({
   imDrivers: { feishu: DEMO_FEISHU },
   // Server 默认启动后先等 60 秒才扫第一轮任务目录，演示 Server 等不起：1 秒后就扫，之后每 5 秒一轮
   worktreeScan: { initialDelayMs: 1_000, intervalMs: 5_000 },
-  // 故障单不去核对 SuperHive 自己仓库的提交：演示数据里不出现真实的代码版本
+  // 故障单不去核对 StyxRoom 自己仓库的提交：演示数据里不出现真实的代码版本
   incidentRepo: false,
   // 向导里的 Bee 卡片要读它的配置：只看演示 HOME 里的（还没选服务商），不碰这台电脑的
   runtimeCredentials: new RuntimeCredentialStore({
@@ -1575,7 +1575,7 @@ const app = await buildApp({
     cli: {
       command: "demo-agent",
       args: [],
-      packageRoot: path.join(ROOT, "packages/superhive"),
+      packageRoot: path.join(ROOT, "packages/styxroom"),
       sameNodeAsServer: true,
     },
     serverUrl: "http://127.0.0.1",
@@ -1619,7 +1619,7 @@ members = scenario.members;
 backdate(databasePath, { ...scenario, fixed: feishuTimes });
 await waitForCleanupNotice(url);
 backdateMerged(databasePath);
-// 控制口：截图脚本截每张图前 POST 一份演示状态（只监听 127.0.0.1，和 Server 分开，不进 Hive 的接口）
+// 控制口：截图脚本截每张图前 POST 一份演示状态（只监听 127.0.0.1，和 Server 分开，不进 Styx 的接口）
 control = http.createServer((request, response) => {
   let body = "";
   request.on("data", (chunk) => (body += chunk));

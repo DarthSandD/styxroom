@@ -1,7 +1,7 @@
 /**
- * 预加载脚本：沙箱里运行，只经 contextBridge 暴露一个很窄的 window.superhiveDesktop。
- * 只有页面来源是主进程告诉我们的本机 Hive 地址时才暴露；跳到别的地方（本来也会被拦下）什么都拿不到。
- * 地址在页面加载时同步问主进程（窗口在本机 Hive 起好之前就建出来显示加载动画，建窗口时还不知道地址）；
+ * 预加载脚本：沙箱里运行，只经 contextBridge 暴露一个很窄的 window.styxroomDesktop。
+ * 只有页面来源是主进程告诉我们的本机 Styx 地址时才暴露；跳到别的地方（本来也会被拦下）什么都拿不到。
+ * 地址在页面加载时同步问主进程（窗口在本机 Styx 起好之前就建出来显示加载动画，建窗口时还不知道地址）；
  * 主进程只回答自己的主窗口顶层框架，别的一律回 null。IPC 每次还会再按 senderFrame 校验一次，这里只是第一道。
  */
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
@@ -128,7 +128,7 @@ if (allowedOrigin && window.location.origin === allowedOrigin && window.top === 
         ipcRenderer.on(IPC.remoteChanged, handler);
         return () => ipcRenderer.removeListener(IPC.remoteChanged, handler);
       },
-      /** 菜单「加入别人的房间」或 superhive:// 链接要页面弹出对应的对话框 */
+      /** 菜单「加入别人的房间」或 styxroom:// 链接要页面弹出对应的对话框 */
       onJoinRequest: (listener: (request: JoinRequest) => void): (() => void) => {
         const handler = (_event: IpcRendererEvent, request: JoinRequest) => listener(request);
         ipcRenderer.on(IPC.joinRequest, handler);
@@ -177,7 +177,7 @@ if (allowedOrigin && window.location.origin === allowedOrigin && window.top === 
       },
     },
     server: {
-      /** 窗口里的 Hive 是桌面端自己起的（用哪份数据）还是连上已有的；还没连上时是 null */
+      /** 窗口里的 Styx 是桌面端自己起的（用哪份数据）还是连上已有的；还没连上时是 null */
       info: (): Promise<ServerInfo | null> => ipcRenderer.invoke(IPC.serverInfo),
     },
     titlebar: {
@@ -247,5 +247,5 @@ if (allowedOrigin && window.location.origin === allowedOrigin && window.top === 
       },
     },
   };
-  contextBridge.exposeInMainWorld("superhiveDesktop", Object.freeze(api));
+  contextBridge.exposeInMainWorld("styxroomDesktop", Object.freeze(api));
 }

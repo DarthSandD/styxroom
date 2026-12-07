@@ -44,7 +44,7 @@ describe("parseRoomsMessage：收得下的", () => {
       fromRemote(
         line({
           kind: "rooms",
-          name: "小明的 Hive",
+          name: "小明的 Styx",
           rooms: [
             room("kx001", {
               unread: true,
@@ -60,7 +60,7 @@ describe("parseRoomsMessage：收得下的", () => {
     ).toEqual({
       kind: "rooms",
       report: {
-        name: "小明的 Hive",
+        name: "小明的 Styx",
         rooms: [
           {
             id: "kx001",
@@ -156,7 +156,7 @@ describe("parseRoomsMessage：拒收的", () => {
 
   it("太长的、没有前缀的、不是 JSON 的", () => {
     expect(fromRemote(`${valid}${" ".repeat(ROOMS_MAX_CHARS)}`)).toBeUndefined();
-    expect(fromRemote(valid.replace(ROOMS_PREFIX, "[superhive-rooms]x"))).toBeUndefined();
+    expect(fromRemote(valid.replace(ROOMS_PREFIX, "[styxroom-rooms]x"))).toBeUndefined();
     expect(fromRemote(`${ROOMS_PREFIX} {kind: "rooms"}`)).toBeUndefined();
     expect(fromRemote(`${ROOMS_PREFIX} [1, 2]`)).toBeUndefined();
     expect(fromRemote(`${ROOMS_PREFIX} "rooms"`)).toBeUndefined();
@@ -230,7 +230,7 @@ describe("applyRoomsReport", () => {
 
   it("记到对应的服务器上：顺序、地址、打开时间不动，记下汇报时间", () => {
     const report: RemoteRoomsReport = {
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms: [
         {
           id: "r1",
@@ -253,7 +253,7 @@ describe("applyRoomsReport", () => {
     expect(next[1]).toMatchObject({
       url: "http://b:8787/",
       lastOpenedAt: "2026-12-03T00:00:00Z",
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms: report.rooms,
       reportedAt: "2026-12-04T05:06:07.000Z",
     });
@@ -262,7 +262,7 @@ describe("applyRoomsReport", () => {
 
   it("房间没变时也更新汇报时间（在内存里），sameRoomsReport 认得出没变", () => {
     const report: RemoteRoomsReport = {
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms: [
         {
           id: "r1",

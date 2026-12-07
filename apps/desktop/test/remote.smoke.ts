@@ -1,7 +1,7 @@
 /**
- * 加入别人的房间：本机页面经桌面端打开另一个 Hive，对方的页面开在单独的窗口里、拿不到桌面端能力；
- * superhive:// 链接同样能打开；侧栏列出「别人的服务器」，忘掉后窗口关掉、列表清空。
- * 「别人的 Hive」用同一个桌面端包里的 Server 再起一份（独立端口和数据目录）。
+ * 加入别人的房间：本机页面经桌面端打开另一个 Styx，对方的页面开在单独的窗口里、拿不到桌面端能力；
+ * styxroom:// 链接同样能打开；侧栏列出「别人的服务器」，忘掉后窗口关掉、列表清空。
+ * 「别人的 Styx」用同一个桌面端包里的 Server 再起一份（独立端口和数据目录）。
  */
 import {
   _electron as electron,
@@ -35,28 +35,28 @@ async function waitFor(predicate: () => Promise<boolean>, ms = 30_000): Promise<
 }
 
 test.beforeAll(async () => {
-  remoteDir = mkdtempSync(path.join(os.tmpdir(), "superhive-remote-smoke-"));
-  const superhive = path.join(desktopDir, ".stage/app/superhive");
-  remote = spawn(process.execPath, [path.join(superhive, "dist/server/index.js")], {
+  remoteDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-remote-smoke-"));
+  const styxroom = path.join(desktopDir, ".stage/app/styxroom");
+  remote = spawn(process.execPath, [path.join(styxroom, "dist/server/index.js")], {
     env: {
       ...process.env,
       HIVE_HOST: "127.0.0.1",
       HIVE_PORT: String(remotePort),
-      HIVE_DATABASE: path.join(remoteDir, "hive.sqlite"),
-      HIVE_STATIC_DIR: path.join(superhive, "web"),
+      HIVE_DATABASE: path.join(remoteDir, "styx.sqlite"),
+      HIVE_STATIC_DIR: path.join(styxroom, "web"),
       HIVE_LOCAL_AGENTS: "0",
     },
     stdio: "ignore",
   });
   await waitFor(async () => (await fetch(`${remoteOrigin}/health`)).ok);
 
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-smoke-"));
+  dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-smoke-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
   });
@@ -96,8 +96,8 @@ test("pasting someone else's link opens their room in its own window without des
   const other = await remoteWindow();
   await other.waitForLoadState("domcontentloaded");
   // 对方的页面拿不到终端、选文件这些本机能力
-  expect(await other.evaluate(() => "superhiveDesktop" in window)).toBe(false);
-  expect(await page.evaluate(() => "superhiveDesktop" in window)).toBe(true);
+  expect(await other.evaluate(() => "styxroomDesktop" in window)).toBe(false);
+  expect(await page.evaluate(() => "styxroomDesktop" in window)).toBe(true);
   await expect
     .poll(() =>
       app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.getTitle())),
@@ -111,7 +111,7 @@ test("pasting someone else's link opens their room in its own window without des
   await page.screenshot({ path: path.join(shotDir, "remote-sidebar.png") });
 });
 
-test("superhive:// links open the room too, and forgetting a server closes it", async () => {
+test("styxroom:// links open the room too, and forgetting a server closes it", async () => {
   const other = await remoteWindow();
   await other.close();
   // 主窗口在：确认在网页里弹（和主题一致），不弹系统对话框。记下有没有人调系统对话框
@@ -124,7 +124,7 @@ test("superhive:// links open the room too, and forgetting a server closes it", 
       return { response: 1, checkboxChecked: false };
     }) as typeof dialog.showMessageBox;
   });
-  const joinLink = `superhive://join?url=${encodeURIComponent(`${remoteOrigin}/#general`)}`;
+  const joinLink = `styxroom://join?url=${encodeURIComponent(`${remoteOrigin}/#general`)}`;
   const openLink = () =>
     app.evaluate(({ app: electronApp }, url) => {
       electronApp.emit("open-url", { preventDefault() {} }, url);
@@ -152,7 +152,7 @@ test("superhive:// links open the room too, and forgetting a server closes it", 
     ({ app: electronApp }, url) => {
       electronApp.emit("open-url", { preventDefault() {} }, url);
     },
-    `superhive://agent-join?server=${encodeURIComponent(remoteOrigin)}&room=general&name=guest-bot&token=hvs_abcdefgh1234`,
+    `styxroom://agent-join?server=${encodeURIComponent(remoteOrigin)}&room=general&name=guest-bot&token=hvs_abcdefgh1234`,
   );
   const agentDialog = page.getByRole("dialog", { name: /带 Agent 加入|Bring an agent/ });
   await expect(agentDialog).toContainText("guest-bot");
@@ -177,9 +177,9 @@ test("an unreachable server shows an error page in its own window instead of a s
     (url) =>
       (
         window as unknown as {
-          superhiveDesktop: { remote: { open(url: string): Promise<boolean> } };
+          styxroomDesktop: { remote: { open(url: string): Promise<boolean> } };
         }
-      ).superhiveDesktop.remote.open(url),
+      ).styxroomDesktop.remote.open(url),
     `${deadOrigin}/#general`,
   );
   let errorPage: Page | undefined;
@@ -202,7 +202,7 @@ test("an unreachable server shows an error page in its own window instead of a s
     .poll(() =>
       app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.getTitle())),
     )
-    .toContainEqual(`SuperHive — 127.0.0.1:${remotePort + 1}`);
+    .toContainEqual(`StyxRoom — 127.0.0.1:${remotePort + 1}`);
   // 「重试」还是连不上：仍停在出错页
   await alert.getByRole("button", { name: /^(重试|Retry)$/ }).click();
   await errorPage!.waitForTimeout(800);
@@ -218,9 +218,9 @@ test("an unreachable server shows an error page in its own window instead of a s
     (origin) =>
       (
         window as unknown as {
-          superhiveDesktop: { remote: { remove(o: string): Promise<boolean> } };
+          styxroomDesktop: { remote: { remove(o: string): Promise<boolean> } };
         }
-      ).superhiveDesktop.remote.remove(origin),
+      ).styxroomDesktop.remote.remove(origin),
     deadOrigin,
   );
 });

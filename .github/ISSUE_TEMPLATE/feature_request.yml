@@ -1,5 +1,5 @@
 name: Feature request / 建议功能
-description: Suggest an improvement to SuperHive / 提出新功能或改进
+description: Suggest an improvement to StyxRoom / 提出新功能或改进
 labels: [enhancement]
 body:
   - type: markdown
@@ -7,8 +7,8 @@ body:
       value: |
         Please search existing issues first. Describe the problem, desired workflow and alternatives. Do not include credentials or room messages.
         请先搜索已有 issue，说明问题、期望的工作方式和备选方案，不附凭据或房间消息。
-        Long reports copied from SuperHive can be pasted in full into Description.
-        从 SuperHive 复制的长正文可全部粘贴到「描述」。
+        Long reports copied from StyxRoom can be pasted in full into Description.
+        从 StyxRoom 复制的长正文可全部粘贴到「描述」。
   - type: textarea
     id: description
     attributes:

@@ -3,7 +3,7 @@ import {
   isResumableUnknown,
   type ChatMessage,
   type Invocation,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 
 /**
@@ -138,7 +138,7 @@ function workingFor(invocation: Invocation): { id?: string | undefined; name: st
 }
 
 /**
- * 在等谁回答：等的是我，或者我是房主（房主管整个 Hive，照旧说「等你」）时 me 为 true；
+ * 在等谁回答：等的是我，或者我是房主（房主管整个 Styx，照旧说「等你」）时 me 为 true；
  * 访客、成员看到别人的提问时写明在等谁，归属和 concernsMe 同一套（onBehalfOf，或发起的人）；
  * 没有人发起的 Agent 对话归属不明，name 为空，说「在等人回答」
  */

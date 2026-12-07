@@ -8,17 +8,17 @@ import {
   claudeSettingsEffort,
   type CliEffortConfig,
   type CliEffortLayer,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { parseJsonc, parseToml, parseYaml } from "./config-edit.js";
 
 /**
  * 没给 Agent 指定思考强度时，它的 CLI 自己会用哪一档：只读 CLI 的配置文件，按 CLI 自己的优先级排成几层，
- * 交给网页按所选模型算（规则见 @superhive/protocol 的 cli-effort.ts）。
+ * 交给网页按所选模型算（规则见 @styxroom/protocol 的 cli-effort.ts）。
  *
  * 只读、只取跟强度有关的值：档位、按模型的档位、档位上限、模型别名指向的模型名；配置里的密钥、接口地址等
  * 一概不碰、不返回。每次现读（几个小文件），不跟模型列表一起缓存：改完配置重新打开就能看到。
  *
- * 本机 Agent 继承 Server 的环境变量、在自己的工作目录里跑 CLI（Hive 不传 --effort、--profile、强度相关的 -c），
+ * 本机 Agent 继承 Server 的环境变量、在自己的工作目录里跑 CLI（Styx 不传 --effort、--profile、强度相关的 -c），
  * 所以按 Server 的环境变量和 Agent 的工作目录读：
  * - Claude Code（code.claude.com/docs：settings 优先级、model-config「Adjust effort level」、settings-reference）：
  *   CLAUDE_CODE_EFFORT_LEVEL（settings 的 env 块盖过 shell，高优先级的文件优先）> 托管配置

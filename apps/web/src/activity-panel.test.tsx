@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { ChatMessage, Invocation, Participant } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant } from "@styxroom/protocol";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActivityPanel } from "./activity";

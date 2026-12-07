@@ -37,13 +37,13 @@ jobs:
           key: bundled-node-${{ runner.os }}-${{ hashFiles('apps/desktop/scripts/node-runtime.mjs') }}
 
       - name: Stage desktop distribution
-        run: pnpm --filter @superhive/desktop exec node scripts/stage.mjs --rebuild
+        run: pnpm --filter @styxroom/desktop exec node scripts/stage.mjs --rebuild
 
       - name: Build Windows installer and update package
-        run: pnpm --filter @superhive/desktop exec node scripts/forge.mjs make --arch x64 --targets @electron-forge/maker-squirrel
+        run: pnpm --filter @styxroom/desktop exec node scripts/forge.mjs make --arch x64 --targets @electron-forge/maker-squirrel
 
       - name: Collect and checksum release assets
-        run: pnpm --filter @superhive/desktop release-assets
+        run: pnpm --filter @styxroom/desktop release-assets
 
       - uses: actions/upload-artifact@v4
         with:
@@ -65,7 +65,7 @@ jobs:
       - name: Read release version
         id: version
         run: |
-          $version = (Get-Content packages/superhive/package.json | ConvertFrom-Json).version
+          $version = (Get-Content packages/styxroom/package.json | ConvertFrom-Json).version
           "version=$version" >> $env:GITHUB_OUTPUT
 
       - uses: actions/download-artifact@v4
@@ -81,7 +81,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $version = $env:RELEASE_VERSION
-          $assets = @("SuperHive-$version-win-x64-Setup.exe", "RELEASES", "SuperHive-$version-full.nupkg") | ForEach-Object { Join-Path (Join-Path release-assets $version) $_ }
+          $assets = @("StyxRoom-$version-win-x64-Setup.exe", "RELEASES", "StyxRoom-$version-full.nupkg") | ForEach-Object { Join-Path (Join-Path release-assets $version) $_ }
           foreach ($asset in $assets) {
             $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
             Write-Output "$hash  $asset"

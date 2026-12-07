@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { pickInbox } from "./inbox.js";
 
 function message(seq: number, chatter = false): ChatMessage {

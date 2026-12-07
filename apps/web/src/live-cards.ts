@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ChatMessage, Invocation } from "@superhive/protocol";
+import type { ChatMessage, Invocation } from "@styxroom/protocol";
 import { cardAttention, groupLiveCards, showsLiveCard, sortCards } from "./thinking-card";
 
 export type LiveCard = { invocation: Invocation; batch: Invocation[] };

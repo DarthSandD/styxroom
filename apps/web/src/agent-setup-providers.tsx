@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import type { AgentCliAction, AgentCliJob, LocalProviderInfo } from "@superhive/protocol";
+import type { AgentCliAction, AgentCliJob, LocalProviderInfo } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Icon } from "./app-icons";
 import { Button } from "./button";
@@ -41,12 +41,12 @@ import { Pressable } from "./pressable";
 
 /**
  * 接入向导第 1 步「选择 Agent」，分四组，每组有标题：
- * - 内置：Bee，Hive 自带，不用另装，配置收在它的卡片里（renderBee，见 bee-card.tsx）。用不了时（包里缺了它、
+ * - 内置：Bee，Styx 自带，不用另装，配置收在它的卡片里（renderBee，见 bee-card.tsx）。用不了时（包里缺了它、
  *   跑 Agent 的 Node 太旧）照样在这一组，写明原因和怎么办，不能选；
  * - 第三方 CLI：各家的命令行工具，Server 所在电脑上装了的，是单选卡片。找到了命令、`--version` 却跑不起来的
  *   （坏掉的垫片、缺 Node、没有执行权限）也在这一组，占满一行写明找到的路径和失败原因，不能选，右侧「去修复」
  *   打开设置里这个 CLI（那里有完整输出和「重新安装」）；
- * - 版本太旧：装了、但比 Hive 能接的最低版本还旧（tooOld），不能选，写明现在的版本和要求的版本，右侧给「升级」，
+ * - 版本太旧：装了、但比 Styx 能接的最低版本还旧（tooOld），不能选，写明现在的版本和要求的版本，右侧给「升级」，
  *   和「未安装」的「安装」同一套，升级好挪到「第三方 CLI」并直接选中；一键升级不了给「去升级」，打开设置里这个 CLI；
  * - 未安装：Server 所在电脑上没装的，不能选（不是单选项，方向键也跳过它），右侧给「安装」：和设置里
  *   「Agent 运行时」同一套（确认要执行的命令 → 安装 → 卡片里显示进度、失败原因和重试），装好后挪到
@@ -80,7 +80,7 @@ export function providerBroken(
   return info && !info.installed && info.error ? info : undefined;
 }
 
-/** 装了，但比 Hive 能接的最低版本还旧：要先升级才能选 */
+/** 装了，但比 Styx 能接的最低版本还旧：要先升级才能选 */
 export function providerTooOld(
   local: LocalAgentsState,
   provider: string,
@@ -224,7 +224,7 @@ export function ProviderChoices({
         <ProviderCopy
           name={agentProviderLabel(item)}
           description={agentProviderDescriptions[item]}
-          // 内置的 Bee 跟着 Hive 升级，不单独写版本
+          // 内置的 Bee 跟着 Styx 升级，不单独写版本
           version={bee ? undefined : providerInfo(local, item)?.version}
         />
         {/* Bee 卡片的勾在整张卡片的右边，不在单选项里 */}
@@ -239,7 +239,7 @@ export function ProviderChoices({
 
   const builtin = (
     <section className="provider-group" role="group" aria-labelledby={`${ids}-builtin`}>
-      <GroupHead id={`${ids}-builtin`} title={t("内置")} hint={t("Hive 自带，不用另装")} />
+      <GroupHead id={`${ids}-builtin`} title={t("内置")} hint={t("Styx 自带，不用另装")} />
       <div className="provider-bee-row">
         {beeProblem ? (
           <div className="provider-missing-card provider-bee-unavailable" data-provider="bee">

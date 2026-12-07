@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * 从网上找 skill：搜索借用 skills.sh 公开的 `GET /api/search?q=…[&owner=…]`（vercel-labs/skills 的
- * `npx skills find` 用的同一个接口，不用认证）。Server 端和 `hive skill search` 都用这里的校验和排序，
+ * `npx skills find` 用的同一个接口，不用认证）。Server 端和 `styx skill search` 都用这里的校验和排序，
  * 网页、CLI 看到的一样。返回的名字、来源都是外部数据：只认 GitHub 的 owner/repo 写法，去掉控制字符。
  */
 

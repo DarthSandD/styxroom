@@ -1,4 +1,4 @@
-import type { Participant } from "@superhive/protocol";
+import type { Participant } from "@styxroom/protocol";
 import { describe, expect, it } from "vitest";
 import { customPersona, offlineReconnectHint } from "./side-panel";
 
@@ -23,11 +23,11 @@ describe("offlineReconnectHint", () => {
     localAgentNames: new Set(["rd-bee"]),
     isRemovedMember: () => false,
   };
-  const hint = "到它那台电脑上运行这条命令就能连回来：\nnpx superhive agents start rd-claude";
+  const hint = "到它那台电脑上运行这条命令就能连回来：\nnpx styxroom agents start rd-claude";
 
-  it("tells the owner how to bring back an agent connected with hive join", () => {
+  it("tells the owner how to bring back an agent connected with styx join", () => {
     expect(offlineReconnectHint(agent, context)).toBe(hint);
-    // Server 没开本机 Agent（云上常见）：不是访客带的 Agent 都是 hive join 接进来的
+    // Server 没开本机 Agent（云上常见）：不是访客带的 Agent 都是 styx join 接进来的
     expect(
       offlineReconnectHint(agent, { ...context, local: { enabled: false, agentsLoaded: false } }),
     ).toBe(hint);

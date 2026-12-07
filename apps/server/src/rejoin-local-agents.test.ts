@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import type { ChildHandle, SpawnAgent } from "./local-agents.js";
 
 describe("removed local agent recovery", () => {
@@ -17,10 +17,10 @@ describe("removed local agent recovery", () => {
   });
 
   async function setup(options: { legacy?: boolean; remote?: boolean } = {}) {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-rejoin-test-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-rejoin-test-"));
     cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
-    const databasePath = path.join(directory, "hive.sqlite");
-    const db = new HiveDatabase(databasePath);
+    const databasePath = path.join(directory, "styx.sqlite");
+    const db = new StyxDatabase(databasePath);
     db.ensureRoom("general", "Alice");
     const member = db.upsertParticipant({
       roomId: "general",
@@ -99,7 +99,7 @@ describe("removed local agent recovery", () => {
     });
     cleanup.push(() => app.close());
     const session = (await app.inject({ url: "/api/local/session" })).json();
-    const headers = { "x-hive-owner": session.ownerToken as string };
+    const headers = { "x-styx-owner": session.ownerToken as string };
     const create = (payload: Record<string, unknown> = {}) =>
       app.inject({
         method: "POST",
@@ -178,7 +178,7 @@ describe("removed local agent recovery", () => {
       headers,
     });
     expect(hide.statusCode).toBe(200);
-    const before = new HiveDatabase(databasePath);
+    const before = new StyxDatabase(databasePath);
     expect(before.getParticipant(member.id)?.hidden).toBe(true);
     expect(before.getMessage(message.id)?.senderId).toBe(member.id);
     expect(before.listWhiteboard("general").find((item) => item.id === entry.id)).toMatchObject({
@@ -222,7 +222,7 @@ describe("removed local agent recovery", () => {
     });
     expect(joined.self.hidden).not.toBe(true);
     expect(joined.messages.find((entry) => entry.id === message.id)?.senderId).toBe(member.id);
-    const after = new HiveDatabase(databasePath);
+    const after = new StyxDatabase(databasePath);
     expect(after.getParticipant(member.id)?.hidden).not.toBe(true);
     const updated = after.upsertWhiteboardEntry(joined.self, {
       key: "old-work",
@@ -239,7 +239,7 @@ describe("removed local agent recovery", () => {
 
   it("rejects names held by offline humans in other rooms", async () => {
     const { databasePath, create, spawn, member } = await setup();
-    const database = new HiveDatabase(databasePath);
+    const database = new StyxDatabase(databasePath);
     database.ensureRoom("other", "Alice");
     const human = database.upsertParticipant({
       roomId: "other",

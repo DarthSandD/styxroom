@@ -8,7 +8,7 @@
 const STALE_CHUNK =
   /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS/i;
 
-export const STALE_CHUNK_RELOAD_KEY = "hive:stale-chunk-reload";
+export const STALE_CHUNK_RELOAD_KEY = "styx:stale-chunk-reload";
 /** 自动刷新过之后这么久内再遇到就不再刷新，改为上报，免得刷新循环 */
 export const STALE_CHUNK_RELOAD_WINDOW_MS = 5 * 60_000;
 

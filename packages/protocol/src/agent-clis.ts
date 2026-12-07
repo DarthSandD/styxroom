@@ -88,20 +88,20 @@ export const agentCliInfoSchema = z.object({
   updateAvailable: z.boolean(),
   /** 新版要求的 Node 本机不满足：不给升级 */
   nodeGap: z.object({ required: z.string(), current: z.string() }).optional(),
-  /** 命令行默认那处的版本低于 Hive 能接的最低版本（AGENT_CLI_MIN_VERSIONS）：先升级才能用 */
+  /** 命令行默认那处的版本低于 Styx 能接的最低版本（AGENT_CLI_MIN_VERSIONS）：先升级才能用 */
   tooOld: z.object({ required: z.string(), current: z.string() }).optional(),
   /** 按钮做什么：没装时是安装计划，装了是升级计划 */
   plan: agentCliUpdatePlanSchema.optional(),
   /** 安装用的全局 bin 目录不在登录 shell 的 PATH 里：装完命令行找不到 */
   binNotOnPath: z.string().optional(),
   /**
-   * 内置运行时（Bee）：随 Hive 一起装好、跟着 Hive 升级，没有安装位置、不给安装和升级；
+   * 内置运行时（Bee）：随 Styx 一起装好、跟着 Styx 升级，没有安装位置、不给安装和升级；
    * nodeGap 在这里表示这台电脑的 Node 跑不了它
    */
   builtin: z.boolean().optional(),
   /**
    * 只有 Claude Code 会带：本机 Agent 继承的环境里有这个变量（ANTHROPIC_API_KEY），运行时配置里又没自己填 key，
-   * Hive 拉起的 Claude Code（非交互模式）会按它计费，不走订阅
+   * Styx 拉起的 Claude Code（非交互模式）会按它计费，不走订阅
    */
   apiKeyEnv: z.string().optional(),
 });

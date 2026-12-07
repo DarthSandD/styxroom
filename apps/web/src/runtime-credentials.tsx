@@ -5,7 +5,7 @@ import type {
   RuntimeCredentialFieldInfo,
   RuntimeCredentialProvider,
   UpdateRuntimeCredentialsRequest,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { ConfirmPopover } from "./confirm-popover";
 import { t } from "./i18n";
 import type { LocalAgentsState, RuntimeCredentialsWithAgents } from "./local-agents";
@@ -38,7 +38,7 @@ export const RUNTIME_LABELS: Record<RuntimeCredentialProvider, string> = {
 };
 
 /**
- * Hive 内置的运行时（Bee）：配置在 Hive 自己的 ~/.superhive/bee，和终端里的 CLI 无关，
+ * Styx 内置的运行时（Bee）：配置在 Styx 自己的 ~/.styxroom/bee，和终端里的 CLI 无关，
  * 文案里不说「会影响终端里的 …」，改 key 也不用先确认
  */
 export function isBuiltinRuntime(provider: string): boolean {
@@ -273,7 +273,7 @@ export function CredentialRow({
           onSubmit={(event) => {
             event.preventDefault();
             if (!valid) return;
-            // 内置 Bee 的配置只给 Hive 用，不影响终端里的 CLI：直接保存（原文件照样先备份）
+            // 内置 Bee 的配置只给 Styx 用，不影响终端里的 CLI：直接保存（原文件照样先备份）
             if (isBuiltinRuntime(provider)) void save();
             else setConfirmSave(true);
           }}

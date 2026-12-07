@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import {
   WORKSPACE_LIMITS,
   WorkspaceView,
@@ -524,7 +524,7 @@ describe("工作区文件接口", () => {
   ) {
     const dir = temp("ws-db-");
     const filename = path.join(dir, "db.sqlite");
-    const seed = new HiveDatabase(filename);
+    const seed = new StyxDatabase(filename);
     if (options.workspace) seed.updateRoom("general", { workspace: options.workspace });
     const worktreeId = randomUUID();
     if (options.worktree && options.workspace) {
@@ -1012,7 +1012,7 @@ describe("工作区文件接口", () => {
     const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json();
     const reveal = (
       path: string,
-      headers: Record<string, string> = { "x-hive-owner": ownerToken },
+      headers: Record<string, string> = { "x-styx-owner": ownerToken },
     ) =>
       app.inject({
         method: "POST",
@@ -1049,7 +1049,7 @@ describe("工作区文件接口", () => {
     const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json();
     const query = (
       room: string,
-      headers: Record<string, string> = { "x-hive-owner": ownerToken },
+      headers: Record<string, string> = { "x-styx-owner": ownerToken },
     ) => app.inject({ url: `/api/local/rooms/${room}/workspace`, headers });
     expect((await query("general")).json()).toEqual({ workspace: null });
     await app.inject({

@@ -21,7 +21,7 @@ describe("buildRoomsReport", () => {
   it("和本机侧栏的房间行同一个口径：当前房间不标未读，已归档的不列，@ 我按已读位置算，转圈来自任务、等你处理按身份算", () => {
     expect(
       buildRoomsReport({
-        name: " 小明的 Hive ",
+        name: " 小明的 Styx ",
         rooms: [
           room("kx001", { unreadSeq: 12 }),
           room("general"),
@@ -37,7 +37,7 @@ describe("buildRoomsReport", () => {
         attentionCounts: new Map([["kx001", { count: 3 }]]),
       }),
     ).toEqual({
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms: [
         {
           id: "kx001",
@@ -131,7 +131,7 @@ describe("汇报走控制台", () => {
 
   it("房间拉到以后才汇报；连着的变化合成一行；内容没变不打", () => {
     const base = {
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms: [] as { id: string; name: string; latestSeq: number }[],
       currentRoomId: "",
       readSeqs: {} as Record<string, number>,
@@ -151,7 +151,7 @@ describe("汇报走控制台", () => {
     act(() => vi.advanceTimersByTime(300));
     expect(debug).toHaveBeenCalledTimes(1);
     expect(debug).toHaveBeenCalledWith(
-      `${ROOMS_PREFIX} {"kind":"rooms","name":"小明的 Hive","rooms":[${JSON.stringify({
+      `${ROOMS_PREFIX} {"kind":"rooms","name":"小明的 Styx","rooms":[${JSON.stringify({
         id: "kx001",
         name: "房间 kx001",
         unread: true,
@@ -173,7 +173,7 @@ describe("汇报走控制台", () => {
     rerender({ ...base, rooms: [], currentRoomId: "general" });
     act(() => vi.advanceTimersByTime(300));
     expect(debug).toHaveBeenLastCalledWith(
-      `${ROOMS_PREFIX} {"kind":"rooms","name":"小明的 Hive","rooms":[]}`,
+      `${ROOMS_PREFIX} {"kind":"rooms","name":"小明的 Styx","rooms":[]}`,
     );
     unmount();
   });

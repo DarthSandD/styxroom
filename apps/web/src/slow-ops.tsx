@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { SlowOperation, SlowOperationsResponse } from "@superhive/protocol";
+import type { SlowOperation, SlowOperationsResponse } from "@styxroom/protocol";
 import { t } from "./i18n";
 import "./styles/slow-ops.css";
 import { Tooltip } from "./tooltip";

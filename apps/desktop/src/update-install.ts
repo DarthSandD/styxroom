@@ -63,7 +63,7 @@ export class InstallError extends Error {
 
 /** 更新走的是哪种代理（网页按它写「当前走的是…」）；地址已打码，不带账号密码 */
 export type ProxyView = {
-  /** system=跟随系统（Chromium 读系统代理，含 PAC）；env=启动 Hive 的环境变量；manual=手填；none=直连 */
+  /** system=跟随系统（Chromium 读系统代理，含 PAC）；env=启动 Styx 的环境变量；manual=手填；none=直连 */
   source: "system" | "env" | "manual" | "none";
   url?: string;
   /** 带账号密码的 SOCKS 代理：Chromium 不支持 SOCKS 认证，桌面端下载用不了 */

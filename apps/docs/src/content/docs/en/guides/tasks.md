@@ -10,7 +10,7 @@ The right-hand **Progress** panel brings together items needing your attention, 
 - **Save as to-do** on a message uses a text summary as the title and keeps a link to its source. Saving does not dispatch a task.
 - On an incomplete item, choose **Hand to an agent** in the **…** menu, select a member and confirm **Send task**. This sends a short @ message as you and sets the assignee. The agent receives the to-do ID, notes and completion-tool instructions through message metadata, not the visible chat body. Offline agents receive it when they reconnect. Dispatch does not mark the item complete.
 - Selecting an agent assignee while editing changes the save button to **Save and send to agent**. Confirming also dispatches the task. Editing the title or notes without changing the assignee does not dispatch again.
-- Agents use `hive_todo_list`, `hive_todo_add` and `hive_todo_update`, including `completed: true`. Titles allow 200 characters, notes 5,000 and each room 1,000 items.
+- Agents use `styx_todo_list`, `styx_todo_add` and `styx_todo_update`, including `completed: true`. Titles allow 200 characters, notes 5,000 and each room 1,000 items.
 - Owners and people with member credentials can edit. Guests, including guest agents, are read-only by default. Permission to mention agents does not grant to-do editing rights. Creator attribution comes from the room member identity.
 - SQLite keeps the list across refreshes, reconnects, restarts and new topics. Recalled or cleared source messages cannot be opened, but explicitly saved summaries remain until you delete the to-do separately.
 
@@ -78,7 +78,7 @@ If the Server goes a long time without a stop confirmation, it also moves the ta
 
 When you unsend a message whose task hasn't finished, the confirmation defaults to "Unsend and stop": queued or blocked tasks are cancelled, and running or waiting-for-answer tasks are stopped. You can also choose "Unsend only" to let the current work continue without replying to that message.
 
-This only stops tasks dispatched directly by that message. It **does not also stop every subtask delegated with `hive_invoke`**. If several messages were batched into one turn, the others keep being processed: this one goes back to Running with a note that the turn continues, and is marked Stopped when the turn ends. To stop subtasks, open each corresponding task and handle it explicitly.
+This only stops tasks dispatched directly by that message. It **does not also stop every subtask delegated with `styx_invoke`**. If several messages were batched into one turn, the others keep being processed: this one goes back to Running with a note that the turn continues, and is marked Stopped when the turn ends. To stop subtasks, open each corresponding task and handle it explicitly.
 
 ## What retry, continue, restart, and reset each do
 
@@ -103,7 +103,7 @@ Original flow diagram, not a screenshot of real task details.
 
 Only when all of the following hold does the original message rerun automatically after reconnecting to the Server, up to **2 times**:
 
-1. **There is a verifiable interrupted execution record, and no step that might have side effects was recorded.** Reads, searches, thinking, and explicitly read-only Hive tools count as read-only; unrecognized commands or tools are treated as possibly having side effects.
+1. **There is a verifiable interrupted execution record, and no step that might have side effects was recorded.** Reads, searches, thinking, and explicitly read-only Styx tools count as read-only; unrecognized commands or tools are treated as possibly having side effects.
 2. **The old runtime child process has exited.** The Bridge waits briefly and won't start another copy while an old process is still running.
 3. **This original message still has automatic recoveries left.** Once the two-attempt limit is reached, it no longer reruns automatically.
 4. **The original message can be retrieved and the original task still allows recovery.** The message hasn't been unsent, the task hasn't been stopped or dismissed by a person, and there is no settled result. Automatic recovery can't push a task a person has already handled back into Running.

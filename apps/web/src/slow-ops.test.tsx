@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SlowOperation } from "@superhive/protocol";
+import type { SlowOperation } from "@styxroom/protocol";
 import {
   SlowOpsList,
   formatDuration,
@@ -82,7 +82,7 @@ describe("recent slow operations", () => {
         durationMs: 120,
         waitMs: 25_400,
         source: "POST /api/agent/worktree",
-        repo: "/Users/me/Coding/ai-hive",
+        repo: "/Users/me/Coding/ai-styx",
       }),
       op({ name: "git fetch", durationMs: 4_200, failed: true }),
     ]);
@@ -96,8 +96,8 @@ describe("recent slow operations", () => {
     expect(screen.getByText("等锁 25 秒")).toBeTruthy();
     expect(screen.getByText("120 毫秒")).toBeTruthy();
     expect(screen.getByText(/来自 POST \/api\/agent\/worktree/)).toBeTruthy();
-    expect(screen.getByText("ai-hive").getAttribute("aria-description")).toBe(
-      "/Users/me/Coding/ai-hive",
+    expect(screen.getByText("ai-styx").getAttribute("aria-description")).toBe(
+      "/Users/me/Coding/ai-styx",
     );
     expect(screen.getByText("git fetch").closest("li")?.className).toContain("failed");
   });

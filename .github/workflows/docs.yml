@@ -1,5 +1,5 @@
-# 文档站自动部署：main 上文档有改动就重新构建，发布到 Cloudflare Pages 的 superhive-docs 项目（https://superhive.dev/），也可以手动运行。
-# 旧地址 https://wangrongding.github.io/SuperHive/ 还挂在 GitHub Pages 上，但只发跳转页（apps/docs/scripts/legacy-redirects.mjs）：
+# 文档站自动部署：main 上文档有改动就重新构建，发布到 Cloudflare Pages 的 styxroom-docs 项目（https://DarthSandD.github.io/styxroom/），也可以手动运行。
+# 旧地址 https://DarthSandD.github.io/styxroom/ 还挂在 GitHub Pages 上，但只发跳转页（apps/docs/scripts/legacy-redirects.mjs）：
 # 0.6.1 及更早的安装包、npm 上的 README 和外部文章里都是旧链接，打开后跳到新域名的同一页，查询参数和锚点照带。
 # 换域名时改构建的站点地址和跳转页的 --target，网页和 CLI 里的文档链接跟着改 packages/protocol/src/docs-links.ts 的
 # DOCS_BASE_URL（apps/docs 的 docs-links.test.mjs 核对这三处一致）。
@@ -36,18 +36,18 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - run: pnpm install --filter @superhive/docs --frozen-lockfile
+      - run: pnpm install --filter @styxroom/docs --frozen-lockfile
 
       - name: 构建并检查文档站
-        run: pnpm --filter @superhive/docs build:deploy
+        run: pnpm --filter @styxroom/docs build:deploy
         env:
-          DOCS_SITE_URL: https://superhive.dev
+          DOCS_SITE_URL: https://DarthSandD.github.io/styxroom
           DOCS_BASE_PATH: /
 
       - name: 给旧的 GitHub Pages 地址生成跳转页
         run: >-
           node apps/docs/scripts/legacy-redirects.mjs apps/docs/dist apps/docs/legacy-redirects
-          --target https://superhive.dev/ --legacy-base /SuperHive/
+          --target https://DarthSandD.github.io/styxroom/ --legacy-base /StyxRoom/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -76,9 +76,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # 钉住版本：不写时 wrangler-action 装它自带的旧版 3.x；4.170.0 是首发 superhive.dev 时本机用过的版本
+          # 钉住版本：不写时 wrangler-action 装它自带的旧版 3.x；4.170.0 是首发 DarthSandD.github.io/styxroom 时本机用过的版本
           wranglerVersion: "4.170.0"
-          command: pages deploy apps/docs/dist --project-name=superhive-docs --branch=main --commit-hash=${{ github.sha }}
+          command: pages deploy apps/docs/dist --project-name=styxroom-docs --branch=main --commit-hash=${{ github.sha }}
 
   # 新域名发布成功后才把旧地址换成跳转页，免得跳过去是空的
   github-pages:

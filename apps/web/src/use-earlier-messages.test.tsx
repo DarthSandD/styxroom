@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { useEarlierMessages } from "./use-earlier-messages";
 
 const at = "2026-12-02T00:00:00.000Z";

@@ -47,7 +47,7 @@ function installBridge(options: {
       };
     }),
   };
-  window.superhiveDesktop = { version: 1, platform: options.platform ?? "win32", terminal, lan };
+  window.styxroomDesktop = { version: 1, platform: options.platform ?? "win32", terminal, lan };
   return {
     lan,
     finish: () => finish?.(),
@@ -70,7 +70,7 @@ const local = {
 
 afterEach(() => {
   cleanup();
-  delete window.superhiveDesktop;
+  delete window.styxroomDesktop;
 });
 
 describe("允许局域网设备访问", () => {
@@ -102,7 +102,7 @@ describe("允许局域网设备访问", () => {
   });
 
   it("Windows 防火墙拦着、还没放行时提示去放行，附上程序路径，说明只在本机用可以不管；放行了就不提示", async () => {
-    const program = "C:\\Users\\rd\\AppData\\Local\\SuperHive\\app-0.5.0\\SuperHive.exe";
+    const program = "C:\\Users\\rd\\AppData\\Local\\StyxRoom\\app-0.5.0\\StyxRoom.exe";
     installBridge({
       state: { enabled: true, managed: true, restarting: false },
       firewall: { status: "blocked", program },
@@ -120,7 +120,7 @@ describe("允许局域网设备访问", () => {
     const second = render(<OwnerDevicesPanel local={local} />);
     expect(
       await screen.findByText(
-        /Windows 防火墙还没放行 SuperHive，手机和其他电脑可能连不上；只在这台电脑上用可以不管/,
+        /Windows 防火墙还没放行 StyxRoom，手机和其他电脑可能连不上；只在这台电脑上用可以不管/,
       ),
     ).toBeTruthy();
     second.unmount();
@@ -140,7 +140,7 @@ describe("允许局域网设备访问", () => {
     expect(await screen.findByRole("button", { name: "显示登录二维码" })).toBeTruthy();
     expect(screen.queryByRole("switch", { name: /允许局域网设备访问/ })).toBeNull();
     unmount();
-    delete window.superhiveDesktop;
+    delete window.styxroomDesktop;
     render(<OwnerDevicesPanel local={local} />);
     expect(await screen.findByRole("button", { name: "显示登录二维码" })).toBeTruthy();
     expect(screen.queryByRole("switch")).toBeNull();
@@ -187,10 +187,10 @@ describe("局域网关着时发给别的设备的链接和命令", () => {
       lanBlocksSharing({
         localMode: "local",
         lan: off,
-        advertisedUrl: "https://hive.example.com",
+        advertisedUrl: "https://styx.example.com",
       }),
     ).toBe(false);
-    // 网页版没有桌面桥；hive start 起的 Server 时 useDesktopLan 返回 undefined
+    // 网页版没有桌面桥；styx start 起的 Server 时 useDesktopLan 返回 undefined
     expect(lanBlocksSharing({ localMode: "local", lan: undefined, advertisedUrl: loopback })).toBe(
       false,
     );

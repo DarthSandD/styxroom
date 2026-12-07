@@ -25,7 +25,7 @@ import {
   type UpdateFetch,
 } from "./update-check.js";
 
-const BASE = "https://github.com/wangrongding/SuperHive/releases";
+const BASE = "https://github.com/DarthSandD/styxroom/releases";
 
 function release(version: string, extra: Record<string, unknown> = {}) {
   return {
@@ -37,14 +37,14 @@ function release(version: string, extra: Record<string, unknown> = {}) {
     body: "## 本版改动 / What's changed\n\n- 新功能 A / Feature A\n- **修复** B / Fix `B`\n\n**Full Changelog**: x",
     assets: [
       {
-        name: `SuperHive-${version}-arm64.dmg`,
-        browser_download_url: `${BASE}/download/v${version}/SuperHive-${version}-arm64.dmg`,
+        name: `StyxRoom-${version}-arm64.dmg`,
+        browser_download_url: `${BASE}/download/v${version}/StyxRoom-${version}-arm64.dmg`,
         size: 100,
         state: "uploaded",
       },
       {
-        name: `SuperHive-${version}-win-x64-Setup.exe`,
-        browser_download_url: `${BASE}/download/v${version}/SuperHive-${version}-win-x64-Setup.exe`,
+        name: `StyxRoom-${version}-win-x64-Setup.exe`,
+        browser_download_url: `${BASE}/download/v${version}/StyxRoom-${version}-win-x64-Setup.exe`,
         size: 200,
         state: "uploaded",
       },
@@ -128,21 +128,21 @@ describe("compareVersions", () => {
 describe("isAllowedReleaseUrl", () => {
   it("只放行 github.com 上本仓库 Release 下的 https 地址", () => {
     expect(isAllowedReleaseUrl(`${BASE}/tag/v0.4.8`)).toBe(true);
-    expect(isAllowedReleaseUrl(`${BASE}/download/v0.4.8/SuperHive-0.4.8-arm64.dmg`)).toBe(true);
+    expect(isAllowedReleaseUrl(`${BASE}/download/v0.4.8/StyxRoom-0.4.8-arm64.dmg`)).toBe(true);
     expect(isAllowedReleaseUrl(`${BASE}/`)).toBe(true);
   });
 
   it.each([
-    "http://github.com/wangrongding/SuperHive/releases/tag/v1.0.0",
-    "https://github.com.evil.com/wangrongding/SuperHive/releases/tag/v1.0.0",
-    "https://evil.com/wangrongding/SuperHive/releases/tag/v1.0.0",
-    "https://github.com/someone/SuperHive/releases/tag/v1.0.0",
-    "https://github.com/wangrongding/SuperHive/issues/1",
-    "https://github.com/wangrongding/SuperHive/releases/../../../evil/repo",
-    "https://github.com/wangrongding/SuperHive/releases%2F..%2F..%2Fevil",
-    "https://github.com/wangrongding/SuperHive/releases/download/v1/a%2F..%2Fb",
-    "https://user:pass@github.com/wangrongding/SuperHive/releases/tag/v1",
-    "https://github.com:8443/wangrongding/SuperHive/releases/tag/v1",
+    "http://github.com/DarthSandD/styxroom/releases/tag/v1.0.0",
+    "https://github.com.evil.com/DarthSandD/styxroom/releases/tag/v1.0.0",
+    "https://evil.com/DarthSandD/styxroom/releases/tag/v1.0.0",
+    "https://github.com/someone/StyxRoom/releases/tag/v1.0.0",
+    "https://github.com/DarthSandD/styxroom/issues/1",
+    "https://github.com/DarthSandD/styxroom/releases/../../../evil/repo",
+    "https://github.com/DarthSandD/styxroom/releases%2F..%2F..%2Fevil",
+    "https://github.com/DarthSandD/styxroom/releases/download/v1/a%2F..%2Fb",
+    "https://user:pass@github.com/DarthSandD/styxroom/releases/tag/v1",
+    "https://github.com:8443/DarthSandD/styxroom/releases/tag/v1",
     "file:///etc/passwd",
     "javascript:alert(1)",
     "",
@@ -157,8 +157,8 @@ describe("pickAsset", () => {
   const assets = parseRelease(release("0.4.8"))!.assets;
 
   it("mac arm64 选 dmg，Windows x64 选 Setup.exe", () => {
-    expect(pickAsset(assets, "darwin", "arm64")?.name).toBe("SuperHive-0.4.8-arm64.dmg");
-    expect(pickAsset(assets, "win32", "x64")?.name).toBe("SuperHive-0.4.8-win-x64-Setup.exe");
+    expect(pickAsset(assets, "darwin", "arm64")?.name).toBe("StyxRoom-0.4.8-arm64.dmg");
+    expect(pickAsset(assets, "win32", "x64")?.name).toBe("StyxRoom-0.4.8-win-x64-Setup.exe");
   });
 
   it("没有对应安装包的平台不选", () => {
@@ -175,7 +175,7 @@ describe("pickAsset", () => {
   it("地址不在本仓库的包不选", () => {
     expect(
       pickAsset(
-        [{ name: "SuperHive-0.4.8-arm64.dmg", url: "https://evil.com/x.dmg", size: 1 }],
+        [{ name: "StyxRoom-0.4.8-arm64.dmg", url: "https://evil.com/x.dmg", size: 1 }],
         "darwin",
         "arm64",
       ),
@@ -210,8 +210,8 @@ describe("parseRelease", () => {
         assets: [
           { name: "a.dmg", browser_download_url: "https://evil.com/a.dmg", size: 1 },
           {
-            name: "SuperHive-0.4.8-arm64.dmg",
-            browser_download_url: `${BASE}/download/v0.4.8/SuperHive-0.4.8-arm64.dmg`,
+            name: "StyxRoom-0.4.8-arm64.dmg",
+            browser_download_url: `${BASE}/download/v0.4.8/StyxRoom-0.4.8-arm64.dmg`,
             size: 1,
             state: "starter",
           },
@@ -258,7 +258,7 @@ describe("UpdateChecker", () => {
       currentVersion: "0.4.7",
       publishedAt: "2026-11-30T12:00:00Z",
       notes: ["新功能 A / Feature A", "修复 B / Fix B"],
-      assetName: "SuperHive-0.4.8-arm64.dmg",
+      assetName: "StyxRoom-0.4.8-arm64.dmg",
       assetSize: 100,
     });
     expect(JSON.stringify(info)).not.toContain("https://");
@@ -378,7 +378,7 @@ describe("UpdateChecker", () => {
     expect(env.checker.urlFor("download")).toBeUndefined();
     await env.checker.check();
     expect(env.checker.urlFor("download")).toBe(
-      `${BASE}/download/v0.4.8/SuperHive-0.4.8-win-x64-Setup.exe`,
+      `${BASE}/download/v0.4.8/StyxRoom-0.4.8-win-x64-Setup.exe`,
     );
     expect(env.checker.urlFor("release")).toBe(`${BASE}/tag/v0.4.8`);
     expect(env.checker.urlFor("https://evil.com")).toBeUndefined();
@@ -421,7 +421,7 @@ describe("loadUpdateCache / saveUpdateCache", () => {
           ...parsed,
           assets: [
             ...parsed.assets,
-            { name: "SuperHive-9-arm64.dmg", url: "https://evil.com/x", size: 1 },
+            { name: "StyxRoom-9-arm64.dmg", url: "https://evil.com/x", size: 1 },
           ],
         },
         dismissed: ["0.4.6", "bad", 3],
@@ -472,7 +472,7 @@ describe("应用内更新包", () => {
   });
 
   it("Mac 要 darwin-arm64 的 zip，并且必须带 sha256", () => {
-    const zip = "SuperHive-darwin-arm64-0.4.8.zip";
+    const zip = "StyxRoom-darwin-arm64-0.4.8.zip";
     const parsed = withAssets([asset(zip, { digest: `sha256:${SHA}` })]);
     expect(pickInstallPackage(parsed, "darwin", "arm64")).toEqual({
       kind: "mac-zip",
@@ -485,7 +485,7 @@ describe("应用内更新包", () => {
     // 版本号对不上的 zip 不要
     expect(
       pickInstallPackage(
-        withAssets([asset("SuperHive-darwin-arm64-0.4.7.zip", { digest: `sha256:${SHA}` })]),
+        withAssets([asset("StyxRoom-darwin-arm64-0.4.7.zip", { digest: `sha256:${SHA}` })]),
         "darwin",
         "arm64",
       ),
@@ -495,14 +495,14 @@ describe("应用内更新包", () => {
   });
 
   it("Windows 要同一个 Release 下的 RELEASES 和 full.nupkg，feed 是那个下载目录", () => {
-    const parsed = withAssets([asset("RELEASES"), asset("SuperHive-0.4.8-full.nupkg")]);
+    const parsed = withAssets([asset("RELEASES"), asset("StyxRoom-0.4.8-full.nupkg")]);
     expect(pickInstallPackage(parsed, "win32", "x64")).toEqual({
       kind: "squirrel",
       version: "0.4.8",
       feedUrl: `${BASE}/download/v0.4.8`,
       releasesUrl: `${BASE}/download/v0.4.8/RELEASES`,
-      nupkgUrl: `${BASE}/download/v0.4.8/SuperHive-0.4.8-full.nupkg`,
-      nupkgName: "SuperHive-0.4.8-full.nupkg",
+      nupkgUrl: `${BASE}/download/v0.4.8/StyxRoom-0.4.8-full.nupkg`,
+      nupkgName: "StyxRoom-0.4.8-full.nupkg",
       size: 300,
     });
     // GitHub 给了 nupkg 的 sha256 时一起带上，下载时也核对
@@ -510,7 +510,7 @@ describe("应用内更新包", () => {
       pickInstallPackage(
         withAssets([
           asset("RELEASES"),
-          asset("SuperHive-0.4.8-full.nupkg", { digest: `sha256:${SHA}` }),
+          asset("StyxRoom-0.4.8-full.nupkg", { digest: `sha256:${SHA}` }),
         ]),
         "win32",
         "x64",
@@ -519,7 +519,7 @@ describe("应用内更新包", () => {
     expect(pickInstallPackage(withAssets([asset("RELEASES")]), "win32", "x64")).toBeUndefined();
     expect(
       pickInstallPackage(
-        withAssets([asset("RELEASES"), asset("SuperHive-0.4.8-full.nupkg", {}, "v0.4.7")]),
+        withAssets([asset("RELEASES"), asset("StyxRoom-0.4.8-full.nupkg", {}, "v0.4.7")]),
         "win32",
         "x64",
       ),
@@ -528,7 +528,7 @@ describe("应用内更新包", () => {
   });
 
   it("检查器只在有要提示的新版时给更新包", async () => {
-    const zip = asset("SuperHive-darwin-arm64-0.4.8.zip", { digest: `sha256:${SHA}` });
+    const zip = asset("StyxRoom-darwin-arm64-0.4.8.zip", { digest: `sha256:${SHA}` });
     const body = release("0.4.8", { assets: [...release("0.4.8").assets, zip] });
     const make = (current: string) =>
       new UpdateChecker({
@@ -640,19 +640,19 @@ describe("被 GitHub 限流", () => {
 
   it("parseAssetListing 按复制按钮写明的文件名对上 sha256；别的 Release、对不上的不要", () => {
     const html = [
-      listingItem("v0.7.0", "SuperHive-darwin-arm64-0.7.0.zip", SHA_A),
-      listingItem("v0.7.0", "SuperHive-0.7.0-arm64.dmg"),
+      listingItem("v0.7.0", "StyxRoom-darwin-arm64-0.7.0.zip", SHA_A),
+      listingItem("v0.7.0", "StyxRoom-0.7.0-arm64.dmg"),
       // 同一个文件给了两个不同的值：不能用
       listingItem("v0.7.0", "RELEASES", SHA_A),
       `<clipboard-copy aria-label="Copy to clipboard digest for RELEASES" value="sha256:${SHA_B}"></clipboard-copy>`,
       // 别的 Release、跑出下载目录的、源码包
-      listingItem("v0.6.1", "SuperHive-0.6.1-arm64.dmg", SHA_B),
-      `<a href="/wangrongding/SuperHive/releases/download/v0.7.0/../../x" rel="nofollow">x</a>`,
-      `<a href="/wangrongding/SuperHive/archive/refs/tags/v0.7.0.zip" rel="nofollow">Source code</a>`,
+      listingItem("v0.6.1", "StyxRoom-0.6.1-arm64.dmg", SHA_B),
+      `<a href="/DarthSandD/styxroom/releases/download/v0.7.0/../../x" rel="nofollow">x</a>`,
+      `<a href="/DarthSandD/styxroom/archive/refs/tags/v0.7.0.zip" rel="nofollow">Source code</a>`,
     ].join("\n");
     expect([...parseAssetListing(html, "v0.7.0")]).toEqual([
-      ["SuperHive-darwin-arm64-0.7.0.zip", SHA_A],
-      ["SuperHive-0.7.0-arm64.dmg", undefined],
+      ["StyxRoom-darwin-arm64-0.7.0.zip", SHA_A],
+      ["StyxRoom-0.7.0-arm64.dmg", undefined],
       ["RELEASES", undefined],
     ]);
   });
@@ -670,9 +670,9 @@ describe("被 GitHub 限流", () => {
     const env = routed({
       replies: {
         ...websiteReplies("0.4.8", [
-          ["SuperHive-0.4.8-arm64.dmg", SHA_A, 178395263],
-          ["SuperHive-darwin-arm64-0.4.8.zip", SHA_B, 183971951],
-          ["SuperHive-0.4.8-win-x64-Setup.exe", SHA_A, 213370880],
+          ["StyxRoom-0.4.8-arm64.dmg", SHA_A, 178395263],
+          ["StyxRoom-darwin-arm64-0.4.8.zip", SHA_B, 183971951],
+          ["StyxRoom-0.4.8-win-x64-Setup.exe", SHA_A, 213370880],
         ]),
       },
     });
@@ -681,14 +681,14 @@ describe("被 GitHub 限流", () => {
       version: "0.4.8",
       currentVersion: "0.4.7",
       notes: [],
-      assetName: "SuperHive-0.4.8-arm64.dmg",
+      assetName: "StyxRoom-0.4.8-arm64.dmg",
       assetSize: 178395263,
     });
     expect(env.checker.lastCheckFailed).toBe(false);
     expect(env.checker.installPackage()).toEqual({
       kind: "mac-zip",
       version: "0.4.8",
-      url: `${BASE}/download/v0.4.8/SuperHive-darwin-arm64-0.4.8.zip`,
+      url: `${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`,
       size: 183971951,
       sha256: SHA_B,
     });
@@ -698,12 +698,12 @@ describe("被 GitHub 限流", () => {
       LATEST_RELEASE_API,
       LATEST_RELEASE_PAGE,
       `${BASE}/expanded_assets/v0.4.8`,
-      `${BASE}/download/v0.4.8/SuperHive-0.4.8-arm64.dmg`,
-      `${BASE}/download/v0.4.8/SuperHive-darwin-arm64-0.4.8.zip`,
+      `${BASE}/download/v0.4.8/StyxRoom-0.4.8-arm64.dmg`,
+      `${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`,
     ]);
     expect(env.headersFor(LATEST_RELEASE_PAGE)).toMatchObject({ Accept: "application/json" });
     expect(
-      env.headersFor(`${BASE}/download/v0.4.8/SuperHive-darwin-arm64-0.4.8.zip`),
+      env.headersFor(`${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`),
     ).toMatchObject({ Range: "bytes=0-0" });
     // 存下来（没有 ETag，下次 API 能用时整份重拿），存的东西重新读回来也能用
     const saved = env.cache();
@@ -723,13 +723,13 @@ describe("被 GitHub 限流", () => {
       arch: "x64",
       replies: websiteReplies("0.4.8", [
         ["RELEASES", SHA_A, 80],
-        ["SuperHive-0.4.8-full.nupkg", SHA_B, 213501204],
-        ["SuperHive-0.4.8-win-x64-Setup.exe", SHA_A, 213370880],
-        ["SuperHive-darwin-arm64-0.4.8.zip", SHA_B, 1],
+        ["StyxRoom-0.4.8-full.nupkg", SHA_B, 213501204],
+        ["StyxRoom-0.4.8-win-x64-Setup.exe", SHA_A, 213370880],
+        ["StyxRoom-darwin-arm64-0.4.8.zip", SHA_B, 1],
       ]),
     });
     expect(await env.checker.checkNow()).toMatchObject({
-      assetName: "SuperHive-0.4.8-win-x64-Setup.exe",
+      assetName: "StyxRoom-0.4.8-win-x64-Setup.exe",
       assetSize: 213370880,
     });
     expect(env.checker.installPackage()).toEqual({
@@ -737,12 +737,12 @@ describe("被 GitHub 限流", () => {
       version: "0.4.8",
       feedUrl: `${BASE}/download/v0.4.8`,
       releasesUrl: `${BASE}/download/v0.4.8/RELEASES`,
-      nupkgUrl: `${BASE}/download/v0.4.8/SuperHive-0.4.8-full.nupkg`,
-      nupkgName: "SuperHive-0.4.8-full.nupkg",
+      nupkgUrl: `${BASE}/download/v0.4.8/StyxRoom-0.4.8-full.nupkg`,
+      nupkgName: "StyxRoom-0.4.8-full.nupkg",
       size: 213501204,
       sha256: SHA_B,
     });
-    expect(env.urls()).not.toContain(`${BASE}/download/v0.4.8/SuperHive-darwin-arm64-0.4.8.zip`);
+    expect(env.urls()).not.toContain(`${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`);
   });
 
   it("网页上最新的不比当前新：已是最新，只多问一次网页", async () => {
@@ -758,8 +758,8 @@ describe("被 GitHub 限流", () => {
       [
         "zip 没有 sha256",
         websiteReplies("0.4.8", [
-          ["SuperHive-0.4.8-arm64.dmg", SHA_A, 100],
-          ["SuperHive-darwin-arm64-0.4.8.zip", undefined, 100],
+          ["StyxRoom-0.4.8-arm64.dmg", SHA_A, 100],
+          ["StyxRoom-darwin-arm64-0.4.8.zip", undefined, 100],
         ]),
       ],
       [
@@ -772,8 +772,8 @@ describe("被 GitHub 限流", () => {
       [
         "大小拿不到",
         {
-          ...websiteReplies("0.4.8", [["SuperHive-0.4.8-arm64.dmg", SHA_A, 100]]),
-          [`${BASE}/download/v0.4.8/SuperHive-0.4.8-arm64.dmg`]: { status: 403 },
+          ...websiteReplies("0.4.8", [["StyxRoom-0.4.8-arm64.dmg", SHA_A, 100]]),
+          [`${BASE}/download/v0.4.8/StyxRoom-0.4.8-arm64.dmg`]: { status: 403 },
         },
       ],
       ["跳到的不是 JSON", { [LATEST_RELEASE_PAGE]: { text: "<!DOCTYPE html>" } }],
@@ -828,7 +828,7 @@ describe("被 GitHub 限流", () => {
       : "";
     return `<li data-view-component="true" class="Box-row d-flex flex-column flex-md-row">      <div data-view-component="true" class="d-flex flex-justify-start flex-items-center col-12 col-md-6">
         <span class="d-flex flex-items-start">
-          <a href="/wangrongding/SuperHive/releases/download/${tag}/${name}" rel="nofollow" data-turbo="false" class="wb-break-all">
+          <a href="/DarthSandD/styxroom/releases/download/${tag}/${name}" rel="nofollow" data-turbo="false" class="wb-break-all">
             <span class="text-bold">${name}</span>
           </a>
         </span>
@@ -845,7 +845,7 @@ describe("被 GitHub 限流", () => {
     const tag = `v${version}`;
     const replies: Record<string, Reply> = {
       [LATEST_RELEASE_PAGE]: {
-        json: { id: 1, tag_name: tag, update_url: `/wangrongding/SuperHive/releases/tag/${tag}` },
+        json: { id: 1, tag_name: tag, update_url: `/DarthSandD/styxroom/releases/tag/${tag}` },
       },
       [`${BASE}/expanded_assets/${tag}`]: {
         text: files.map(([name, sha256]) => listingItem(tag, name, sha256)).join("\n"),

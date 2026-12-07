@@ -1,4 +1,4 @@
-import type { Invocation, Participant } from "@superhive/protocol";
+import type { Invocation, Participant } from "@styxroom/protocol";
 import { describe, expect, it } from "vitest";
 import {
   agentRuntimeRows,

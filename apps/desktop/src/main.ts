@@ -1,10 +1,10 @@
 /**
- * SuperHive 桌面端主进程。
+ * StyxRoom 桌面端主进程。
  *
  * 两种运行方式：
- * - 正常打开：起（或连上）本机 Hive，窗口里加载现有的网页界面，并提供内置终端；
- * - `--superhive-cli ...`：Server 拉起本机 Agent 时用。桌面端关掉了 RunAsNode，
- *   Electron 不能被当成任意 Node 用，所以由主进程自己加载随包的 superhive CLI 跑 `join`，
+ * - 正常打开：起（或连上）本机 Styx，窗口里加载现有的网页界面，并提供内置终端；
+ * - `--styxroom-cli ...`：Server 拉起本机 Agent 时用。桌面端关掉了 RunAsNode，
+ *   Electron 不能被当成任意 Node 用，所以由主进程自己加载随包的 styxroom CLI 跑 `join`，
  *   不开窗口、不占 Dock，也不抢单实例锁。只会运行包里的 CLI，不执行任意脚本。
  */
 import {
@@ -52,12 +52,12 @@ import {
   readState,
   startServer,
   statePathFor,
-  superhiveHome,
+  styxroomHome,
   waitForSuccessor,
   type ForkServer,
   type OwnedServer,
   type ServiceState,
-} from "./hive-server.js";
+} from "./styx-server.js";
 import { acquireStartLock } from "./start-lock.js";
 import {
   IPC,
@@ -74,7 +74,7 @@ import { PagePrompts } from "./page-prompts.js";
 import { parseRemoteErrorAction, remoteErrorHtml, retryTarget } from "./remote-error.js";
 import { keychainSwitches } from "./keychain.js";
 import { createPickFilesHandler, createWorkspaceLookup, readPickedFiles } from "./file-picker.js";
-import { createLocalHiveGet } from "./local-hive.js";
+import { createLocalHiveGet } from "./local-styx.js";
 import { busyAgentNames, RestartGate } from "./restart-gate.js";
 import { isLoopbackOrigin, isTrustedSender, originAnswer, originOf } from "./ipc-guard.js";
 import { loginShellEnv, mergePath, mergeProxyEnv } from "./shell-env.js";
@@ -149,21 +149,21 @@ import {
 } from "./remote-rooms.js";
 import { bundledRuntime, bundledRuntimeEnv } from "./bundled-node.js";
 
-const CLI_FLAG = "--superhive-cli";
-const DOCS_URL = "https://superhive.dev/";
-const ISSUES_URL = "https://github.com/wangrongding/SuperHive/issues";
+const CLI_FLAG = "--styxroom-cli";
+const DOCS_URL = "https://DarthSandD.github.io/styxroom/";
+const ISSUES_URL = "https://github.com/DarthSandD/styxroom/issues";
 const RELEASES_URL = `https://github.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/`;
-/** 启动后等一会儿再查新版，不和本机 Hive 启动、网页加载抢 */
+/** 启动后等一会儿再查新版，不和本机 Styx 启动、网页加载抢 */
 const UPDATE_FIRST_CHECK_DELAY_MS = 20_000;
 /** 网页载入完多久还没说「画好了」就直接收起加载画面 */
 const READY_FALLBACK_MS = 6_000;
-const PREFERRED_PORT = Number.parseInt(process.env.SUPERHIVE_DESKTOP_PORT ?? "", 10) || 8787;
-/** 连着别人起的 Hive 时多久看一次它的进程还在不在 */
+const PREFERRED_PORT = Number.parseInt(process.env.STYXROOM_DESKTOP_PORT ?? "", 10) || 8787;
+/** 连着别人起的 Styx 时多久看一次它的进程还在不在 */
 const EXTERNAL_WATCH_MS = 2_000;
 
 /** 打包后的应用根目录（app.asar 或开发时的 .stage/app） */
 const appRoot = __dirname;
-const superhiveRoot = path.join(appRoot, "superhive");
+const styxroomRoot = path.join(appRoot, "styxroom");
 
 // Mac 上不碰钥匙串（ad-hoc 签名每个版本都会弹授权框，见 keychain.ts）；命令行模式也是 Electron 起的，一起加
 for (const name of keychainSwitches(process.platform)) app.commandLine.appendSwitch(name);
@@ -178,7 +178,7 @@ if (cliIndex >= 0) {
     execPath: process.execPath,
     run: runUpdateExe,
     quit: () => app.quit(),
-    // 只删指向这个 exe 的登记（Electron 会核对），别的程序或别处装的 SuperHive 登记的不动
+    // 只删指向这个 exe 的登记（Electron 会核对），别的程序或别处装的 StyxRoom 登记的不动
     onUninstall: () => app.removeAsDefaultProtocolClient(DEEP_LINK_SCHEME),
   })
 ) {
@@ -210,14 +210,14 @@ async function runCli(args: string[]): Promise<void> {
   // 命令行模式不画界面：关掉硬件加速；Chromium 的缓存放到单独目录，不和桌面端、别的 Agent 抢
   app.disableHardwareAcceleration();
   app.setPath("userData", path.join(app.getPath("userData"), "cli", cliUserDataName(args)));
-  const cli = path.join(superhiveRoot, "dist", "cli.js");
+  const cli = path.join(styxroomRoot, "dist", "cli.js");
   // 保留 Electron 的入口，供 join --background 拉起自己时使用。
   process.env.HIVE_LOCAL_AGENT_CLI = JSON.stringify(agentCliCommand());
   process.argv = [process.execPath, cli, ...args];
   try {
     await import(pathToFileURL(cli).href);
   } catch (error) {
-    console.error("[superhive-desktop] failed to run CLI:", error);
+    console.error("[styxroom-desktop] failed to run CLI:", error);
     app.exit(1);
   }
 }
@@ -244,8 +244,8 @@ function agentCliCommand(): string[] {
 function runApp(): void {
   // 指定了别的数据目录（测试、并排跑第二份）时，Electron 自己的用户目录也跟着分开：
   // 单实例锁、窗口位置都按用户目录算，不然会被正在用的那份桌面端挡住直接退出
-  if (process.env.SUPERHIVE_DESKTOP_DATA_DIR) {
-    app.setPath("userData", path.join(superhiveHome(), "desktop-user-data"));
+  if (process.env.STYXROOM_DESKTOP_DATA_DIR) {
+    app.setPath("userData", path.join(styxroomHome(), "desktop-user-data"));
   }
   if (!app.requestSingleInstanceLock()) {
     app.quit();
@@ -265,15 +265,15 @@ function runApp(): void {
   let splash: { view: WebContentsView; controller: SplashController } | undefined;
   /** 网页加载完还没说「画好了」时的兜底计时（老版本网页没有 ready 接口） */
   let readyFallback: NodeJS.Timeout | undefined;
-  /** 当前允许拿到终端能力的页面来源（本机 Hive 的回环地址） */
+  /** 当前允许拿到终端能力的页面来源（本机 Styx 的回环地址） */
   let allowedOrigin: string | undefined;
   const trustedIds = new Set<number>();
   let owned: OwnedServer | undefined;
-  /** 窗口里的 Hive 是自己起的还是连上已有的：状态栏写明 */
+  /** 窗口里的 Styx 是自己起的还是连上已有的：状态栏写明 */
   let serverInfo: ServerInfo | undefined;
   let quitting = false;
   let shutdownDone = false;
-  const dataDir = superhiveHome();
+  const dataDir = styxroomHome();
 
   // ---------- 终端 ----------
   let ptySpawn: PtySpawn | undefined;
@@ -366,7 +366,7 @@ function runApp(): void {
   });
 
   // ---------- 输入框「添加附件」：系统选文件窗口默认打开房间工作区 ----------
-  // 网页只给房间 ID；起始目录由主进程自己向本机 Hive 查，选中的文件按上传上限读回去
+  // 网页只给房间 ID；起始目录由主进程自己向本机 Styx 查，选中的文件按上传上限读回去
   const roomWorkspace = createWorkspaceLookup({ origin: () => allowedOrigin, fetch });
   ipcMain.handle(
     IPC.pickFiles,
@@ -394,13 +394,13 @@ function runApp(): void {
   );
 
   // ---------- 检查新版、应用内更新 ----------
-  // 打包后的正式版才查；开发时设 SUPERHIVE_DESKTOP_UPDATE_CHECK=1 也查，设 0 一律不查
+  // 打包后的正式版才查；开发时设 STYXROOM_DESKTOP_UPDATE_CHECK=1 也查，设 0 一律不查
   const updateCheckEnabled =
-    process.env.SUPERHIVE_DESKTOP_UPDATE_CHECK === "1" ||
-    (app.isPackaged && process.env.SUPERHIVE_DESKTOP_UPDATE_CHECK !== "0");
+    process.env.STYXROOM_DESKTOP_UPDATE_CHECK === "1" ||
+    (app.isPackaged && process.env.STYXROOM_DESKTOP_UPDATE_CHECK !== "0");
   let updates: UpdateChecker | undefined;
   let updateTimer: NodeJS.Timeout | undefined;
-  /** 能凭启动口令问本机 Server 的：自己起的 Server，或连上的 hive start 起的（口令在 server.json 里） */
+  /** 能凭启动口令问本机 Server 的：自己起的 Server，或连上的 styx start 起的（口令在 server.json 里） */
   const launcherAccess = (): LauncherAccess | undefined => {
     if (owned?.state.shutdownToken)
       return { origin: owned.origin, token: owned.state.shutdownToken };
@@ -416,7 +416,7 @@ function runApp(): void {
    * 只写打码后的代理地址、Release 地址和报错，不写账号密码
    */
   const updateLog = (line: string) => {
-    console.log(`[superhive-desktop] ${line}`);
+    console.log(`[styxroom-desktop] ${line}`);
     appendLogLine(path.join(app.getPath("userData"), "updates", "install.log"), line);
   };
   /**
@@ -425,7 +425,7 @@ function runApp(): void {
    */
   const updateNetwork = (): UpdateNetwork => {
     if (network) return network;
-    const updateSession = session.fromPartition("superhive-update");
+    const updateSession = session.fromPartition("styxroom-update");
     network = createUpdateNetwork({
       loadPlan: createLauncherPlanLoader({ access: launcherAccess, fetch }),
       session: updateSession,
@@ -493,7 +493,7 @@ function runApp(): void {
     gate ??= new RestartGate({
       ready: () => installer?.phase === "ready",
       restart: () => installer?.restart() ?? false,
-      // 连的是别人起的 Hive（hive start）：退出桌面端不会停掉它，Agent 不受影响
+      // 连的是别人起的 Styx（styx start）：退出桌面端不会停掉它，Agent 不受影响
       busyAgents: async () => (owned ? busyAgentNames(await localHive("/api/local/agents")) : []),
       onChange: () => pushUpdate(),
     });
@@ -570,7 +570,7 @@ function runApp(): void {
     IPC.updateRestart,
     async (event, choice: unknown): Promise<boolean | RestartResult> => {
       if (!trusted(event) || !updateCheckEnabled) return false;
-      // 老网页（连的是老版本 Hive）不带选择：它的卡片里没有「等不等 Agent」这一步，网页里没法问，
+      // 老网页（连的是老版本 Styx）不带选择：它的卡片里没有「等不等 Agent」这一步，网页里没法问，
       // 有 Agent 在忙时只能弹系统对话框问。现在的网页都带选择，在右下角卡片里问
       if (choice === undefined) {
         void confirmRestart();
@@ -719,7 +719,7 @@ function runApp(): void {
    * 菜单「检查新版本…」：不管上次什么时候查过，马上查一次，并且一定给个答复。
    * 交给主窗口里的网页做，和状态栏「检查更新」同一套：结果在右下角提示，有新版本打开更新弹窗，
    * 下载进度、「重启以更新」、有 Agent 在忙时等不等，都在右下角的卡片里。网页还没画好就等画好；
-   * 网页里做不了（没有主窗口、加载画面停在出错页上、老版本 Hive 的网页）才用系统对话框
+   * 网页里做不了（没有主窗口、加载画面停在出错页上、老版本 Styx 的网页）才用系统对话框
    */
   async function checkUpdatesNow(): Promise<void> {
     showMainWindow();
@@ -798,7 +798,7 @@ function runApp(): void {
     }
   }
 
-  // preload 问自己能不能拿到桌面端能力：只回答主窗口的顶层框架，而且页面已经在本机 Hive 上
+  // preload 问自己能不能拿到桌面端能力：只回答主窗口的顶层框架，而且页面已经在本机 Styx 上
   ipcMain.on(IPC.originQuery, (event) => {
     event.returnValue = originAnswer(event, { origin: allowedOrigin, webContentsIds: trustedIds });
   });
@@ -852,7 +852,7 @@ function runApp(): void {
   });
 
   // ---------- 安全：所有 webContents 统一限制 ----------
-  /** 这个 webContents 只能待在哪个来源：别人的服务器窗口（及其弹窗）是对方的地址，其余是本机 Hive */
+  /** 这个 webContents 只能待在哪个来源：别人的服务器窗口（及其弹窗）是对方的地址，其余是本机 Styx */
   const homeOrigin = (contents: WebContents): string | undefined =>
     remoteOrigins.get(contents.id) ?? allowedOrigin;
   const sameOriginUrl = (contents: WebContents, url: string): boolean => {
@@ -883,7 +883,7 @@ function runApp(): void {
     contents.on("will-navigate", (event) => {
       if (sameOriginUrl(contents, event.url)) return;
       event.preventDefault();
-      // 页面里的 superhive:// 链接（比如别人房间里「用客户端带 Agent 加入」）交给自己处理
+      // 页面里的 styxroom:// 链接（比如别人房间里「用客户端带 Agent 加入」）交给自己处理
       if (isDeepLink(event.url)) handleDeepLink(event.url);
       else openExternal(event.url);
     });
@@ -977,7 +977,7 @@ function runApp(): void {
     );
   };
 
-  // ---------- 别人的 Hive ----------
+  // ---------- 别人的 Styx ----------
   const remoteFile = () => path.join(app.getPath("userData"), "remote-servers.json");
   let remoteServers: RemoteServer[] = [];
   /** 每个外部服务器一个窗口 */
@@ -1118,7 +1118,7 @@ function runApp(): void {
   /** 打开（或切到）别人的服务器窗口；url 带着邀请时在那个窗口里跳过去 */
   function openRemote(target: { origin: string; url: string }): void {
     if (allowedOrigin && target.origin === allowedOrigin) {
-      // 其实是本机 Hive 的链接：直接在主窗口里打开
+      // 其实是本机 Styx 的链接：直接在主窗口里打开
       showMainWindow();
       void mainWindow?.loadURL(target.url).catch(() => undefined);
       return;
@@ -1230,7 +1230,7 @@ function runApp(): void {
   /**
    * 深链接来自浏览器或别的程序，先让人看清真实的服务器和房间再打开；取消什么都不做。
    * 在主窗口的网页里用确认弹窗问（应用刚启动、网页还没画好时排队，画好了再问）；
-   * 网页里问不了（没有主窗口、加载画面停在出错页上、老版本 Hive 的网页）才弹系统对话框
+   * 网页里问不了（没有主窗口、加载画面停在出错页上、老版本 Styx 的网页）才弹系统对话框
    */
   async function confirmRemote(target: { origin: string; url: string }): Promise<void> {
     if (allowedOrigin && target.origin === allowedOrigin) {
@@ -1307,7 +1307,7 @@ function runApp(): void {
       });
     }
   }
-  // macOS 从浏览器点 superhive:// 链接走 open-url；要在 ready 之前就挂上
+  // macOS 从浏览器点 styxroom:// 链接走 open-url；要在 ready 之前就挂上
   app.on("open-url", (event, url) => {
     event.preventDefault();
     handleDeepLink(url);
@@ -1369,7 +1369,7 @@ function runApp(): void {
 
   /** 在主窗口上盖一层加载动画（已经盖着就从头再来）。窗口要等这一层画出第一帧再显示，不闪白 */
   function showSplash(window: BrowserWindow, phase: SplashPhase): void {
-    // 盖上加载画面后网页会重新载入（重试、连上接替的 Hive）：要问的先排队，等新页面画好
+    // 盖上加载画面后网页会重新载入（重试、连上接替的 Styx）：要问的先排队，等新页面画好
     pagePrompts.reset();
     if (splash) {
       splash.controller.restart(phase);
@@ -1414,7 +1414,7 @@ function runApp(): void {
     if (!window.isVisible()) window.show();
   }
 
-  /** 主窗口：一打开就按上次的位置大小显示加载动画，本机 Hive 好了再在下面加载网页 */
+  /** 主窗口：一打开就按上次的位置大小显示加载动画，本机 Styx 好了再在下面加载网页 */
   function createMainWindow(): BrowserWindow {
     const saved = loadWindowState(windowStateFile());
     const bounds = restoreBounds(
@@ -1428,7 +1428,7 @@ function runApp(): void {
       minWidth: MIN_SIZE.width,
       minHeight: MIN_SIZE.height,
       show: false,
-      title: "SuperHive",
+      title: "StyxRoom",
       backgroundColor: backgroundColor(),
       ...titlebarWindowOptions(titlebar, currentAppearance()),
       webPreferences: {
@@ -1535,14 +1535,14 @@ function runApp(): void {
     });
   }
 
-  // ---------- 连接本机 Hive ----------
+  // ---------- 连接本机 Styx ----------
   const fork: ForkServer = (entry, env, cwd) =>
     new Promise((resolve, reject) => {
       const child = utilityProcess.fork(entry, [], {
         env,
         cwd,
         stdio: "pipe",
-        serviceName: "SuperHive Server",
+        serviceName: "StyxRoom Server",
       });
       const onExit = (code: number) => reject(new Error(`Server exited (code ${code})`));
       child.once("exit", onExit);
@@ -1582,8 +1582,8 @@ function runApp(): void {
   async function launchOwned(port: number): Promise<OwnedServer> {
     const server = await startServer({
       fork,
-      serverEntry: path.join(superhiveRoot, "dist", "server", "index.js"),
-      staticDir: path.join(superhiveRoot, "web"),
+      serverEntry: path.join(styxroomRoot, "dist", "server", "index.js"),
+      staticDir: path.join(styxroomRoot, "web"),
       dataDir,
       port,
       host: hostFor(lanEnabled === true),
@@ -1603,7 +1603,7 @@ function runApp(): void {
         ),
       },
       agentCli: agentCliCommand(),
-      launcher: `SuperHive Desktop ${app.getVersion()}`,
+      launcher: `StyxRoom Desktop ${app.getVersion()}`,
       home: homedir(),
       packaged: app.isPackaged,
     });
@@ -1611,7 +1611,7 @@ function runApp(): void {
     void server.exited.then((code) => {
       if (owned === server) owned = undefined;
       if (quitting || replacing === server) return;
-      // 被终端里的 hive restart / update 换掉了就连回去；被 hive stop 停掉或者崩溃才盖出错画面
+      // 被终端里的 styx restart / update 换掉了就连回去；被 styx stop 停掉或者崩溃才盖出错画面
       handleServerGone({ pid: server.state.pid, instanceId: server.state.instanceId, code });
     });
     return server;
@@ -1627,10 +1627,10 @@ function runApp(): void {
     lanRestarting = true;
     replacing = server;
     pushLan();
-    // 换代期间拿着启动锁：终端里同时跑的 hive start 不会趁空档另起一个，会等新的起好连上它
+    // 换代期间拿着启动锁：终端里同时跑的 styx start 不会趁空档另起一个，会等新的起好连上它
     const lock = await acquireStartLock({
       dataDir,
-      by: `SuperHive Desktop ${app.getVersion()}`,
+      by: `StyxRoom Desktop ${app.getVersion()}`,
       alive: processExists,
     }).catch(() => undefined);
     try {
@@ -1652,28 +1652,28 @@ function runApp(): void {
 
   async function connect(onPhase: (phase: SplashPhase) => void): Promise<string> {
     serverInfo = undefined;
-    // 和 hive start 共用启动锁：两边同时启动时后到的一方等前一个起好再连，不另起一个用同一份数据
+    // 和 styx start 共用启动锁：两边同时启动时后到的一方等前一个起好再连，不另起一个用同一份数据
     const found = await connectOrStart({
       dataDir,
       preferredPort: PREFERRED_PORT,
-      by: `SuperHive Desktop ${app.getVersion()}`,
+      by: `StyxRoom Desktop ${app.getVersion()}`,
       // 端口归仓库里的 pnpm dev 管、它正在换代：等它起来再连，不趁空档自己起一个占走端口
       onDevWait: (marker) => {
         console.log(
-          `[superhive-desktop] Port ${PREFERRED_PORT} belongs to the development Hive (pnpm dev${marker.repo ? ` in ${marker.repo}` : ""}, ${marker.state ?? "unknown"}); waiting for it instead of starting our own.`,
+          `[styxroom-desktop] Port ${PREFERRED_PORT} belongs to the development Styx (pnpm dev${marker.repo ? ` in ${marker.repo}` : ""}, ${marker.state ?? "unknown"}); waiting for it instead of starting our own.`,
         );
         onPhase("waitingDev");
       },
       onWaitOther: (owner) => {
         console.log(
-          `[superhive-desktop] ${owner?.by || "Another program"}${owner ? ` (pid ${owner.pid})` : ""} is starting the Hive for ${dataDir}; waiting to connect to it instead of starting another.`,
+          `[styxroom-desktop] ${owner?.by || "Another program"}${owner ? ` (pid ${owner.pid})` : ""} is starting the Styx for ${dataDir}; waiting to connect to it instead of starting another.`,
         );
         onPhase("connecting");
       },
       onStarting: (devFallback) => {
         if (devFallback)
           console.warn(
-            `[superhive-desktop] The development Hive on port ${devFallback.port} did not come up within ${Math.round(devFallback.waitedMs / 1000)}s (${devFallback.state ?? "unknown"}); starting the built-in Hive instead, leaving port ${devFallback.port} to pnpm dev.`,
+            `[styxroom-desktop] The development Styx on port ${devFallback.port} did not come up within ${Math.round(devFallback.waitedMs / 1000)}s (${devFallback.state ?? "unknown"}); starting the built-in Styx instead, leaving port ${devFallback.port} to pnpm dev.`,
           );
         onPhase("starting");
         lanEnabled ??= resolveLanSetting(lanFile());
@@ -1683,7 +1683,7 @@ function runApp(): void {
     });
     if (found.kind === "existing") {
       onPhase("connecting");
-      console.log(`[superhive-desktop] ${t("connectedExisting", { origin: found.origin })}`);
+      console.log(`[styxroom-desktop] ${t("connectedExisting", { origin: found.origin })}`);
       serverInfo = {
         kind: "connected",
         origin: found.origin,
@@ -1713,8 +1713,8 @@ function runApp(): void {
   }
 
   /**
-   * 连的是别人起的 Hive（hive start / hive restart 起的，server.json 里有 pid）：它的进程没了也要知道，
-   * 不然被 hive stop 停掉后窗口一直停在「连接已中断」，没有重试。换代重启时照样先等接替的
+   * 连的是别人起的 Styx（styx start / styx restart 起的，server.json 里有 pid）：它的进程没了也要知道，
+   * 不然被 styx stop 停掉后窗口一直停在「连接已中断」，没有重试。换代重启时照样先等接替的
    */
   let externalTimer: NodeJS.Timeout | undefined;
   function watchExternal(state: ServiceState): void {
@@ -1732,28 +1732,28 @@ function runApp(): void {
   /** 正在等哪个退出的 Server 的接替者：重试、再次退出时作废旧的等待 */
   let goneWatch = 0;
   /**
-   * 窗口里的 Hive 退了。code：自己起的有退出码；连的是别人起的就没有（只知道进程没了）
+   * 窗口里的 Styx 退了。code：自己起的有退出码；连的是别人起的就没有（只知道进程没了）
    */
   function handleServerGone(gone: { pid: number; instanceId: string; code?: number }): void {
     const watch = ++goneWatch;
     const { code } = gone;
     console.warn(
-      `[superhive-desktop] The Hive in this window (pid ${gone.pid}) exited${code === undefined ? "" : ` with code ${code}`}; checking whether hive restart / hive update replaced it.`,
+      `[styxroom-desktop] The Styx in this window (pid ${gone.pid}) exited${code === undefined ? "" : ` with code ${code}`}; checking whether styx restart / styx update replaced it.`,
     );
     void waitForSuccessor({
       dataDir,
       onStarting: (owner) =>
         console.log(
-          `[superhive-desktop] ${owner.by || "Another program"} (pid ${owner.pid}) is starting a new Hive; waiting for it.`,
+          `[styxroom-desktop] ${owner.by || "Another program"} (pid ${owner.pid}) is starting a new Styx; waiting for it.`,
         ),
     })
       .catch(() => undefined)
       .then((successor) => {
         if (watch !== goneWatch || quitting || booting || owned) return;
         if (successor) {
-          // 同一份数据上的新 Hive：窗口自己连回去，不打扰人
+          // 同一份数据上的新 Styx：窗口自己连回去，不打扰人
           console.log(
-            `[superhive-desktop] ${t("connectedExisting", { origin: successor.origin })}`,
+            `[styxroom-desktop] ${t("connectedExisting", { origin: successor.origin })}`,
           );
           // 现在连的不是自己起的了：「允许局域网访问」交给起它的程序管，状态栏「来源」也跟着改
           serverInfo = { kind: "connected", origin: successor.origin, via: successor.source };
@@ -1767,7 +1767,7 @@ function runApp(): void {
         }
         if (!mainWindow || mainWindow.isDestroyed()) mainWindow = createMainWindow();
         // 自己起的正常退出（退出码 0）、别人起的退出后 server.json 被清掉了，又没人接上：
-        // 是被 hive stop 这类命令停掉的，不是崩溃
+        // 是被 styx stop 这类命令停掉的，不是崩溃
         const recorded = readState(statePathFor(dataDir));
         const stopped = code === undefined ? recorded?.instanceId !== gone.instanceId : code === 0;
         if (stopped) failSplash(mainWindow, t("serverStoppedByOther"), t("serverStoppedTitle"));
@@ -1778,7 +1778,7 @@ function runApp(): void {
       });
   }
 
-  /** 在主窗口里载入本机 Hive 的网页（加载层还盖着，网页画好了再退场） */
+  /** 在主窗口里载入本机 Styx 的网页（加载层还盖着，网页画好了再退场） */
   function openHive(window: BrowserWindow, origin: string): void {
     if (!isLoopbackOrigin(origin)) throw new Error(`Refusing non-loopback origin ${origin}`);
     allowedOrigin = origin;
@@ -1789,14 +1789,14 @@ function runApp(): void {
   }
 
   let booting = false;
-  /** 起（或连上）本机 Hive，再在主窗口里加载网页；出错时停在加载画面上，点「重试」再来一遍 */
+  /** 起（或连上）本机 Styx，再在主窗口里加载网页；出错时停在加载画面上，点「重试」再来一遍 */
   async function boot(): Promise<void> {
     if (booting) return;
     booting = true;
     if (!mainWindow || mainWindow.isDestroyed()) mainWindow = createMainWindow();
     const window = mainWindow;
     showSplash(window, "starting");
-    // 重试：之前在等的接替者不用再等了，之前连着的别人的 Hive 也不用再盯
+    // 重试：之前在等的接替者不用再等了，之前连着的别人的 Styx 也不用再盯
     goneWatch += 1;
     clearInterval(externalTimer);
     try {
@@ -1961,7 +1961,7 @@ function runApp(): void {
     lang = langFor(app.getLocale());
     splashTheme = loadSplashTheme(splashThemeFile());
     app.setAboutPanelOptions({
-      applicationName: "SuperHive",
+      applicationName: "StyxRoom",
       applicationVersion: app.getVersion(),
       website: DOCS_URL,
     });
@@ -1981,8 +1981,8 @@ function runApp(): void {
     remoteSession.setPermissionCheckHandler((_contents, permission, requestingOrigin) =>
       remotePermissionOk(permission, requestingOrigin),
     );
-    // 只有装好的正式包才注册 superhive://：开发时跑的 Electron 不能抢走已安装客户端的链接
-    if (app.isPackaged && !process.env.SUPERHIVE_DESKTOP_DATA_DIR) {
+    // 只有装好的正式包才注册 styxroom://：开发时跑的 Electron 不能抢走已安装客户端的链接
+    if (app.isPackaged && !process.env.STYXROOM_DESKTOP_DATA_DIR) {
       app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
     }
     buildMenu();

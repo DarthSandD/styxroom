@@ -24,7 +24,7 @@ describe("local directory browsing", () => {
   });
 
   it("lists only directories, skips hidden ones and follows directory symlinks", () => {
-    root = mkdtempSync(path.join(tmpdir(), "hive-dirs-"));
+    root = mkdtempSync(path.join(tmpdir(), "styx-dirs-"));
     mkdirSync(path.join(root, "apps"));
     mkdirSync(path.join(root, "packages"));
     mkdirSync(path.join(root, ".git"));
@@ -45,7 +45,7 @@ describe("local directory browsing", () => {
     expect(listing.defaults.launch).toBe(launchDirectory());
   });
 
-  it("defaults to the directory Hive was started in and reports the filesystem root", () => {
+  it("defaults to the directory Styx was started in and reports the filesystem root", () => {
     expect(listDirectories().path).toBe(launchDirectory());
     expect(listDirectories("/").parent).toBeNull();
   });
@@ -70,7 +70,7 @@ describe("local directory browsing", () => {
       process.env.HIVE_LAUNCH_DIR = "/";
       expect(launchDirectory()).toBe(home);
       expect(listDirectories().defaults.launch).toBe(home);
-      process.env.HIVE_LAUNCH_DIR = "/Applications/SuperHive.app/Contents/Resources";
+      process.env.HIVE_LAUNCH_DIR = "/Applications/StyxRoom.app/Contents/Resources";
       expect(launchDirectory()).toBe(home);
     } finally {
       if (original === undefined) delete process.env.HIVE_LAUNCH_DIR;
@@ -79,22 +79,22 @@ describe("local directory browsing", () => {
   });
 
   it("recognizes desktop install directories by path shape, even after they are gone", () => {
-    expect(isDesktopInstallDirectory("C:\\Users\\zphz\\AppData\\Local\\SuperHive\\app-0.4.4")).toBe(
+    expect(isDesktopInstallDirectory("C:\\Users\\zphz\\AppData\\Local\\StyxRoom\\app-0.4.4")).toBe(
       true,
     );
     expect(
-      isDesktopInstallDirectory("C:\\Users\\zphz\\AppData\\Local\\SuperHive\\app-0.4.5\\resources"),
+      isDesktopInstallDirectory("C:\\Users\\zphz\\AppData\\Local\\StyxRoom\\app-0.4.5\\resources"),
     ).toBe(true);
-    expect(isDesktopInstallDirectory("/Applications/SuperHive.app/Contents/Resources")).toBe(true);
-    expect(isDesktopInstallDirectory("/Applications/SuperHive.app/Contents")).toBe(true);
+    expect(isDesktopInstallDirectory("/Applications/StyxRoom.app/Contents/Resources")).toBe(true);
+    expect(isDesktopInstallDirectory("/Applications/StyxRoom.app/Contents")).toBe(true);
     expect(isDesktopInstallDirectory("/Users/rd/Coding/my.app")).toBe(false);
-    expect(isDesktopInstallDirectory("/Users/rd/Coding/superhive/apps")).toBe(false);
-    expect(isDesktopInstallDirectory("C:\\Users\\zphz\\SuperHive\\application")).toBe(false);
-    expect(isDesktopInstallDirectory("/Users/rd/Coding/ai-hive")).toBe(false);
+    expect(isDesktopInstallDirectory("/Users/rd/Coding/styxroom/apps")).toBe(false);
+    expect(isDesktopInstallDirectory("C:\\Users\\zphz\\StyxRoom\\application")).toBe(false);
+    expect(isDesktopInstallDirectory("/Users/rd/Coding/ai-styx")).toBe(false);
   });
 
   it("reports missing, relative and non-directory paths", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-dirs-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-dirs-"));
     root = directory;
     writeFileSync(path.join(directory, "file.txt"), "x");
     expect(() => listDirectories("relative/dir")).toThrow("绝对路径");

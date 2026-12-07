@@ -1,34 +1,34 @@
 import { localized, t } from "./i18n";
 
-export const storedUsernameKey = "superhive.username";
-export const storedRoomKey = "superhive.room";
-export const storedSendShortcutKey = "superhive.send-shortcut";
-export const storedAutoSaveDraftKey = "superhive.auto-save-draft";
-export const storedRichComposerKey = "superhive.rich-composer";
-export const storedTimeFormatKey = "superhive.time-format";
-export const storedMessageNotificationsKey = "superhive.notify-messages";
-export const storedNotificationPromptDismissedKey = "superhive.notify-prompt-dismissed";
-export const storedNotificationSoundKey = "superhive.notification-sound";
-export const storedPresenceNotificationsKey = "superhive.notify-agent-presence";
-export const storedThemeKey = "superhive.theme";
-export const storedDensityKey = "superhive.density";
-export const storedThreadWidthKey = "superhive.thread-width";
-export const storedMessageSizeKey = "superhive.message-size";
-export const storedMembersCollapsedKey = "superhive.members-collapsed";
-export const storedRoomsCollapsedKey = "superhive.rooms-collapsed";
+export const storedUsernameKey = "styxroom.username";
+export const storedRoomKey = "styxroom.room";
+export const storedSendShortcutKey = "styxroom.send-shortcut";
+export const storedAutoSaveDraftKey = "styxroom.auto-save-draft";
+export const storedRichComposerKey = "styxroom.rich-composer";
+export const storedTimeFormatKey = "styxroom.time-format";
+export const storedMessageNotificationsKey = "styxroom.notify-messages";
+export const storedNotificationPromptDismissedKey = "styxroom.notify-prompt-dismissed";
+export const storedNotificationSoundKey = "styxroom.notification-sound";
+export const storedPresenceNotificationsKey = "styxroom.notify-agent-presence";
+export const storedThemeKey = "styxroom.theme";
+export const storedDensityKey = "styxroom.density";
+export const storedThreadWidthKey = "styxroom.thread-width";
+export const storedMessageSizeKey = "styxroom.message-size";
+export const storedMembersCollapsedKey = "styxroom.members-collapsed";
+export const storedRoomsCollapsedKey = "styxroom.rooms-collapsed";
 /** 侧栏里折叠起来的房间分组（飞书等），JSON 数组 */
-export const storedRoomGroupsCollapsedKey = "superhive.room-groups-collapsed";
+export const storedRoomGroupsCollapsedKey = "styxroom.room-groups-collapsed";
 /** 侧栏「别人的服务器」里折叠起来的服务器，JSON 数组（存的是 origin） */
-export const storedRemoteGroupsCollapsedKey = "superhive.remote-groups-collapsed";
-export const storedReduceMotionKey = "superhive.reduce-motion";
-export const storedAttentionDeliveryKey = "superhive.attention-delivery";
-export const storedAttentionSoundKey = "superhive.attention-sound";
-export const storedAttentionGroupKey = "superhive.attention-group";
-export const storedAttentionAgentKey = "superhive.attention-agent";
+export const storedRemoteGroupsCollapsedKey = "styxroom.remote-groups-collapsed";
+export const storedReduceMotionKey = "styxroom.reduce-motion";
+export const storedAttentionDeliveryKey = "styxroom.attention-delivery";
+export const storedAttentionSoundKey = "styxroom.attention-sound";
+export const storedAttentionGroupKey = "styxroom.attention-group";
+export const storedAttentionAgentKey = "styxroom.attention-agent";
 /** 窗口底部的状态栏：默认显示，可在「外观」或状态栏自己的菜单里关掉 */
-export const storedStatusBarKey = "superhive.status-bar";
+export const storedStatusBarKey = "styxroom.status-bar";
 /** 看邮件全文时自动加载信里的远程图片：默认开，可在「聊天与输入」里关掉（发件人可能伪造的信不管开关都不自动加载） */
-export const storedMailRemoteImagesKey = "superhive.mail-remote-images";
+export const storedMailRemoteImagesKey = "styxroom.mail-remote-images";
 export type MessageNotificationMode = "off" | "mentions" | "all";
 export type SendShortcut = "modifier-enter" | "enter";
 export type SettingsTab =
@@ -91,9 +91,9 @@ export function storedMessageNotificationMode(): MessageNotificationMode {
 }
 
 export function draftStorageKey(username: string, roomId: string): string {
-  return `superhive.draft.${username.toLocaleLowerCase()}.${roomId}`;
+  return `styxroom.draft.${username.toLocaleLowerCase()}.${roomId}`;
 }
 
 export function readSeqStorageKey(roomId: string): string {
-  return `superhive.read-seq.${roomId}`;
+  return `styxroom.read-seq.${roomId}`;
 }

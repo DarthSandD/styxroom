@@ -8,7 +8,7 @@ const escape = (text) =>
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char],
   );
 
-/** HiveMark 同款六边形标志 */
+/** StyxMark 同款六边形标志 */
 const MARK = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41.3 14v20L24 44 6.7 34V14Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 15.5 31.4 19.8v8.4L24 32.5l-7.4-4.3v-8.4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/></svg>`;
 
 /**
@@ -50,8 +50,8 @@ export function verticalHeaderHtml() {
     border: 1px solid rgba(255,255,255,.14); color: #ffd56b; font: 600 40px/1.3 ${MONO}; }
   .url { margin-top: 22px; color: #c9ccd6; font: 500 32px/1.4 ${FONT}; }
   </style></head><body>
-  <div class="top"><div class="brand">${MARK}SuperHive</div><div class="line">把人和 Agent，带进同一间工作室</div></div>
-  <div class="bottom"><div class="cmd">npm i -g superhive</div><div class="url">github.com/wangrongding/SuperHive</div></div>
+  <div class="top"><div class="brand">${MARK}StyxRoom</div><div class="line">把人和 Agent，带进同一间工作室</div></div>
+  <div class="bottom"><div class="cmd">npm i -g styxroom</div><div class="url">github.com/DarthSandD/styxroom</div></div>
   </body></html>`;
 }
 
@@ -78,9 +78,9 @@ export function outroHtml({ docs, github }) {
   .caret { display: inline-block; width: 14px; height: 30px; background: #ffc440; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   </style></head><body><div class="wrap">
-    <div class="brand in d1">${MARK}SuperHive</div>
+    <div class="brand in d1">${MARK}StyxRoom</div>
     <div class="tag in d2">把人和 Agent，带进同一间工作室</div>
-    <div class="cmd in d3"><span class="p">$</span>npm i -g superhive<span class="caret"></span></div>
+    <div class="cmd in d3"><span class="p">$</span>npm i -g styxroom<span class="caret"></span></div>
     <div class="links in d4"><span><b>GITHUB</b>${escape(github)}</span><span><b>文档</b>${escape(docs)}</span></div>
   </div></body></html>`;
 }

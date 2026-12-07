@@ -3,7 +3,7 @@ import type {
   RuntimeCredentialProvider,
   RuntimeSkill,
   RuntimeSkillSource,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Button } from "./button";
 import { ConfirmPopover } from "./confirm-popover";
 import { t } from "./i18n";
@@ -14,7 +14,7 @@ import { Disclosure } from "./disclosure";
 
 /**
  * 配置面板里的「技能」：这个 CLI 会读到的全局 skills。启停按各 CLI 原生的开关写进它自己的配置；
- * 删除是把目录挪进同级的 .superhive-skill-backups/。Hive 自带的 superhive 和插件带的只能查看。
+ * 删除是把目录挪进同级的 .styxroom-skill-backups/。Styx 自带的 styxroom 和插件带的只能查看。
  * 改的都是这台电脑上的全局设置，终端里的 CLI 也一起变。
  */
 
@@ -28,7 +28,7 @@ const SOURCE_LABELS: Record<RuntimeSkillSource, string> = {
   shared: "共用目录",
   plugin: "插件",
   system: "CLI 自带",
-  superhive: "Hive 自带",
+  styxroom: "Styx 自带",
 };
 
 const errorMessage = (reason: unknown) =>
@@ -99,7 +99,7 @@ export function SkillsSection({
     <div className="runtime-config-block runtime-skills">
       <p className="settings-note">
         {isBuiltinRuntime(provider)
-          ? t("启停写在 {0}，只影响 Hive 内置的 Bee。", { 0: skills.toggleLocation ?? "" })
+          ? t("启停写在 {0}，只影响 Styx 内置的 Bee。", { 0: skills.toggleLocation ?? "" })
           : skills.toggleLocation
             ? t("启停写在 {0}，改的是这台电脑上 {1} 的全局设置，终端里的 {1} 也一起变。", {
                 0: skills.toggleLocation,
@@ -189,7 +189,7 @@ export function SkillsSection({
                 }
                 message={
                   <>
-                    {t("把 {0} 挪进同级的 .superhive-skill-backups/ 目录，需要时可以挪回来。", {
+                    {t("把 {0} 挪进同级的 .styxroom-skill-backups/ 目录，需要时可以挪回来。", {
                       0: skill.path,
                     })}
                     {skill.sharedWith.length > 0 &&

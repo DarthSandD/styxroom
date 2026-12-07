@@ -128,8 +128,8 @@ const CARD_SKIP_KEYS = new Set([
 /**
  * 原始卡片 JSON（1.0 / 2.0，card_msg_content_type=user_card_content 拿到的）里给人读的字：
  * 标题、副标题、Markdown 和文本组件、表格单元格里的字，图片写占位；按钮、选择器、链接地址都不要
- * （Hive 自己推的卡片按钮上带登录票，绝不能抄进房间）。
- * 读出的每一行都去掉网址里的登录票、令牌参数：Hive 卡片页脚「网页查看」的链接带房主登录票，
+ * （Styx 自己推的卡片按钮上带登录票，绝不能抄进房间）。
+ * 读出的每一行都去掉网址里的登录票、令牌参数：Styx 卡片页脚「网页查看」的链接带房主登录票，
  * 别的机器人可能把带票的链接写进表格、正文，卡片被转发、引用时都不能抄进房间
  */
 export function rawCardText(card: unknown, locale: ImLocale): string {
@@ -561,7 +561,7 @@ export class SenderNames {
   }
 }
 
-/** 机器人发的（Hive 自己的、别的应用的）：查询接口返回的发送人是 app_id */
+/** 机器人发的（Styx 自己的、别的应用的）：查询接口返回的发送人是 app_id */
 export function sentByApp(item: FeishuItem): boolean {
   return item.sender?.sender_type === "app" || item.sender?.id_type === "app_id";
 }
@@ -570,7 +570,7 @@ export function sentByApp(item: FeishuItem): boolean {
  * 一条子消息写成文字（图片、文件写占位；@ 换成名字），并收下它的图片、文件。
  * 图片、文件默认记在这条消息上；转发记录里的要传 fileMessageId 记在最外层那条转发上
  * （飞书只认最外层的：拿子消息或里层记录的 ID 下载都回 234003 File not in msg.）。
- * 机器人发的文字、富文本也去掉网址里的登录票、令牌参数：卡片被飞书拒收时 Hive 改发纯文字，
+ * 机器人发的文字、富文本也去掉网址里的登录票、令牌参数：卡片被飞书拒收时 Styx 改发纯文字，
  * 链接上带着房主登录票，被转发、引用回来时不能抄进房间；人发的照原样（可能是故意把带参数的链接给 Agent）
  */
 export function itemContent(item: FeishuItem, options: FeishuContentOptions): FeishuContent {

@@ -1,7 +1,7 @@
 /**
  * 启动加载画面：蜂巢 logo 动画，铺满主窗口，盖在网页上面的一层 WebContentsView 里。
  *
- * 流程：窗口一打开就显示这一层 → 起本机 Hive / 连上已有的 → 网页在下面加载 →
+ * 流程：窗口一打开就显示这一层 → 起本机 Styx / 连上已有的 → 网页在下面加载 →
  * 网页首屏画好后通知主进程 → logo 缩小淡出、背景变透明，露出已经画好的主界面。全程一个窗口、一段动画。
  *
  * - 动画只用 CSS + 内联 SVG，没有外部资源；页面是 data: URL，CSP 只放行内联样式和这一段内联脚本。
@@ -18,7 +18,7 @@ export type SplashVariant = "signal" | "comb";
 export type SplashTheme = "dark" | "light" | "system";
 
 export function splashVariant(env: Record<string, string | undefined>): SplashVariant {
-  return env.SUPERHIVE_DESKTOP_SPLASH === "comb" ? "comb" : "signal";
+  return env.STYXROOM_DESKTOP_SPLASH === "comb" ? "comb" : "signal";
 }
 
 // ---------- 主题 ----------
@@ -68,7 +68,7 @@ export function resolveDark(theme: SplashTheme, systemDark: boolean): boolean {
 // ---------- 状态 ----------
 
 /**
- * starting：自己起本机 Hive；connecting：连已有的；loading：网页加载中；
+ * starting：自己起本机 Styx；connecting：连已有的；loading：网页加载中；
  * waitingDev：端口归仓库里的 pnpm dev 管，它正在重启，等它起来再连
  */
 export type SplashPhase = "starting" | "connecting" | "loading" | "waitingDev";
@@ -227,11 +227,11 @@ export class SplashController {
   }
 }
 
-/** 页面按钮经 document.title 传回来的动作：「superhive-splash:retry:3」→ retry（序号让连点两次也算两次） */
+/** 页面按钮经 document.title 传回来的动作：「styxroom-splash:retry:3」→ retry（序号让连点两次也算两次） */
 export type SplashAction = "retry" | "logs" | "quit";
 
 export function parseSplashAction(title: string): SplashAction | undefined {
-  const action = /^superhive-splash:([a-z]+):\d+$/.exec(title)?.[1];
+  const action = /^styxroom-splash:([a-z]+):\d+$/.exec(title)?.[1];
   return action === "retry" || action === "logs" || action === "quit" ? action : undefined;
 }
 
@@ -386,7 +386,7 @@ const SCRIPT = `
     }
   };
   document.querySelectorAll("[data-action]").forEach(function(b){
-    b.addEventListener("click",function(){document.title="superhive-splash:"+b.getAttribute("data-action")+":"+(++n)});
+    b.addEventListener("click",function(){document.title="styxroom-splash:"+b.getAttribute("data-action")+":"+(++n)});
   });
 })();
 `;
@@ -399,7 +399,7 @@ export function logoSvg(): string {
         `<path class="cell" d="${cell.d}" style="animation-delay:${(0.06 + index * 0.075).toFixed(3)}s,1.02s;--mx:${(-cell.dx * 0.9).toFixed(2)}px;--my:${(-cell.dy * 0.9).toFixed(2)}px"/>`,
     )
     .join("");
-  return `<svg class="logo" viewBox="0 0 48 48" role="img" aria-label="SuperHive">
+  return `<svg class="logo" viewBox="0 0 48 48" role="img" aria-label="StyxRoom">
 <defs><linearGradient id="g" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
 <g class="cells">${cells}</g>
 <path class="ring" d="${hexPath(24, 24, 3.4)}"/><path class="ring r2" d="${hexPath(24, 24, 3.4)}"/>
@@ -422,7 +422,7 @@ export function splashHtml(options: {
   const initial = options.initial ?? { state: "loading", status: null, hint: null };
   return `<!doctype html><html lang="${options.lang === "zh" ? "zh-CN" : "en"}" data-theme="${options.theme}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>SuperHive</title><style>${SPLASH_CSS}</style></head>
+<title>StyxRoom</title><style>${SPLASH_CSS}</style></head>
 <body class="v-${options.variant}" data-state="loading">
 <main class="stage" aria-busy="true">
 ${logoSvg()}

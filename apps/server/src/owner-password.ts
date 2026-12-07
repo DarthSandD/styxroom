@@ -4,7 +4,7 @@ import { randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:c
  * 房主密码：云服务器上没有「本机浏览器」，房主从任何地址打开网页，输密码换一个房主设备会话。
  * - 只存 scrypt 加盐哈希（N=2^15, r=8, p=3，OWASP 推荐档之一），明文不落盘、不进日志；
  * - 还没设密码时，每次启动生成一个一次性设置令牌（像 Jupyter 的 token），终端打印带它的链接；
- *   用它设好密码后立即作废，之后只能在设置里或 hive owner password 改；
+ *   用它设好密码后立即作废，之后只能在设置里或 styx owner password 改；
  * - 校验失败按来源地址退避，另有全局上限和并发上限：防在线猜密码，也防用 scrypt 把内存打满。
  * 没设密码时一切照旧：只有本机、扫码、飞书能以房主身份进入。
  */

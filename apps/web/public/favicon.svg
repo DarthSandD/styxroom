@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <!-- 与侧边栏 HiveLogo 同一图形；线宽加粗以适配 16px 标签页图标 -->
+  <!-- 与侧边栏 StyxLogo 同一图形；线宽加粗以适配 16px 标签页图标 -->
   <style>
     .mark { color: #0d0d0d; }
     @media (prefers-color-scheme: dark) {

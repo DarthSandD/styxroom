@@ -8,7 +8,7 @@
 >
   <title id="title">飞书与微信消息通道示意</title>
   <desc id="desc">
-    手机发出文字，Hive 核对房间和接收 Agent，由 Agent 所在电脑执行，结果记录回到 Hive
+    手机发出文字，Styx 核对房间和接收 Agent，由 Agent 所在电脑执行，结果记录回到 Styx
     再推送给本人。飞书支持卡片和附件，微信当前只有文字且存在账号风险。示意图不是实际界面截图。
   </desc>
   <defs>
@@ -65,7 +65,7 @@
       stroke-width="2"
     />
     <text x="380" y="333" font-size="28" font-weight="700" text-anchor="middle">
-      Hive Server：房间与任务路由
+      Styx Server：房间与任务路由
     </text>
     <text x="380" y="377" font-size="25" text-anchor="middle">
       保存消息、状态；校验可用操作与身份
@@ -111,7 +111,7 @@
       stroke-width="2"
     />
     <text x="380" y="661" font-size="28" font-weight="700" text-anchor="middle">
-      任务记录回 Hive → 推送给本人
+      任务记录回 Styx → 推送给本人
     </text>
     <text x="380" y="705" font-size="25" text-anchor="middle">
       飞书：卡片 / 附件 · 微信：当前仅文字

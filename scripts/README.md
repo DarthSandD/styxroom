@@ -1,7 +1,7 @@
 # Live development supervisor
 
 `pnpm dev` runs the dependency-free `dev.mjs` launcher, which runs the mutable
-`dev-supervisor.mjs` outside Hive Server and its managed Agents. Restart an older
+`dev-supervisor.mjs` outside Styx Server and its managed Agents. Restart an older
 `pnpm dev` once to adopt the new launcher. Keep the root `dev` entry pointing to
 `node scripts/dev.mjs`; the bootstrap does not execute arbitrary replacement dev commands.
 
@@ -40,18 +40,18 @@
   tasks continue, replies delivered once it is up. With no new Server, Agents go
   offline by themselves after a 2-minute grace. Start with `HIVE_DEV_KEEP_AGENTS=0`
   to have stopping `pnpm dev` take local Agents down too. Bridge
-  (`packages/superhive`) changes reach an Agent through the Server's
+  (`packages/styxroom`) changes reach an Agent through the Server's
   restart-when-idle auto-update; a busy Agent is never restarted mid-task.
 - While `pnpm dev` runs, `dev-marker.mjs` keeps a port marker at
-  `~/.superhive/dev-supervisors/<port>.json` (launcher pid, repo, supervisor state,
+  `~/.styxroom/dev-supervisors/<port>.json` (launcher pid, repo, supervisor state,
   10-second heartbeat; kept across supervisor self-updates, removed on stop). The
-  desktop app and `hive start` read it: during the few seconds a generation swap
+  desktop app and `styx start` read it: during the few seconds a generation swap
   leaves the port free they wait for the dev Server (up to 60 seconds) instead of
-  starting their own Hive on it. If it never comes up, the desktop app starts its
-  built-in Hive on another port and `hive start` exits with the reason; neither takes
+  starting their own Styx on it. If it never comes up, the desktop app starts its
+  built-in Styx on another port and `styx start` exits with the reason; neither takes
   the dev port. A second `pnpm dev` on a port another live one owns refuses to start.
   `pnpm test:dev:port-guard` checks this for real in an isolated copy with a temporary
-  HOME and ports: discover() and `hive start` launched inside the swap gap, the
+  HOME and ports: discover() and `styx start` launched inside the swap gap, the
   60-second fallback, a supervisor self-update and stopping `pnpm dev`.
 - `Ctrl+C` stops the managed processes. Occupied ports cause an error, never a
   kill of another dev instance. `HIVE_PORT`/`HIVE_HOST` still configure Server;
@@ -107,7 +107,7 @@ pnpm test:dev:smoke  # isolated copy of the real app; compiles and boots Vite + 
 pnpm test:dev:handover  # isolated copy with a real local Agent mid-task across restarts
 ```
 
-The handover smoke runs a real `hive join` (echo provider that waits
+The handover smoke runs a real `styx join` (echo provider that waits
 `HIVE_ECHO_DELAY_MS` before replying) under an isolated `pnpm dev` with its own
 ports, database and `HOME`. Mid-task it edits Server code, then stops and restarts
 `pnpm dev`; both times the same Agent pid must be adopted and the reply delivered.

@@ -12,7 +12,7 @@ import {
   type ChatMessage,
   type ServerEvent,
   type UploadedAttachment,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { buildApp, type BuildAppOptions } from "./app.js";
 import { Peer } from "./test-peer.js";
 
@@ -36,7 +36,7 @@ describe("附件", () => {
 
   async function start(options: Partial<BuildAppOptions> = {}) {
     let now = Date.now();
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-att-test-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-att-test-"));
     const app = await buildApp({
       databasePath: ":memory:",
       token: "test-token",
@@ -423,7 +423,7 @@ describe("附件", () => {
   it("上传中途取消不留下记录和临时文件", async () => {
     const { port, dir, upload } = await start();
     await new Promise<void>((resolve) => {
-      const boundary = "----hive";
+      const boundary = "----styx";
       const request = httpRequest({
         host: "127.0.0.1",
         port,
@@ -452,7 +452,7 @@ describe("附件", () => {
     expect((await upload("ok.txt", "ok")).status).toBe(201);
   });
 
-  it("Agent 经 hive_attachment_read 读取文本分段与图片；未发出或撤回的读不到", async () => {
+  it("Agent 经 styx_attachment_read 读取文本分段与图片；未发出或撤回的读不到", async () => {
     const { base, upload, join, sendMessage } = await start();
     const owner = await join("rd", "human");
     await join("reader", "agent");
@@ -469,7 +469,7 @@ describe("附件", () => {
 
     const transport = new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
       requestInit: {
-        headers: { ...OWNER, "X-Hive-Room": "general", "X-Hive-Agent-Name": "reader" },
+        headers: { ...OWNER, "X-Styx-Room": "general", "X-Styx-Agent-Name": "reader" },
       },
     });
     const client = new Client({ name: "att-test", version: "0.1.0" });
@@ -477,14 +477,14 @@ describe("附件", () => {
 
     // 每个汉字 3 字节：maxBytes=10 只能完整读到 3 个字，不截断字符
     const first = await client.callTool({
-      name: "hive_attachment_read",
+      name: "styx_attachment_read",
       arguments: { attachmentId: text.id, maxBytes: 10 },
     });
     const firstData = first.structuredContent as { text: string; nextOffset: number };
     expect(firstData.text).toBe("中中中");
     expect(firstData.nextOffset).toBe(9);
     const rest = await client.callTool({
-      name: "hive_attachment_read",
+      name: "styx_attachment_read",
       arguments: { attachmentId: text.id, offset: 9 },
     });
     expect(rest.structuredContent as { text: string; nextOffset: number | null }).toMatchObject({
@@ -493,7 +493,7 @@ describe("附件", () => {
     });
 
     const picture = await client.callTool({
-      name: "hive_attachment_read",
+      name: "styx_attachment_read",
       arguments: { attachmentId: image.id },
     });
     const content = picture.content as Array<{ type: string; data?: string; mimeType?: string }>;
@@ -504,7 +504,7 @@ describe("附件", () => {
     });
 
     const notSent = await client.callTool({
-      name: "hive_attachment_read",
+      name: "styx_attachment_read",
       arguments: { attachmentId: pending.id },
     });
     expect(notSent.isError).toBe(true);
@@ -512,7 +512,7 @@ describe("附件", () => {
     owner.send({ type: "message.delete", messageId: message.id });
     await owner.next((event) => event.type === "message.deleted");
     const recalled = await client.callTool({
-      name: "hive_attachment_read",
+      name: "styx_attachment_read",
       arguments: { attachmentId: text.id },
     });
     expect(recalled.isError).toBe(true);

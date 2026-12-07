@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 function fixture(options: Partial<RuntimeProfileStoreOptions> = {}) {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-profiles-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-profiles-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -95,12 +95,12 @@ describe("RuntimeProfileStore: Claude Code", () => {
     });
     // 写之前备份了原文件
     expect(
-      readdirSync(claudeDir).some((name) => name.startsWith("settings.json.superhive-bak-")),
+      readdirSync(claudeDir).some((name) => name.startsWith("settings.json.styxroom-bak-")),
     ).toBe(true);
     list = await store.list("claude");
     expect(list.unsaved).toBe(false);
     expect(list.profiles.map((profile) => [profile.name, profile.source, profile.active])).toEqual([
-      ["Kimi", "hive", true],
+      ["Kimi", "styx", true],
       ["gw.example.com", "current", false],
     ]);
     expect(JSON.stringify(list)).not.toContain(KIMI_KEY);
@@ -213,7 +213,7 @@ describe("RuntimeProfileStore: Codex", () => {
     expect(next).toContain(`experimental_bearer_token = "${KIMI_KEY}"`);
     expect((await store.list("codex")).profiles.map((p) => p.active)).toEqual([false, true]);
 
-    // 从官方切到一套、而 config.toml 里没有任何自定义 provider：新建 [model_providers.superhive]
+    // 从官方切到一套、而 config.toml 里没有任何自定义 provider：新建 [model_providers.styxroom]
     const bare = fixture();
     writeFileSync(bare.config, `model = "gpt-5"\n`);
     const id = bare.store.create("codex", {
@@ -223,7 +223,7 @@ describe("RuntimeProfileStore: Codex", () => {
     });
     bare.store.switchTo("codex", { profileId: id });
     expect(readFileSync(bare.config, "utf8")).toBe(
-      `model = "gpt-5"\nmodel_provider = "superhive"\n\n[model_providers.superhive]\nname = "superhive"\nbase_url = "https://gw.example.com/v1"\nwire_api = "responses"\nexperimental_bearer_token = "${GW_KEY}"\n`,
+      `model = "gpt-5"\nmodel_provider = "styxroom"\n\n[model_providers.styxroom]\nname = "styxroom"\nbase_url = "https://gw.example.com/v1"\nwire_api = "responses"\nexperimental_bearer_token = "${GW_KEY}"\n`,
     );
     expect((await bare.store.list("codex")).official?.login).toBe("no");
   });
@@ -401,7 +401,7 @@ describe("runtime profile routes", () => {
     };
     return {
       app,
-      owner: { "x-hive-owner": session.ownerToken },
+      owner: { "x-styx-owner": session.ownerToken },
       logs,
       openTerminal,
       readJson,

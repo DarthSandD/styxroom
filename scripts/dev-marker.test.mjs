@@ -14,28 +14,28 @@ import {
 } from "./dev-marker.mjs";
 
 function tempHome(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-marker-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-marker-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   return home;
 }
 
-test("marker dir follows the legacy ~/.ai-hive only when it is the one that exists", (t) => {
+test("marker dir follows the legacy ~/.ai-styx only when it is the one that exists", (t) => {
   const home = tempHome(t);
-  assert.equal(devMarkerDir(home), path.join(home, ".superhive", "dev-supervisors"));
-  fs.mkdirSync(path.join(home, ".ai-hive"));
-  assert.equal(devMarkerDir(home), path.join(home, ".ai-hive", "dev-supervisors"));
-  fs.mkdirSync(path.join(home, ".superhive"));
-  assert.equal(devMarkerDir(home), path.join(home, ".superhive", "dev-supervisors"));
+  assert.equal(devMarkerDir(home), path.join(home, ".styxroom", "dev-supervisors"));
+  fs.mkdirSync(path.join(home, ".ai-styx"));
+  assert.equal(devMarkerDir(home), path.join(home, ".ai-styx", "dev-supervisors"));
+  fs.mkdirSync(path.join(home, ".styxroom"));
+  assert.equal(devMarkerDir(home), path.join(home, ".styxroom", "dev-supervisors"));
 });
 
-test("writing the marker never creates ~/.superhive next to a not-yet-migrated ~/.ai-hive", (t) => {
+test("writing the marker never creates ~/.styxroom next to a not-yet-migrated ~/.ai-styx", (t) => {
   const home = tempHome(t);
-  fs.mkdirSync(path.join(home, ".ai-hive"));
+  fs.mkdirSync(path.join(home, ".ai-styx"));
   const file = path.join(devMarkerDir(home), "8787.json");
   const marker = new DevPortMarker({ port: 8787, repoRoot: "/repo", file });
   marker.start();
   t.after(() => marker.remove());
-  assert.equal(fs.existsSync(path.join(home, ".superhive")), false);
+  assert.equal(fs.existsSync(path.join(home, ".styxroom")), false);
   assert.equal(readDevMarker(file).port, 8787);
 });
 

@@ -1,8 +1,8 @@
 import { AGENT_INSTRUCTIONS } from "./agent-instructions.js";
 
 /**
- * skills/superhive/SKILL.md 里「房间规则」一节由 AGENT_INSTRUCTIONS 生成，和 GET /agent.md 同源：
- * 只改 agent-instructions.ts，再运行 `pnpm --filter @superhive/server skill:sync` 同步，不要手改这一节。
+ * skills/styxroom/SKILL.md 里「房间规则」一节由 AGENT_INSTRUCTIONS 生成，和 GET /agent.md 同源：
+ * 只改 agent-instructions.ts，再运行 `pnpm --filter @styxroom/server skill:sync` 同步，不要手改这一节。
  * agent-skill.test.ts 会在两边不一致时失败。
  */
 export const SKILL_RULES_BEGIN =

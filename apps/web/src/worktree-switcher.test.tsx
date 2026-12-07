@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { WorkspaceOverview, WorktreeStatus } from "@superhive/protocol";
+import type { WorkspaceOverview, WorktreeStatus } from "@styxroom/protocol";
 import { switcherRows, WorktreeSwitcher } from "./worktree-switcher";
 
 afterEach(cleanup);

@@ -1,4 +1,4 @@
-import { isGroupChatter, type ChatMessage } from "@superhive/protocol";
+import { isGroupChatter, type ChatMessage } from "@styxroom/protocol";
 
 /** 工具结果附带的新消息最多几条 */
 export const INBOX_LIMIT = 20;

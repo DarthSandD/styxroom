@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { LocalAgent } from "@superhive/protocol";
+import type { LocalAgent } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { SaveStatus, type AutoSaveState } from "./auto-save";
 import { AgentAvatarPicker, type AgentAvatarPickerProps } from "./agent-avatar-picker";

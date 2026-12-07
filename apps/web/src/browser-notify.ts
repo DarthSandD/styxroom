@@ -15,7 +15,7 @@ export function showBrowserNotification(
 ): boolean {
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
   try {
-    const notification = new Notification(title, { body, tag: "superhive" });
+    const notification = new Notification(title, { body, tag: "styxroom" });
     if (onClick) notification.onclick = () => onClick();
     return true;
   } catch {

@@ -10,7 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, MetaResponse } from "@superhive/protocol";
+import type { ChatMessage, MetaResponse } from "@styxroom/protocol";
 import { foldExpanded, foldSummary, foldTimeline, windowStart } from "./chatter-fold";
 import { buildTimeline } from "./timeline";
 import { MessageList } from "./message-list";

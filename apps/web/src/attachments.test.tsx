@@ -75,13 +75,13 @@ describe("附件上传队列", () => {
       Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }),
     );
     const { result } = renderHook(() =>
-      useAttachmentQueue({ base: "http://hive", token: "secret", roomId: "general" }),
+      useAttachmentQueue({ base: "http://styx", token: "secret", roomId: "general" }),
     );
     act(() => {
       result.current.add([new File(["hello"], "a.txt", { type: "text/plain" })]);
     });
     const request = FakeXhr.instances[0]!;
-    expect(request.url).toBe("http://hive/api/rooms/general/attachments");
+    expect(request.url).toBe("http://styx/api/rooms/general/attachments");
     expect(request.url).not.toContain("secret");
     expect(request.headers.Authorization).toBe("Bearer secret");
     expect(result.current.uploading).toBe(true);
@@ -102,7 +102,7 @@ describe("附件上传队列", () => {
     FakeXhr.instances = [];
     vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const { result } = renderHook(() =>
-      useAttachmentQueue({ base: "http://hive", token: "t", roomId: "general" }),
+      useAttachmentQueue({ base: "http://styx", token: "t", roomId: "general" }),
     );
     const uploaded = {
       id: "00000000-0000-4000-8000-00000000a001",
@@ -127,7 +127,7 @@ describe("附件上传队列", () => {
     FakeXhr.instances = [];
     vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const { result } = renderHook(() =>
-      useAttachmentQueue({ base: "http://hive", token: "t", roomId: "general" }),
+      useAttachmentQueue({ base: "http://styx", token: "t", roomId: "general" }),
     );
     const big = new File(["x"], "big.bin");
     Object.defineProperty(big, "size", { value: 21 * 1024 * 1024 });
@@ -209,7 +209,7 @@ describe("图片查看器", () => {
           image("00000000-0000-4000-8000-0000000000f2", "b.png"),
           image("00000000-0000-4000-8000-0000000000f3", "c.png"),
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -288,7 +288,7 @@ describe("图片查看器", () => {
       },
     ];
     const view = render(
-      <MessageAttachments attachments={attachments()} base="http://hive" token="t" />,
+      <MessageAttachments attachments={attachments()} base="http://styx" token="t" />,
     );
     const open = await screen.findByRole("button", { name: "查看图片 shot.png" });
     await vi.waitFor(() => expect(open).toHaveProperty("disabled", false));
@@ -297,9 +297,9 @@ describe("图片查看器", () => {
     fireEvent.keyDown(window, { key: "+" });
     expect(screen.getByRole("button", { name: "复位缩放" }).textContent).toBe("150%");
     // 每次重新渲染都是新的数组、新的对象，内容不变
-    view.rerender(<MessageAttachments attachments={attachments()} base="http://hive" token="t" />);
+    view.rerender(<MessageAttachments attachments={attachments()} base="http://styx" token="t" />);
     expect(screen.getByRole("button", { name: "复位缩放" }).textContent).toBe("150%");
-    view.rerender(<MessageAttachments attachments={attachments()} base="http://hive" token="t2" />);
+    view.rerender(<MessageAttachments attachments={attachments()} base="http://styx" token="t2" />);
     expect(screen.getByRole("button", { name: "复位缩放" }).textContent).toBe("150%");
   });
 });
@@ -343,7 +343,7 @@ describe("文件预览", () => {
           file("00000000-0000-4000-8000-0000000000a2", "spec.pdf", "file", "application/pdf"),
           file("00000000-0000-4000-8000-0000000000a3", "data.zip", "file", "application/zip"),
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -373,7 +373,7 @@ describe("文件预览", () => {
     const report = file("00000000-0000-4000-8000-0000000000d9", "plan.md", "text", "text/markdown");
     const onDock = vi.fn();
     const { unmount } = render(
-      <MessageAttachments attachments={[report]} base="http://hive" token="t" onDock={onDock} />,
+      <MessageAttachments attachments={[report]} base="http://styx" token="t" onDock={onDock} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "预览 plan.md" }));
     await screen.findByRole("dialog", { name: "预览 plan.md" });
@@ -383,7 +383,7 @@ describe("文件预览", () => {
     unmount();
 
     // 不给 onDock 就没有这个按钮（例如代码面板里的预览）
-    render(<MessageAttachments attachments={[report]} base="http://hive" token="t" />);
+    render(<MessageAttachments attachments={[report]} base="http://styx" token="t" />);
     fireEvent.click(screen.getByRole("button", { name: "预览 plan.md" }));
     await screen.findByRole("dialog", { name: "预览 plan.md" });
     expect(screen.queryByRole("button", { name: "在右侧栏打开" })).toBeNull();
@@ -394,7 +394,7 @@ describe("文件预览", () => {
     render(
       <FilePreview
         attachment={report}
-        base="http://hive"
+        base="http://styx"
         token="t"
         docked
         onClose={onClose}
@@ -424,12 +424,12 @@ describe("文件预览", () => {
     const report = file("00000000-0000-4000-8000-0000000000da", "plan.md", "text", "text/markdown");
     const onDock = vi.fn();
     render(
-      <MessageAttachments attachments={[report]} base="http://hive" token="t" onDock={onDock} />,
+      <MessageAttachments attachments={[report]} base="http://styx" token="t" onDock={onDock} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "预览 plan.md" }));
     await screen.findByRole("dialog", { name: "预览 plan.md" });
     fireEvent.click(screen.getByRole("button", { name: "在右侧栏打开" }));
-    expect(localStorage.getItem("superhive.preview-docked")).toBe("1");
+    expect(localStorage.getItem("styxroom.preview-docked")).toBe("1");
 
     // 再点文件：不弹窗，直接交给 onDock
     onDock.mockClear();
@@ -439,7 +439,7 @@ describe("文件预览", () => {
     cleanup();
 
     // 没有右侧栏可停（不给 onDock）时照旧弹窗
-    render(<MessageAttachments attachments={[report]} base="http://hive" token="t" />);
+    render(<MessageAttachments attachments={[report]} base="http://styx" token="t" />);
     fireEvent.click(screen.getByRole("button", { name: "预览 plan.md" }));
     await screen.findByRole("dialog", { name: "预览 plan.md" });
     cleanup();
@@ -448,7 +448,7 @@ describe("文件预览", () => {
     render(
       <FilePreview
         attachment={report}
-        base="http://hive"
+        base="http://styx"
         token="t"
         docked
         onClose={onClose}
@@ -456,9 +456,9 @@ describe("文件预览", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "关闭侧栏预览" }));
-    expect(localStorage.getItem("superhive.preview-docked")).toBe("1");
+    expect(localStorage.getItem("styxroom.preview-docked")).toBe("1");
     fireEvent.click(screen.getByRole("button", { name: "放大成弹窗" }));
-    expect(localStorage.getItem("superhive.preview-docked")).toBeNull();
+    expect(localStorage.getItem("styxroom.preview-docked")).toBeNull();
   });
 
   it("音视频在页面内播放：老附件只记了 octet-stream 也按扩展名认出来，并按正确的类型交给播放器", async () => {
@@ -488,7 +488,7 @@ describe("文件预览", () => {
           ),
           file("00000000-0000-4000-8000-0000000000c2", "voice.mp3", "file", "audio/mpeg"),
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -518,7 +518,7 @@ describe("文件预览", () => {
     const { unmount } = render(
       <FilePreview
         attachment={gone}
-        base="http://hive"
+        base="http://styx"
         token="t"
         onClose={vi.fn()}
         goneText="附件已按保留设置删除。"
@@ -528,7 +528,7 @@ describe("文件预览", () => {
     expect(status.classList.contains("danger")).toBe(false);
     unmount();
     const other = file("00000000-0000-4000-8000-0000000000b2", "old2.md", "text", "text/markdown");
-    render(<FilePreview attachment={other} base="http://hive" token="t" onClose={vi.fn()} />);
+    render(<FilePreview attachment={other} base="http://styx" token="t" onClose={vi.fn()} />);
     expect(await screen.findByText("无法读取附件（404）")).toBeTruthy();
   });
 
@@ -540,7 +540,7 @@ describe("文件预览", () => {
     const report = file("00000000-0000-4000-8000-0000000000a7", "plan.md", "text", "text/markdown");
     // 没有本机能力（远程设备、访客）：没有这两个按钮
     const { unmount } = render(
-      <FilePreview attachment={report} base="http://hive" token="t" onClose={vi.fn()} />,
+      <FilePreview attachment={report} base="http://styx" token="t" onClose={vi.fn()} />,
     );
     expect(screen.getByRole("button", { name: "下载" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "用本机应用打开" })).toBeNull();
@@ -550,7 +550,7 @@ describe("文件预览", () => {
     const action = vi.fn(async () => {});
     const withLocal = (attachment: ReturnType<typeof file>) => (
       <AttachmentLocalOpenContext.Provider value={action}>
-        <FilePreview attachment={attachment} base="http://hive" token="t" onClose={vi.fn()} />
+        <FilePreview attachment={attachment} base="http://styx" token="t" onClose={vi.fn()} />
       </AttachmentLocalOpenContext.Provider>
     );
     const platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
@@ -607,7 +607,7 @@ describe("文件预览", () => {
             "application/octet-stream",
           ),
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -621,7 +621,7 @@ describe("文件预览", () => {
     expect(blobs.at(-1)?.type).toBe("application/pdf");
     // 只向服务端取一次文件，不再 fetch(blob:)：生产环境 CSP 的 connect-src 不含 blob:
     expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
-      "http://hive/api/attachments/00000000-0000-4000-8000-0000000000d1",
+      "http://styx/api/attachments/00000000-0000-4000-8000-0000000000d1",
     ]);
   });
 
@@ -661,7 +661,7 @@ describe("文件预览", () => {
           ),
           huge,
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -707,7 +707,7 @@ describe("文件预览", () => {
         attachments={[
           file("00000000-0000-4000-8000-0000000000b1", "page.html", "text", "text/plain"),
         ]}
-        base="http://hive"
+        base="http://styx"
         token="t"
       />,
     );
@@ -717,13 +717,13 @@ describe("文件预览", () => {
       if (!element) throw new Error("no iframe");
       return element;
     });
-    expect(frame.getAttribute("src")).toMatch(/^http:\/\/hive\/api\/attachment-previews\/tok/);
+    expect(frame.getAttribute("src")).toMatch(/^http:\/\/styx\/api\/attachment-previews\/tok/);
     expect(frame.getAttribute("sandbox")).toBe(
       "allow-scripts allow-popups allow-forms allow-modals",
     );
     expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
     expect(calls).toContainEqual({
-      url: "http://hive/api/attachments/00000000-0000-4000-8000-0000000000b1/preview",
+      url: "http://styx/api/attachments/00000000-0000-4000-8000-0000000000b1/preview",
       method: "POST",
     });
 
@@ -740,7 +740,7 @@ describe("文件预览", () => {
     expect(open).toHaveBeenCalledWith("", "_blank");
     expect(opened.opener).toBeNull();
     await vi.waitFor(() =>
-      expect(opened.location.href).toMatch(/^http:\/\/hive\/api\/attachment-previews\/tok/),
+      expect(opened.location.href).toMatch(/^http:\/\/styx\/api\/attachment-previews\/tok/),
     );
     expect(calls.filter((call) => call.url.endsWith("/preview")).length).toBe(before + 1);
 
@@ -749,9 +749,9 @@ describe("文件预览", () => {
     expect(backdrop().classList.contains("maximized")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "放大预览" }));
     expect(backdrop().classList.contains("maximized")).toBe(true);
-    expect(localStorage.getItem("superhive.preview-maximized")).toBe("1");
+    expect(localStorage.getItem("styxroom.preview-maximized")).toBe("1");
     fireEvent.click(screen.getByRole("button", { name: "还原大小" }));
     expect(backdrop().classList.contains("maximized")).toBe(false);
-    expect(localStorage.getItem("superhive.preview-maximized")).toBeNull();
+    expect(localStorage.getItem("styxroom.preview-maximized")).toBeNull();
   });
 });

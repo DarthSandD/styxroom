@@ -38,12 +38,12 @@ async function start() {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": agentHeader,
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": agentHeader,
         },
       },
     });
-    const client = new Client({ name: "hive-identity-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-identity-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     cleanup.push(() => client.close());
     return client;
@@ -51,14 +51,14 @@ async function start() {
   return { joinAgent, mcp };
 }
 
-describe("Hive MCP 身份头", () => {
+describe("Styx MCP 身份头", () => {
   it("中文名的 Agent 按 URI 编码发身份头，能正常连上并调用工具", async () => {
     const { joinAgent, mcp } = await start();
     await joinAgent("菜包-claude");
     // HTTP 头只能放 Latin-1：原样放中文名，Node 的 fetch 在发请求前就会抛错
-    expect(() => new Headers({ "X-Hive-Agent-Name": "菜包-claude" })).toThrow();
+    expect(() => new Headers({ "X-Styx-Agent-Name": "菜包-claude" })).toThrow();
     const client = await mcp(encodeURIComponent("菜包-claude"));
-    const result = await client.callTool({ name: "hive_members_list", arguments: {} });
+    const result = await client.callTool({ name: "styx_members_list", arguments: {} });
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain("菜包-claude");
   });
@@ -67,7 +67,7 @@ describe("Hive MCP 身份头", () => {
     const { joinAgent, mcp } = await start();
     await joinAgent("helper");
     const client = await mcp("helper");
-    const result = await client.callTool({ name: "hive_members_list", arguments: {} });
+    const result = await client.callTool({ name: "styx_members_list", arguments: {} });
     expect(result.isError).toBeFalsy();
   });
 });

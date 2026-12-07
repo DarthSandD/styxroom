@@ -26,7 +26,7 @@ import {
   type RuntimeCredentials,
   type ServerText,
   type UpdateRuntimeCredentialsRequest,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   parseJsonc,
   parseYaml,
@@ -40,7 +40,7 @@ import {
   yamlUnsafe,
   type JsonPath,
 } from "./config-edit.js";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import { beeHome, BEE_CUSTOM_PROVIDER } from "./bee-config.js";
 
 /**
@@ -54,7 +54,7 @@ import { beeHome, BEE_CUSTOM_PROVIDER } from "./bee-config.js";
  * - omp：~/.omp/agent/models.yml 里 config.yml 的 modelRoles.default 所属 providers.<id> 的 baseUrl、apiKey；
  * - OpenClaw：~/.openclaw/openclaw.json 里 agents.defaults.model 所属 models.providers.<id> 的 baseUrl、apiKey；
  * - Copilot：~/.copilot/providers.json 里当前模型（<provider>/<model>）所属条目的 baseUrl、apiKey（BYOK）；
- * - 内置的 Bee：Hive 自己的 ~/.superhive/bee（不是用户自己装的 pi 的 ~/.pi），settings.json 的 defaultProvider
+ * - 内置的 Bee：Styx 自己的 ~/.styxroom/bee（不是用户自己装的 pi 的 ~/.pi），settings.json 的 defaultProvider
  *   是当前服务商，key 在 auth.json 的 <provider>.key，地址在 models.json 的 providers.<provider>.baseUrl
  *   （内置服务商可选，用来走代理；自定义 OpenAI 兼容地址必填）。
  * 只改自己那一项、保序就地改；读不懂或改不安全的写法只读并说明原因，不报错也不整份重写。
@@ -69,7 +69,7 @@ export type RuntimeCredentialsOptions = {
   claudeDir?: string;
   /** 默认 $CODEX_HOME 或 ~/.codex */
   codexHome?: string;
-  /** 内置 Bee 的数据目录；默认 $HIVE_BEE_HOME 或 ~/.superhive/bee */
+  /** 内置 Bee 的数据目录；默认 $HIVE_BEE_HOME 或 ~/.styxroom/bee */
   beeDir?: string;
   /** Claude Code 的托管配置（优先级最高）；默认按系统的固定位置 */
   claudeManagedSettings?: string;
@@ -93,7 +93,7 @@ export const RUNTIME_CREDENTIAL_PROVIDERS: readonly RuntimeCredentialProvider[] 
   "copilot",
 ];
 
-/** 改完怎么生效：按各运行时在 superhive 里的实际运行方式 */
+/** 改完怎么生效：按各运行时在 styxroom 里的实际运行方式 */
 const EFFECT: Record<RuntimeCredentialProvider, RuntimeCredentialEffect> = {
   // 常驻的 claude 进程按生效凭据的指纹判断能否复用：改了 key 或地址，下一轮新起进程（--resume 接着会话）
   claude: "nextTurn",
@@ -111,7 +111,7 @@ const EFFECT: Record<RuntimeCredentialProvider, RuntimeCredentialEffect> = {
 };
 
 const BACKUP_KEEP = 5;
-const BACKUP_TAG = ".superhive-bak-";
+const BACKUP_TAG = ".styxroom-bak-";
 const COPILOT_PROVIDER_ENV = [
   "COPILOT_PROVIDER_BASE_URL",
   "COPILOT_PROVIDER_TYPE",
@@ -290,7 +290,7 @@ export class RuntimeCredentialStore {
       const located = this.snapshot(provider, {}, pending)[field];
       if (!located.edit) {
         const reason = located.info.noteText ?? serverText("runtimeCredentials.note.complex");
-        throw new HiveError(
+        throw new StyxError(
           "RUNTIME_CREDENTIALS_NOT_EDITABLE",
           serverText("error.runtimeCredentials.notEditable", { field, reason }),
         );
@@ -302,7 +302,7 @@ export class RuntimeCredentialStore {
         next = apply(current, input[field]!);
       } catch {
         // 不把解析错误原文带出去：里面可能有值的片段
-        throw new HiveError(
+        throw new StyxError(
           "RUNTIME_CREDENTIALS_UNREADABLE",
           serverText("error.runtimeCredentials.unreadable", {
             file: this.display(file),
@@ -861,10 +861,10 @@ export class RuntimeCredentialStore {
           // 还原也失败时备份文件还在，错误照常报出去
         }
       }
-      if (error instanceof HiveError) throw error;
+      if (error instanceof StyxError) throw error;
       const file = writes[done.length]?.file ?? writes[0]!.file;
       const reason = (error as NodeJS.ErrnoException).code ?? "write error";
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_WRITE_FAILED",
         serverText("error.runtimeCredentials.writeFailed", { file: this.display(file), reason }),
       );
@@ -897,7 +897,7 @@ export class RuntimeCredentialStore {
   }
 
   private replace(target: string, content: string, mode: number) {
-    const temp = `${target}.superhive-tmp-${randomBytes(6).toString("hex")}`;
+    const temp = `${target}.styxroom-tmp-${randomBytes(6).toString("hex")}`;
     let fd: number | undefined;
     try {
       // 目标 CLI 还没建过配置目录（例如从没打开过 opencode）时先建上，目录权限和 CLI 自己建的一样只给本人

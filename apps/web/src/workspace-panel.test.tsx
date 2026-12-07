@@ -8,7 +8,7 @@ import type {
   WorkspaceOverview,
   WorkspaceStatus,
   WorkspaceTree,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { WorkspacePanel, defaultSource, sortSources, type WorkspaceApi } from "./workspace-panel";
 import { hoverTooltip } from "./test-hover";
 import { TimeFormatContext } from "./message-time";
@@ -21,12 +21,12 @@ afterEach(() => {
 
 const overview: WorkspaceOverview = {
   configured: true,
-  name: "hive",
+  name: "styx",
   git: true,
   changeCount: 3,
   guestsAllowed: false,
   canReveal: true,
-  sources: [{ id: "workspace", kind: "workspace", label: "hive", branch: "main" }],
+  sources: [{ id: "workspace", kind: "workspace", label: "styx", branch: "main" }],
 };
 
 const status: WorkspaceStatus = {
@@ -155,7 +155,7 @@ describe("WorkspacePanel", () => {
     );
 
     await userEvent.click(screen.getByRole("radio", { name: "左右对照" }));
-    expect(localStorage.getItem("superhive.workspace-diff-view")).toBe("split");
+    expect(localStorage.getItem("styxroom.workspace-diff-view")).toBe("split");
     const split = screen.getByRole("table", { name: "README.md 的改动" });
     expect(split.classList.contains("split")).toBe(true);
     // 删除和新增配成同一行：左边旧值、右边新值
@@ -177,7 +177,7 @@ describe("WorkspacePanel", () => {
     expect(screen.getByRole("table", { name: "README.md 的改动" }).classList.contains("wrap")).toBe(
       false,
     );
-    expect(localStorage.getItem("superhive.workspace-wrap.prose")).toBe("0");
+    expect(localStorage.getItem("styxroom.workspace-wrap.prose")).toBe("0");
 
     // 代码文件按自己的默认值：不换行
     await userEvent.click(
@@ -189,7 +189,7 @@ describe("WorkspacePanel", () => {
     expect(
       screen.getByRole("table", { name: "src/app.ts 的改动" }).classList.contains("wrap"),
     ).toBe(true);
-    expect(localStorage.getItem("superhive.workspace-wrap.code")).toBe("1");
+    expect(localStorage.getItem("styxroom.workspace-wrap.code")).toBe("1");
     await userEvent.click(toggle());
 
     // 左右对照两边各占一半，总是换行，开关锁住
@@ -198,11 +198,11 @@ describe("WorkspacePanel", () => {
     expect(split.classList.contains("wrap")).toBe(true);
     expect(toggle().getAttribute("aria-disabled")).toBe("true");
     await userEvent.click(toggle());
-    expect(localStorage.getItem("superhive.workspace-wrap.code")).toBe("0");
+    expect(localStorage.getItem("styxroom.workspace-wrap.code")).toBe("0");
   });
 
   it("文件预览也有自动换行开关，按文件类型给默认值", async () => {
-    localStorage.setItem("superhive.workspace-wrap.code", "1");
+    localStorage.setItem("styxroom.workspace-wrap.code", "1");
     const api = fakeApi();
     open(api);
     await userEvent.click(await screen.findByRole("tab", { name: "文件树" }));
@@ -496,7 +496,7 @@ describe("WorkspacePanel", () => {
         ...overview,
         changeCount: 0,
         sources: [
-          { id: "workspace", kind: "workspace", label: "hive", branch: "main", changeCount: 0 },
+          { id: "workspace", kind: "workspace", label: "styx", branch: "main", changeCount: 0 },
           {
             id: merged,
             kind: "worktree",
@@ -549,7 +549,7 @@ describe("WorkspacePanel", () => {
     expect(options[2]).toContain("1 个文件未提交");
     expect(options[3]).toContain("已合入");
     await userEvent.click(screen.getByRole("option", { name: /feat\/older/ }));
-    expect(localStorage.getItem("superhive.workspace-source:general")).toBe(older);
+    expect(localStorage.getItem("styxroom.workspace-source:general")).toBe(older);
     unmount();
 
     api.mockClear();
@@ -684,13 +684,13 @@ describe("defaultSource", () => {
   });
   it("工作区有未提交改动就先看工作区；都没改动看工作区", () => {
     const sources = [
-      { id: "workspace", kind: "workspace" as const, label: "hive", changeCount: 2 },
+      { id: "workspace", kind: "workspace" as const, label: "styx", changeCount: 2 },
       worktree("1", { activeAt: "2026-11-19T09:00:00.000Z", changeCount: 1 }),
     ];
     expect(defaultSource(sources)).toBe("workspace");
     expect(
       defaultSource([
-        { id: "workspace", kind: "workspace", label: "hive" },
+        { id: "workspace", kind: "workspace", label: "styx" },
         worktree("2", { merged: true }),
       ]),
     ).toBe("workspace");
@@ -699,7 +699,7 @@ describe("defaultSource", () => {
   it("记住的选择已合入或被清理时重新挑；找不到 Agent 的任务线就看工作区", () => {
     const live = worktree("3", { activeAt: "2026-11-19T09:00:00.000Z", agentName: "beta" });
     const done = worktree("4", { merged: true, agentName: "alpha" });
-    const sources = [{ id: "workspace", kind: "workspace" as const, label: "hive" }, done, live];
+    const sources = [{ id: "workspace", kind: "workspace" as const, label: "styx" }, done, live];
     expect(defaultSource(sources, { remembered: done.id })).toBe(live.id);
     expect(defaultSource(sources, { remembered: "gone" })).toBe(live.id);
     expect(defaultSource(sources, { agent: "nobody" })).toBe("workspace");

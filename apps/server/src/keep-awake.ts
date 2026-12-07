@@ -3,7 +3,7 @@ import {
   keepAwakeSettingsSchema,
   type KeepAwakeSettings,
   type KeepAwakeState,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 export const DEFAULT_KEEP_AWAKE: KeepAwakeSettings = {
   whenIm: true,
@@ -265,7 +265,7 @@ export class KeepAwake {
 function spawnWindowsAssertion(pid: number): ChildProcess {
   const script = [
     "$ErrorActionPreference = 'Stop'",
-    "$api = Add-Type -Name Power -Namespace HiveKeepAwake -PassThru -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint flags);'",
+    "$api = Add-Type -Name Power -Namespace StyxKeepAwake -PassThru -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint flags);'",
     // 0x80000001 = ES_CONTINUOUS | ES_SYSTEM_REQUIRED；返回 0 表示失败
     "if ($api::SetThreadExecutionState([uint32]2147483649) -eq 0) { exit 3 }",
     `Wait-Process -Id ${Math.trunc(pid)}`,

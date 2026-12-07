@@ -2,18 +2,18 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMITS, serverText, type Participant } from "@superhive/protocol";
+import { LIMITS, serverText, type Participant } from "@styxroom/protocol";
 import Database from "better-sqlite3";
-import { HiveDatabase, HiveError } from "./database.js";
+import { StyxDatabase, StyxError } from "./database.js";
 
-describe("HiveDatabase", () => {
-  let db: HiveDatabase;
+describe("StyxDatabase", () => {
+  let db: StyxDatabase;
   let human: Participant;
   let agentA: Participant;
   let agentB: Participant;
 
   beforeEach(() => {
-    db = new HiveDatabase(":memory:");
+    db = new StyxDatabase(":memory:");
     human = db.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
     agentA = db.upsertParticipant({ roomId: "general", username: "agent-a", type: "agent" });
     agentB = db.upsertParticipant({ roomId: "general", username: "agent-b", type: "agent" });
@@ -59,7 +59,7 @@ describe("HiveDatabase", () => {
     ).toHaveLength(1);
     expect(() =>
       db.upsertParticipant({ roomId: "general", username: "Alice", type: "agent" }),
-    ).toThrowError(HiveError);
+    ).toThrowError(StyxError);
   });
 
   it("stores the runtime provider independently from the Agent persona", () => {
@@ -231,11 +231,11 @@ describe("HiveDatabase", () => {
   });
 
   it("marks group chatter once for passive messages synced before the flag existed", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-chatter-"));
-    const filename = path.join(directory, "hive.sqlite");
-    let disk: HiveDatabase | undefined;
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-chatter-"));
+    const filename = path.join(directory, "styx.sqlite");
+    let disk: StyxDatabase | undefined;
     try {
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const rd = disk.upsertParticipant({ roomId: "zai", username: "rd", type: "human" });
       const li = disk.upsertParticipant({ roomId: "zai", username: "李四", type: "human" });
       disk.upsertParticipant({ roomId: "zai", username: "王五", type: "human" });
@@ -276,7 +276,7 @@ describe("HiveDatabase", () => {
         "CREATE TABLE im_connections (owner_name TEXT NOT NULL); INSERT INTO im_connections VALUES ('rd')",
       );
       legacy.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const flags = Object.fromEntries(
         disk.getMessages("zai").map((message) => [message.id, message.via?.chatter ?? false]),
       );
@@ -299,7 +299,7 @@ describe("HiveDatabase", () => {
       const again = new Database(filename);
       again.exec("UPDATE messages SET meta = replace(meta, ',\"chatter\":true', '')");
       again.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       expect(disk.getMessages("zai").some((message) => message.via?.chatter)).toBe(false);
     } finally {
       disk?.close();
@@ -346,7 +346,7 @@ describe("HiveDatabase", () => {
       ).toBe(false);
       expect(() =>
         db.createMessage(human, { content: "", clientMessageId: "activity-empty" }),
-      ).toThrowError(HiveError);
+      ).toThrowError(StyxError);
       expect(db.getParticipant(human.id)?.lastSeenAt).toBe(first.message.createdAt);
     } finally {
       vi.useRealTimers();
@@ -407,13 +407,13 @@ describe("HiveDatabase", () => {
   });
 
   it("backfills last activity from history when the column is added to an older database", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-last-active-"));
-    const filename = path.join(directory, "hive.sqlite");
-    let disk: HiveDatabase | undefined;
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-last-active-"));
+    const filename = path.join(directory, "styx.sqlite");
+    let disk: StyxDatabase | undefined;
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(new Date("2026-12-05T01:00:00.000Z"));
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const rd = disk.upsertParticipant({ roomId: "build", username: "rd", type: "human" });
       const talker = disk.upsertParticipant({ roomId: "build", username: "talker", type: "agent" });
       const worker = disk.upsertParticipant({ roomId: "build", username: "worker", type: "agent" });
@@ -445,7 +445,7 @@ describe("HiveDatabase", () => {
       const legacy = new Database(filename);
       legacy.exec("ALTER TABLE participants DROP COLUMN last_active_at");
       legacy.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const active = Object.fromEntries(
         disk
           .listParticipants("build")
@@ -554,7 +554,7 @@ describe("HiveDatabase", () => {
     const direct = db.createMessage(human, { content: "@agent-a go", clientMessageId: "obo-1" });
     const lead = db.createInvocation({ message: direct.message, agent: agentA, status: "queued" });
     expect(lead.invocation.onBehalfOf).toEqual({ id: human.id, name: "Alice" });
-    // hive_invoke 委派下去的子任务沿用上游的
+    // styx_invoke 委派下去的子任务沿用上游的
     const delegation = db.createMessage(agentA, {
       content: "@agent-b sub",
       clientMessageId: "obo-2",
@@ -598,11 +598,11 @@ describe("HiveDatabase", () => {
   });
 
   it("backfills onBehalfOf for invocations written before the column existed", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-on-behalf-"));
-    const filename = path.join(directory, "hive.sqlite");
-    let disk: HiveDatabase | undefined;
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-on-behalf-"));
+    const filename = path.join(directory, "styx.sqlite");
+    let disk: StyxDatabase | undefined;
     try {
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const rd = disk.upsertParticipant({ roomId: "zai", username: "rd", type: "human" });
       const lead = disk.upsertParticipant({ roomId: "zai", username: "rd-claude", type: "agent" });
       const helper = disk.upsertParticipant({ roomId: "zai", username: "helper", type: "agent" });
@@ -665,7 +665,7 @@ describe("HiveDatabase", () => {
         "ALTER TABLE invocations DROP COLUMN on_behalf_of_id; ALTER TABLE invocations DROP COLUMN on_behalf_of_name",
       );
       legacy.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const owner = { id: rd.id, name: "rd" };
       expect(disk.getInvocation(root.invocation.id)?.onBehalfOf).toEqual(owner);
       expect(disk.getInvocation(child.invocation.id)?.onBehalfOf).toEqual(owner);
@@ -1076,9 +1076,9 @@ describe("HiveDatabase", () => {
   });
 
   it("migrates a ledger keyed by invocation to per-turn rows", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-usage-migrate-"));
-    const file = path.join(directory, "hive.sqlite");
-    const first = new HiveDatabase(file);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-usage-migrate-"));
+    const file = path.join(directory, "styx.sqlite");
+    const first = new StyxDatabase(file);
     const alice = first.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
     const agent = first.upsertParticipant({ roomId: "general", username: "a", type: "agent" });
     const message = first.createMessage(alice, { content: "@a x", clientMessageId: "m" }).message;
@@ -1107,7 +1107,7 @@ describe("HiveDatabase", () => {
       "2026-10-31T09:00:00.000Z",
     );
     raw.close();
-    const reopened = new HiveDatabase(file);
+    const reopened = new StyxDatabase(file);
     try {
       expect(
         reopened.usageSummary("general", "2026-10-01T00:00:00.000Z", 200_000).totals,
@@ -1119,9 +1119,9 @@ describe("HiveDatabase", () => {
   });
 
   it("treats agents created before the built-in Pi was renamed to Bee as bee", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-bee-rename-"));
-    const file = path.join(directory, "hive.sqlite");
-    const first = new HiveDatabase(file);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-bee-rename-"));
+    const file = path.join(directory, "styx.sqlite");
+    const first = new StyxDatabase(file);
     const agent = first.createLocalAgent({
       provider: "bee",
       name: "worker",
@@ -1143,7 +1143,7 @@ describe("HiveDatabase", () => {
       .run(agent.id);
     raw.prepare("UPDATE participants SET provider = 'pi' WHERE username = 'worker'").run();
     raw.close();
-    const reopened = new HiveDatabase(file);
+    const reopened = new StyxDatabase(file);
     try {
       expect(reopened.listLocalAgents()).toEqual([
         expect.objectContaining({ id: agent.id, provider: "bee", avatar: "bee" }),
@@ -1234,9 +1234,9 @@ describe("HiveDatabase", () => {
   });
 
   it("preserves the token and message history across a database restart", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-db-test-"));
-    const filename = path.join(directory, "hive.sqlite");
-    const first = new HiveDatabase(filename);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-db-test-"));
+    const filename = path.join(directory, "styx.sqlite");
+    const first = new StyxDatabase(filename);
     const member = first.upsertParticipant({
       roomId: "restart-room",
       username: "Restart User",
@@ -1246,7 +1246,7 @@ describe("HiveDatabase", () => {
     first.createMessage(member, { content: "persistent", clientMessageId: "persistent-1" });
     first.close();
 
-    const second = new HiveDatabase(filename);
+    const second = new StyxDatabase(filename);
     expect(second.getOrCreateToken()).toBe(token);
     expect(second.getMessages("restart-room").map((message) => message.content)).toEqual([
       "persistent",
@@ -1257,16 +1257,16 @@ describe("HiveDatabase", () => {
   });
 
   it("keeps an Agent's MCP inbox cursor across a database restart", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-db-inbox-"));
-    const filename = path.join(directory, "hive.sqlite");
-    const first = new HiveDatabase(filename);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-db-inbox-"));
+    const filename = path.join(directory, "styx.sqlite");
+    const first = new StyxDatabase(filename);
     const agent = first.upsertParticipant({ roomId: "general", username: "helper", type: "agent" });
     expect(first.getInboxCursor(agent.id)).toBeUndefined();
     first.setInboxCursor(agent.id, 42);
     first.close();
 
     // 重连时按房间 + 用户名复用同一个参与者 id，游标随之找回
-    const second = new HiveDatabase(filename);
+    const second = new StyxDatabase(filename);
     const rejoined = second.upsertParticipant({
       roomId: "general",
       username: "helper",
@@ -1279,9 +1279,9 @@ describe("HiveDatabase", () => {
   });
 
   it("seeds the general room and registers implicit rooms from existing data", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-db-rooms-"));
-    const filename = path.join(directory, "hive.sqlite");
-    const first = new HiveDatabase(filename);
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-db-rooms-"));
+    const filename = path.join(directory, "styx.sqlite");
+    const first = new StyxDatabase(filename);
     const member = first.upsertParticipant({
       roomId: "implicit-room",
       username: "Old User",
@@ -1290,7 +1290,7 @@ describe("HiveDatabase", () => {
     first.createMessage(member, { content: "legacy", clientMessageId: "legacy-1" });
     first.close();
 
-    const second = new HiveDatabase(filename);
+    const second = new StyxDatabase(filename);
     const roomIds = second.listRooms().map((room) => room.id);
     expect(roomIds).toContain("general");
     expect(roomIds).toContain("implicit-room");
@@ -1309,7 +1309,7 @@ describe("HiveDatabase", () => {
       onlineCount: 0,
       latestSeq: 0,
     });
-    expect(() => db.createRoom({ id: "frontend" })).toThrowError(HiveError);
+    expect(() => db.createRoom({ id: "frontend" })).toThrowError(StyxError);
     expect(db.ensureRoom("frontend")).toMatchObject({ created: false });
     expect(db.ensureRoom("backend", "Bob").created).toBe(true);
   });
@@ -1871,11 +1871,11 @@ describe("HiveDatabase", () => {
   });
 
   it("migrates legacy board rows and persists history across a restart", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-whiteboard-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-whiteboard-"));
     const filename = path.join(directory, "board.sqlite");
-    let disk: HiveDatabase | undefined;
+    let disk: StyxDatabase | undefined;
     try {
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const entry = disk.upsertWhiteboardEntry(agentA, {
         key: "legacy",
         slot: "ready",
@@ -1888,11 +1888,11 @@ describe("HiveDatabase", () => {
         "DROP INDEX whiteboard_archive; ALTER TABLE whiteboard_entries DROP COLUMN archived_at",
       );
       legacy.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       expect(disk.listWhiteboard("general")).toEqual([entry]);
       const archived = disk.changeWhiteboardArchive("general", [entry], true);
       disk.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       expect(disk.listWhiteboard("general")).toEqual([]);
       expect(disk.listWhiteboard("general", "archived")).toEqual(archived);
       expect(disk.changeWhiteboardArchive("general", archived, false)).toHaveLength(1);
@@ -1903,11 +1903,11 @@ describe("HiveDatabase", () => {
   });
 
   it("adds the avatar column to an old local_agents table and reads unknown avatars as auto", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-avatar-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-avatar-"));
     const filename = path.join(directory, "agents.sqlite");
-    let disk: HiveDatabase | undefined;
+    let disk: StyxDatabase | undefined;
     try {
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       const glm = disk.createLocalAgent({
         provider: "omp",
         name: "GLM",
@@ -1921,11 +1921,11 @@ describe("HiveDatabase", () => {
       const legacy = new Database(filename);
       legacy.exec("ALTER TABLE local_agents DROP COLUMN avatar");
       legacy.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       expect(disk.listLocalAgents()[0]).toMatchObject({ id: glm.id, avatar: null });
       expect(disk.setLocalAgentAvatar(glm.id, "zhipu")).toBe("zhipu");
       disk.close();
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       expect(disk.listLocalAgents()[0]?.avatar).toBe("zhipu");
       disk.close();
       disk = undefined;
@@ -1934,12 +1934,12 @@ describe("HiveDatabase", () => {
         const tampered = new Database(filename);
         tampered.prepare("UPDATE local_agents SET avatar = ?").run(stale);
         tampered.close();
-        disk = new HiveDatabase(filename);
+        disk = new StyxDatabase(filename);
         expect(disk.listLocalAgents()[0]?.avatar).toBeNull();
         disk.close();
         disk = undefined;
       }
-      disk = new HiveDatabase(filename);
+      disk = new StyxDatabase(filename);
       disk.setLocalAgentAvatar(glm.id, null);
       expect(disk.listLocalAgents()[0]?.avatar).toBeNull();
     } finally {
@@ -1980,7 +1980,7 @@ describe("HiveDatabase", () => {
     db.createMessage(bob, { content: "登录接口草图", clientMessageId: "f2" });
     db.createMessage(bobHere, { content: "登录接口评审", clientMessageId: "f3" });
     db.createMessage(agentA, { content: "登录 ok", clientMessageId: "f4" });
-    const contents = (search: Parameters<HiveDatabase["searchMessages"]>[0]) =>
+    const contents = (search: Parameters<StyxDatabase["searchMessages"]>[0]) =>
       db.searchMessages(search).messages.map((message) => message.content);
 
     // 全文索引（≥3 个字）
@@ -2162,12 +2162,12 @@ describe("HiveDatabase", () => {
   });
 });
 
-describe("HiveDatabase.telemetryUsage", () => {
-  let db: HiveDatabase;
+describe("StyxDatabase.telemetryUsage", () => {
+  let db: StyxDatabase;
   afterEach(() => db.close());
 
   it("counts one UTC day of messages people sent themselves and the tasks they started", () => {
-    db = new HiveDatabase(":memory:");
+    db = new StyxDatabase(":memory:");
     const human = db.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
     const agentA = db.upsertParticipant({ roomId: "general", username: "agent-a", type: "agent" });
     const agentB = db.upsertParticipant({ roomId: "general", username: "agent-b", type: "agent" });
@@ -2199,7 +2199,7 @@ describe("HiveDatabase.telemetryUsage", () => {
     task(say(human, { kind: "mail" }), agentA);
     say(human, { kind: "notice" });
     say(human, { kind: "topic" });
-    // Agent 之间：hive_invoke 委派、回复里 @ 别人都算；子任务回执唤醒委派方不算
+    // Agent 之间：styx_invoke 委派、回复里 @ 别人都算；子任务回执唤醒委派方不算
     task(say(agentA, { kind: "delegation" }), agentB);
     task(say(agentB), agentA);
     task(say(agentB, { kind: "receipt" }), agentA);

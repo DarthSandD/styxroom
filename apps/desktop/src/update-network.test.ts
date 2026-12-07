@@ -24,7 +24,7 @@ describe("resolveProxy：底栏「网络代理」三种模式", () => {
     });
   });
 
-  it("跟随系统：交给 Chromium 读系统设置；启动 Hive 的环境里有代理变量时用那个", () => {
+  it("跟随系统：交给 Chromium 读系统设置；启动 Styx 的环境里有代理变量时用那个", () => {
     expect(resolveProxy({ mode: "system", source: "system" }).config).toEqual({ mode: "system" });
     expect(resolveProxy({ mode: "system", source: "none" }).config).toEqual({ mode: "system" });
     expect(
@@ -330,7 +330,7 @@ describe("createLauncherPlanLoader", () => {
     expect(await load()).toEqual({ mode: "none", source: "none" });
     expect(fetch).toHaveBeenCalledWith(
       "http://127.0.0.1:8787/api/local/launcher/network-proxy",
-      expect.objectContaining({ headers: { "x-hive-shutdown": "launch" } }),
+      expect.objectContaining({ headers: { "x-styx-shutdown": "launch" } }),
     );
     fetch.mockResolvedValueOnce({ ok: false, json: async () => ({}) });
     expect(await load()).toBeUndefined();

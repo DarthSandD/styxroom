@@ -53,7 +53,7 @@
     <rect x="50" y="529" width="466" height="91" rx="18" fill="#e6f0fa" />
     <rect x="564" y="529" width="466" height="91" rx="18" fill="#fff5e7" />
     <text x="74" y="565" font-size="23" font-weight="700" fill="#0d0d0d">All pass → checked cleanup</text>
-    <text x="74" y="599" font-size="18" fill="#5d5d5d">Web UI, batch prompt or hive_worktree_remove</text>
+    <text x="74" y="599" font-size="18" fill="#5d5d5d">Web UI, batch prompt or styx_worktree_remove</text>
     <text x="588" y="565" font-size="23" font-weight="700" fill="#b26b00">Refused → keep it, retry later</text>
     <text x="588" y="599" font-size="18" fill="#805000">Respects claims; no forced dir/branch deletes</text>
     <text x="50" y="650" font-size="18" fill="#5d5d5d">Auto cleanup is off by default; undeletable branches are kept with a note; it never merges or pushes.</text>

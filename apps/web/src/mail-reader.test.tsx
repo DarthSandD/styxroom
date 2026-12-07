@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MailFlags, MailMessageView, MailNotice } from "@superhive/protocol";
+import type { MailFlags, MailMessageView, MailNotice } from "@styxroom/protocol";
 import { storedMailRemoteImagesKey } from "./app-storage";
 import { LiveMailNoticeCard } from "./mail-notice";
 import { MailFlagStore, MailImagesSetting, MailReaderProvider } from "./mail-reader";
@@ -52,7 +52,7 @@ function json(status: number, body: unknown): Response {
 }
 
 function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
-  const url = new URL(String(input), "http://hive.test");
+  const url = new URL(String(input), "http://styx.test");
   const method = init.method ?? "GET";
   const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
   server.calls.push({ method, path: `${url.pathname}${url.search}`, ...(body ? { body } : {}) });

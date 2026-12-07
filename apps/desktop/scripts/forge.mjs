@@ -31,7 +31,7 @@ const result = spawnSync(
     cwd: stageDir,
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DIR: desktopDir,
+      STYXROOM_DESKTOP_DIR: desktopDir,
       npm_config_user_agent: `npm/${npmVersion} node/${process.version}`,
     },
   },

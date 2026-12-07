@@ -7,7 +7,7 @@
  * 组能折叠；窗口开着的服务器带小圆点；对方窗口没开着、或有一阵没汇报时显示的是上次记下的数，组头标明时间。
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { RemoteJoin } from "@superhive/protocol";
+import type { RemoteJoin } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Icon } from "./app-icons";
 import { Button, IconButton } from "./button";

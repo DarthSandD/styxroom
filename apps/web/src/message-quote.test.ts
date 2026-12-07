@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMentions } from "@superhive/protocol";
+import { parseMentions } from "@styxroom/protocol";
 import {
   buildQuoteBlock,
   draftQuotes,

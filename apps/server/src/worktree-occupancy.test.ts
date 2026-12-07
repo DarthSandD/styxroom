@@ -3,20 +3,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ManagedWorktree, Participant } from "@superhive/protocol";
-import { HiveDatabase } from "./database.js";
+import type { ManagedWorktree, Participant } from "@styxroom/protocol";
+import { StyxDatabase } from "./database.js";
 import { worktreeOccupancy } from "./worktree-occupancy.js";
 
 describe("任务目录有没有任务在用", () => {
   let dir: string;
-  let database: HiveDatabase;
+  let database: StyxDatabase;
   let alice: Participant;
   let worker: Participant;
   let other: Participant;
 
   beforeEach(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-occupancy-"));
-    database = new HiveDatabase(path.join(dir, "hive.sqlite"));
+    dir = mkdtempSync(path.join(tmpdir(), "styx-occupancy-"));
+    database = new StyxDatabase(path.join(dir, "styx.sqlite"));
     alice = database.upsertParticipant({ roomId: "build", username: "alice", type: "human" });
     worker = database.upsertParticipant({ roomId: "build", username: "worker", type: "agent" });
     other = database.upsertParticipant({ roomId: "build", username: "other", type: "agent" });

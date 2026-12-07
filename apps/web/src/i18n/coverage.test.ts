@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { hardcodedPlurals } from "@superhive/protocol";
+import { hardcodedPlurals } from "@styxroom/protocol";
 import { describe, expect, it } from "vitest";
 import en from "./en.json";
 import { LOCALE_OPTIONS, setLocalePreference, t } from "./index";

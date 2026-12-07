@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { ServerEvent, WhiteboardEntry } from "@superhive/protocol";
+import type { ServerEvent, WhiteboardEntry } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 
@@ -53,7 +53,7 @@ describe("所有房间的进展", () => {
       await peer.next((event) => event.type === "room.snapshot");
       return peer;
     };
-    /** Agent 用 hive_board_update 登记一条：和真实 Agent 走同一条路 */
+    /** Agent 用 styx_board_update 登记一条：和真实 Agent 走同一条路 */
     const board = async (
       agent: string,
       roomId: string,
@@ -63,15 +63,15 @@ describe("所有房间的进展", () => {
         requestInit: {
           headers: {
             Authorization: "Bearer test-token",
-            "X-Hive-Room": roomId,
-            "X-Hive-Agent-Name": agent,
+            "X-Styx-Room": roomId,
+            "X-Styx-Agent-Name": agent,
           },
         },
       });
       const client = new Client({ name: "overview-test", version: "0.1.0" });
       clients.push(client);
       await client.connect(transport as unknown as Transport);
-      const result = await client.callTool({ name: "hive_board_update", arguments: input });
+      const result = await client.callTool({ name: "styx_board_update", arguments: input });
       expect(result.isError).toBeFalsy();
       return (result.structuredContent as { entry: WhiteboardEntry }).entry;
     };

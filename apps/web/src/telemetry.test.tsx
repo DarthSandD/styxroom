@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TelemetryStatus } from "@superhive/protocol";
+import type { TelemetryStatus } from "@styxroom/protocol";
 import type { LocalAgentsState } from "./local-agents";
 import {
   TelemetryNotice,
@@ -52,7 +52,7 @@ function api(initial: TelemetryStatus, mode: "local" | "device" = "local") {
 }
 
 describe("TelemetryNotice", () => {
-  const title = "帮我们把 SuperHive 做得更好";
+  const title = "帮我们把 StyxRoom 做得更好";
   const card = () => screen.queryByRole("region", { name: title });
   /** 让假时钟往前走，并等 Server 的回应落地 */
   const advance = (ms: number) =>
@@ -253,7 +253,7 @@ describe("TelemetrySettingsGroup", () => {
     renderGroup(api(status(), "device"));
     const toggle = await screen.findByRole("switch", { name: /匿名使用统计/ });
     expect((toggle as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByText("只能在运行 Hive Server 的那台电脑上改。")).toBeNull();
+    expect(screen.queryByText("只能在运行 Styx Server 的那台电脑上改。")).toBeNull();
     expect(screen.getByRole("button", { name: "重置安装 ID" })).toBeTruthy();
   });
 });
@@ -266,7 +266,7 @@ describe("web reports", () => {
     reportDesktopUpdate("success");
     expect(fetch).not.toHaveBeenCalled();
 
-    configureTelemetryReporter({ base: "http://hive", token: "join-token" });
+    configureTelemetryReporter({ base: "http://styx", token: "join-token" });
     reportTelemetryFeature("code_panel");
     reportTelemetryFeature("code_panel");
     reportDesktopUpdate("failure", "not-writable");
@@ -286,7 +286,7 @@ describe("web reports", () => {
       },
     ]);
     expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe(
-      "http://hive/api/telemetry/events",
+      "http://styx/api/telemetry/events",
     );
   });
 });

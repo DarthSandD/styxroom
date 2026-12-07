@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-skills-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-skills-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -77,14 +77,14 @@ describe("parseSkillFrontmatter", () => {
 });
 
 describe("RuntimeSkillStore · Claude Code", () => {
-  it("lists user, plugin and superhive skills and toggles with skillOverrides", () => {
+  it("lists user, plugin and styxroom skills and toggles with skillOverrides", () => {
     const { claudeDir, skills } = setup();
     skill(path.join(claudeDir, "skills", "pdf"), "pdf");
     skill(
-      path.join(claudeDir, "skills", "superhive"),
-      "superhive",
-      "加入 Hive",
-      "<!-- 由 hive 安装并管理：id=superhive version=0.4.8；请勿手改 -->\n",
+      path.join(claudeDir, "skills", "styxroom"),
+      "styxroom",
+      "加入 Styx",
+      "<!-- 由 styx 安装并管理：id=styxroom version=0.4.8；请勿手改 -->\n",
     );
     const pluginDir = path.join(claudeDir, "plugins", "cache", "m", "figma", "1.0.0");
     skill(path.join(pluginDir, "skills", "figma-use"), "figma-use");
@@ -107,13 +107,13 @@ describe("RuntimeSkillStore · Claude Code", () => {
       canDelete: true,
       canSync: true,
     });
-    expect(byName.superhive).toMatchObject({
-      source: "superhive",
+    expect(byName.styxroom).toMatchObject({
+      source: "styxroom",
       canToggle: false,
       canDelete: false,
       canSync: false,
     });
-    expect(byName.superhive!.note).toContain("superhive");
+    expect(byName.styxroom!.note).toContain("styxroom");
     expect(byName["figma:figma-use"]).toMatchObject({
       source: "plugin",
       plugin: "figma",
@@ -127,15 +127,15 @@ describe("RuntimeSkillStore · Claude Code", () => {
     expect(JSON.parse(read(settings).replace(/\/\/.*\n/, "")).skillOverrides).toEqual({
       pdf: "off",
     });
-    expect(readdirSync(claudeDir).some((name) => name.startsWith("settings.json.superhive"))).toBe(
+    expect(readdirSync(claudeDir).some((name) => name.startsWith("settings.json.styxroom"))).toBe(
       true,
     );
     expect(skills.list("claude").skills.find((item) => item.name === "pdf")?.enabled).toBe(false);
     skills.toggle("claude", "user/pdf", true);
     expect(read(settings)).not.toContain('"pdf"');
 
-    expect(() => skills.toggle("claude", "user/superhive", false)).toThrow(/superhive/);
-    expect(() => skills.remove("claude", "user/superhive")).toThrow(/superhive/);
+    expect(() => skills.toggle("claude", "user/styxroom", false)).toThrow(/styxroom/);
+    expect(() => skills.remove("claude", "user/styxroom")).toThrow(/styxroom/);
     expect(() => skills.toggle("claude", "plugin:figma@m/figma-use", true)).toThrow(/plugin/);
   });
 
@@ -150,7 +150,7 @@ describe("RuntimeSkillStore · Claude Code", () => {
       "~/elsewhere/herdr",
     );
     const { backup } = skills.remove("claude", "user/pdf");
-    expect(backup).toMatch(/^~\/\.claude\/\.superhive-skill-backups\/pdf-/);
+    expect(backup).toMatch(/^~\/\.claude\/\.styxroom-skill-backups\/pdf-/);
     expect(existsSync(path.join(claudeDir, "skills", "pdf"))).toBe(false);
     expect(read(path.join(home, backup.slice(2), "SKILL.md"))).toContain("name: pdf");
 
@@ -304,7 +304,7 @@ describe("sync", () => {
     const { home, codexHome, config } = setup();
     const claudeFile = path.join(home, ".claude.json");
     const opencodeFile = path.join(home, ".config", "opencode", "opencode.json");
-    const headers = { Authorization: "Bearer sk-1", "X-Team": "hive" };
+    const headers = { Authorization: "Bearer sk-1", "X-Team": "styx" };
     writeFileSync(
       claudeFile,
       JSON.stringify({
@@ -413,7 +413,7 @@ describe("routes", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
 
       const list = await app.inject({
         method: "GET",
@@ -445,7 +445,7 @@ describe("routes", () => {
         headers: owner,
       });
       const body = overview.json().overview;
-      // 内置的 Bee 总在（跟着 Hive 装好）
+      // 内置的 Bee 总在（跟着 Styx 装好）
       expect(body.providers.map((item: { provider: string }) => item.provider)).toEqual([
         "bee",
         "claude",
@@ -498,7 +498,7 @@ describe("routes", () => {
         url: `/api/local/runtime-skills/claude/${encodeURIComponent("user/pdf")}`,
         headers: owner,
       });
-      expect(removed.json().backup).toContain(".superhive-skill-backups");
+      expect(removed.json().backup).toContain(".styxroom-skill-backups");
 
       for (const call of [
         { method: "GET" as const, url: "/api/local/runtime-skills/claude" },

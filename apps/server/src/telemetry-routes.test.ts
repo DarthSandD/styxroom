@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { agentCliUpdateResult, buildApp } from "./app.js";
-import type { AgentCliJob } from "@superhive/protocol";
+import type { AgentCliJob } from "@styxroom/protocol";
 import { dayOf, readTelemetryQueue, readTelemetryState } from "./telemetry-core.js";
 import { Peer } from "./test-peer.js";
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: false, version: null });
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 async function setup(env: NodeJS.ProcessEnv = {}) {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-telemetry-routes-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-telemetry-routes-"));
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
   const fetch = vi.fn(async () => new Response(null, { status: 204 }));
   const app = await buildApp({
@@ -36,7 +36,7 @@ async function setup(env: NodeJS.ProcessEnv = {}) {
   const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
     ownerToken: string;
   };
-  const owner = { "x-hive-owner": session.ownerToken };
+  const owner = { "x-styx-owner": session.ownerToken };
   const admin = { authorization: "Bearer join-token" };
   return { app, dir, owner, admin, fetch };
 }

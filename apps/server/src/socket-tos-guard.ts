@@ -1,4 +1,4 @@
-// 与 packages/superhive/src/socket-tos-guard.ts 相同（server 不依赖 superhive 包），改动请两边同步
+// 与 packages/styxroom/src/socket-tos-guard.ts 相同（server 不依赖 styxroom 包），改动请两边同步
 import net from "node:net";
 
 /**

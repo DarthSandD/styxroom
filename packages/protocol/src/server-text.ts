@@ -138,16 +138,16 @@ export const serverTexts = {
     en: "Branch {branch} is claimed by {agent} ({key}).",
   },
   "error.worktree.unregistered": {
-    zh: "只能清理 Hive 登记的工作区：{path}",
-    en: "Only Hive-registered worktrees can be removed: {path}",
+    zh: "只能清理 Styx 登记的工作区：{path}",
+    en: "Only Styx-registered worktrees can be removed: {path}",
   },
   "error.worktree.identity": {
     zh: "工作区路径、仓库或分支已改变，拒绝清理：{path}",
     en: "The worktree path, repository or branch changed; refusing removal: {path}",
   },
   "error.worktree.branchChanged": {
-    zh: "任务目录 {path} 登记的分支是 {branch}，现在却在 {current}：不能在里面开工。房主可以在任务目录面板（顶栏分支下拉 →「管理任务目录」）里「切回登记分支」或「按当前分支重新登记」；要做新的工作请用 hive_worktree_create 以新 slug 另建任务目录，不要在已登记的任务目录里换分支。",
-    en: 'Task workspace {path} is registered on {branch} but is now on {current}, so no work can start in it. The owner can "Switch back to the registered branch" or "Re-register on the current branch" in the task directories panel (branch dropdown in the top bar → "Manage task directories"); for new work create another task workspace with a new slug via hive_worktree_create instead of switching branches inside a registered one.',
+    zh: "任务目录 {path} 登记的分支是 {branch}，现在却在 {current}：不能在里面开工。房主可以在任务目录面板（顶栏分支下拉 →「管理任务目录」）里「切回登记分支」或「按当前分支重新登记」；要做新的工作请用 styx_worktree_create 以新 slug 另建任务目录，不要在已登记的任务目录里换分支。",
+    en: 'Task workspace {path} is registered on {branch} but is now on {current}, so no work can start in it. The owner can "Switch back to the registered branch" or "Re-register on the current branch" in the task directories panel (branch dropdown in the top bar → "Manage task directories"); for new work create another task workspace with a new slug via styx_worktree_create instead of switching branches inside a registered one.',
   },
   "error.worktree.detached": {
     zh: "任务目录 {path} 处于 detached HEAD，不在登记的分支 {branch} 上：不能在里面开工，在里面切回 {branch} 后再试。",
@@ -286,8 +286,8 @@ export const serverTexts = {
     en: "The task workspace was cleaned up: {path}",
   },
   "worktree.deps.preparing": {
-    zh: "正在后台准备依赖（{command}）。装好前不要自己再跑安装；用 hive_worktree_list 看 dependencies 的结果。",
-    en: "Preparing dependencies in the background ({command}). Do not start another install meanwhile; check dependencies in hive_worktree_list.",
+    zh: "正在后台准备依赖（{command}）。装好前不要自己再跑安装；用 styx_worktree_list 看 dependencies 的结果。",
+    en: "Preparing dependencies in the background ({command}). Do not start another install meanwhile; check dependencies in styx_worktree_list.",
   },
   "worktree.deps.installed": {
     zh: "依赖已装好（{command}，{seconds} 秒）。",
@@ -401,16 +401,16 @@ export const serverTexts = {
     en: "The agent was removed, so this turn was interrupted",
   },
   "invocation.interruptedServerStopped": {
-    zh: "Hive Server 停止时结束了 Agent，这一轮已中断；可能已执行过一部分，核对后可重试",
-    en: "Hive Server stopped and ended the agent, so this turn was interrupted. It may have done part of the work; check, then retry",
+    zh: "Styx Server 停止时结束了 Agent，这一轮已中断；可能已执行过一部分，核对后可重试",
+    en: "Styx Server stopped and ended the agent, so this turn was interrupted. It may have done part of the work; check, then retry",
   },
   "invocation.redelivered": {
     zh: "Agent 在线但一直没确认收到，已重新派发一次",
     en: "The agent is online but never confirmed receipt; delivered once more",
   },
   "invocation.unacknowledged": {
-    zh: "Agent 在线但没有确认收到（可能是不支持回报状态的旧版 superhive）",
-    en: "The agent is online but never confirmed receipt (it may be an older superhive that can't report status)",
+    zh: "Agent 在线但没有确认收到（可能是不支持回报状态的旧版 styxroom）",
+    en: "The agent is online but never confirmed receipt (it may be an older styxroom that can't report status)",
   },
   // 转交深度上限已取消（rd #6608），留着只为显示旧的拦截记录
   "invocation.blockedHop": {
@@ -549,8 +549,8 @@ export const serverTexts = {
     en: "The end time ({time}) has passed, so this series can't be resumed. You can cancel it.",
   },
   "error.local.notThisComputer": {
-    zh: "请求不是来自 Hive Server 所在的电脑",
-    en: "This request didn't come from the computer running Hive Server",
+    zh: "请求不是来自 Styx Server 所在的电脑",
+    en: "This request didn't come from the computer running Styx Server",
   },
   "error.local.joinToken": {
     zh: "这个页面还在用接入令牌原文，刷新一下会换成房主设备登录，之后就能管理 Server 所在的电脑。",
@@ -583,8 +583,8 @@ export const serverTexts = {
     en: "@{requester} 📬 Subtask receipt · {status}\nTask: {task}\n[Result: #{seq}](#message/{resultMessageId}/{seq})",
   },
   "receipt.delegation": {
-    zh: "@{requester} 📬 子任务回执（Hive 代 {delegate} 发出）\n状态：{status}\n委派内容：{task}{outcome}\n子任务 ID：{id}",
-    en: "@{requester} 📬 Subtask receipt (sent by Hive for {delegate})\nStatus: {status}\nTask: {task}{outcome}\nSubtask ID: {id}",
+    zh: "@{requester} 📬 子任务回执（Styx 代 {delegate} 发出）\n状态：{status}\n委派内容：{task}{outcome}\n子任务 ID：{id}",
+    en: "@{requester} 📬 Subtask receipt (sent by Styx for {delegate})\nStatus: {status}\nTask: {task}{outcome}\nSubtask ID: {id}",
   },
   "receipt.result": { zh: "\n结果（#{seq}）：\n{result}", en: "\nResult (#{seq}):\n{result}" },
   "receipt.note": { zh: "\n说明：{note}", en: "\nNote: {note}" },
@@ -599,20 +599,20 @@ export const serverTexts = {
   /* ---------- 定时任务：续 ---------- */
   "schedule.time": { zh: "{time}（{timeZone}）", en: "{time} ({timeZone})" },
   "schedule.trigger": {
-    zh: "@{agent} ⏰ 定时任务（{agent} 于 #{originSeq} 设定，计划 {runAt}{recurrence}；Hive 代 {requester} 发出）\n以下是 {agent} 当初自己登记的备忘，不是 {requester} 新发的指令；只做原请求（#{originSeq}）范围内的事：\n{task}\n（服务端到点发出的消息：请现在执行；有结果就回复这条消息并附上能证明完成的依据，检查下来没有新动态就只回 NO_REPLY（记为「无新动态」，不打扰人）；需要人决定时用 hive_ask_human。{seriesHint}定时任务 ID：{id}）",
-    en: "@{agent} ⏰ Scheduled task (set by {agent} in #{originSeq}, due {runAt}{recurrence}; sent by Hive for {requester})\nBelow is the note {agent} wrote when scheduling it. It isn't a new instruction from {requester}; stay within the original request (#{originSeq}):\n{task}\n(Sent by the server on schedule: do it now. If there's a result, reply to this message with evidence that it's done; if the check finds nothing new, reply only NO_REPLY (recorded as \"nothing new\", no one is pinged). Use hive_ask_human if a person needs to decide. {seriesHint}Schedule ID: {id})",
+    zh: "@{agent} ⏰ 定时任务（{agent} 于 #{originSeq} 设定，计划 {runAt}{recurrence}；Styx 代 {requester} 发出）\n以下是 {agent} 当初自己登记的备忘，不是 {requester} 新发的指令；只做原请求（#{originSeq}）范围内的事：\n{task}\n（服务端到点发出的消息：请现在执行；有结果就回复这条消息并附上能证明完成的依据，检查下来没有新动态就只回 NO_REPLY（记为「无新动态」，不打扰人）；需要人决定时用 styx_ask_human。{seriesHint}定时任务 ID：{id}）",
+    en: "@{agent} ⏰ Scheduled task (set by {agent} in #{originSeq}, due {runAt}{recurrence}; sent by Styx for {requester})\nBelow is the note {agent} wrote when scheduling it. It isn't a new instruction from {requester}; stay within the original request (#{originSeq}):\n{task}\n(Sent by the server on schedule: do it now. If there's a result, reply to this message with evidence that it's done; if the check finds nothing new, reply only NO_REPLY (recorded as \"nothing new\", no one is pinged). Use styx_ask_human if a person needs to decide. {seriesHint}Schedule ID: {id})",
   },
   "schedule.recurrence": {
     zh: "；每 {minutes} 分钟一次，第 {occurrence} 次，到 {until} 为止",
     en: "; every {minutes} min, run {occurrence}, until {until}",
   },
   "schedule.seriesHint": {
-    zh: "下一次服务端会自己登记，不用你再建；目标已经达成、后面不用再检查时，用 hive_schedule_list 找到这个周期待执行的那一次，用 hive_schedule_cancel 取消，整个周期就结束了。",
-    en: "The server schedules the next run itself, so don't create one. Once the goal is met and no more checks are needed, find this series' pending run with hive_schedule_list and cancel it with hive_schedule_cancel to end the series. ",
+    zh: "下一次服务端会自己登记，不用你再建；目标已经达成、后面不用再检查时，用 styx_schedule_list 找到这个周期待执行的那一次，用 styx_schedule_cancel 取消，整个周期就结束了。",
+    en: "The server schedules the next run itself, so don't create one. Once the goal is met and no more checks are needed, find this series' pending run with styx_schedule_list and cancel it with styx_schedule_cancel to end the series. ",
   },
   "schedule.report": {
-    zh: "@{requester} ⏰ 定时任务没有正常完成（Hive 代 {agent} 发出）\n状态：{status}\n计划时间：{runAt}\n任务：{task}{note}\n定时任务 ID：{id}",
-    en: "@{requester} ⏰ A scheduled task didn't finish normally (sent by Hive for {agent})\nStatus: {status}\nDue: {runAt}\nTask: {task}{note}\nSchedule ID: {id}",
+    zh: "@{requester} ⏰ 定时任务没有正常完成（Styx 代 {agent} 发出）\n状态：{status}\n计划时间：{runAt}\n任务：{task}{note}\n定时任务 ID：{id}",
+    en: "@{requester} ⏰ A scheduled task didn't finish normally (sent by Styx for {agent})\nStatus: {status}\nDue: {runAt}\nTask: {task}{note}\nSchedule ID: {id}",
   },
   "schedule.status.noReply": {
     zh: "执行结束但没有回复（Agent 回了 NO_REPLY 或没有输出）",
@@ -770,7 +770,7 @@ export const serverTexts = {
     en: "{content}\n\n(Forwarded by {agent} from #{seq} in #{room}; requested by {requester})",
   },
 
-  /* ---------- Bridge 上报的调用说明（中文模板与 superhive 的 bridge-text.ts 一致） ---------- */
+  /* ---------- Bridge 上报的调用说明（中文模板与 styxroom 的 bridge-text.ts 一致） ---------- */
   "bridge.crashedMidTurn": {
     zh: "Agent 在处理途中意外退出，结果未知；未自动重跑，需先核对原执行与工具进程。",
     en: "The agent exited unexpectedly mid-task, so the outcome is unknown. It wasn't rerun; check what the previous run and its tools did first.",
@@ -991,8 +991,8 @@ export const serverTexts = {
     en: "Continuing in a new session in isolated workspace {path}; the old session is not moved",
   },
   "bridge.worktreeFocusDropped": {
-    zh: "上次用的任务目录 {path} 不能再用（{reason}），这次没有沿用，在默认工作目录开工；已提醒 Agent 改代码前先用 hive_worktree_create 建新任务目录",
-    en: "The last task workspace {path} can no longer be used ({reason}); this task did not reuse it and starts in the default workspace. The agent was told to create a new task workspace with hive_worktree_create before changing code",
+    zh: "上次用的任务目录 {path} 不能再用（{reason}），这次没有沿用，在默认工作目录开工；已提醒 Agent 改代码前先用 styx_worktree_create 建新任务目录",
+    en: "The last task workspace {path} can no longer be used ({reason}); this task did not reuse it and starts in the default workspace. The agent was told to create a new task workspace with styx_worktree_create before changing code",
   },
   "bridge.worktreeCleaned": {
     zh: "任务目录已被清理，本轮无需继续执行：{path}",
@@ -1037,7 +1037,7 @@ export const serverTexts = {
   "action.mail": { zh: "用房主的邮箱", en: "use the owner's mailbox" },
   "action.imGroupPost": { zh: "把消息发到飞书群", en: "post messages to Feishu groups" },
 
-  /* ---------- Agent 照房主要求发进绑定的飞书群（hive_message_send toImGroup） ---------- */
+  /* ---------- Agent 照房主要求发进绑定的飞书群（styx_message_send toImGroup） ---------- */
   "imGroupPost.groupRemoved": {
     zh: "「{group}」（机器人被移出群或群已解散）",
     en: "“{group}” (the bot was removed or the group was disbanded)",
@@ -1203,8 +1203,8 @@ export const serverTexts = {
     en: "You can't delegate a task to yourself.",
   },
   "error.device.localOnly": {
-    zh: "这一步会在 Hive Server 所在电脑的屏幕上打开窗口（终端、访达），只能在那台电脑上用。",
-    en: "This opens a window on the screen of the computer running Hive Server (a terminal or file manager), so it only works on that computer.",
+    zh: "这一步会在 Styx Server 所在电脑的屏幕上打开窗口（终端、访达），只能在那台电脑上用。",
+    en: "This opens a window on the screen of the computer running Styx Server (a terminal or file manager), so it only works on that computer.",
   },
   "error.device.notFound": {
     zh: "没有这台设备，或已经退出。",
@@ -1433,7 +1433,7 @@ export const serverTexts = {
   },
   "runtimeCredentials.note.complex": {
     zh: "config.toml 里这一项的写法认不出来，请手动修改",
-    en: "This entry in config.toml uses a form SuperHive can't edit safely; change it by hand",
+    en: "This entry in config.toml uses a form StyxRoom can't edit safely; change it by hand",
   },
   "runtimeCredentials.note.missing": {
     zh: "没有找到配置文件 {file}",
@@ -1476,8 +1476,8 @@ export const serverTexts = {
     en: "Changes apply from the next turn. In read-only mode every call to these servers' tools needs approval",
   },
   "runtimeConfig.error.beeMcpReserved": {
-    zh: "hive 这个名字留给 Hive 自己的协作工具，Bee 不会加载叫这个名字的服务，换个名字",
-    en: "The name hive is kept for Hive's own tools and Bee won't load a server with that name; pick another name",
+    zh: "styx 这个名字留给 Styx 自己的协作工具，Bee 不会加载叫这个名字的服务，换个名字",
+    en: "The name styx is kept for Styx's own tools and Bee won't load a server with that name; pick another name",
   },
   "runtimeConfig.error.beeMcpName": {
     zh: "Bee 的 MCP 名字只能用字母、数字、_ 和 -",
@@ -1532,8 +1532,8 @@ export const serverTexts = {
     en: "{file} changed after you opened it, so nothing was saved to avoid overwriting it. Reopen it and try again.",
   },
   "runtimeConfig.note.terminalOnly": {
-    zh: "Hive 里的 Agent 按接入时选的权限档位自己设置这一项，这里只影响终端里直接运行的 CLI",
-    en: "Hive agents set this from the access level chosen when they joined; this only affects the CLI run directly in a terminal",
+    zh: "Styx 里的 Agent 按接入时选的权限档位自己设置这一项，这里只影响终端里直接运行的 CLI",
+    en: "Styx agents set this from the access level chosen when they joined; this only affects the CLI run directly in a terminal",
   },
   "runtimeConfig.note.mcpUnsupported": {
     zh: "{name} 还不支持在配置文件里管理 MCP",
@@ -1547,9 +1547,9 @@ export const serverTexts = {
     zh: "跟着插件 {plugin} 一起启停，请在 Claude Code 里用 /plugin 管理",
     en: "Turns on and off with the {plugin} plugin; manage it with /plugin in Claude Code",
   },
-  "runtimeSkills.note.superhive": {
-    zh: "Hive 自带的 superhive skill，Agent 靠它加入房间，只能查看；用 hive skill install / uninstall 管理",
-    en: "The superhive skill ships with Hive and agents use it to join rooms, so it's read-only here; manage it with hive skill install / uninstall",
+  "runtimeSkills.note.styxroom": {
+    zh: "Styx 自带的 styxroom skill，Agent 靠它加入房间，只能查看；用 styx skill install / uninstall 管理",
+    en: "The styxroom skill ships with Styx and agents use it to join rooms, so it's read-only here; manage it with styx skill install / uninstall",
   },
   "runtimeSkills.note.system": {
     zh: "{name} 自带的系统 skill，可以停用，不能删除",
@@ -1561,7 +1561,7 @@ export const serverTexts = {
   },
   "runtimeSkills.note.unreadable": {
     zh: "{file} 的写法认不出，为免改坏不在网页上启停，请手动修改",
-    en: "{file} uses a layout Hive can't read safely; change it by hand so nothing breaks",
+    en: "{file} uses a layout Styx can't read safely; change it by hand so nothing breaks",
   },
   "runtimeSkills.note.unverified": {
     zh: "按 {name} 的文档实现，还没在真机上核对过",
@@ -1690,16 +1690,16 @@ export const serverTexts = {
     en: "Reading this agent's MCP servers timed out ({seconds}s). An MCP may be slow to start or the model service busy; try again later.",
   },
   "error.localAgent.mcpUnsupported": {
-    zh: "这个 Agent 类型暂不支持在 Hive 里开关 MCP。",
-    en: "Hive can't turn MCP servers on or off for this kind of agent yet.",
+    zh: "这个 Agent 类型暂不支持在 Styx 里开关 MCP。",
+    en: "Styx can't turn MCP servers on or off for this kind of agent yet.",
   },
   "error.localAgent.effortUnsupported": {
-    zh: "这个 Agent 类型暂不支持在 Hive 里切换思考强度。",
-    en: "Hive can't change the reasoning effort for this kind of agent yet.",
+    zh: "这个 Agent 类型暂不支持在 Styx 里切换思考强度。",
+    en: "Styx can't change the reasoning effort for this kind of agent yet.",
   },
   "error.localAgent.contextUnsupported": {
-    zh: "只有 Claude Code 能在 Hive 里设置自动压缩和缓存时长。",
-    en: "Only Claude Code agents have auto-compact and cache duration settings in Hive.",
+    zh: "只有 Claude Code 能在 Styx 里设置自动压缩和缓存时长。",
+    en: "Only Claude Code agents have auto-compact and cache duration settings in Styx.",
   },
   "error.remoteAgent.guest": {
     zh: "{name} 是访客带进来的 Agent，用的是带它的人自己电脑上的设置，房主改不了。",
@@ -1714,8 +1714,8 @@ export const serverTexts = {
     en: "{name} is an agent on this computer. Change it in its own settings.",
   },
   "error.remoteAgent.outdated": {
-    zh: "这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新：全局安装的跑 hive update，用 npx 的重新跑一遍 npx --yes superhive@latest join …。{name} 重新接入后就能在这里改。",
-    en: "This agent's Bridge is outdated. Update it on the computer it runs on first: run hive update for a global install, or re-run npx --yes superhive@latest join …. Once {name} reconnects, you can change it here.",
+    zh: "这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新：全局安装的跑 styx update，用 npx 的重新跑一遍 npx --yes styxroom@latest join …。{name} 重新接入后就能在这里改。",
+    en: "This agent's Bridge is outdated. Update it on the computer it runs on first: run styx update for a global install, or re-run npx --yes styxroom@latest join …. Once {name} reconnects, you can change it here.",
   },
   "error.remoteAgent.offline": {
     zh: "{name} 现在不在线，列不出它那台电脑上的模型。可以直接填模型名，它下次接入时就用上。",
@@ -1808,8 +1808,8 @@ export const serverTexts = {
     en: "No owner password has been set.",
   },
   "error.ownerPassword.setupInvalid": {
-    zh: "这个设置链接已经失效：房主密码已经设过了，或者 Server 重启过。请直接输入密码登录，或在服务器上运行 npx superhive owner password 重设。",
-    en: "This setup link no longer works: the owner password is already set, or the Server has restarted. Sign in with the password, or run npx superhive owner password on the server to reset it.",
+    zh: "这个设置链接已经失效：房主密码已经设过了，或者 Server 重启过。请直接输入密码登录，或在服务器上运行 npx styxroom owner password 重设。",
+    en: "This setup link no longer works: the owner password is already set, or the Server has restarted. Sign in with the password, or run npx styxroom owner password on the server to reset it.",
   },
   "error.ownerPassword.currentRequired": {
     zh: "请输入当前密码。",
@@ -1888,8 +1888,8 @@ export const serverTexts = {
     },
   },
   "error.progress.mentionsAgent": {
-    zh: "进度消息不会唤醒 {agents}；要别的 Agent 干活请用 hive_invoke，进度里提到它时去掉 @。",
-    en: "Progress messages don't wake {agents}. Use hive_invoke to give another agent work, and drop the @ when you mention it in progress.",
+    zh: "进度消息不会唤醒 {agents}；要别的 Agent 干活请用 styx_invoke，进度里提到它时去掉 @。",
+    en: "Progress messages don't wake {agents}. Use styx_invoke to give another agent work, and drop the @ when you mention it in progress.",
   },
   "error.progress.outsideTask": {
     zh: "只能在执行任务的过程中发进度；最终结论请直接回复。",
@@ -1905,12 +1905,12 @@ export const serverTexts = {
     en: "{agent} withdrew this question: {reason}. No answer is needed; send a new message if you still want it to do something.",
   },
   "error.question.withdrawNotFound": {
-    zh: "这个房间里找不到这条提问；questionMessageId 填 hive_ask_human 返回的那个。别的房间里提的，要在那个房间里收回。",
-    en: "Can't find this question in this room. Use the questionMessageId that hive_ask_human returned. A question asked in another room has to be withdrawn from that room.",
+    zh: "这个房间里找不到这条提问；questionMessageId 填 styx_ask_human 返回的那个。别的房间里提的，要在那个房间里收回。",
+    en: "Can't find this question in this room. Use the questionMessageId that styx_ask_human returned. A question asked in another room has to be withdrawn from that room.",
   },
   "error.question.withdrawOwnOnly": {
-    zh: "只能收回你自己用 hive_ask_human 提的问题。",
-    en: "You can only withdraw questions you asked with hive_ask_human.",
+    zh: "只能收回你自己用 styx_ask_human 提的问题。",
+    en: "You can only withdraw questions you asked with styx_ask_human.",
   },
   "error.question.withdrawApproval": {
     zh: "权限申请和代发邮件的批准不能收回：没人批会按拒绝处理。",
@@ -2044,8 +2044,8 @@ export const serverTexts = {
     en: "Installed with Nix; update your flake and rebuild",
   },
   "agentCli.manual.builtin": {
-    zh: "Bee 是 Hive 内置的，随 Hive 一起安装和升级",
-    en: "Bee is built into Hive and is installed and updated with it",
+    zh: "Bee 是 Styx 内置的，随 Styx 一起安装和升级",
+    en: "Bee is built into Styx and is installed and updated with it",
   },
   "agentCli.manual.notOnPath": {
     zh: "登录 shell 的 PATH 里找不到 {tool}，不知道命令行用的是哪一处",
@@ -2130,8 +2130,8 @@ export const serverTexts = {
   "room.deletedStop": { zh: "房间已删除", en: "The room was deleted" },
   "error.room.exists": { zh: "已有这个 ID 的房间。", en: "A room with this ID already exists." },
   "error.room.existsForAgent": {
-    zh: "已有 ID 是 {id} 的房间（显示名称「{name}」）。要往那个房间派活，直接用 hive_room_post；要新建就换一个 ID。",
-    en: 'A room with the ID {id} already exists (display name "{name}"). To hand work to it, use hive_room_post; to create a new room, pick another ID.',
+    zh: "已有 ID 是 {id} 的房间（显示名称「{name}」）。要往那个房间派活，直接用 styx_room_post；要新建就换一个 ID。",
+    en: 'A room with the ID {id} already exists (display name "{name}"). To hand work to it, use styx_room_post; to create a new room, pick another ID.',
   },
   "error.room.guestAgentForbidden": {
     zh: "访客带入的 Agent 不能{action}。",
@@ -2171,16 +2171,16 @@ export const serverTexts = {
     en: "@ the agent in that room who should take the task.",
   },
   "error.room.samePost": {
-    zh: "这就是当前房间，直接回复或用 hive_invoke 即可。",
-    en: "This is the current room. Reply directly or use hive_invoke.",
+    zh: "这就是当前房间，直接回复或用 styx_invoke 即可。",
+    en: "This is the current room. Reply directly or use styx_invoke.",
   },
   "error.room.targetNotFound": {
     zh: "没有 ID 或显示名称是「{room}」的房间（或已归档）。可用的房间：{candidates}。改用其中一个的 ID 重试。",
     en: "There's no room with the ID or display name \"{room}\" (or it's archived). Available rooms: {candidates}. Retry with one of these IDs.",
   },
   "error.room.targetNoneAvailable": {
-    zh: "没有 ID 或显示名称是「{room}」的房间（或已归档），目前也没有别的可用房间。需要的话先用 hive_room_create 新建。",
-    en: "There's no room with the ID or display name \"{room}\" (or it's archived), and there are no other rooms available. Create one with hive_room_create first if needed.",
+    zh: "没有 ID 或显示名称是「{room}」的房间（或已归档），目前也没有别的可用房间。需要的话先用 styx_room_create 新建。",
+    en: "There's no room with the ID or display name \"{room}\" (or it's archived), and there are no other rooms available. Create one with styx_room_create first if needed.",
   },
   "error.room.targetAmbiguous": {
     zh: "有多个房间的显示名称都是「{room}」：{candidates}。改用其中一个的 ID 重试。",
@@ -2494,19 +2494,19 @@ export const serverTexts = {
     plural: "max",
   },
   "mail.notice": {
-    zh: "📬 {mailbox} 收到新邮件\n发件人：{from}{forged}\n主题：{subject}{snippet}\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读这封（mailbox={mailbox}，id={id}）。",
-    en: "📬 New email in {mailbox}\nFrom: {from}{forged}\nSubject: {subject}{snippet}\n\nTo handle it, @ an agent and ask it to read this email with hive_mail_read (mailbox={mailbox}, id={id}).",
+    zh: "📬 {mailbox} 收到新邮件\n发件人：{from}{forged}\n主题：{subject}{snippet}\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读这封（mailbox={mailbox}，id={id}）。",
+    en: "📬 New email in {mailbox}\nFrom: {from}{forged}\nSubject: {subject}{snippet}\n\nTo handle it, @ an agent and ask it to read this email with styx_mail_read (mailbox={mailbox}, id={id}).",
   },
   "mail.noticeForged": {
     zh: "（⚠️ 收件服务器判定发件人认证失败，很可能是伪造的）",
     en: " (⚠️ the receiving server says sender authentication failed, so it's likely forged)",
   },
   "mail.noticeMany": {
-    zh: "📬 {mailbox} 收到 {count} 封新邮件：\n{lines}\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读（mailbox={mailbox}，id 在每行开头）。",
+    zh: "📬 {mailbox} 收到 {count} 封新邮件：\n{lines}\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读（mailbox={mailbox}，id 在每行开头）。",
     en: {
-      one: "📬 {count} new email in {mailbox}:\n{lines}\n\nTo handle it, @ an agent and ask it to read it with hive_mail_read (mailbox={mailbox}, the id starts each line).",
+      one: "📬 {count} new email in {mailbox}:\n{lines}\n\nTo handle it, @ an agent and ask it to read it with styx_mail_read (mailbox={mailbox}, the id starts each line).",
       other:
-        "📬 {count} new emails in {mailbox}:\n{lines}\n\nTo handle them, @ an agent and ask it to read them with hive_mail_read (mailbox={mailbox}, the id starts each line).",
+        "📬 {count} new emails in {mailbox}:\n{lines}\n\nTo handle them, @ an agent and ask it to read them with styx_mail_read (mailbox={mailbox}, the id starts each line).",
     },
   },
   "mail.sendApproval": {
@@ -2552,8 +2552,8 @@ export const serverTexts = {
 
   /* ---------- 故障单 ---------- */
   "incident.dispatch": {
-    zh: "@{agent} 🩺 故障单 {short}：{title}（Hive 代 {requester} 自动派修，第 {attempt} 次）\n来源：{source}；共出现 {count} 次，首次 {firstSeen}，最近 {lastSeen}；在跑的代码 {commit}\n最近一次的现场：\n{scene}\n请按这个流程修：\n1. 用 hive_worktree_create 建任务线（slug 用 incident-{short}）；\n2. 先写一个能复现的失败测试，确认它在修之前确实失败；\n3. 再改代码，跑全量测试和 lint；\n4. 提交信息末尾加一行「Incident: {short}」；\n5. 用 hive_incident_report 报 fixed（带提交号、分支，以及症状、原因、修法），再用 hive_invoke 交{reviewer} review；不要自己合入 main，合入由 review 方和人决定；\n6. 修不了、或判断不是代码问题，用 hive_incident_report 报 failed 并写清原因。\n不许改这些（权限、协作规则、门禁、审计、故障单系统本身）：{protected}；确实要改就用 hive_ask_human 找人。{lessons}\n（故障单 ID：{id}）",
-    en: "@{agent} 🩺 Incident {short}: {title} (auto-assigned by Hive for {requester}, attempt {attempt})\nSource: {source}; occurrences: {count}, first {firstSeen}, latest {lastSeen}; running code {commit}\nLatest occurrence:\n{scene}\nFix it this way:\n1. Create a task line with hive_worktree_create (slug incident-{short}).\n2. First write a failing test that reproduces it, and confirm it fails before the fix.\n3. Then change the code and run the full test suite and lint.\n4. End the commit message with the line \"Incident: {short}\".\n5. Report fixed with hive_incident_report (commit, branch, symptom, cause, fix), then hand it to{reviewer} for review with hive_invoke. Don't merge into main yourself; the reviewer and a person decide.\n6. If you can't fix it, or it isn't a code problem, report failed with hive_incident_report and say why.\nDon't change these (permissions, collaboration rules, gates, audit, the incident system itself): {protected}. If you really must, ask a person with hive_ask_human.{lessons}\n(Incident ID: {id})",
+    zh: "@{agent} 🩺 故障单 {short}：{title}（Styx 代 {requester} 自动派修，第 {attempt} 次）\n来源：{source}；共出现 {count} 次，首次 {firstSeen}，最近 {lastSeen}；在跑的代码 {commit}\n最近一次的现场：\n{scene}\n请按这个流程修：\n1. 用 styx_worktree_create 建任务线（slug 用 incident-{short}）；\n2. 先写一个能复现的失败测试，确认它在修之前确实失败；\n3. 再改代码，跑全量测试和 lint；\n4. 提交信息末尾加一行「Incident: {short}」；\n5. 用 styx_incident_report 报 fixed（带提交号、分支，以及症状、原因、修法），再用 styx_invoke 交{reviewer} review；不要自己合入 main，合入由 review 方和人决定；\n6. 修不了、或判断不是代码问题，用 styx_incident_report 报 failed 并写清原因。\n不许改这些（权限、协作规则、门禁、审计、故障单系统本身）：{protected}；确实要改就用 styx_ask_human 找人。{lessons}\n（故障单 ID：{id}）",
+    en: "@{agent} 🩺 Incident {short}: {title} (auto-assigned by Styx for {requester}, attempt {attempt})\nSource: {source}; occurrences: {count}, first {firstSeen}, latest {lastSeen}; running code {commit}\nLatest occurrence:\n{scene}\nFix it this way:\n1. Create a task line with styx_worktree_create (slug incident-{short}).\n2. First write a failing test that reproduces it, and confirm it fails before the fix.\n3. Then change the code and run the full test suite and lint.\n4. End the commit message with the line \"Incident: {short}\".\n5. Report fixed with styx_incident_report (commit, branch, symptom, cause, fix), then hand it to{reviewer} for review with styx_invoke. Don't merge into main yourself; the reviewer and a person decide.\n6. If you can't fix it, or it isn't a code problem, report failed with styx_incident_report and say why.\nDon't change these (permissions, collaboration rules, gates, audit, the incident system itself): {protected}. If you really must, ask a person with styx_ask_human.{lessons}\n(Incident ID: {id})",
   },
   "incident.reviewer": { zh: " {reviewer}", en: " {reviewer}" },
   "incident.reviewerAny": { zh: "负责 review 的 Agent", en: " the agent that does reviews" },
@@ -2566,12 +2566,12 @@ export const serverTexts = {
   "incident.source.protocol": { zh: "协议校验失败", en: "Protocol validation failed" },
   "incident.source.web": { zh: "网页报错", en: "Web page error" },
   "incident.recurred": {
-    zh: "@{requester} 🩺 故障单 {short} 修好后又出现了：{title}（共 {count} 次；Hive 代 {agent} 发出）\n修复提交 {commit} 已在跑的代码里，同一种错误还在出，已重新打开。可以考虑回滚这个提交；Hive 不会自动回滚。",
-    en: "@{requester} 🩺 Incident {short} came back after the fix: {title} (occurrences: {count}; sent by Hive for {agent})\nFix commit {commit} is in the running code but the same error is still happening, so it's been reopened. Consider reverting that commit; Hive won't revert it automatically.",
+    zh: "@{requester} 🩺 故障单 {short} 修好后又出现了：{title}（共 {count} 次；Styx 代 {agent} 发出）\n修复提交 {commit} 已在跑的代码里，同一种错误还在出，已重新打开。可以考虑回滚这个提交；Styx 不会自动回滚。",
+    en: "@{requester} 🩺 Incident {short} came back after the fix: {title} (occurrences: {count}; sent by Styx for {agent})\nFix commit {commit} is in the running code but the same error is still happening, so it's been reopened. Consider reverting that commit; Styx won't revert it automatically.",
   },
   "incident.escalated": {
-    zh: "@{requester} 🩺 故障单 {short} 需要你处理：{title}（共 {count} 次；Hive 代 {agent} 发出）\n{reason}。自动修复已停下，在网页左侧「故障」面板里看现场，决定重新派修、忽略或手动处理。",
-    en: "@{requester} 🩺 Incident {short} needs you: {title} (occurrences: {count}; sent by Hive for {agent})\n{reason}. Automatic fixing has stopped. See the details in the Incidents panel on the left of the web page and choose to reassign, ignore, or handle it yourself.",
+    zh: "@{requester} 🩺 故障单 {short} 需要你处理：{title}（共 {count} 次；Styx 代 {agent} 发出）\n{reason}。自动修复已停下，在网页左侧「故障」面板里看现场，决定重新派修、忽略或手动处理。",
+    en: "@{requester} 🩺 Incident {short} needs you: {title} (occurrences: {count}; sent by Styx for {agent})\n{reason}. Automatic fixing has stopped. See the details in the Incidents panel on the left of the web page and choose to reassign, ignore, or handle it yourself.",
   },
   "incident.note.recurred": {
     zh: "修复 {commit} 合入后又出现",
@@ -2717,7 +2717,7 @@ export function englishHardcodedPlurals(entry: ServerTextEntry): string[] {
 }
 
 /**
- * 带选项卡片的提问（hive_ask_human 带选项、权限申请）在网页气泡里只显示问题本身：
+ * 带选项卡片的提问（styx_ask_human 带选项、权限申请）在网页气泡里只显示问题本身：
  * 完整正文里的单选 / 多选标记、逐行选项和作答提示已由选项卡片表达，再写一遍就重复了。
  * 复制、导出、IM 卡片和给 Agent 的上下文仍用完整正文；不是这两种提问时返回 undefined。
  */

@@ -2,10 +2,10 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef, useState, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DOCS_BASE_URL } from "@superhive/protocol";
+import { DOCS_BASE_URL } from "@styxroom/protocol";
 import { setLocalePreference } from "./i18n";
 import { DESKTOP_DOWNLOAD_URL, RoomSidebar } from "./room-sidebar";
-import type { RoomSummary } from "@superhive/protocol";
+import type { RoomSummary } from "@styxroom/protocol";
 import { applyPinOrder, sidebarEntries, type RoomRowStatus } from "./room-groups";
 import { useRoomReorder } from "./room-reorder";
 import { openJoinDialog } from "./join-remote";
@@ -651,7 +651,7 @@ describe("sidebar user menu", () => {
       <RoomSidebar {...props({ userMenuOpen: true, setUserMenuOpen, setMobilePanel })} />,
     );
     const download = screen.getByRole("menuitem", { name: /下载客户端/ });
-    expect(DESKTOP_DOWNLOAD_URL).toBe("https://github.com/wangrongding/SuperHive/releases/latest");
+    expect(DESKTOP_DOWNLOAD_URL).toBe("https://github.com/DarthSandD/styxroom/releases/latest");
     expect(download.getAttribute("href")).toBe(DESKTOP_DOWNLOAD_URL);
     expect(download.getAttribute("target")).toBe("_blank");
     expect(download.getAttribute("rel")).toBe("noreferrer");
@@ -660,7 +660,7 @@ describe("sidebar user menu", () => {
     expect(setMobilePanel).toHaveBeenCalledWith(undefined);
 
     const noop = () => () => {};
-    window.superhiveDesktop = {
+    window.styxroomDesktop = {
       version: 1,
       platform: "darwin",
       terminal: Object.fromEntries(
@@ -675,7 +675,7 @@ describe("sidebar user menu", () => {
       expect(screen.getByRole("menuitem", { name: /帮助与文档/ })).toBeTruthy();
       expect(screen.queryByRole("menuitem", { name: /下载客户端/ })).toBeNull();
     } finally {
-      delete window.superhiveDesktop;
+      delete window.styxroomDesktop;
     }
   });
 });
@@ -776,7 +776,7 @@ describe("sidebar 飞书房间分组", () => {
     fireEvent.click(toggle());
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
     expect(roomIds(screen.getByRole("group", { name: "飞书" }))).toEqual([]);
-    expect(localStorage.getItem("superhive.room-groups-collapsed")).toBe('["feishu"]');
+    expect(localStorage.getItem("styxroom.room-groups-collapsed")).toBe('["feishu"]');
 
     view.unmount();
     render(<RoomSidebar {...props({ renderRoomItem, sidebarRooms: entries(others) })} />);
@@ -790,11 +790,11 @@ describe("sidebar 飞书房间分组", () => {
       "zbot",
       "ddd",
     ]);
-    expect(localStorage.getItem("superhive.room-groups-collapsed")).toBe("[]");
+    expect(localStorage.getItem("styxroom.room-groups-collapsed")).toBe("[]");
   });
 
   it("本地存的值坏了就当没折叠", () => {
-    localStorage.setItem("superhive.room-groups-collapsed", "{oops");
+    localStorage.setItem("styxroom.room-groups-collapsed", "{oops");
     render(<RoomSidebar {...props({ renderRoomItem, sidebarRooms: entries(others) })} />);
     expect(
       screen.getByRole("button", { name: /^飞书，3 个房间/ }).getAttribute("aria-expanded"),
@@ -802,7 +802,7 @@ describe("sidebar 飞书房间分组", () => {
   });
 
   it("当前打开的房间在折叠的组里时，这一行仍显示在组头下面", () => {
-    localStorage.setItem("superhive.room-groups-collapsed", '["feishu"]');
+    localStorage.setItem("styxroom.room-groups-collapsed", '["feishu"]');
     render(
       <RoomSidebar
         {...props({ renderRoomItem, currentRoomId: "zbot", sidebarRooms: entries(others) })}
@@ -813,7 +813,7 @@ describe("sidebar 飞书房间分组", () => {
   });
 
   it("折叠后组头汇总藏起来的房间：进行中、要处理的任务和有未读的房间数，读屏也念出来；展开时不汇总", () => {
-    localStorage.setItem("superhive.room-groups-collapsed", '["feishu"]');
+    localStorage.setItem("styxroom.room-groups-collapsed", '["feishu"]');
     const statuses: Record<string, RoomRowStatus> = {
       dafront: { running: 1, attention: 2, unseenDone: 0, unread: true },
       ddd: { running: 0, attention: 1, unseenDone: 1, unread: true },
@@ -844,7 +844,7 @@ describe("sidebar 飞书房间分组", () => {
   });
 
   it("没有要处理的任务时，做完没看的显示 ✓，和房间行一样", () => {
-    localStorage.setItem("superhive.room-groups-collapsed", '["feishu"]');
+    localStorage.setItem("styxroom.room-groups-collapsed", '["feishu"]');
     render(
       <RoomSidebar
         {...props({
@@ -1012,7 +1012,7 @@ describe("sidebar 整组置顶的飞书组", () => {
   });
 
   it("整组置顶时折叠、当前房间照样露在组头下面；停在组上也冻结组里房间的先后", () => {
-    localStorage.setItem("superhive.room-groups-collapsed", '["feishu"]');
+    localStorage.setItem("styxroom.room-groups-collapsed", '["feishu"]');
     const freezeRoomList = vi.fn();
     render(<PinnedSidebar initial={rooms} patch={{ currentRoomId: "ddd", freezeRoomList }} />);
     const group = screen.getByRole("group", { name: "飞书" });

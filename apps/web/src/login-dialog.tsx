@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LoginShowcase } from "./login-showcase";
 import { t } from "./i18n";
 import { storedUsernameKey } from "./app-storage";
-import { Icon, HiveLogo } from "./app-icons";
+import { Icon, StyxLogo } from "./app-icons";
 import { Button } from "./button";
 import { Input } from "./input";
 
@@ -37,7 +37,7 @@ export function LoginDialog({
       <main className="login-card">
         <section className="login-intro">
           <div className="login-brand">
-            <HiveLogo />
+            <StyxLogo />
             <strong>StyxRoom</strong>
           </div>
           <div className="login-thesis">
@@ -68,7 +68,7 @@ export function LoginDialog({
           <div className="login-form-body">
             <div className="login-form-heading">
               <span className="login-form-mark">
-                <HiveLogo />
+                <StyxLogo />
               </span>
               <h2>{t("进入 StyxRoom")}</h2>
               <p className="login-copy">{t("选择一个在当前房间中可识别的名字。")}</p>

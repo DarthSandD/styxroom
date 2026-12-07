@@ -88,11 +88,11 @@ describe("DevStatusBanner", () => {
   });
 
   it("刷新后短暂提示已运行最新改动", async () => {
-    sessionStorage.setItem("hive-dev-reloaded-generation", "7");
+    sessionStorage.setItem("styx-dev-reloaded-generation", "7");
     respond(ready(7));
     render(<DevStatusBanner />);
     expect(await screen.findByText("已运行最新改动")).toBeTruthy();
-    expect(sessionStorage.getItem("hive-dev-reloaded-generation")).toBeNull();
+    expect(sessionStorage.getItem("styx-dev-reloaded-generation")).toBeNull();
   });
 
   it("首次加载的就绪状态不提示", async () => {

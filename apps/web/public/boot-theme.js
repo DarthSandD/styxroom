@@ -3,19 +3,19 @@
 /* global window, document, localStorage */
 (function () {
   try {
-    var saved = localStorage.getItem("superhive.theme");
+    var saved = localStorage.getItem("styxroom.theme");
     var dark =
       saved === "dark" ||
       (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.dataset.reduceMotion = String(
-      localStorage.getItem("superhive.reduce-motion") === "true",
+      localStorage.getItem("styxroom.reduce-motion") === "true",
     );
   } catch {
     /* 读不到存储就按系统走，CSS 里有 prefers-color-scheme 兜底 */
   }
   try {
-    var locale = localStorage.getItem("superhive.locale");
+    var locale = localStorage.getItem("styxroom.locale");
     var languages = window.navigator.languages || [window.navigator.language];
     if (locale !== "en" && locale !== "zh-CN") {
       locale =

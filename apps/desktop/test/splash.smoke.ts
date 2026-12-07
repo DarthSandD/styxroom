@@ -8,8 +8,8 @@ import os from "node:os";
 import path from "node:path";
 import { desktopDir, shotDir } from "./flows.js";
 
-test("shows an error with Retry when the local Hive can't start, and Retry recovers", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-splash-"));
+test("shows an error with Retry when the local Styx can't start, and Retry recovers", async () => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-splash-"));
   // Electron 自己的用户目录先建好、可写；数据目录本身只读，Server 建不了数据库，启动失败
   mkdirSync(path.join(dataDir, "desktop-user-data"));
   chmodSync(dataDir, 0o500);
@@ -18,8 +18,8 @@ test("shows an error with Retry when the local Hive can't start, and Retry recov
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
       LANG: "zh_CN.UTF-8",
     } as Record<string, string>,

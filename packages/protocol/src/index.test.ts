@@ -23,7 +23,7 @@ import {
 
 describe("feedback metadata wire compatibility", () => {
   const meta = {
-    name: "SuperHive",
+    name: "StyxRoom",
     roomId: "general",
     httpUrl: "https://example.com",
     wsUrl: "wss://example.com/ws",

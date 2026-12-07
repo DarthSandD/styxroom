@@ -7,7 +7,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import type { Invocation, TraceStep } from "@superhive/protocol";
+import type { Invocation, TraceStep } from "@styxroom/protocol";
 import { t } from "./i18n";
 import {
   awaitingAnswerLabel,

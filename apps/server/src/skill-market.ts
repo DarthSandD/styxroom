@@ -11,14 +11,14 @@ import {
   SKILL_SOURCE_PATTERN,
   type SkillInstallFile,
   type SkillSearchItem,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { parseSkillFrontmatter } from "./runtime-skills.js";
 
 /**
  * 从网上找 skill、下载到内存（只限本机房主，路由在 runtime-config-routes.ts）。借鉴 vercel-labs/skills
  * （`npx skills`）的做法，但不调用它的 CLI：
- * - 搜索：代理 skills.sh 的 `/api/search`，见 @superhive/protocol 的 skill-market.ts；
+ * - 搜索：代理 skills.sh 的 `/api/search`，见 @styxroom/protocol 的 skill-market.ts；
  * - 下载：先问 GitHub 当前提交号，按提交号取整棵目录树（可执行位、软链从树里读），找到这个 skill 的目录；
  *   内容先用 skills.sh 的 `/api/download` 快照（一次请求），每个文件都按树里的 Git blob sha 核对，
  *   缺的、对不上的（二进制、快照落后）再从 raw.githubusercontent.com 按提交号单独取；
@@ -85,25 +85,25 @@ class MarketFailure extends Error {
 }
 
 function unavailable(site: string, reason: string) {
-  return new HiveError(
+  return new StyxError(
     "SKILL_MARKET_UNAVAILABLE",
     serverText("error.skillMarket.unavailable", { site, reason }),
   );
 }
 function notFound(source: string, skill: string) {
-  return new HiveError(
+  return new StyxError(
     "SKILL_MARKET_NOT_FOUND",
     serverText("error.skillMarket.notFound", { source, skill }),
   );
 }
 function badFile(skill: string, file: string, reason: string) {
-  return new HiveError(
+  return new StyxError(
     "SKILL_MARKET_BAD_PACKAGE",
     serverText("error.skillMarket.badFile", { skill, path: file, reason }),
   );
 }
 function tooLarge(skill: string, reason: string) {
-  return new HiveError(
+  return new StyxError(
     "SKILL_MARKET_BAD_PACKAGE",
     serverText("error.skillMarket.tooLarge", { skill, reason }),
   );
@@ -179,7 +179,7 @@ export class SkillMarket {
     let response: Response;
     try {
       response = await this.fetchImpl(url, {
-        headers: { Accept: accept, "User-Agent": "superhive-skills" },
+        headers: { Accept: accept, "User-Agent": "styxroom-skills" },
         redirect: "follow",
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -218,7 +218,7 @@ export class SkillMarket {
   async search(rawQuery: string, owner?: string): Promise<SkillSearchItem[]> {
     const query = normalizeSkillQuery(rawQuery);
     if (!query || (owner !== undefined && !SKILL_OWNER_PATTERN.test(owner))) {
-      throw new HiveError("RUNTIME_CONFIG_INVALID", serverText("error.skillMarket.query"));
+      throw new StyxError("RUNTIME_CONFIG_INVALID", serverText("error.skillMarket.query"));
     }
     const params = new URLSearchParams({ q: query });
     if (owner) params.set("owner", owner.toLowerCase());
@@ -236,7 +236,7 @@ export class SkillMarket {
 
   async fetchSkill(source: string, skillId: string): Promise<SkillPackage> {
     if (!SKILL_SOURCE_PATTERN.test(source) || !SKILL_ID_PATTERN.test(skillId)) {
-      throw new HiveError("RUNTIME_CONFIG_INVALID", serverText("error.request.invalid"));
+      throw new StyxError("RUNTIME_CONFIG_INVALID", serverText("error.request.invalid"));
     }
     let tree: RepoTree | undefined;
     try {
@@ -521,7 +521,7 @@ export class SkillInstallPlans {
     const plan = this.plans.get(id);
     this.plans.delete(id);
     if (!plan || plan.expiresAt <= this.now()) {
-      throw new HiveError("SKILL_MARKET_PLAN_STALE", serverText("error.skillMarket.planStale"));
+      throw new StyxError("SKILL_MARKET_PLAN_STALE", serverText("error.skillMarket.planStale"));
     }
     return plan.pkg;
   }

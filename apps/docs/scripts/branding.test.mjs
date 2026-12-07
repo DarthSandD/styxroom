@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { load } from "cheerio";
 
-const mark = readFileSync(new URL("../src/assets/hive-mark.svg", import.meta.url), "utf8");
+const mark = readFileSync(new URL("../src/assets/styx-mark.svg", import.meta.url), "utf8");
 
-test("documentation mark retains the main application's HiveLogo geometry and treatment", () => {
+test("documentation mark retains the main application's StyxLogo geometry and treatment", () => {
   const app = readFileSync(new URL("../../web/src/app-icons.tsx", import.meta.url), "utf8");
-  const logo = app.match(/function HiveLogo\([\s\S]*?\n}\n/)?.[0];
-  assert.ok(logo, "main application HiveLogo exists");
+  const logo = app.match(/function StyxLogo\([\s\S]*?\n}\n/)?.[0];
+  assert.ok(logo, "main application StyxLogo exists");
   const paths = [...logo.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
   const svg = load(mark, { xmlMode: true });
   assert.deepEqual(
@@ -28,8 +28,8 @@ test("documentation mark retains the main application's HiveLogo geometry and tr
 
 test("header uses the shared mark and inherits the current document theme", () => {
   const title = readFileSync(new URL("../src/components/SiteTitle.astro", import.meta.url), "utf8");
-  assert.ok(title.includes('import HiveMark from "../assets/hive-mark.svg"'));
-  assert.ok(title.includes('<HiveMark width={32} height={32} aria-hidden="true"'));
+  assert.ok(title.includes('import StyxMark from "../assets/styx-mark.svg"'));
+  assert.ok(title.includes('<StyxMark width={32} height={32} aria-hidden="true"'));
   assert.doesNotMatch(mark, /#[0-9a-f]{3,8}/i);
 });
 
@@ -43,10 +43,10 @@ test("documentation favicon is byte-identical to the main project's favicon", ()
 test("social card reuses the header asset rather than drawing a separate logo", () => {
   const card = readFileSync(new URL("../src/assets/social-card.svg", import.meta.url), "utf8");
   const svg = load(card, { xmlMode: true });
-  assert.equal(svg('image[href="hive-mark.svg"]').length, 1);
+  assert.equal(svg('image[href="styx-mark.svg"]').length, 1);
   assert.doesNotMatch(card, /m100 83 17 10/);
   const script = readFileSync(new URL("./social-image.mjs", import.meta.url), "utf8");
-  assert.ok(script.includes('new URL("../src/assets/hive-mark.svg", import.meta.url)'));
+  assert.ok(script.includes('new URL("../src/assets/styx-mark.svg", import.meta.url)'));
   assert.ok(script.includes("data:image/svg+xml;base64,"));
   const png = readFileSync(new URL("../public/social-card.png", import.meta.url));
   assert.equal(png.readUInt32BE(16), 1200);

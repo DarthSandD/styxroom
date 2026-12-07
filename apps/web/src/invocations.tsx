@@ -7,7 +7,7 @@ import {
   type Invocation,
   type Participant,
   type TraceStep,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import {
   answerAwaits,
@@ -243,10 +243,10 @@ const continuationLabels: Record<NonNullable<Invocation["continuation"]>, string
 );
 
 export type DelegationView = {
-  /** 上游：谁派来的；relation 区分 hive_invoke 委派和普通 @ 转交 */
+  /** 上游：谁派来的；relation 区分 styx_invoke 委派和普通 @ 转交 */
   upstream?: { invocation?: Invocation; requesterName: string; relation: "委派" | "转交" };
   downstream: Invocation[];
-  /** 子任务结果回执状态（只有 hive_invoke 委派的子任务才有） */
+  /** 子任务结果回执状态（只有 styx_invoke 委派的子任务才有） */
   continuation?: string;
 };
 

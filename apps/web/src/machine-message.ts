@@ -1,10 +1,10 @@
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { maskNonMentionText } from "./mention-mask";
 import { serverString } from "./server-text";
 
 /**
- * Agent 之间往来的「机器消息」：hive_invoke 派出的委派、服务端代发的子任务回执。
+ * Agent 之间往来的「机器消息」：styx_invoke 派出的委派、服务端代发的子任务回执。
  * 只在对象全是 Agent 时弱化（回执 @ 的是人时，比如定时任务没完成，仍照常显示）。
  */
 export function isMachineMessage(

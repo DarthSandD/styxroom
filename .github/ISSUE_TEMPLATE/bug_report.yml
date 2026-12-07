@@ -1,5 +1,5 @@
 name: Bug report / 报告问题
-description: Report a reproducible SuperHive problem / 反馈可复现的问题
+description: Report a reproducible StyxRoom problem / 反馈可复现的问题
 labels: [bug]
 body:
   - type: markdown
@@ -7,13 +7,13 @@ body:
       value: |
         Please search existing issues first. This is a public repository: remove credentials, invite links, room messages, hostnames, IPs and private paths before submitting.
         请先搜索已有 issue。这是公开仓库，请去掉凭据、邀请链接、房间消息、主机名、IP 与私人路径。
-        For a long report copied from SuperHive, paste the full Markdown into Description; the remaining fields are optional.
-        从 SuperHive 复制的长正文可全部粘贴到「描述」，其余字段可留空。
+        For a long report copied from StyxRoom, paste the full Markdown into Description; the remaining fields are optional.
+        从 StyxRoom 复制的长正文可全部粘贴到「描述」，其余字段可留空。
   - type: textarea
     id: description
     attributes:
       label: Description / 描述
-      description: What happened? Include the affected SuperHive behavior, not private conversation content.
+      description: What happened? Include the affected StyxRoom behavior, not private conversation content.
     validations:
       required: true
   - type: textarea

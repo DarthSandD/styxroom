@@ -1,8 +1,8 @@
 /**
- * 本机侧栏「别人的服务器」那一组的数据：桌面端记着的服务器（你去过、有访客身份的房间）加上本机 Hive 记着的
+ * 本机侧栏「别人的服务器」那一组的数据：桌面端记着的服务器（你去过、有访客身份的房间）加上本机 Styx 记着的
  * 「带到别处的 Agent」（只有你的 Agent 在的房间），按服务器合成一组组的。纯函数，组件和测试共用。
  */
-import type { RemoteJoin } from "@superhive/protocol";
+import type { RemoteJoin } from "@styxroom/protocol";
 import type { DesktopRemoteRoom, DesktopRemoteServer } from "./desktop-bridge";
 import { getLocale, t } from "./i18n";
 
@@ -24,7 +24,7 @@ export type RemoteRoomRow =
 export type RemoteServerGroup = {
   origin: string;
   host: string;
-  /** 组头写的名字：对方 Hive 的名字，没有就是地址 */
+  /** 组头写的名字：对方 Styx 的名字，没有就是地址 */
   name: string;
   /** 桌面端记着这个服务器（打开过窗口）：组头能忘掉；只有 Agent 在的服务器不算 */
   known: boolean;
@@ -145,9 +145,9 @@ export function buildRemoteGroups(
   return [...groups, ...agentOnly];
 }
 
-/** 组头的名字：对方 Hive 的名字；没起过名字的都叫 SuperHive 或 StyxRoom（默认名），几个放在一起分不清，就写地址 */
+/** 组头的名字：对方 Styx 的名字；没起过名字的都叫 StyxRoom 或 StyxRoom（默认名），几个放在一起分不清，就写地址 */
 function displayName(name: string | undefined, host: string): string {
-  return name && name !== "SuperHive" && name !== "StyxRoom" ? name : host;
+  return name && name !== "StyxRoom" && name !== "StyxRoom" ? name : host;
 }
 
 function hostOf(origin: string): string {

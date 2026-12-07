@@ -2,7 +2,7 @@
 
 import { act, cleanup, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation } from "@superhive/protocol";
+import type { ChatMessage, Invocation } from "@styxroom/protocol";
 import {
   AttentionRoomGroup,
   AttentionToasts,
@@ -503,7 +503,7 @@ describe("停下来等人的提醒一直留着", () => {
     // 答完了：手动关过的记录也清掉，不会一直攒着
     act(() => again.result.current.seed([]));
     expect(again.result.current.toasts).toHaveLength(0);
-    expect(localStorage.getItem("superhive.attention-dismissed.rd")).toBe("[]");
+    expect(localStorage.getItem("styxroom.attention-dismissed.rd")).toBe("[]");
   });
 
   it("快照比提示旧时不动；断线时别处答完了，重连后的快照里不在等了就收起", () => {
@@ -547,8 +547,8 @@ describe("停下来等人的提醒一直留着", () => {
       );
     });
     expect(created.map((item) => [item.options.tag, item.options.requireInteraction])).toEqual([
-      [`superhive-attention-${ids.question}`, true],
-      [`superhive-attention-${ids.done}`, undefined],
+      [`styxroom-attention-${ids.question}`, true],
+      [`styxroom-attention-${ids.done}`, undefined],
     ]);
     // 等你回答的页面里也留一条，人回到页面时还在；完成的有系统通知就够了
     expect(hook.result.current.toasts.map((toast) => toast.kind)).toEqual(["question"]);

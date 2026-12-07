@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LocalAgent, NetworkProxyState } from "@superhive/protocol";
+import type { LocalAgent, NetworkProxyState } from "@styxroom/protocol";
 import type { LocalAgentsState } from "./local-agents";
 import { agentsOnOldProxy, NetworkProxySettingsGroup } from "./network-proxy-settings";
 

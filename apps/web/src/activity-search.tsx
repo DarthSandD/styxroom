@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChatMessage, RoomSummary, SearchMember, SearchResponse } from "@superhive/protocol";
+import type { ChatMessage, RoomSummary, SearchMember, SearchResponse } from "@styxroom/protocol";
 import { AvatarGlyph, avatarHueStyle } from "./avatar";
 import { Button } from "./button";
 import { Select, type SelectOption } from "./select";

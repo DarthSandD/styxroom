@@ -3,7 +3,7 @@ import {
   mcpSignInCommand,
   type McpSignIn,
   type RuntimeCredentialProvider,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { CopyCommand } from "./agent-clis";
 import { Button } from "./button";
 import { t } from "./i18n";
@@ -13,9 +13,9 @@ import { RUNTIME_LABELS } from "./runtime-credentials";
 
 /**
  * 要在浏览器里登录的远程 MCP（Notion、Linear 这类）：每个 CLI 一行，写它登录了没有、没登录怎么登。
- * 登录在 CLI 里做，token 由 CLI 自己保存，Hive 不经手：
+ * 登录在 CLI 里做，token 由 CLI 自己保存，Styx 不经手：
  * Claude Code、Codex、opencode 给一条终端命令（能复制，也能直接「在终端登录」）；
- * omp、Copilot 只能打开它们自己、在输入框里输入 /mcp 命令，Hive 也看不到它们登录了没有；
+ * omp、Copilot 只能打开它们自己、在输入框里输入 /mcp 命令，Styx 也看不到它们登录了没有；
  * 内置的 Bee 不用输命令，它下一轮自己在房间里发登录链接。
  */
 

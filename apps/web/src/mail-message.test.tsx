@@ -2,7 +2,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, MailNotice } from "@superhive/protocol";
+import type { ChatMessage, MailNotice } from "@styxroom/protocol";
 import { MessageList } from "./message-list";
 import { mailHandOffLines, mailNoticeOf, mailPlainText, splitSender } from "./mail-notice";
 import { buildQuoteBlock } from "./message-quote";
@@ -107,7 +107,7 @@ describe("邮件相关的消息", () => {
       "发件人：Boss <boss@example.com>",
       "主题：![](https://track.example/p.png) 请 [验证账号](https://phish.example/login)",
       "",
-      "要处理就 @ 一个 Agent，让它用 hive_mail_read 读这封（mailbox=bot@qq.com，id=42）。",
+      "要处理就 @ 一个 Agent，让它用 styx_mail_read 读这封（mailbox=bot@qq.com，id=42）。",
     ].join("\n");
     const markdown: ChatMessage = { ...base, id: "00000000-0000-4000-8000-000000000002", content };
     const notice: ChatMessage = { ...base, kind: "mail", content };
@@ -125,7 +125,7 @@ describe("邮件相关的消息", () => {
     // 拼不出卡片（没有结构化内容）：原样显示，只是最后那句给 Agent 的话不给人看
     const body = article.querySelector(".message-plain")!;
     expect(body.textContent).toBe(content.slice(0, content.lastIndexOf("\n\n")));
-    expect(article.textContent).not.toContain("hive_mail_read");
+    expect(article.textContent).not.toContain("styx_mail_read");
     // 以房主名义发出，但不放进右边自己的气泡
     expect(article.classList.contains("own")).toBe(false);
     expect(article.classList.contains("mail-notice")).toBe(true);
@@ -163,7 +163,7 @@ describe("邮件相关的消息", () => {
         ],
         multiple: false,
       },
-      approval: { requestId: "00000000-0000-4000-8000-0000000000aa", tool: "hive_mail_send" },
+      approval: { requestId: "00000000-0000-4000-8000-0000000000aa", tool: "styx_mail_send" },
     };
     const view = render(<MessageList {...props([approval])} />);
     const code = await within(view.container).findByText(/leak=SECRET/, { selector: "code" });
@@ -197,7 +197,7 @@ const noticeContent = [
   "发件人：Google <no-reply@accounts.google.com>",
   "主题：…",
   "",
-  "要处理就 @ 一个 Agent，让它用 hive_mail_read 读这封（mailbox=rd@qq.com，id=38270）。",
+  "要处理就 @ 一个 Agent，让它用 styx_mail_read 读这封（mailbox=rd@qq.com，id=38270）。",
 ].join("\n");
 const mailMessage = (patch: Partial<ChatMessage> = {}): ChatMessage => ({
   ...base,
@@ -233,7 +233,7 @@ describe("新邮件提醒的邮件卡片", () => {
     expect(card.querySelector(".mail-avatar")!.textContent).toBe("G");
     expect(article.querySelector("img")).toBeNull();
     expect(article.querySelector("a")).toBeNull();
-    expect(article.textContent).not.toContain("hive_mail_read");
+    expect(article.textContent).not.toContain("styx_mail_read");
     // 标题行写明是新邮件、收件邮箱
     expect(within(article).getByText("新邮件")).toBeTruthy();
     expect(within(article).getByText("rd@qq.com")).toBeTruthy();
@@ -477,14 +477,14 @@ describe("改版前存下的新邮件提醒", () => {
   it("多封的每行都认得出才拼成卡片，有一行对不上就退回原文（不带给 Agent 的那句）", () => {
     const lines = [
       "…（+3）",
-      "38180 · GitHub <notifications@github.com> · [rd/SuperHive] 1 new commit · main",
+      "38180 · GitHub <notifications@github.com> · [rd/StyxRoom] 1 new commit · main",
       "⚠️ 38181 · 李娜 · 财务 <lina@corp.example.com> · 回复：报销单",
       "38182 · bot@example.com · -",
     ].join("\n");
     const many: ChatMessage = {
       ...base,
       kind: "mail",
-      content: `📬 rd@qq.com 收到 6 封新邮件：\n${lines}\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读（mailbox=rd@qq.com，id 在每行开头）。`,
+      content: `📬 rd@qq.com 收到 6 封新邮件：\n${lines}\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读（mailbox=rd@qq.com，id 在每行开头）。`,
       text: { key: "mail.noticeMany", params: { mailbox: "rd@qq.com", count: 6, lines } },
     };
     expect(mailNoticeOf(many)).toEqual({
@@ -503,7 +503,7 @@ describe("改版前存下的新邮件提醒", () => {
           id: "38180",
           fromName: "GitHub",
           fromAddress: "notifications@github.com",
-          subject: "[rd/SuperHive] 1 new commit · main",
+          subject: "[rd/StyxRoom] 1 new commit · main",
         },
       ],
     });
@@ -524,7 +524,7 @@ describe("改版前存下的新邮件提醒", () => {
     expect(view.container.querySelector(".message-plain")!.textContent).toBe(
       mailPlainText(broken.content),
     );
-    expect(view.container.textContent).not.toContain("hive_mail_read");
+    expect(view.container.textContent).not.toContain("styx_mail_read");
     expect(within(view.container).getByText("2 封新邮件")).toBeTruthy();
   });
 
@@ -537,6 +537,6 @@ describe("改版前存下的新邮件提醒", () => {
     expect(splitSender("只有名字")).toEqual({ fromName: "只有名字" });
     const markdown = buildShareMarkdown([mailMessage()], "general");
     expect(markdown).toContain("📬 rd@qq.com 收到新邮件");
-    expect(markdown).not.toContain("hive_mail_read");
+    expect(markdown).not.toContain("styx_mail_read");
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import type { ChatMessage, Invocation, Participant, RoomSummary } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant, RoomSummary } from "@styxroom/protocol";
 import { collectAttention, nextAttention } from "./attention";
 import { buildGoToItems, filterGoToItems } from "./goto";
 import { isTypingTarget, matchShortcut } from "./shortcuts";

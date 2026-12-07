@@ -4,7 +4,7 @@ import type {
   McpSignIn,
   RuntimeCredentialProvider,
   RuntimeOverview,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Button } from "./button";
 import { ConfirmPopover } from "./confirm-popover";
 import { t } from "./i18n";
@@ -28,7 +28,7 @@ import { Tooltip } from "./tooltip";
 /**
  * MCP 与技能的统一管理（参照 cc-switch）：一份列表，每行一组 CLI 开关，勾上就写进那个 CLI 的全局配置，
  * 取消就停用（CLI 不支持停用时从它的配置里删掉，只剩一份时不让删）。没有另外的存储：每次都从各 CLI
- * 自己的配置文件读，所以在 Hive 外手改的也能看到。新增 MCP 可以一次写进多个 CLI。
+ * 自己的配置文件读，所以在 Styx 外手改的也能看到。新增 MCP 可以一次写进多个 CLI。
  * 写入沿用运行时配置的备份 + 原子替换；只给 Server 所在电脑上的本机房主。
  */
 
@@ -94,7 +94,7 @@ export function cellAction(kindOf: OverviewKind, row: Row, info: Provider): Cell
   const source = row.entries.find((item) => item.canSync);
   return source
     ? { kind: "copy", confirm: true, source }
-    : { kind: "none", reason: t("插件、CLI 自带和 Hive 自带的技能不能复制到别的 CLI") };
+    : { kind: "none", reason: t("插件、CLI 自带和 Styx 自带的技能不能复制到别的 CLI") };
 }
 
 export function RuntimeOverviewBlock({

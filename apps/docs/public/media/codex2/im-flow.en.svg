@@ -8,8 +8,8 @@
 >
   <title id="title">Feishu (Lark) and WeChat message channels</title>
   <desc id="desc">
-    You send text from your phone; Hive checks the room and the receiving Agent; the Agent's computer
-    runs the task; the result is recorded back in Hive and pushed to you. Feishu supports cards and
+    You send text from your phone; Styx checks the room and the receiving Agent; the Agent's computer
+    runs the task; the result is recorded back in Styx and pushed to you. Feishu supports cards and
     attachments; WeChat is text-only for now and carries account risk. Diagram, not a real UI screenshot.
   </desc>
   <defs>
@@ -66,7 +66,7 @@
       stroke-width="2"
     />
     <text x="380" y="333" font-size="28" font-weight="700" text-anchor="middle">
-      Hive Server: room &amp; task routing
+      Styx Server: room &amp; task routing
     </text>
     <text x="380" y="377" font-size="25" text-anchor="middle">
       Stores messages; checks actions &amp; identity
@@ -112,7 +112,7 @@
       stroke-width="2"
     />
     <text x="380" y="661" font-size="28" font-weight="700" text-anchor="middle">
-      Task record back to Hive → pushed to you
+      Task record back to Styx → pushed to you
     </text>
     <text x="380" y="705" font-size="25" text-anchor="middle">
       Feishu: cards / files · WeChat: text only

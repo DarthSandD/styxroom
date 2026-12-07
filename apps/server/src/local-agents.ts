@@ -1,4 +1,4 @@
-import { agentCliVersionGap, serverText } from "@superhive/protocol";
+import { agentCliVersionGap, serverText } from "@styxroom/protocol";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { promisify } from "node:util";
 import { spawnBackground } from "./background-process.js";
@@ -25,7 +25,7 @@ import {
   supportsReasoningEffort,
   type ClaudeCacheTtl,
   type ClaudeCompactWindow,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type {
   AgentAvatar,
   AgentCliInstallation,
@@ -43,12 +43,12 @@ import type {
   McpSignInState,
   RuntimeCredentialProvider,
   RuntimeMcpStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { readCliEffort } from "./cli-effort.js";
 import { codeVersionAt, packageRootOfCli } from "./code-version.js";
 import {
-  HiveError,
-  type HiveDatabase,
+  StyxError,
+  type StyxDatabase,
   type LocalAgentConfig,
   type LocalAgentRename,
 } from "./database.js";
@@ -60,18 +60,18 @@ import { applyProxyEnv, type ProxyEnvPatch } from "./network-proxy.js";
 import { commandFor } from "./windows-command.js";
 
 /**
- * 本机 Agent 管家：在 Hive Server 所在电脑上，按房主在网页上的选择拉起 `hive join` 子进程。
+ * 本机 Agent 管家：在 Styx Server 所在电脑上，按房主在网页上的选择拉起 `styx join` 子进程。
  * 只负责进程生命周期（启动、崩溃重启、停止、退出清理），Agent 的行为仍完全由 CLI 决定。
  * 鉴权与"是否本机请求"的判断在路由层（local-access.ts），这里假定调用方已通过校验。
  */
 
-/** superhive CLI 的启动方式：打包后是 node + dist/cli.js，开发时是 node + tsx + src/cli.ts */
+/** styxroom CLI 的启动方式：打包后是 node + dist/cli.js，开发时是 node + tsx + src/cli.ts */
 export type AgentCli = {
   command: string;
   args: string[];
   /**
-   * 这份 superhive 的包目录（找随包的 pi、算代码版本）。不给时从 args 里的 cli 入口推；
-   * 桌面端的命令只是程序本身加 --superhive-cli，入口在程序里面，参数里看不到，由 Server 补上
+   * 这份 styxroom 的包目录（找随包的 pi、算代码版本）。不给时从 args 里的 cli 入口推；
+   * 桌面端的命令只是程序本身加 --styxroom-cli，入口在程序里面，参数里看不到，由 Server 补上
    */
   packageRoot?: string;
   /**
@@ -131,9 +131,9 @@ export type ProviderProbe = (
 ) => Promise<ProviderProbeResult>;
 
 export type LocalAgentSupervisorOptions = {
-  database: HiveDatabase;
+  database: StyxDatabase;
   cli: AgentCli;
-  /** Agent 连接 Hive 用的地址（本机回环） */
+  /** Agent 连接 Styx 用的地址（本机回环） */
   serverUrl: string;
   joinToken: string;
   /** 该名字的 Agent 是否已在任一房间在线，用来区分"启动中"与"运行中" */
@@ -184,15 +184,15 @@ export type LocalAgentSupervisorOptions = {
   settingsDir?: string;
   /** 网络代理：启动 Agent 时要补上、去掉的环境变量（设置 → 这台电脑 → 网络代理） */
   proxyEnv?: () => ProxyEnvPatch | undefined;
-  /** 列出 Agent 会加载的本机 MCP（测试注入）；默认运行 `hive mcp list` */
+  /** 列出 Agent 会加载的本机 MCP（测试注入）；默认运行 `styx mcp list` */
   listMcp?: McpLister;
-  /** 测一个 MCP 能不能用（测试注入）；默认运行 `hive mcp check`，配置从标准输入传 */
+  /** 测一个 MCP 能不能用（测试注入）；默认运行 `styx mcp check`，配置从标准输入传 */
   checkMcp?: McpChecker;
-  /** 问某个 CLI 自己：要在浏览器里登录的 MCP 登录了没有（测试注入）；默认运行 `hive mcp signin` */
+  /** 问某个 CLI 自己：要在浏览器里登录的 MCP 登录了没有（测试注入）；默认运行 `styx mcp signin` */
   checkMcpSignIn?: McpSignInChecker;
-  /** 内置 Bee 的 MCP 逐个连一遍（测试注入）；默认运行 `hive mcp status --provider bee` */
+  /** 内置 Bee 的 MCP 逐个连一遍（测试注入）；默认运行 `styx mcp status --provider bee` */
   checkBeeMcp?: () => Promise<string>;
-  /** 列出运行时能用的模型（测试注入）；默认运行 `hive models --provider X --json` */
+  /** 列出运行时能用的模型（测试注入）；默认运行 `styx models --provider X --json` */
   listModels?: ModelLister;
   /** 读 CLI 配置里不指定强度时用的档位（测试注入）；默认读本机各 CLI 的配置文件 */
   readCliEffort?: typeof readCliEffort;
@@ -253,11 +253,11 @@ export const AUTO_RESTART_COOLDOWN_MS = 10 * 60_000;
 /** 自动更新开关（设置项，默认开） */
 export const AUTO_UPDATE_SETTING = "local-agents:auto-update";
 
-/** `hive mcp list` 子进程失败时给人看的原因：超时单独说；否则取它 stderr 最后一行（不带命令行） */
-export function mcpListError(error: unknown): HiveError {
+/** `styx mcp list` 子进程失败时给人看的原因：超时单独说；否则取它 stderr 最后一行（不带命令行） */
+export function mcpListError(error: unknown): StyxError {
   const failure = error as { killed?: boolean; signal?: string | null; stderr?: unknown };
   if (failure?.killed && failure.signal) {
-    return new HiveError(
+    return new StyxError(
       "LOCAL_AGENT_MCP_LIST_FAILED",
       serverText("error.localAgent.mcpListTimedOut", { seconds: MCP_LIST_TIMEOUT_MS / 1000 }),
     );
@@ -270,7 +270,7 @@ export function mcpListError(error: unknown): HiveError {
     .filter(Boolean)
     .at(-1)
     ?.slice(0, 300);
-  return new HiveError(
+  return new StyxError(
     "LOCAL_AGENT_MCP_LIST_FAILED",
     reason
       ? serverText("error.localAgent.mcpListFailedReason", { reason })
@@ -281,9 +281,9 @@ export function mcpListError(error: unknown): HiveError {
 export type LocalAgentEndReason = "stopped" | "restarted" | "removed" | "serverStopped";
 
 export type McpLister = (args: string[]) => Promise<string>;
-/** input：`hive mcp check` 的标准输入（含密钥，不进命令行）；返回它的标准输出 */
+/** input：`styx mcp check` 的标准输入（含密钥，不进命令行）；返回它的标准输出 */
 export type McpChecker = (input: string) => Promise<string>;
-/** 返回 `hive mcp signin --provider X --name N` 的标准输出 */
+/** 返回 `styx mcp signin --provider X --name N` 的标准输出 */
 export type McpSignInChecker = (
   provider: RuntimeCredentialProvider,
   name: string,
@@ -307,17 +307,17 @@ const MCP_SELECTABLE: ReadonlySet<LocalAgentProvider> = new Set(["claude", "code
 /** 实测：Claude Code 不带任何 MCP 时开局约 4 万 token（系统提示与内置工具） */
 const CLAUDE_BASELINE_TOKENS = 40_000;
 const MCP_MEASURE_CACHE_MS = 10 * 60_000;
-/** `hive mcp list`（测量时逐个连上 MCP）最多等这么久 */
+/** `styx mcp list`（测量时逐个连上 MCP）最多等这么久 */
 const MCP_LIST_TIMEOUT_MS = 90_000;
-/** `hive mcp check` 自己 60 秒放弃（第一次要下载包）；这里多留一些给进程启动和退出 */
+/** `styx mcp check` 自己 60 秒放弃（第一次要下载包）；这里多留一些给进程启动和退出 */
 const MCP_CHECK_TIMEOUT_SECONDS = 60;
 const MCP_CHECK_KILL_MS = 80_000;
-/** `hive mcp signin` 里每条 CLI 命令最多 45 秒（claude mcp get 要连一次那个服务）；多留些给进程启动 */
+/** `styx mcp signin` 里每条 CLI 命令最多 45 秒（claude mcp get 要连一次那个服务）；多留些给进程启动 */
 const MCP_SIGN_IN_KILL_MS = 60_000;
-/** `hive mcp status`：pi 并发连所有服务，每个请求默认 60 秒超时（mcp.json 里的 timeout 可改），stdio 第一次还要下载 */
+/** `styx mcp status`：pi 并发连所有服务，每个请求默认 60 秒超时（mcp.json 里的 timeout 可改），stdio 第一次还要下载 */
 const BEE_MCP_STATUS_KILL_MS = 120_000;
 
-/** 各运行时的命令；内置的 Bee 没有单独的命令（在 hive run 进程里跑），状态看 BeeStatusProbe */
+/** 各运行时的命令；内置的 Bee 没有单独的命令（在 styx run 进程里跑），状态看 BeeStatusProbe */
 export const PROVIDER_COMMANDS: Record<LocalAgentProvider, string> = {
   bee: "",
   codex: "codex",
@@ -627,7 +627,7 @@ function isAlive(pid: number): boolean {
 }
 
 /**
- * 拉起 superhive CLI 时字符串选项一律写成 `--key=value`：桌面端在 Windows 上用 Electron 跑 CLI，
+ * 拉起 styxroom CLI 时字符串选项一律写成 `--key=value`：桌面端在 Windows 上用 Electron 跑 CLI，
  * Electron 发现命令行里「像网址的参数后面还跟着 `--` 开关」会直接退出（防协议处理器注入），
  * `--server http://127.0.0.1:8787 --name x` 正好命中；写成一个参数就不会。node 的 parseArgs 两种都认。
  */
@@ -635,7 +635,7 @@ export function cliOption(key: string, value: string): string {
   return `--${key}=${value}`;
 }
 
-/** 从 `hive join` 命令行里取 Agent 名字：新的 `--name=X` 和老进程的 `--name X` 都认 */
+/** 从 `styx join` 命令行里取 Agent 名字：新的 `--name=X` 和老进程的 `--name X` 都认 */
 export function joinArgumentName(args: readonly string[]): string | undefined {
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i]!;
@@ -646,7 +646,7 @@ export function joinArgumentName(args: readonly string[]): string | undefined {
 }
 
 /**
- * 按 pid 接管：进程还在，并且命令行确实是这个名字的 `hive join`（防止 pid 被别的进程复用），
+ * 按 pid 接管：进程还在，并且命令行确实是这个名字的 `styx join`（防止 pid 被别的进程复用），
  * 之后靠轮询发现它退出、靠信号结束它，输出从日志文件末尾接着读。
  */
 export const defaultAdoptAgent: AdoptAgent = async (pid, options) => {
@@ -778,7 +778,7 @@ function probedInstall(install: AgentCliInstallation | undefined): ProviderProbe
 }
 
 /**
- * Claude Code 用不用环境里的 API key 计费：非交互模式（Hive 拉起它用的 --print）下，环境里只要有
+ * Claude Code 用不用环境里的 API key 计费：非交互模式（Styx 拉起它用的 --print）下，环境里只要有
  * ANTHROPIC_API_KEY 就用它，不走订阅（交互模式会先问一次）。本机 Agent 继承 Server 的环境，所以看 env。
  * 这几种不算：运行时配置里自己填了 key（settings.json 的 env，盖过环境里的）；环境里有 ANTHROPIC_AUTH_TOKEN
  * （优先级更高，是特意配的网关）；用 Bedrock、Vertex、Foundry（走云厂商的账号）
@@ -814,7 +814,7 @@ export class LocalAgentSupervisor {
   private probeCache?: { at: number; result: Promise<LocalProviderInfo[]> } | undefined;
   private readonly measureCache = new Map<string, { at: number; result: LocalAgentMcpResponse }>();
   /**
-   * 正在跑的 `hive mcp list`：同样参数的请求共用一个子进程。设置弹窗反复打开、网页重复请求时
+   * 正在跑的 `styx mcp list`：同样参数的请求共用一个子进程。设置弹窗反复打开、网页重复请求时
    * 不会一次起好几个 CLI（桌面端每个都是一个 Electron 进程，issue #24）
    */
   private readonly mcpListInFlight = new Map<string, Promise<string>>();
@@ -988,7 +988,7 @@ export class LocalAgentSupervisor {
         return {
           source: parsed.source === "runtime" ? "runtime" : "preset",
           models: Array.isArray(parsed.models) ? parsed.models : [],
-          // 旧版 hive 不报思考强度：按 provider 用协议里的档位
+          // 旧版 styx 不报思考强度：按 provider 用协议里的档位
           efforts: Array.isArray(parsed.efforts)
             ? parsed.efforts
             : [...runtimeReasoningEfforts(provider)],
@@ -1048,7 +1048,7 @@ export class LocalAgentSupervisor {
         continue;
       }
       if (previous && config.autostart) {
-        this.appendLog(runtime, `[hive] 接管仍在运行的 ${config.name}（pid ${previous.pid}）\n`);
+        this.appendLog(runtime, `[styx] 接管仍在运行的 ${config.name}（pid ${previous.pid}）\n`);
         this.attach(
           runtime,
           previous,
@@ -1062,7 +1062,7 @@ export class LocalAgentSupervisor {
         // 上一个 Server 改了权限、还没等到它空闲就交接了：接着等它空闲再按新权限重启
         if (runtime.launched.access !== config.access || runtime.launched.cwd !== config.cwd) {
           runtime.pendingRestart = { forAccess: true };
-          this.appendLog(runtime, "[hive] 权限设置改过还没生效，手上的任务做完后按新权限重启\n");
+          this.appendLog(runtime, "[styx] 权限设置改过还没生效，手上的任务做完后按新权限重启\n");
           this.checkSoon();
         }
         continue;
@@ -1077,7 +1077,7 @@ export class LocalAgentSupervisor {
         void this.launch(runtime);
         continue;
       }
-      this.appendLog(runtime, `[hive] 恢复上次在运行的 Agent，${delay / 1000} 秒后启动\n`);
+      this.appendLog(runtime, `[styx] 恢复上次在运行的 Agent，${delay / 1000} 秒后启动\n`);
       // 停止、启动、重启、删除都会先取消这个定时器
       runtime.timer = this.setTimer(() => {
         runtime.timer = undefined;
@@ -1158,7 +1158,7 @@ export class LocalAgentSupervisor {
     // 自动压缩阈值、缓存时长：只有 Claude Code 有，写进设置文件，下一轮生效
     if (settings.compactWindow !== undefined || settings.cacheTtl !== undefined) {
       if (!supportsClaudeContextSettings(runtime.config.provider)) {
-        throw new HiveError(
+        throw new StyxError(
           "LOCAL_AGENT_CONTEXT_UNSUPPORTED",
           serverText("error.localAgent.contextUnsupported"),
         );
@@ -1178,7 +1178,7 @@ export class LocalAgentSupervisor {
     if (settings.effort !== undefined) {
       const effort = settings.effort?.trim() || null;
       if (effort && !supportsReasoningEffort(runtime.config.provider)) {
-        throw new HiveError(
+        throw new StyxError(
           "LOCAL_AGENT_EFFORT_UNSUPPORTED",
           serverText("error.localAgent.effortUnsupported"),
         );
@@ -1208,10 +1208,10 @@ export class LocalAgentSupervisor {
     if (accessChange) this.applyAccess(runtime, accessChange);
     if (settings.mcpDisabled === undefined) return this.view(runtime);
     if (runtime.transitioning) {
-      throw new HiveError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
+      throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
     }
     if (!MCP_SELECTABLE.has(runtime.config.provider)) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_MCP_UNSUPPORTED",
         serverText("error.localAgent.mcpUnsupported"),
       );
@@ -1234,7 +1234,7 @@ export class LocalAgentSupervisor {
     cwdInput: string | undefined,
   ): { access: LocalAgentAccess; cwd: string | null } | undefined {
     if (runtime.transitioning) {
-      throw new HiveError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
+      throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
     }
     const nextAccess = access ?? runtime.config.access;
     const cwd =
@@ -1265,19 +1265,19 @@ export class LocalAgentSupervisor {
     ) {
       if (runtime.pendingRestart?.forAccess) {
         runtime.pendingRestart = undefined;
-        this.appendLog(runtime, "[hive] 权限改回了原来的，不用重启了\n");
+        this.appendLog(runtime, "[styx] 权限改回了原来的，不用重启了\n");
       }
       return;
     }
     const manual = runtime.pendingRestart !== undefined && !runtime.pendingRestart.forAccess;
     this.appendLog(
       runtime,
-      `[hive] 权限改成 ${change.access}${change.cwd ? `（${change.cwd}）` : ""}，空闲后按新权限重启\n`,
+      `[styx] 权限改成 ${change.access}${change.cwd ? `（${change.cwd}）` : ""}，空闲后按新权限重启\n`,
     );
     void this.restartWhenIdle(id).catch((error: unknown) => {
       this.appendLog(
         runtime,
-        `[hive] 按新权限重启没有完成：${error instanceof Error ? error.message : String(error)}\n`,
+        `[styx] 按新权限重启没有完成：${error instanceof Error ? error.message : String(error)}\n`,
       );
     });
     // 正忙、记下了空闲后重启（restartWhenIdle 同步记下）：人另外点过「重启」的不算只为权限
@@ -1451,7 +1451,7 @@ export class LocalAgentSupervisor {
   }
 
   /**
-   * 照给的启动配置连上一个 MCP 读一遍工具列表，看它能不能用。在单独的 `hive mcp check` 进程里测：
+   * 照给的启动配置连上一个 MCP 读一遍工具列表，看它能不能用。在单独的 `styx mcp check` 进程里测：
    * stdio 会真的运行那条命令（第一次会下载包），调用方要先得到人的同意。配置走标准输入，不进命令行。
    * 测量进程自己出错（超时、输出读不懂）时按起不来报，不抛错
    */
@@ -1484,8 +1484,8 @@ export class LocalAgentSupervisor {
   }
 
   /**
-   * 要在浏览器里登录的远程 MCP：问这个 CLI 自己登录了没有（`hive mcp signin`，只读状态，不打开浏览器）。
-   * token 在 CLI 自己那里，Hive 自己连上去总是 401，所以要问 CLI。查不成时按 failed 报，不抛错
+   * 要在浏览器里登录的远程 MCP：问这个 CLI 自己登录了没有（`styx mcp signin`，只读状态，不打开浏览器）。
+   * token 在 CLI 自己那里，Styx 自己连上去总是 401，所以要问 CLI。查不成时按 failed 报，不抛错
    */
   async mcpSignIn(provider: RuntimeCredentialProvider, name: string): Promise<McpSignInResult> {
     let stdout: string;
@@ -1513,13 +1513,13 @@ export class LocalAgentSupervisor {
     } catch {
       // 落到下面
     }
-    // 老版本的 hive 没有 signin：查不了，不算问题
+    // 老版本的 styx 没有 signin：查不了，不算问题
     return { state: "unknown" };
   }
 
   /**
-   * 设置页「检查连接」：内置 Bee 的 mcp.json 里每个服务连不连得上（`hive mcp status`，跑的是 pi 自己的 mcp list，
-   * stdio 会真的启动一次，所以只在人点了才调）。查不成时抛 HiveError，写明原因
+   * 设置页「检查连接」：内置 Bee 的 mcp.json 里每个服务连不连得上（`styx mcp status`，跑的是 pi 自己的 mcp list，
+   * stdio 会真的启动一次，所以只在人点了才调）。查不成时抛 StyxError，写明原因
    */
   async beeMcpStatus(): Promise<RuntimeMcpStatus> {
     let stdout: string;
@@ -1528,7 +1528,7 @@ export class LocalAgentSupervisor {
     } catch (error) {
       const failure = error as { killed?: boolean; signal?: string | null };
       if (failure?.killed && failure.signal) {
-        throw new HiveError(
+        throw new StyxError(
           "LOCAL_AGENT_MCP_LIST_FAILED",
           serverText("error.localAgent.beeMcpStatusTimedOut", {
             seconds: BEE_MCP_STATUS_KILL_MS / 1000,
@@ -1536,10 +1536,10 @@ export class LocalAgentSupervisor {
         );
       }
       const reason = mcpListError(error).text?.params?.reason;
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_MCP_LIST_FAILED",
         serverText("error.localAgent.beeMcpStatusFailed", {
-          reason: typeof reason === "string" ? reason : "hive mcp status",
+          reason: typeof reason === "string" ? reason : "styx mcp status",
         }),
       );
     }
@@ -1550,16 +1550,16 @@ export class LocalAgentSupervisor {
       parsed = undefined;
     }
     if (typeof parsed?.error === "string") {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_MCP_LIST_FAILED",
         serverText("error.localAgent.beeMcpStatusFailed", { reason: parsed.error.slice(0, 300) }),
       );
     }
     const status = runtimeMcpStatusSchema.safeParse({ ...parsed?.status, checkedAt: this.now() });
     if (!status.success) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_MCP_LIST_FAILED",
-        serverText("error.localAgent.beeMcpStatusFailed", { reason: "hive mcp status" }),
+        serverText("error.localAgent.beeMcpStatusFailed", { reason: "styx mcp status" }),
       );
     }
     return status.data;
@@ -1623,7 +1623,7 @@ export class LocalAgentSupervisor {
     try {
       servers = (JSON.parse(line) as { servers: LocalAgentMcpResponse["servers"] }).servers;
     } catch {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_MCP_LIST_FAILED",
         serverText("error.localAgent.mcpListFailed"),
       );
@@ -1742,7 +1742,7 @@ export class LocalAgentSupervisor {
               const probeEnv = await env;
               return this.probeSlots(() => this.probe(command, probeEnv));
             });
-        // 比 Hive 要求的最低版本还旧：installed 照旧是 true（命令在、跑得起来），接入向导里要先升级才能选。
+        // 比 Styx 要求的最低版本还旧：installed 照旧是 true（命令在、跑得起来），接入向导里要先升级才能选。
         // 两条路（共享检测、按命令名探测）都在这里算，说法一致
         const tooOld = probed.installed ? agentCliVersionGap(provider, probed.version) : undefined;
         return {
@@ -1767,12 +1767,12 @@ export class LocalAgentSupervisor {
   create(request: CreateLocalAgentRequest): LocalAgent {
     const name = request.name.trim();
     if (this.options.isNameInUse(name)) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_NAME_TAKEN",
         serverText("error.localAgent.nameInUse", { name }),
       );
     }
-    // 与 `hive join` 一致：可写的档位必须明确工作目录，避免授权到错误目录
+    // 与 `styx join` 一致：可写的档位必须明确工作目录，避免授权到错误目录
     const cwd = request.access === "read-only" ? null : resolveWorkspace(request.cwd);
     const config = this.options.database.createLocalAgent({
       provider: request.provider,
@@ -1818,7 +1818,7 @@ export class LocalAgentSupervisor {
   async restart(id: string, guard?: (agent: LocalAgent) => boolean): Promise<LocalAgent> {
     const runtime = this.require(id);
     if (runtime.transitioning) {
-      throw new HiveError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restarting"));
+      throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restarting"));
     }
     runtime.pendingRestart = undefined;
     runtime.transitioning = true;
@@ -1826,7 +1826,7 @@ export class LocalAgentSupervisor {
       await this.terminate(runtime, "restarted");
       if (guard && !guard(this.view(runtime))) {
         runtime.phase = "stopped";
-        throw new HiveError(
+        throw new StyxError(
           "LOCAL_AGENT_CONFIG_CHANGED",
           serverText("error.localAgent.configChanged"),
         );
@@ -1853,10 +1853,10 @@ export class LocalAgentSupervisor {
     const previous = runtime.config.name;
     if (name === previous) return this.view(runtime);
     if (runtime.transitioning) {
-      throw new HiveError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
+      throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
     }
     if (this.isBusy(runtime)) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_BUSY",
         serverText("error.localAgent.renameBusy", { name: previous }),
       );
@@ -1867,7 +1867,7 @@ export class LocalAgentSupervisor {
       name.toLocaleLowerCase() !== oldKey &&
       (this.options.isNameInUse(name) || this.options.database.localAgentNameTaken(name))
     ) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_NAME_TAKEN",
         serverText("error.localAgent.renameTaken", { name }),
       );
@@ -1883,7 +1883,7 @@ export class LocalAgentSupervisor {
       // 它和这里共用各房间的成员记录，改了会把它一起改掉。进程刚退出时连接可能还没断，稍等一会再判断
       for (let waited = 0; this.options.isAgentOnline(previous); waited += STRAY_POLL_MS) {
         if (waited >= STOP_GRACE_MS)
-          throw new HiveError(
+          throw new StyxError(
             "LOCAL_AGENT_NAME_TAKEN",
             serverText("error.localAgent.renameSharedOnline", { name: previous }),
           );
@@ -1896,7 +1896,7 @@ export class LocalAgentSupervisor {
         name,
         renamedFrom: stored?.renamedFrom ?? [],
       };
-      this.appendLog(runtime, `[hive] 改名为 ${name}（原名 ${previous}）\n`);
+      this.appendLog(runtime, `[styx] 改名为 ${name}（原名 ${previous}）\n`);
       this.log(`[local-agents] ${previous} 改名为 ${name}`);
       try {
         this.options.onRenamed?.(result);
@@ -1926,17 +1926,17 @@ export class LocalAgentSupervisor {
     const runtime = this.require(id);
     if (runtime.child && this.isBusy(runtime)) {
       if (runtime.transitioning) {
-        throw new HiveError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restarting"));
+        throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restarting"));
       }
       runtime.pendingRestart = { guard };
-      this.appendLog(runtime, "[hive] 手上还有任务，做完后重启\n");
+      this.appendLog(runtime, "[styx] 手上还有任务，做完后重启\n");
       return this.view(runtime);
     }
     return this.restart(id, guard);
   }
 
   /**
-   * 把 Agent 带进别人的房间（hive join --server 别人的 Hive --background）用的命令和环境：
+   * 把 Agent 带进别人的房间（styx join --server 别人的 Styx --background）用的命令和环境：
    * 和本机 Agent 同一份 CLI、同样的网络代理设置和 PATH；不带 HIVE_SUPERVISOR_PID（它不归本机 Server 管）。
    */
   async remoteJoinLauncher(): Promise<{
@@ -2063,16 +2063,16 @@ export class LocalAgentSupervisor {
           updating = true;
           runtime.autoRestartedFor = versionKey(current!);
           runtime.lastAutoRestartAt = this.now();
-          this.appendLog(runtime, "[hive] 代码已更新，Agent 空闲，自动重启以用上新代码\n");
+          this.appendLog(runtime, "[styx] 代码已更新，Agent 空闲，自动重启以用上新代码\n");
           this.log(`[local-agents] ${runtime.config.name} 运行的是旧代码，空闲后自动重启`);
         } else {
-          this.appendLog(runtime, "[hive] 手上的任务做完了，按之前的要求重启\n");
+          this.appendLog(runtime, "[styx] 手上的任务做完了，按之前的要求重启\n");
         }
         void this.restart(runtime.config.id, manual?.guard)
           .catch((error: unknown) => {
             this.appendLog(
               runtime,
-              `[hive] 重启没有完成：${error instanceof Error ? error.message : String(error)}\n`,
+              `[styx] 重启没有完成：${error instanceof Error ? error.message : String(error)}\n`,
             );
           })
           .finally(() => {
@@ -2185,7 +2185,7 @@ export class LocalAgentSupervisor {
     strays = strays.filter((pid) => pid !== own && pid !== process.pid);
     const kill = this.options.killStray ?? defaultKillStray;
     for (const pid of strays) {
-      this.appendLog(runtime, `[hive] 结束没被跟踪的旧进程 ${runtime.config.name}（pid ${pid}）\n`);
+      this.appendLog(runtime, `[styx] 结束没被跟踪的旧进程 ${runtime.config.name}（pid ${pid}）\n`);
       this.log(`[local-agents] ${runtime.config.name}：结束残留进程 pid ${pid}`);
       kill(pid, "SIGTERM");
     }
@@ -2257,7 +2257,7 @@ export class LocalAgentSupervisor {
   private require(id: string): Runtime {
     const runtime = this.runtimes.get(id);
     if (!runtime)
-      throw new HiveError("LOCAL_AGENT_NOT_FOUND", serverText("error.localAgent.notFound"));
+      throw new StyxError("LOCAL_AGENT_NOT_FOUND", serverText("error.localAgent.notFound"));
     return runtime;
   }
 
@@ -2353,7 +2353,7 @@ export class LocalAgentSupervisor {
       const failure = error instanceof Error ? error : new Error(String(error));
       runtime.pendingQuery = undefined;
       runtime.waitingStrays = false;
-      this.appendLog(runtime, `[hive] 无法启动：${failure.message}\n`);
+      this.appendLog(runtime, `[styx] 无法启动：${failure.message}\n`);
       this.log(`[local-agents] ${runtime.config.name} 无法启动：${failure.message}`);
       if (runtime.child || this.runtimes.get(runtime.config.id) !== runtime) return;
       this.handleExit(runtime, null, failure);
@@ -2399,7 +2399,7 @@ export class LocalAgentSupervisor {
         fallback.reason === "installDir"
           ? `工作目录 ${fallback.from} 是桌面端的安装目录，升级后会被删掉，已改成 ${fallback.to}`
           : `工作目录 ${fallback.from} 不存在，这次先在 ${fallback.to} 启动；目录恢复后重启这个 Agent 即回到原目录`;
-      this.appendLog(runtime, `[hive] ${message}\n`);
+      this.appendLog(runtime, `[styx] ${message}\n`);
       this.options.log?.(`[local-agents] ${config.name}：${message}`);
       if (fallback.reason === "installDir") {
         this.options.database.setLocalAgentCwd(config.id, fallback.to);
@@ -2435,15 +2435,15 @@ export class LocalAgentSupervisor {
     runtime.startedAt = this.now();
     this.appendLog(
       runtime,
-      `[hive] 启动 ${config.name}（${config.provider} · ${config.access}）\n`,
+      `[styx] 启动 ${config.name}（${config.provider} · ${config.access}）\n`,
     );
     const logFile = this.logFile(config);
     if (logFile) mkdirSync(path.dirname(logFile), { recursive: true });
     const proxy = this.proxyEnv(runtime);
     const proxyUrl = proxy?.set.HTTPS_PROXY;
-    if (proxyUrl) this.appendLog(runtime, `[hive] 网络代理：${maskProxyUrl(proxyUrl)}\n`);
+    if (proxyUrl) this.appendLog(runtime, `[styx] 网络代理：${maskProxyUrl(proxyUrl)}\n`);
     else if (proxy?.unset.includes("HTTPS_PROXY"))
-      this.appendLog(runtime, "[hive] 网络代理：不用代理\n");
+      this.appendLog(runtime, "[styx] 网络代理：不用代理\n");
     const child = this.spawnAgent(this.options.cli.command, args, {
       cwd: homedir(),
       env: {
@@ -2451,7 +2451,7 @@ export class LocalAgentSupervisor {
         ...(commandPath ? { PATH: commandPath } : {}),
         // token 走环境变量：命令行参数会被同机其他用户通过 ps 看到
         HIVE_AGENT_TOKEN: this.options.joinToken,
-        // 让子进程在 Hive Server 消失（包括被 kill -9）且一段时间内没有回来时自行退出，不留孤儿
+        // 让子进程在 Styx Server 消失（包括被 kill -9）且一段时间内没有回来时自行退出，不留孤儿
         HIVE_SUPERVISOR_PID: String(process.pid),
       },
       ...(proxy?.unset.length ? { unsetEnv: proxy.unset } : {}),
@@ -2467,7 +2467,7 @@ export class LocalAgentSupervisor {
     } catch (error) {
       this.appendLog(
         runtime,
-        `[hive] 读取网络代理设置失败，这次不设代理：${error instanceof Error ? error.message : String(error)}\n`,
+        `[styx] 读取网络代理设置失败，这次不设代理：${error instanceof Error ? error.message : String(error)}\n`,
       );
       return undefined;
     }
@@ -2499,7 +2499,7 @@ export class LocalAgentSupervisor {
       if (!this.shuttingDown || runtime.stopping) {
         this.options.database.setLocalAgentProcess(runtime.config.id, null, null);
       }
-      if (error) this.appendLog(runtime, `[hive] 无法启动：${error.message}\n`);
+      if (error) this.appendLog(runtime, `[styx] 无法启动：${error.message}\n`);
       resolveExited();
       this.handleExit(runtime, code, error);
     });
@@ -2517,12 +2517,12 @@ export class LocalAgentSupervisor {
     if (runtime.failures.length >= CRASH_LIMIT) {
       runtime.phase = "crashed";
       this.log(`[local-agents] ${runtime.config.name} 连续崩溃，已停止自动重启`);
-      this.appendLog(runtime, `[hive] 10 分钟内退出 ${CRASH_LIMIT} 次，已停止自动重启。\n`);
+      this.appendLog(runtime, `[styx] 10 分钟内退出 ${CRASH_LIMIT} 次，已停止自动重启。\n`);
       return;
     }
     const delay = Math.min(BACKOFF_MAX_MS, 1_000 * 2 ** (runtime.consecutiveFailures - 1));
     runtime.phase = "restarting";
-    this.appendLog(runtime, `[hive] 进程意外退出，${Math.round(delay / 1000)} 秒后重启。\n`);
+    this.appendLog(runtime, `[styx] 进程意外退出，${Math.round(delay / 1000)} 秒后重启。\n`);
     runtime.timer = this.setTimer(() => {
       runtime.timer = undefined;
       if (runtime.phase !== "restarting") return;
@@ -2576,7 +2576,7 @@ export class LocalAgentSupervisor {
 
   private tail(runtime: Runtime, count: number): string {
     return runtime.logs
-      .filter((line) => line.trim() && !line.startsWith("[hive] 启动"))
+      .filter((line) => line.trim() && !line.startsWith("[styx] 启动"))
       .slice(-count)
       .join("\n")
       .slice(-1_000);
@@ -2591,7 +2591,7 @@ async function processHasArgument(pid: number | undefined, argument: string): Pr
 }
 
 /**
- * 命令行里带着这个设置文件的进程（就是这个本机 Agent 的 hive join）。
+ * 命令行里带着这个设置文件的进程（就是这个本机 Agent 的 styx join）。
  * 异步执行：Windows 上 PowerShell 冷启动加 Get-CimInstance 常要 1～3 秒，同步跑会堵住 Server 事件循环
  */
 async function defaultFindStrays(settingsFile: string): Promise<number[]> {
@@ -2702,28 +2702,28 @@ export function adoptedLaunch(
 /** workspace / full 的目录必须真实存在且是绝对路径；取 realpath 存储，拒绝文件系统根目录 */
 export function resolveWorkspace(input: string | undefined): string {
   if (!input?.trim())
-    throw new HiveError("LOCAL_AGENT_CWD_REQUIRED", serverText("error.localAgent.cwdRequired"));
+    throw new StyxError("LOCAL_AGENT_CWD_REQUIRED", serverText("error.localAgent.cwdRequired"));
   const cwd = expandHome(input);
   if (!path.isAbsolute(cwd)) {
-    throw new HiveError("LOCAL_AGENT_CWD_INVALID", serverText("error.localAgent.cwdAbsolute"));
+    throw new StyxError("LOCAL_AGENT_CWD_INVALID", serverText("error.localAgent.cwdAbsolute"));
   }
   let resolved: string;
   try {
     resolved = realpathSync(cwd);
   } catch {
-    throw new HiveError(
+    throw new StyxError(
       "LOCAL_AGENT_CWD_INVALID",
       serverText("error.localAgent.cwdMissing", { path: cwd }),
     );
   }
   if (!statSync(resolved).isDirectory()) {
-    throw new HiveError(
+    throw new StyxError(
       "LOCAL_AGENT_CWD_INVALID",
       serverText("error.localAgent.cwdNotDirectory", { path: cwd }),
     );
   }
   if (path.parse(resolved).root === resolved) {
-    throw new HiveError("LOCAL_AGENT_CWD_INVALID", serverText("error.localAgent.cwdRoot"));
+    throw new StyxError("LOCAL_AGENT_CWD_INVALID", serverText("error.localAgent.cwdRoot"));
   }
   return resolved;
 }

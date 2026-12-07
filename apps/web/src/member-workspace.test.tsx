@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Participant } from "@superhive/protocol";
+import type { Participant } from "@styxroom/protocol";
 import {
   MemberWorkspaceBadge,
   memberWorkspaceCwdHint,

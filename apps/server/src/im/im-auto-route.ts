@@ -91,7 +91,7 @@ export function parseDirective(
 
 function roomDirective(rest: string, rooms: RouteRoom[]): Directive {
   const restLower = lower(rest);
-  // 带空格的房间名（「SuperHive 开发」）：整个名字写全了就按整个名字
+  // 带空格的房间名（「StyxRoom 开发」）：整个名字写全了就按整个名字
   const spaced = rooms
     .filter(
       (room) =>

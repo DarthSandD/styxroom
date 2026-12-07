@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { Invocation, Participant, ServerEvent } from "@superhive/protocol";
+import type { Invocation, Participant, ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 
@@ -442,8 +442,8 @@ describe("限时邀请与访客会话", () => {
         requestInit: {
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-Hive-Room": "general",
-            "X-Hive-Agent-Name": "alice-bot",
+            "X-Styx-Room": "general",
+            "X-Styx-Agent-Name": "alice-bot",
           },
         },
       });

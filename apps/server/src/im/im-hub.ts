@@ -14,7 +14,7 @@ import type {
   QuestionSpec,
   ServerText,
   WireServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   LIMITS,
   groupChatterOf,
@@ -25,8 +25,8 @@ import {
   runtimeAvatar,
   serverText,
   zhText,
-} from "@superhive/protocol";
-import { HiveError, type CreateMessageInput } from "../database.js";
+} from "@styxroom/protocol";
+import { StyxError, type CreateMessageInput } from "../database.js";
 import type { WorktreeCleanupBatch } from "../worktrees.js";
 import {
   publicConnection,
@@ -97,7 +97,7 @@ import type {
   ImGroupMemberPolicy,
   ImGroupsResponse,
   ImScope,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   USER_TARGET,
   type ImChannelDriver,
@@ -296,7 +296,7 @@ const RELOGIN_KEYS = new Set(["error.im.wechatExpired", "error.im.wechatSignedOu
 export const DIGEST_WINDOW_MS = 3 * 60_000;
 /**
  * Agent 照房主要求发进群时等第一次发送结果的上限：图片多时要先一张张传（整张卡片最多 25 秒），
- * 再留出发卡片的时间；和 hive_wait 一样不超过 30 秒，免得撞上各 CLI 的工具调用超时
+ * 再留出发卡片的时间；和 styx_wait 一样不超过 30 秒，免得撞上各 CLI 的工具调用超时
  */
 export const GROUP_POST_WAIT_MS = 30_000;
 
@@ -357,9 +357,9 @@ function describe(error: unknown, locale: ImLocale = "zh-CN"): string {
   return String(error);
 }
 
-/** 服务端自己抛的错误码（HiveError）；别的错误没有 */
-function hiveCode(error: unknown): string | undefined {
-  return error instanceof HiveError ? error.code : undefined;
+/** 服务端自己抛的错误码（StyxError）；别的错误没有 */
+function styxCode(error: unknown): string | undefined {
+  return error instanceof StyxError ? error.code : undefined;
 }
 
 /** 没存进房间的一个附件：是图还是文件、为什么 */
@@ -368,7 +368,7 @@ type UnsavedFile = { kind: "image" | "file"; error: unknown };
 /** 错误的结构化文案（服务端自己的提示）；平台、网络原样返回的错误没有 */
 function errorTextOf(error: unknown): ServerText | undefined {
   if (error instanceof ImTextError) return error.text;
-  if (error instanceof HiveError) return error.text;
+  if (error instanceof StyxError) return error.text;
   return undefined;
 }
 
@@ -383,8 +383,8 @@ function digest(value: string): string {
 }
 
 /**
- * 收到的消息（连同读出的上下文）去掉 Hive 签发的房主登录票，不管是谁发的：
- * 单条转发 Hive 发的文字时，平台上看不出原来是机器人发的；人贴进来排查也不该留在房间里
+ * 收到的消息（连同读出的上下文）去掉 Styx 签发的房主登录票，不管是谁发的：
+ * 单条转发 Styx 发的文字时，平台上看不出原来是机器人发的；人贴进来排查也不该留在房间里
  */
 function withoutHiveTickets(message: ImInbound): ImInbound {
   const { context } = message;
@@ -461,7 +461,7 @@ export class ImHub {
    * 卡片上、文字里都写「请到网页上批准」，在 IM 里回复、点选也不算批准
    */
   private mailApprovalFits(connection: StoredConnection, message: ChatMessage): boolean {
-    if (message.approval?.tool !== "hive_mail_send") return true;
+    if (message.approval?.tool !== "styx_mail_send") return true;
     const driver = this.deps.drivers[connection.channel];
     const limit = this.cardsEnabled(connection)
       ? (driver?.richTextLength ?? 4000)
@@ -512,10 +512,10 @@ export class ImHub {
     const connection = this.require(id);
     const room = this.deps.getRoom(roomId);
     if (!room || room.archivedAt) {
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.im.roomNotFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.im.roomNotFound"));
     }
     if (!this.ownerOf(connection, room.id)) {
-      throw new HiveError("NOT_A_MEMBER", serverText("error.im.notRoomMember"));
+      throw new StyxError("NOT_A_MEMBER", serverText("error.im.notRoomMember"));
     }
     this.switchRoom(connection, room.id);
     return this.view(this.require(id));
@@ -715,13 +715,13 @@ export class ImHub {
     options: { locale?: ImLocale; upgradeId?: string } = {},
   ): ImLoginView {
     const driver = this.deps.drivers[channel];
-    if (!driver) throw new HiveError("IM_DISABLED", serverText("error.im.channelDisabled"));
+    if (!driver) throw new StyxError("IM_DISABLED", serverText("error.im.channelDisabled"));
     const owner = this.deps.findParticipant(roomId, ownerName);
     if (!owner || owner.type !== "human") {
-      throw new HiveError("NOT_A_MEMBER", serverText("error.im.notMember"));
+      throw new StyxError("NOT_A_MEMBER", serverText("error.im.notMember"));
     }
     if (options.upgradeId && this.require(options.upgradeId).channel !== channel) {
-      throw new HiveError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
+      throw new StyxError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
     }
     // 同一个房间同一渠道同时只跑一个扫码流程
     for (const [id, login] of this.logins) {
@@ -771,7 +771,7 @@ export class ImHub {
     const login = this.logins.get(id);
     if (!login) return undefined;
     if (login.view.status !== "need_code" || !login.codeWaiter) {
-      throw new HiveError("IM_NO_CODE", serverText("error.im.noCodeNeeded"));
+      throw new StyxError("IM_NO_CODE", serverText("error.im.noCodeNeeded"));
     }
     const resolve = login.codeWaiter;
     login.codeWaiter = undefined;
@@ -1093,7 +1093,7 @@ export class ImHub {
 
   private require(id: string): StoredConnection {
     const connection = this.deps.store.getConnection(id);
-    if (!connection) throw new HiveError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
+    if (!connection) throw new StyxError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
     return connection;
   }
 
@@ -1124,7 +1124,7 @@ export class ImHub {
     const connection = this.deps.store.getConnection(connectionId);
     if (!connection || connection.status === "paused") return;
     const inGroup = message.chatType === "group" && connection.channel === "feishu";
-    // 这个机器人自己发的：本来就是 Hive 推出去的，不再记一遍
+    // 这个机器人自己发的：本来就是 Styx 推出去的，不再记一遍
     if (message.fromSelf) return;
     if (inGroup) this.rememberGroupNames(connection, message);
     // 别的机器人发的：房间里的 Agent 刚在群里 @ 过它、它回复或 @ 了这个机器人时唤醒那个 Agent 接着聊（有次数上限）；
@@ -1225,7 +1225,7 @@ export class ImHub {
     return message && message.roomId === roomId && !message.deletedAt ? message : undefined;
   }
 
-  /** Hive 认得这条 IM 消息：推出去的卡片（含进度卡、菜单）、中枢回的文字，或发进来、同步进来的消息 */
+  /** Styx 认得这条 IM 消息：推出去的卡片（含进度卡、菜单）、中枢回的文字，或发进来、同步进来的消息 */
   private knownExternal(connection: StoredConnection, externalId: string): boolean {
     return Boolean(
       this.deps.store.roomMessageForExternal(connection.id, externalId) ||
@@ -1512,7 +1512,7 @@ export class ImHub {
         message.chatId,
         this.t(
           connection,
-          unsaved.some((item) => hiveCode(item.error) === "ROOM_ATTACHMENT_QUOTA")
+          unsaved.some((item) => styxCode(item.error) === "ROOM_ATTACHMENT_QUOTA")
             ? "im.inbound.notSaved.roomFull"
             : "im.inbound.notSaved.reply",
           {
@@ -1553,7 +1553,7 @@ export class ImHub {
   /** 没存下的原因，同样的只说一次：房间附件满了、一条带太多、文件太大，其余照错误原文 */
   private unsavedReasons(connection: StoredConnection, items: UnsavedFile[]): string {
     const reasons = items.map(({ error }) => {
-      switch (hiveCode(error)) {
+      switch (styxCode(error)) {
         case "ROOM_ATTACHMENT_QUOTA":
           return this.t(connection, "im.inbound.reason.roomFull");
         case "TOO_MANY_ATTACHMENTS":
@@ -2493,7 +2493,7 @@ export class ImHub {
         created = this.deps.createRoom({ id, name, ownerName: connection.ownerName });
       } catch (error) {
         lastError = error;
-        if (!(error instanceof HiveError && error.code === "ROOM_EXISTS")) break;
+        if (!(error instanceof StyxError && error.code === "ROOM_EXISTS")) break;
       }
     }
     if (!created) {
@@ -3576,7 +3576,7 @@ export class ImHub {
     const connection = this.require(connectionId);
     const group = this.deps.store.getGroup(connectionId, chatId);
     if (!group || group.status !== "bound") {
-      throw new HiveError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
+      throw new StyxError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
     }
     const room = group.roomId ? this.deps.getRoom(group.roomId) : undefined;
     this.deps.store.updateGroup(connectionId, chatId, {
@@ -3612,7 +3612,7 @@ export class ImHub {
     const connection = this.require(connectionId);
     const group = this.deps.store.getGroup(connectionId, chatId);
     if (!group || group.status !== "bound") {
-      throw new HiveError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
+      throw new StyxError("IM_NOT_FOUND", serverText("error.im.connectionNotFound"));
     }
     const roomId = group.roomId!;
     this.unbindGroup(connection, chatId, "owner");
@@ -5516,7 +5516,7 @@ export class ImHub {
         missing = { sigil: directive.sigil, token: directive.token };
     }
     // 引用回复了推送（卡片、文字、文件）或自己发过的消息：进那条所在的房间；
-    // 在话题里接着说（回复的是话题里别的消息、或 Hive 不认得那条）就看话题最开始那条
+    // 在话题里接着说（回复的是话题里别的消息、或 Styx 不认得那条）就看话题最开始那条
     const quoted =
       (message.replyToExternalId
         ? this.roomOfReply(connection, message.replyToExternalId)
@@ -6752,7 +6752,7 @@ export class ImHub {
   /**
    * 推进群的这条 Agent 消息正文里，哪些 @名字 要变成飞书里真正的 @：对得上房主（名字或房间里的成员名），
    * 或这个房间记下的群成员（访客，包括群里说过话的别的机器人，按成员名或显示名，不分大小写）。
-   * 对上房间里 Agent 的、@all、房主拒绝过的人都不算；代码、引号、引用行里的不算（和 Hive 认提及同一套规则）。
+   * 对上房间里 Agent 的、@all、房主拒绝过的人都不算；代码、引号、引用行里的不算（和 Styx 认提及同一套规则）。
    * 只有飞书有群
    */
   private groupMentions(
@@ -6809,7 +6809,7 @@ export class ImHub {
   }
 
   /**
-   * Agent 照房主要求把消息发进群（hive_message_send toImGroup）之前：房间绑定的群里至少有一个现在能发。
+   * Agent 照房主要求把消息发进群（styx_message_send toImGroup）之前：房间绑定的群里至少有一个现在能发。
    * 没绑过、已解绑、机器人被移出、连接断了，都抛出说清原因的错，这时房间里也不发这条
    */
   checkGroupPost(roomId: string): void {
@@ -6819,7 +6819,7 @@ export class ImHub {
         .groupsEverInRoom(roomId)
         .filter((group) => group.status !== "bound");
       if (past.length) {
-        throw new HiveError(
+        throw new StyxError(
           "IM_GROUP_UNBOUND",
           serverText("error.imGroupPost.unbound", {
             room: roomId,
@@ -6841,11 +6841,11 @@ export class ImHub {
           }),
         );
       }
-      throw new HiveError("IM_GROUP_NONE", serverText("error.imGroupPost.none", { room: roomId }));
+      throw new StyxError("IM_GROUP_NONE", serverText("error.imGroupPost.none", { room: roomId }));
     }
     const usable = bound.filter((group) => this.groupPostBlocker(group) === undefined);
     if (!usable.length) {
-      throw new HiveError(
+      throw new StyxError(
         "IM_GROUP_OFFLINE",
         serverText("error.imGroupPost.offline", {
           reason: this.groupPostBlocker(bound[0]!)!,

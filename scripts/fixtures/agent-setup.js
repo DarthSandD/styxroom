@@ -12,7 +12,7 @@
 // ?broken=codex,grok：找到了命令但 --version 跑不起来（坏掉的 asdf 垫片退出码 126、没有执行权限）。
 //   再加 &legacy=1 按改之前的服务端回答（只认 ENOENT 是没装，跑不起来的也说装了、版本为空），截改前对照用。
 // ?apikey=1：这台电脑的环境里有 ANTHROPIC_API_KEY，Claude Code 会按 API key 计费（选中 Claude Code 看提示）。
-// ?old=kimi,kiro 把这几个换成比 Hive 能接的最低版本还旧的（「版本太旧」一组，右侧「升级」，点了照样走一遍升级）。
+// ?old=kimi,kiro 把这几个换成比 Styx 能接的最低版本还旧的（「版本太旧」一组，右侧「升级」，点了照样走一遍升级）。
 (() => {
   const params = new URLSearchParams(location.search);
   const mode = params.get("cli") ?? "idle";
@@ -54,7 +54,7 @@
     kiro: "kiro-cli 3.8.2",
     openclaw: "2026.11.30",
   };
-  // 太旧时装着的版本，和 Hive 要的最低版本（见 packages/protocol/src/cli-min-versions.ts）
+  // 太旧时装着的版本，和 Styx 要的最低版本（见 packages/protocol/src/cli-min-versions.ts）
   const oldVersions = {
     codex: ["codex-cli 0.104.0", "0.104.0", "0.105.0"],
     kimi: ["2.4.1", "2.4.1", "2.5.0"],

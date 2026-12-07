@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function packageRoot() {
-  const root = mkdtempSync(path.join(tmpdir(), "hive-bee-config-"));
+  const root = mkdtempSync(path.join(tmpdir(), "styx-bee-config-"));
   dirs.push(root);
   mkdirSync(path.join(root, "dist"), { recursive: true });
   writeFileSync(path.join(root, "dist", "cli.js"), "");
@@ -25,24 +25,24 @@ function packageRoot() {
 }
 
 describe("built-in Bee on the server", () => {
-  it("keeps Bee's data in Hive's own directory, never ~/.pi", () => {
-    expect(beeHome({}, "/Users/me")).toBe(path.join("/Users/me", ".superhive", "bee"));
+  it("keeps Bee's data in Styx's own directory, never ~/.pi", () => {
+    expect(beeHome({}, "/Users/me")).toBe(path.join("/Users/me", ".styxroom", "bee"));
     expect(beeHome({ HIVE_BEE_HOME: " /tmp/bee-test " }, "/Users/me")).toBe(
       path.resolve("/tmp/bee-test"),
     );
   });
 
-  it("moves the data dir from before the rename (~/.superhive/pi) once, unless overridden", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "hive-bee-home-"));
+  it("moves the data dir from before the rename (~/.styxroom/pi) once, unless overridden", () => {
+    const home = mkdtempSync(path.join(tmpdir(), "styx-bee-home-"));
     dirs.push(home);
-    const legacy = path.join(home, ".superhive", "pi");
+    const legacy = path.join(home, ".styxroom", "pi");
     mkdirSync(legacy, { recursive: true });
     writeFileSync(path.join(legacy, "auth.json"), '{"deepseek":{"type":"api_key","key":"k"}}');
     adoptLegacyBeeHome({ HIVE_BEE_HOME: "/elsewhere" }, home);
     expect(existsSync(legacy)).toBe(true);
     adoptLegacyBeeHome({}, home);
     expect(existsSync(legacy)).toBe(false);
-    expect(readFileSync(path.join(home, ".superhive", "bee", "auth.json"), "utf8")).toContain(
+    expect(readFileSync(path.join(home, ".styxroom", "bee", "auth.json"), "utf8")).toContain(
       "deepseek",
     );
     // 已经有新目录：不覆盖
@@ -75,7 +75,7 @@ describe("built-in Bee on the server", () => {
       '{ "version": "1.8.0" }',
     );
     const cli = {
-      command: "/Applications/SuperHive.app/node",
+      command: "/Applications/StyxRoom.app/node",
       args: [path.join(root, "dist", "cli.js")],
     };
     const probe = vi.fn(async () => "20.11.1");
@@ -87,7 +87,7 @@ describe("built-in Bee on the server", () => {
     });
     await status.status();
     expect(probe).toHaveBeenCalledTimes(1);
-    expect(probe).toHaveBeenCalledWith("/Applications/SuperHive.app/node");
+    expect(probe).toHaveBeenCalledWith("/Applications/StyxRoom.app/node");
 
     const ok = new BeeStatusProbe(cli, async () => "24.22.3");
     expect(await ok.status()).toEqual({ version: "1.8.0", node: "24.22.3" });
@@ -109,8 +109,8 @@ describe("built-in Bee on the server", () => {
     const probe = vi.fn(async () => null);
     const status = new BeeStatusProbe(
       {
-        command: "/Applications/SuperHive.app/Contents/MacOS/SuperHive",
-        args: ["--superhive-cli"],
+        command: "/Applications/StyxRoom.app/Contents/MacOS/StyxRoom",
+        args: ["--styxroom-cli"],
         packageRoot: root,
         sameNodeAsServer: true,
       },

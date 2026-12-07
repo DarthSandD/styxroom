@@ -7,7 +7,7 @@ import type {
   ImGroupLevel,
   ImGroupMemberPolicy,
   ImGroupStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { SecretBox } from "./secret-box.js";
 import type { ImRich } from "./types.js";
 
@@ -952,7 +952,7 @@ export class ImStore {
 
   /**
    * 马上发一次：不合并、不等退避，次数从头算；没发出、失败、被跳过的都重新排上。
-   * Agent 照房主要求发进群（hive_message_send toImGroup）时用，已经发出的不动
+   * Agent 照房主要求发进群（styx_message_send toImGroup）时用，已经发出的不动
    */
   sendNow(id: string, now: number): void {
     this.db

@@ -25,9 +25,9 @@ function boot(saved: Record<string, string>, languages = ["en-US"], blocked = fa
 describe("boot preferences before the application bundle", () => {
   it("honors saved language, theme and reduced motion without waiting for React", () => {
     const root = boot({
-      "superhive.locale": "zh-CN",
-      "superhive.theme": "light",
-      "superhive.reduce-motion": "true",
+      "styxroom.locale": "zh-CN",
+      "styxroom.theme": "light",
+      "styxroom.reduce-motion": "true",
     });
     expect(root.lang).toBe("zh-CN");
     expect(root.dataset.theme).toBe("light");

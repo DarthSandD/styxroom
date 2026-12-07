@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentUsage, UsageSummary } from "@superhive/protocol";
+import type { AgentUsage, UsageSummary } from "@styxroom/protocol";
 import {
   InvocationUsage,
   UsageSection,

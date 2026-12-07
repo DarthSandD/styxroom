@@ -7,7 +7,7 @@
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent) return;
     const data = event.data;
-    if (!data || data.superhive !== 1) return;
+    if (!data || data.styxroom !== 1) return;
     if (data.kind === "result" || data.kind === "error") {
       const entry = pending.get(data.id);
       if (!entry) return;
@@ -18,13 +18,13 @@
       for (const fn of listeners.get(data.event) ?? []) fn(data.data);
     }
   });
-  window.superhive = {
+  window.styxroom = {
     call(method, params) {
       const id = next++;
       return new Promise((resolve, reject) => {
         pending.set(id, { resolve, reject });
         // 宿主源未知（面板是不透明源），只能发 "*"；宿主按 event.source 认面板
-        window.parent.postMessage({ superhive: 1, kind: "request", id, method, params }, "*");
+        window.parent.postMessage({ styxroom: 1, kind: "request", id, method, params }, "*");
       });
     },
     on(event, fn) {

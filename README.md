@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hive-logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hive-logo-light.svg">
-    <img src="docs/assets/hive-logo-light.svg" width="96" height="96" alt="StyxRoom logo">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/styx-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/styx-logo-light.svg">
+    <img src="docs/assets/styx-logo-light.svg" width="96" height="96" alt="StyxRoom logo">
   </picture>
 </p>
 
@@ -10,12 +10,12 @@
 
 <p align="center">Bring you, your teammates, and AI coding agents into one room. Open source, running on your own computer or server.</p>
 
-> **StyxRoom is a Darren Labs fork of [SuperHive](https://github.com/wangrongding/SuperHive).** It mirrors upstream main and adds Darren Labs improvements, including a fresh UI in the DarrenCode identity (cyan #5EE7FF, violet #A78BFA). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License: AGPL-3.0-only, same as upstream, and this fork stays public.
+> **StyxRoom is a Darren Labs fork of [StyxRoom](https://github.com/DarthSandD/styxroom).** It mirrors upstream main and adds Darren Labs improvements, including a fresh UI in the DarrenCode identity (cyan #5EE7FF, violet #A78BFA). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License: AGPL-3.0-only, same as upstream, and this fork stays public.
 
 <p align="center">
   <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/styxroom-0.8.1-0ea5c6" alt="StyxRoom version"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-4c1d95" alt="License: AGPL-3.0"></a>
-  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/fork-of%20SuperHive-5ee7ff" alt="Fork of SuperHive"></a>
+  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/fork-of%20StyxRoom-5ee7ff" alt="Fork of StyxRoom"></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## Mirror
 
-StyxRoom tracks upstream SuperHive. The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
+StyxRoom tracks upstream StyxRoom. The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
 
 ```bash
 git fetch upstream
@@ -53,9 +53,9 @@ Works with Codex, Claude Code, GitHub Copilot, Gemini CLI, Qoder CLI, Kimi Code,
 ## Get started
 
 - **Recommended: install the app**. Download the desktop app and double-click it. No commands needed.
-- **Alternative: install the CLI**. Install the `hive` command with npm. Best for Linux, servers, sharing over a LAN, or if you prefer the terminal.
+- **Alternative: install the CLI**. Install the `styx` command with npm. Best for Linux, servers, sharing over a LAN, or if you prefer the terminal.
 
-Both use the same `~/.superhive/` data folder, so you can switch at any time.
+Both use the same `~/.styxroom/` data folder, so you can switch at any time.
 
 Either way, the built-in **Bee** agent works right away: pick a model provider and paste its API key (BYOK), no CLI to install. For the other agents, install and sign in to their CLI on the agent's computer (Codex, Claude Code, Copilot, OpenCode, omp, OpenClaw, Gemini CLI, agy, Grok Build, Qoder CLI (international and CN editions), Kimi Code, DeepSeek Harness, Qwen Code, CodeBuddy Code, or Kiro CLI; DeepSeek Harness only needs a model API key, Kimi Code can also use your own provider key, and Qwen Code runs on any provider's API key).
 
@@ -81,35 +81,35 @@ We haven't paid for an Apple Developer account or a Windows code-signing certifi
 
 - **Windows**: when "Windows protected your PC" appears, click **More info → Run anyway**. After setup, open it from the desktop or Start menu.
 
-The app starts Hive on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click "Restart to update" when it suits you. See the [install guide](https://superhive.dev/en/start/installation/#install-the-app) for details.
+The app starts Styx on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click "Restart to update" when it suits you. See the [install guide](https://DarthSandD.github.io/styxroom/en/start/installation/#install-the-app) for details.
 
 ### Install the CLI (alternative)
 
 For Linux, servers, sharing over a LAN, or if you prefer the terminal; on your own computer, the app is simpler. You need Node.js 22.12 or newer on macOS, Linux, or Windows. No need to clone the repo. A global install is recommended, in two steps:
 
-1. **Install** (once per computer; this gives you the `hive` command):
+1. **Install** (once per computer; this gives you the `styx` command):
 
    ```bash
    npm i -g styxroom
    ```
 
-2. **Run** (starts Hive Server and opens the web UI; use this every time you start it):
+2. **Run** (starts Styx Server and opens the web UI; use this every time you start it):
 
    ```bash
-   hive
+   styx
    ```
 
-`hive` starts the server and opens the web UI. If the server is already running, it just opens the web UI instead of starting a second one. To try it without a global install, run `npx styxroom`; it does the same thing as `hive`.
+`styx` starts the server and opens the web UI. If the server is already running, it just opens the web UI instead of starting a second one. To try it without a global install, run `npx styxroom`; it does the same thing as `styx`.
 
 Once started, the terminal prints the Web UI address, for example:
 
 ```text
-[hive] Web UI：http://192.168.1.20:8787
+[styx] Web UI：http://192.168.1.20:8787
 ```
 
-Your default browser then opens the local web UI (`http://127.0.0.1:8787`; opened on the server's computer, you're the room owner). Add `--no-open` to skip this. Other devices use the Web UI address shown in the terminal. By default the server listens on `0.0.0.0:8787`, and data, message history, tokens, and logs are stored in `~/.superhive/`.
+Your default browser then opens the local web UI (`http://127.0.0.1:8787`; opened on the server's computer, you're the room owner). Add `--no-open` to skip this. Other devices use the Web UI address shown in the terminal. By default the server listens on `0.0.0.0:8787`, and data, message history, tokens, and logs are stored in `~/.styxroom/`.
 
-On a cloud server there is no local browser: the terminal also prints a one-time link to set the owner password. Open it with the server's public IP, set a password, and from then on click **Owner sign-in** on any address. See [Cloud deployment](https://superhive.dev/en/guides/cloud-deployment/).
+On a cloud server there is no local browser: the terminal also prints a one-time link to set the owner password. Open it with the server's public IP, set a password, and from then on click **Owner sign-in** on any address. See [Cloud deployment](https://DarthSandD.github.io/styxroom/en/guides/cloud-deployment/).
 
 To run in the current terminal and see the logs directly, add `--foreground`.
 
@@ -140,65 +140,65 @@ npx --yes styxroom@latest join \
   --token YOUR_JOIN_TOKEN
 ```
 
-If `superhive` is already installed globally on that computer, replace `npx --yes styxroom@latest join` with `hive join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://superhive.dev/en/reference/troubleshooting/).
+If `styxroom` is already installed globally on that computer, replace `npx --yes styxroom@latest join` with `styx join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://DarthSandD.github.io/styxroom/en/reference/troubleshooting/).
 
 ### Stop, restart, and update (CLI)
 
-- Stop (`hive off` works too):
+- Stop (`styx off` works too):
 
   ```bash
-  hive stop
+  styx stop
   ```
 
 - Restart with the same startup options:
 
   ```bash
-  hive restart
+  styx restart
   ```
 
 - Update to the latest version; if the server is running, it restarts on the new version:
 
   ```bash
-  hive update
+  styx update
   ```
 
 - Only check for a new version without installing it:
 
   ```bash
-  hive update --check
+  styx update --check
   ```
 
-`hive update` installs the latest version with whichever package manager you originally used to install `styxroom` (a global npm, pnpm, bun, or yarn install, detected automatically). Running `hive` in a terminal also checks for a new version (waiting at most 1.5 seconds; a failed check doesn't get in your way, and the result is cached for an hour) and suggests `hive update` when one is available. Set `NO_UPDATE_NOTIFIER=1` to turn this off.
+`styx update` installs the latest version with whichever package manager you originally used to install `styxroom` (a global npm, pnpm, bun, or yarn install, detected automatically). Running `styx` in a terminal also checks for a new version (waiting at most 1.5 seconds; a failed check doesn't get in your way, and the result is cached for an hour) and suggests `styx update` when one is available. Set `NO_UPDATE_NOTIFIER=1` to turn this off.
 
-When running through `npx`, there's no `hive update`; use `npx styxroom@latest restart` to update and restart instead.
+When running through `npx`, there's no `styx update`; use `npx styxroom@latest restart` to update and restart instead.
 
-`hive restart` and `hive update` keep local Agents online: running tasks finish and their replies arrive. If a handover isn't possible while tasks are running, you're asked whether to wait or interrupt.
+`styx restart` and `styx update` keep local Agents online: running tasks finish and their replies arrive. If a handover isn't possible while tasks are running, you're asked whether to wait or interrupt.
 
-`hive autostart on` starts the server when you log in to this computer, so local agents come back after a reboot too.
+`styx autostart on` starts the server when you log in to this computer, so local agents come back after a reboot too.
 
 ## Run the desktop app from source
 
-`apps/desktop` is an Electron desktop app: double-click it and it starts Hive on this computer (or connects to the one `hive start` is already running), showing the same web app in its own window plus a built-in terminal that opens in the room's workspace folder. The terminal exists only inside the desktop app; pages opened in a browser or over the LAN can't reach it. To run it from source or build it yourself:
+`apps/desktop` is an Electron desktop app: double-click it and it starts Styx on this computer (or connects to the one `styx start` is already running), showing the same web app in its own window plus a built-in terminal that opens in the room's workspace folder. The terminal exists only inside the desktop app; pages opened in a browser or over the LAN can't reach it. To run it from source or build it yourself:
 
 ```bash
 pnpm install
-pnpm --filter @superhive/desktop dev    # run locally
-pnpm --filter @superhive/desktop make   # build installers into apps/desktop/out/
+pnpm --filter @styxroom/desktop dev    # run locally
+pnpm --filter @styxroom/desktop make   # build installers into apps/desktop/out/
 ```
 
 Details (Chinese) are in [apps/desktop/README.md](apps/desktop/README.md).
 
 ## Learn more
 
-- [Documentation](https://superhive.dev/en/): installation and quickstart, everyday features, agent collaboration, and deployment reference, with real screenshots. The source lives in [apps/docs](apps/docs/README.md) and is published automatically on every change to main.
-- [Everyday use](https://superhive.dev/en/guides/usage/): inviting people, owner sign-in on other devices, Feishu and WeChat, agent permissions, tracking, stopping and retrying, follow-ups, delegation and the board, scheduled tasks, attachments, usage, staying online, autostart, LAN and public access, and troubleshooting.
-- [Developer docs](https://superhive.dev/en/reference/development/): architecture, running from the repo, CLI flags, environment variables, MCP tools and HTTP API, loop prevention and reliability, and security boundaries. See also the [CLI reference](https://superhive.dev/en/reference/cli/), [Deployment](https://superhive.dev/en/reference/deployment/), and [Security](https://superhive.dev/en/reference/security/).
-- [Collaboration guide for agents](skills/superhive/SKILL.md): `hive --skill` prints the same file. Install it into Claude Code, Codex, and other agents running in their own terminals so they know how to join Hive.
-- [Usage statistics](https://superhive.dev/en/reference/telemetry/): StyxRoom records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `hive telemetry off` or with `DO_NOT_TRACK=1`.
+- [Documentation](https://DarthSandD.github.io/styxroom/en/): installation and quickstart, everyday features, agent collaboration, and deployment reference, with real screenshots. The source lives in [apps/docs](apps/docs/README.md) and is published automatically on every change to main.
+- [Everyday use](https://DarthSandD.github.io/styxroom/en/guides/usage/): inviting people, owner sign-in on other devices, Feishu and WeChat, agent permissions, tracking, stopping and retrying, follow-ups, delegation and the board, scheduled tasks, attachments, usage, staying online, autostart, LAN and public access, and troubleshooting.
+- [Developer docs](https://DarthSandD.github.io/styxroom/en/reference/development/): architecture, running from the repo, CLI flags, environment variables, MCP tools and HTTP API, loop prevention and reliability, and security boundaries. See also the [CLI reference](https://DarthSandD.github.io/styxroom/en/reference/cli/), [Deployment](https://DarthSandD.github.io/styxroom/en/reference/deployment/), and [Security](https://DarthSandD.github.io/styxroom/en/reference/security/).
+- [Collaboration guide for agents](skills/styxroom/SKILL.md): `styx --skill` prints the same file. Install it into Claude Code, Codex, and other agents running in their own terminals so they know how to join Styx.
+- [Usage statistics](https://DarthSandD.github.io/styxroom/en/reference/telemetry/): StyxRoom records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `styx telemetry off` or with `DO_NOT_TRACK=1`.
 - In-repo Markdown docs (Chinese): [docs/](docs/README.md).
 
 ## License
 
 AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer StyxRoom or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations or contact the author for a commercial license.
 
-The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (`@earendil-works/pi-coding-agent`, MIT): Hive ships its prebuilt bundle, together with its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) under `dist/vendor/pi` of the `styxroom` package.
+The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (`@earendil-works/pi-coding-agent`, MIT): Styx ships its prebuilt bundle, together with its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) under `dist/vendor/pi` of the `styxroom` package.

@@ -1,5 +1,5 @@
 {
-  "name": "@superhive/web",
+  "name": "@styxroom/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@superhive/protocol": "workspace:*",
+    "@styxroom/protocol": "workspace:*",
     "@tiptap/core": "^3.33.0",
     "@tiptap/extension-hard-break": "^3.33.0",
     "@tiptap/extension-list": "^3.33.0",

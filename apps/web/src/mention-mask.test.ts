@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as protocol from "@superhive/protocol";
+import * as protocol from "@styxroom/protocol";
 import {
   maskMarkdownCode,
   maskNonMentionText,

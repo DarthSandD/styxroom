@@ -6,7 +6,7 @@ import type {
   MailMessageView,
   Mailbox,
   UpdateMailboxRequest,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { localizeServerPayload, serverError } from "./server-text";
 

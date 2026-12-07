@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 
 /**
  * 工作区文件的文本解码（预览、diff 共用一套规则，保证新旧两侧一致）：
@@ -88,7 +88,7 @@ export async function diffTexts(
   context: number | undefined,
   git: GitRunner,
 ): Promise<string | null> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "superhive-diff-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "styxroom-diff-"));
   try {
     const oldFile = path.join(directory, "old");
     const newFile = path.join(directory, "new");
@@ -107,12 +107,12 @@ export async function diffTexts(
         newFile,
       ]);
     } catch (error) {
-      if (error instanceof HiveError && error.code === "WORKSPACE_TOO_LARGE") return null;
+      if (error instanceof StyxError && error.code === "WORKSPACE_TOO_LARGE") return null;
       throw error;
     }
     // --no-index：0 没区别，1 有区别，别的是出错
     if (output.code !== 0 && output.code !== 1)
-      throw new HiveError(
+      throw new StyxError(
         "WORKSPACE_GIT_FAILED",
         output.stderr.trim().slice(0, 500) || `git exit ${output.code}`,
       );

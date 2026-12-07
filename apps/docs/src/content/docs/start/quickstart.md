@@ -1,6 +1,6 @@
 ---
 title: 快速上手：发出第一个 Agent 任务
-description: 打开 SuperHive、建一个练习房间、接入一个只读 Agent 并给它发一条消息，走通最小的协作流程。
+description: 打开 StyxRoom、建一个练习房间、接入一个只读 Agent 并给它发一条消息，走通最小的协作流程。
 ---
 
 ## 有什么用
@@ -9,17 +9,17 @@ description: 打开 SuperHive、建一个练习房间、接入一个只读 Agent
 
 开始之前准备两样东西：
 
-- **SuperHive 客户端（推荐）**：[下载客户端](https://github.com/wangrongding/SuperHive/releases/latest)，支持 macOS（Apple 芯片）和 Windows，双击打开就在本机启动 Hive，不用敲命令。第一次打开要在系统设置里放行一次，步骤见 [安装客户端](/start/installation/#安装客户端)。
+- **StyxRoom 客户端（推荐）**：[下载客户端](https://github.com/DarthSandD/styxroom/releases/latest)，支持 macOS（Apple 芯片）和 Windows，双击打开就在本机启动 Styx，不用敲命令。第一次打开要在系统设置里放行一次，步骤见 [安装客户端](/start/installation/#安装客户端)。
 
-  Linux、服务器、局域网共享或习惯终端的，改用 [安装 CLI](/start/installation/#安装-cli)。两种用的是同一份数据目录 `~/.superhive/`，可以随时换着用。
+  Linux、服务器、局域网共享或习惯终端的，改用 [安装 CLI](/start/installation/#安装-cli)。两种用的是同一份数据目录 `~/.styxroom/`，可以随时换着用。
 
 - **一个 Agent**：最省事的是内置的 Bee，不用装 CLI，准备一个模型服务的 API key（如 Anthropic、OpenAI、DeepSeek、Kimi、智谱）就行；也可以用 Claude Code、Codex 这类 CLI，在这台电脑上装好并登录。
 
-下面按客户端来讲；用 CLI 的话，运行 `hive` 后会自动在浏览器里打开同样的界面，后面的操作完全一样。
+下面按客户端来讲；用 CLI 的话，运行 `styx` 后会自动在浏览器里打开同样的界面，后面的操作完全一样。
 
-## 第一步：打开 SuperHive，建一个练习房间
+## 第一步：打开 StyxRoom，建一个练习房间
 
-1. 双击打开 SuperHive。第一次打开会弹出「进入 SuperHive」，填一个你的用户名。在这台电脑上打开的就是房主。
+1. 双击打开 StyxRoom。第一次打开会弹出「进入 StyxRoom」，填一个你的用户名。在这台电脑上打开的就是房主。
 2. 在左侧新建一个练习用的房间，例如「上手演示」。
 3. 先不要给房间挂真实项目目录，也不要上传私人资料。以后要处理文件，再在「管理房间」里选一个专用的工作目录。
 
@@ -33,7 +33,7 @@ description: 打开 SuperHive、建一个练习房间、接入一个只读 Agent
 
 隔离演示界面截图（裁切），展示当前入口位置，不是新一轮真实模型接入验收。
 
-![「把 Agent 接入 Hive」弹窗的第一步：最上面是内置的 Bee；「第三方 CLI」一组列出本机装好的 Codex、Claude Code、Copilot、OpenCode、omp、Gemini CLI、Antigravity、Grok Build、Qoder CLI（国际版、国内版）、Kimi Code、DeepSeek Harness 和 Kiro CLI，名字后面是检测到的版本；CodeBuddy 找到了命令却跑不起来，在这一组里占满一行，写着找到的路径和原因，带「去修复」；Qwen Code 版本太旧，单独列在「版本太旧」一组，带「升级」；没装的 OpenClaw 在最下面「未安装」一组，带「安装」。](/media/screens/onboard.png)
+![「把 Agent 接入 Styx」弹窗的第一步：最上面是内置的 Bee；「第三方 CLI」一组列出本机装好的 Codex、Claude Code、Copilot、OpenCode、omp、Gemini CLI、Antigravity、Grok Build、Qoder CLI（国际版、国内版）、Kimi Code、DeepSeek Harness 和 Kiro CLI，名字后面是检测到的版本；CodeBuddy 找到了命令却跑不起来，在这一组里占满一行，写着找到的路径和原因，带「去修复」；Qwen Code 版本太旧，单独列在「版本太旧」一组，带「升级」；没装的 OpenClaw 在最下面「未安装」一组，带「安装」。](/media/screens/onboard.png)
 
 演示环境界面截图：人名、房间和仓库都是示例数据，会跟随文档的明暗主题切换。卡片上名字后面是这台电脑检测到的 CLI 版本；CLI 多的时候弹窗放不下，「版本太旧」「未安装」两组要往下滚才看得到（截图时把弹窗放高了）。
 
@@ -87,7 +87,7 @@ description: 打开 SuperHive、建一个练习房间、接入一个只读 Agent
 | 消息没有回复               | 检查 Agent 名称、在线状态，任务是否在排队或等房主批准        |
 | 任务失败或结果未知         | 先看任务详情和已有产物，不要马上重跑可能有副作用的任务       |
 
-用 CLI 启动时浏览器打不开界面，先确认终端里的 `hive` 还在运行，用终端显示的实际地址打开。
+用 CLI 启动时浏览器打不开界面，先确认终端里的 `styx` 还在运行，用终端显示的实际地址打开。
 
 停止、重试、引导和严格条件下的自动恢复见 [任务指南](/guides/tasks/)；更多问题看 [排障指南](/reference/troubleshooting/)。
 

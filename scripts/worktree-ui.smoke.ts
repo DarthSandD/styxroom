@@ -4,10 +4,10 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildApp } from "../apps/server/src/app.js";
-import { HiveDatabase } from "../apps/server/src/database.js";
+import { StyxDatabase } from "../apps/server/src/database.js";
 import { WorktreeManager, worktreeGit } from "../apps/server/src/worktrees.js";
 
-const root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-worktree-ui-")));
+const root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-worktree-ui-")));
 const repo = path.join(root, "project");
 mkdirSync(repo);
 const git = async (cwd: string, args: string[]) => {
@@ -22,7 +22,7 @@ writeFileSync(path.join(repo, "file.txt"), "initial\n");
 await git(repo, ["add", "."]);
 await git(repo, ["commit", "-m", "initial"]);
 const databasePath = path.join(root, "db.sqlite");
-const seed = new HiveDatabase(databasePath);
+const seed = new StyxDatabase(databasePath);
 seed.updateRoom("general", { name: "Worktree smoke", workspace: repo });
 seed.createLocalAgent({
   name: "worker",

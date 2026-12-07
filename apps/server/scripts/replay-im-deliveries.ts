@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import type { ChatMessage, ImDeliveryLevel } from "@superhive/protocol";
+import type { ChatMessage, ImDeliveryLevel } from "@styxroom/protocol";
 import { decideImDelivery } from "../src/im/im-policy.js";
 import { FEISHU_CARD_BODY_LIMIT } from "../src/im/feishu-card.js";
 

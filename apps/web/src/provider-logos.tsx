@@ -1,11 +1,11 @@
 import { useId, type ReactNode } from "react";
-import { runtimeAvatar, type AgentAvatar } from "@superhive/protocol";
+import { runtimeAvatar, type AgentAvatar } from "@styxroom/protocol";
 
 /**
  * Agent 头像里的图标：运行时 CLI 的标识（和 provider 同名）和模型厂商的标识。图形来自 LobeHub Icons
  * （MIT，@lobehub/icons-static-svg 1.101.0；小米 MiMo 取自 1.106.0 的 xiaomimimo.svg，只用其中「MiMo」
  * 字样；CodeBuddy、Kiro 取自 1.107.0 的 codebuddy-color、kiro-color）；omp 取自其官网 omp.sh 的标识；
- * 内置的 Bee 是 SuperHive 自己画的。Codex、Copilot、OpenCode、OpenAI、Grok、MiMo 是单色标识，用
+ * 内置的 Bee 是 StyxRoom 自己画的。Codex、Copilot、OpenCode、OpenAI、Grok、MiMo 是单色标识，用
  * currentColor 跟随明暗主题；Kimi 的字母部分也跟随主题、圆点保留品牌蓝；Qoder 左半边跟随主题、右半边保留品牌绿；Claude Code、Claude、OpenClaw、omp、
  * Gemini CLI、agy、CodeBuddy、Kiro、智谱、DeepSeek、千问、MiniMax 保留品牌色（agy 的彩色版是十几层模糊滤镜，这里用单色轮廓配
  * 品牌渐变）。
@@ -137,7 +137,7 @@ const logos: Record<ProviderLogoName, LogoDefinition> = {
       </>
     ),
   },
-  // 内置的 Bee：SuperHive 自己画的蜜蜂（俯视）。身体是蜂蜜黄、两道深色条纹，头、触角、翅膀用 currentColor
+  // 内置的 Bee：StyxRoom 自己画的蜜蜂（俯视）。身体是蜂蜜黄、两道深色条纹，头、触角、翅膀用 currentColor
   // 跟随主题（翅膀半透明），深浅两种底色和 16px 下都认得出
   qoder: {
     // LobeHub 的 qoder-color：右半边品牌绿，左半边跟随主题

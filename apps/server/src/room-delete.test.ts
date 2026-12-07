@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
-import type { ChatMessage, Invocation, RoomSummary, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, Invocation, RoomSummary, ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 
@@ -29,15 +29,15 @@ describe("彻底删除房间", () => {
     event.type === "invocation.updated" ? event.invocation : undefined;
 
   async function start() {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-room-delete-"));
-    const databasePath = path.join(dir, "hive.sqlite");
+    dir = mkdtempSync(path.join(tmpdir(), "styx-room-delete-"));
+    const databasePath = path.join(dir, "styx.sqlite");
     const app = await buildApp({
       databasePath,
       token: "test-token",
       staticDir: "/definitely-not-present",
       imKeyPath: path.join(dir, "im-secret.key"),
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -63,7 +63,7 @@ describe("彻底删除房间", () => {
       });
       return { status: response.status, body: (await response.json()) as Record<string, any> };
     };
-    const local = { "x-hive-owner": ownerToken, "Content-Type": "application/json" };
+    const local = { "x-styx-owner": ownerToken, "Content-Type": "application/json" };
     const createRoom = (id: string, extra: object = {}) =>
       api("POST", "/api/rooms", { id, name: id === "scratch" ? "试验 房间" : id, ...extra });
     const archive = (id: string, archived = true) => api("PATCH", `/api/rooms/${id}`, { archived });

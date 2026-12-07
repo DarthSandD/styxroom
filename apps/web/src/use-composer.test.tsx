@@ -9,7 +9,7 @@ import { useComposer } from "./use-composer";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  delete window.superhiveDesktop;
+  delete window.styxroomDesktop;
 });
 
 /** 记录发出的上传请求，不真的发 */
@@ -52,7 +52,7 @@ function renderComposer(roomId = "build") {
       sendShortcut: "enter",
       richComposer: false,
       currentLeadAgent: undefined,
-      base: "http://hive",
+      base: "http://styx",
       authToken: "t",
       socketRef: { current: undefined },
     }),
@@ -89,7 +89,7 @@ describe("附件按钮选文件", () => {
         },
       ],
     }));
-    window.superhiveDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
+    window.styxroomDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
     const { result } = renderComposer("build");
     const { input, click } = fileInput();
     result.current.fileInputRef.current = input;
@@ -100,7 +100,7 @@ describe("附件按钮选文件", () => {
     const item = result.current.attachmentQueue.items[0]!;
     expect(item.name).toBe("notes.md");
     expect(item.size).toBe(5);
-    expect(FakeXhr.instances[0]?.url).toBe("http://hive/api/rooms/build/attachments");
+    expect(FakeXhr.instances[0]?.url).toBe("http://styx/api/rooms/build/attachments");
     const sent = FakeXhr.instances[0]?.body?.get("file") as File;
     expect(sent.type).toBe("text/markdown");
     const text = await new Promise<string>((resolve) => {
@@ -119,7 +119,7 @@ describe("附件按钮选文件", () => {
         canceled: false,
         files: [{ name: "huge.iso", type: "", size: 30 * 1024 * 1024, skipped: "too-large" }],
       });
-    window.superhiveDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
+    window.styxroomDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
     const { result } = renderComposer();
     await act(async () => result.current.openFilePicker());
     expect(result.current.attachmentQueue.items).toHaveLength(0);
@@ -133,7 +133,7 @@ describe("附件按钮选文件", () => {
     const pick = vi.fn(async () => {
       throw new Error("Forbidden");
     });
-    window.superhiveDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
+    window.styxroomDesktop = { version: 1, platform: "darwin", terminal, files: { pick } };
     const { result } = renderComposer();
     const { input, click } = fileInput();
     result.current.fileInputRef.current = input;
@@ -142,7 +142,7 @@ describe("附件按钮选文件", () => {
   });
 
   it("老版本桌面端没有 files：照旧点 input；形状不对的 files 被丢掉，终端不受影响", () => {
-    window.superhiveDesktop = { version: 1, platform: "darwin", terminal };
+    window.styxroomDesktop = { version: 1, platform: "darwin", terminal };
     const { result } = renderComposer();
     const { input, click } = fileInput();
     result.current.fileInputRef.current = input;
@@ -189,7 +189,7 @@ describe("插件的 / 命令", () => {
         sendShortcut: "enter",
         richComposer: false,
         currentLeadAgent: undefined,
-        base: "http://hive",
+        base: "http://styx",
         authToken: "t",
         socketRef: { current: socket },
         interceptCommand: intercept,
@@ -237,7 +237,7 @@ describe("引用回复", () => {
         sendShortcut: "enter",
         richComposer: false,
         currentLeadAgent: undefined,
-        base: "http://hive",
+        base: "http://styx",
         authToken: "t",
         socketRef: { current: socket },
       }),

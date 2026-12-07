@@ -14,7 +14,7 @@
     preset === "saved"
       ? { url: funnel }
       : preset === "launch"
-        ? { url: "https://hive.example.com", locked: "launch" }
+        ? { url: "https://styx.example.com", locked: "launch" }
         : preset === "host"
           ? { locked: "host" }
           : {};

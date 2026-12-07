@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import type { SpawnAgent } from "./local-agents.js";
 
 /** 假的本机 Agent 进程：只记下被拉起过，不真的跑 */
@@ -33,10 +33,10 @@ describe("sandbox preview", () => {
 
   /** 一份带着「开机自启」本机 Agent 的数据，模拟从真实数据目录复制来的副本 */
   function seededDatabase(): string {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-sandbox-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-sandbox-"));
     dirs.push(dir);
-    const databasePath = path.join(dir, "hive.sqlite");
-    const seed = new HiveDatabase(databasePath);
+    const databasePath = path.join(dir, "styx.sqlite");
+    const seed = new StyxDatabase(databasePath);
     seed.createLocalAgent({
       name: "helper",
       access: "read-only",
@@ -57,7 +57,7 @@ describe("sandbox preview", () => {
       ...(sandbox ? { sandbox: true } : {}),
       openTerminal: vi.fn(async () => undefined),
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         spawn,
         probe: async () => ({ installed: true, version: "1.0.0" }),

@@ -19,7 +19,7 @@
   if (params.get("serve") === "1") urls.unshift({ kind: "public", url: `https://${host}` });
   const list = params.get("shares") === "1" ? urls.slice(0, 1) : urls;
   const preset = params.get("share");
-  if (preset) localStorage.setItem("superhive.share-address", preset);
+  if (preset) localStorage.setItem("styxroom.share-address", preset);
   // 二维码只是占位（格子图），下面的链接文字才是按选的地址生成的
   const cells = Array.from({ length: 21 * 21 }, (_, i) => {
     const x = i % 21;

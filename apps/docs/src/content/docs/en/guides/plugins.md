@@ -1,19 +1,19 @@
 ---
 title: Building plugins
-description: Build a SuperHive plugin that adds a sidebar panel, / commands, and MCP tools for local agents. Plugins start with no permissions until the owner approves them.
+description: Build a StyxRoom plugin that adds a sidebar panel, / commands, and MCP tools for local agents. Plugins start with no permissions until the owner approves them.
 ---
 
-A plugin is a folder with a `superhive-plugin.json` manifest at its root. In this first phase a plugin can do three things:
+A plugin is a folder with a `styxroom-plugin.json` manifest at its root. In this first phase a plugin can do three things:
 
-- **Sidebar panel**: a web page that runs in a sandboxed iframe with no same-origin access. It can only ask SuperHive for data through `postMessage`.
+- **Sidebar panel**: a web page that runs in a sandboxed iframe with no same-origin access. It can only ask StyxRoom for data through `postMessage`.
 - **Slash commands**: typing `/command args` in the message box hands the command to the plugin's panel. Results only go into the message box, and you decide whether to send them.
 - **MCP tools**: stdio MCP servers for local agents. They're added to a runtime's config only after the owner confirms each one.
 
-The Hive Server never runs plugin code. Panel code runs in the browser sandbox, and MCP servers are started by the agent runtime (Claude Code, Codex, and so on) from its config.
+The Styx Server never runs plugin code. Panel code runs in the browser sandbox, and MCP servers are started by the agent runtime (Claude Code, Codex, and so on) from its config.
 
 ## Install and approve
 
-1. Put the plugin folder in Hive's plugin folder. By default that's `plugins/` in the data folder, next to `hive.sqlite`. The folder name must match the manifest `id`. Set `HIVE_PLUGINS_DIR` to use a different location, or `HIVE_PLUGINS=0` to turn plugins off.
+1. Put the plugin folder in Styx's plugin folder. By default that's `plugins/` in the data folder, next to `styx.sqlite`. The folder name must match the manifest `id`. Set `HIVE_PLUGINS_DIR` to use a different location, or `HIVE_PLUGINS=0` to turn plugins off.
 2. On **the computer running the Server**, open the web app and go to **Settings · Plugins**. Click **Refresh** to see the plugin and an explanation of every permission it asks for.
 3. Click **Approve**. Its panel shows up in the **Plugins** tab of the right sidebar, and its / commands start working.
 4. If the plugin has MCP servers, check the runtimes each one should go into on the same page, then click **Confirm**.
@@ -40,7 +40,7 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
   "name": "Dice",
   "version": "0.1.0",
   "description": "Roll dice in the sidebar and put the result in the message box",
-  "engines": { "superhive": ">=0.4.0" },
+  "engines": { "styxroom": ">=0.4.0" },
   "permissions": ["members:read", "composer:write"],
   "guests": false,
   "contributes": {
@@ -62,7 +62,7 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                     | Lowercase letters, digits, dots, and hyphens, 3–64 characters. Must match the folder name                                                                                                                         |
 | `version`                | `x.y.z`                                                                                                                                                                                                           |
-| `engines.superhive`      | Compatible SuperHive versions. Supports `*`, `x.y.z`, `>=`, `<`, `^`, and `~`; separate parts with spaces to require all of them. Ranges it doesn't understand count as incompatible, and the plugin isn't loaded |
+| `engines.styxroom`      | Compatible StyxRoom versions. Supports `*`, `x.y.z`, `>=`, `<`, `^`, and `~`; separate parts with spaces to require all of them. Ranges it doesn't understand count as incompatible, and the plugin isn't loaded |
 | `permissions`            | Requested permissions, listed below. Leave it out for no permissions                                                                                                                                              |
 | `guests`                 | Whether guests (people who joined by invite) can see the panels and commands. Defaults to `false`                                                                                                                 |
 | `contributes.panels`     | Up to 4. `entry` is a relative path to an `.html` file in the plugin folder                                                                                                                                       |
@@ -85,24 +85,24 @@ Any permission not in this table is rejected. Calling a method without its permi
 
 A panel is an ordinary web page with these limits:
 
-- The iframe doesn't get `allow-same-origin`, so the panel has an opaque origin. It can't read SuperHive's localStorage or cookies, and it can't call Hive's API with the viewer's login.
+- The iframe doesn't get `allow-same-origin`, so the panel has an opaque origin. It can't read StyxRoom's localStorage or cookies, and it can't call Styx's API with the viewer's login.
 - The response carries a CSP with `connect-src 'none'`, so it can't use the network (fetch and WebSocket are blocked). Scripts, styles, and images can only come from the plugin's own folder.
 - Only these file types are served: `.html`, `.js`, `.mjs`, `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.webp`, `.woff2`.
 
-`postMessage` is the only way to talk to SuperHive. `sdk.js` in the example is a minimal wrapper you can copy:
+`postMessage` is the only way to talk to StyxRoom. `sdk.js` in the example is a minimal wrapper you can copy:
 
 ```js
 // Call a method; returns a Promise
-const members = await superhive.call("room.members");
-await superhive.call("composer.insert", { text: "🎲 2d6: 3 + 5 = 8" });
+const members = await styxroom.call("room.members");
+await styxroom.call("composer.insert", { text: "🎲 2d6: 3 + 5 = 8" });
 
 // Receive / commands
-superhive.on("command", ({ name, args }) => {
+styxroom.on("command", ({ name, args }) => {
   /* For /roll 2d6, name = "roll" and args = "2d6" */
 });
 
 // Theme and language changes
-superhive.on("context", ({ theme, locale }) => {
+styxroom.on("context", ({ theme, locale }) => {
   document.documentElement.dataset.theme = theme;
 });
 ```
@@ -114,11 +114,11 @@ superhive.on("context", ({ theme, locale }) => {
 | `room.members`    | `members:read`   | `[{ name, type, online }]`                                                                  |
 | `composer.insert` | `composer:write` | Takes `{ text }` (1–4000 characters) and appends it after what's already in the message box |
 
-The raw messages: the plugin sends `{ superhive: 1, kind: "request", id, method, params }`. SuperHive replies with `{ superhive: 1, kind: "result", id, result }` or `{ superhive: 1, kind: "error", id, code, message }`. Events look like `{ superhive: 1, kind: "event", event, data }`. Error codes are `PERMISSION_DENIED`, `UNKNOWN_METHOD`, `BAD_PARAMS`, and `FAILED`.
+The raw messages: the plugin sends `{ styxroom: 1, kind: "request", id, method, params }`. StyxRoom replies with `{ styxroom: 1, kind: "result", id, result }` or `{ styxroom: 1, kind: "error", id, code, message }`. Events look like `{ styxroom: 1, kind: "event", event, data }`. Error codes are `PERMISSION_DENIED`, `UNKNOWN_METHOD`, `BAD_PARAMS`, and `FAILED`.
 
 ## Slash commands
 
-When you type `/roll 2d6` and send it, and an approved plugin in the current room declares `roll`, the text isn't posted to the room. SuperHive opens the **Plugins** tab in the right sidebar, switches to that panel, and sends it `{ name: "roll", args: "2d6" }`. If the panel is still loading, the command waits until it's ready.
+When you type `/roll 2d6` and send it, and an approved plugin in the current room declares `roll`, the text isn't posted to the room. StyxRoom opens the **Plugins** tab in the right sidebar, switches to that panel, and sends it `{ name: "roll", args: "2d6" }`. If the panel is still loading, the command waits until it's ready.
 
 A `/something` that no plugin claims is sent as a normal message. Messages with attachments are never treated as commands.
 
@@ -130,7 +130,7 @@ A `/something` that no plugin claims is sent as a normal message. Messages with 
 - Anything else (`node`, `python3`, `uvx`, and so on) is written as a program name looked up on PATH.
 - There's no shell, so pipes, variables, and other shell syntax don't work. A command with a path that doesn't start with `./` is rejected.
 
-Once the owner confirms, SuperHive writes the server into the selected runtimes' global MCP config the same way the **Agent runtimes** settings page does (with a backup and an atomic replace), named `plugin-<id>-<name>`. Agents can use it starting with their next session.
+Once the owner confirms, StyxRoom writes the server into the selected runtimes' global MCP config the same way the **Agent runtimes** settings page does (with a backup and an atomic replace), named `plugin-<id>-<name>`. Agents can use it starting with their next session.
 
 An MCP server runs as a local program with the same access as the agent, which is why the owner confirms each one separately. Revoking the plugin, or unchecking a runtime on the settings page, removes the config entry.
 

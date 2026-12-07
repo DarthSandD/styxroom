@@ -3,11 +3,11 @@
  * 发版时把这台机器打出来的安装包和应用内更新包收到一个目录里，算好 sha256，
  * 并打印上传到 GitHub Release 的命令（只打印，不上传）。
  *
- *   pnpm --filter @superhive/desktop make        # 先打包
+ *   pnpm --filter @styxroom/desktop make        # 先打包
  *   node apps/desktop/scripts/release-assets.mjs # 再收集
  *
- * Mac 上收：SuperHive-<版本>-arm64.dmg（第一次安装）和 SuperHive-darwin-arm64-<版本>.zip（应用内更新）；
- * Windows 上收：SuperHive-<版本>-win-x64-Setup.exe（第一次安装）、RELEASES 和 SuperHive-<版本>-full.nupkg（应用内更新）。
+ * Mac 上收：StyxRoom-<版本>-arm64.dmg（第一次安装）和 StyxRoom-darwin-arm64-<版本>.zip（应用内更新）；
+ * Windows 上收：StyxRoom-<版本>-win-x64-Setup.exe（第一次安装）、RELEASES 和 StyxRoom-<版本>-full.nupkg（应用内更新）。
  * 少了应用内更新要用的文件时报错退出：没传它们，客户端只能退回「打开下载页」。
  */
 import { createHash } from "node:crypto";
@@ -31,15 +31,15 @@ const platform = process.argv[2] ?? process.platform;
 export function expectedAssets(platformName, ver) {
   if (platformName === "darwin") {
     return [
-      [`dmg/arm64/SuperHive-${ver}-arm64.dmg`, false],
-      [`zip/darwin/arm64/SuperHive-darwin-arm64-${ver}.zip`, true],
+      [`dmg/arm64/StyxRoom-${ver}-arm64.dmg`, false],
+      [`zip/darwin/arm64/StyxRoom-darwin-arm64-${ver}.zip`, true],
     ];
   }
   if (platformName === "win32") {
     return [
-      [`squirrel.windows/x64/SuperHive-${ver}-win-x64-Setup.exe`, false],
+      [`squirrel.windows/x64/StyxRoom-${ver}-win-x64-Setup.exe`, false],
       ["squirrel.windows/x64/RELEASES", true],
-      [`squirrel.windows/x64/SuperHive-${ver}-full.nupkg`, true],
+      [`squirrel.windows/x64/StyxRoom-${ver}-full.nupkg`, true],
     ];
   }
   return [];
@@ -63,7 +63,7 @@ async function main() {
   }
   const missing = assets.filter(([file]) => !existsSync(path.join(make, file)));
   if (missing.length) {
-    console.error(`缺少这些打包产物（先运行 pnpm --filter @superhive/desktop make）：`);
+    console.error(`缺少这些打包产物（先运行 pnpm --filter @styxroom/desktop make）：`);
     for (const [file, forUpdate] of missing)
       console.error(`  out/make/${file}${forUpdate ? "  ← 应用内更新要用" : ""}`);
     process.exit(1);

@@ -1,4 +1,4 @@
-import type { MetaResponse, RemovedLocalAgent } from "@superhive/protocol";
+import type { MetaResponse, RemovedLocalAgent } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Icon } from "./app-icons";
 import { DocsLink } from "./docs-link";
@@ -29,19 +29,19 @@ function cliLoginNote(provider: SelectableAgentProvider): string | undefined {
   switch (provider) {
     case "agy":
       return t(
-        "agy 要先登录：在这台电脑的终端运行一次 agy，用 Google 账号登录。不想用 Google 账号的，可以在 ~/.gemini/.env 里配置 GEMINI_API_KEY（自建接口再加 GOOGLE_GEMINI_BASE_URL），Hive 会改用 API key。没登录时它会在房间里说明原因，不会卡住。",
+        "agy 要先登录：在这台电脑的终端运行一次 agy，用 Google 账号登录。不想用 Google 账号的，可以在 ~/.gemini/.env 里配置 GEMINI_API_KEY（自建接口再加 GOOGLE_GEMINI_BASE_URL），Styx 会改用 API key。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "grok":
       return t(
-        "Grok Build 要先登录：在这台电脑的终端运行一次 grok login。用 xAI API key 的，在启动 Hive 的环境里设好 XAI_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
+        "Grok Build 要先登录：在这台电脑的终端运行一次 grok login。用 xAI API key 的，在启动 Styx 的环境里设好 XAI_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "qoder":
       return t(
-        "Qoder 要先登录：在这台电脑的终端运行一次 qodercli login，用 qoder.com 账号登录；也可以在启动 Hive 的环境里设 QODER_PERSONAL_ACCESS_TOKEN。自带的模型 key（BYOK）也要先登录账号才能加。没登录时它会在房间里说明原因，不会卡住。",
+        "Qoder 要先登录：在这台电脑的终端运行一次 qodercli login，用 qoder.com 账号登录；也可以在启动 Styx 的环境里设 QODER_PERSONAL_ACCESS_TOKEN。自带的模型 key（BYOK）也要先登录账号才能加。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "qodercn":
       return t(
-        "Qoder 国内版要先登录：在这台电脑的终端运行一次 qoderclicn login，用 qoder.cn 账号登录；也可以在启动 Hive 的环境里设 QODERCN_PERSONAL_ACCESS_TOKEN。没登录时它会在房间里说明原因，不会卡住。",
+        "Qoder 国内版要先登录：在这台电脑的终端运行一次 qoderclicn login，用 qoder.cn 账号登录；也可以在启动 Styx 的环境里设 QODERCN_PERSONAL_ACCESS_TOKEN。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "kimi":
       return t(
@@ -49,23 +49,23 @@ function cliLoginNote(provider: SelectableAgentProvider): string | undefined {
       );
     case "dsh":
       return t(
-        "DeepSeek Harness 不用登录，要有模型的 API key：在终端运行一次 dsh web，在「模型」页填好 DeepSeek 的 key，或在启动 Hive 的环境里设 DEEPSEEK_API_KEY；别家服务商要写进 ~/.dsh/profiles/acp/cordis.patch.yml。Hive 拉起的 dsh 不上传会话日志、不发遥测。",
+        "DeepSeek Harness 不用登录，要有模型的 API key：在终端运行一次 dsh web，在「模型」页填好 DeepSeek 的 key，或在启动 Styx 的环境里设 DEEPSEEK_API_KEY；别家服务商要写进 ~/.dsh/profiles/acp/cordis.patch.yml。Styx 拉起的 dsh 不上传会话日志、不发遥测。",
       );
     case "qwen":
       return t(
-        "Qwen Code 要配好模型：在这台电脑的终端运行一次 qwen，输入 /auth 选一个服务商并填好 API key（阿里云百炼、ModelScope、OpenRouter 或任意 OpenAI 兼容接口都行，Qwen OAuth 的免费额度已停）；也可以在启动 Hive 的环境里设 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL。没配好时它会在房间里说明原因，不会卡住。",
+        "Qwen Code 要配好模型：在这台电脑的终端运行一次 qwen，输入 /auth 选一个服务商并填好 API key（阿里云百炼、ModelScope、OpenRouter 或任意 OpenAI 兼容接口都行，Qwen OAuth 的免费额度已停）；也可以在启动 Styx 的环境里设 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL。没配好时它会在房间里说明原因，不会卡住。",
       );
     case "codebuddy":
       return t(
-        "CodeBuddy 要先登录：在这台电脑的终端运行一次 codebuddy，输入 /login 登录 CodeBuddy 账号（国内版用微信，国际版用 Google 或 GitHub）；也可以在启动 Hive 的环境里设 CODEBUDDY_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
+        "CodeBuddy 要先登录：在这台电脑的终端运行一次 codebuddy，输入 /login 登录 CodeBuddy 账号（国内版用微信，国际版用 Google 或 GitHub）；也可以在启动 Styx 的环境里设 CODEBUDDY_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "kiro":
       return t(
-        "Kiro CLI 要先登录：在这台电脑的终端运行一次 kiro-cli login（Builder ID、Google 或 GitHub 都行）；也可以在启动 Hive 的环境里设 KIRO_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
+        "Kiro CLI 要先登录：在这台电脑的终端运行一次 kiro-cli login（Builder ID、Google 或 GitHub 都行）；也可以在启动 Styx 的环境里设 KIRO_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
       );
     case "gemini":
       return t(
-        "Gemini CLI 用 ~/.gemini/.env 里的 GEMINI_API_KEY（自建接口再加 GOOGLE_GEMINI_BASE_URL），Hive 启动它时会自动带上；也可以先在终端运行一次 gemini 完成登录。",
+        "Gemini CLI 用 ~/.gemini/.env 里的 GEMINI_API_KEY（自建接口再加 GOOGLE_GEMINI_BASE_URL），Styx 启动它时会自动带上；也可以先在终端运行一次 gemini 完成登录。",
       );
     default:
       return undefined;
@@ -170,7 +170,7 @@ export function AgentSetupDialog({
         <header className="agent-dialog-header">
           <div>
             <h2 id="agent-dialog-title">
-              {rejoin ? t("重新接入 {0}", { 0: rejoin.name }) : t("把 Agent 接入 Hive")}
+              {rejoin ? t("重新接入 {0}", { 0: rejoin.name }) : t("把 Agent 接入 Styx")}
             </h2>
             {/* 普通接入不另写说明：下面的步骤条就是 */}
             {rejoin && (
@@ -245,7 +245,7 @@ export function AgentSetupDialog({
               {agentStep === 1 && <DocsLink to="agentSetup">{t("接入指南")}</DocsLink>}
               {agentStep === 2 && <DocsLink to="permissions">{t("权限说明")}</DocsLink>}
             </div>
-            {agentStep === 2 && <p>{t("只在 Agent 所在的电脑上生效，Hive Server 只转发消息。")}</p>}
+            {agentStep === 2 && <p>{t("只在 Agent 所在的电脑上生效，Styx Server 只转发消息。")}</p>}
             {agentStep === 3 && (
               <p>
                 {t("将以")}{" "}
@@ -295,7 +295,7 @@ export function AgentSetupDialog({
                     {beeChosen && local.enabled === false && (
                       <p className="openclaw-access-note">
                         {t(
-                          "Bee 的服务商、API key 和模型配在运行 Agent 的那台电脑上：在那台电脑打开 Hive 网页的 设置 → Agent 运行时 → Bee 填好，或编辑它的 ~/.superhive/bee。",
+                          "Bee 的服务商、API key 和模型配在运行 Agent 的那台电脑上：在那台电脑打开 Styx 网页的 设置 → Agent 运行时 → Bee 填好，或编辑它的 ~/.styxroom/bee。",
                         )}
                       </p>
                     )}
@@ -318,7 +318,7 @@ export function AgentSetupDialog({
               {agentProvider === "openclaw" && (
                 <p className="openclaw-access-note">
                   {t(
-                    "OpenClaw 的实际权限还需在其 Agent / Gateway 中设置；Hive 不会自动改写全局策略。",
+                    "OpenClaw 的实际权限还需在其 Agent / Gateway 中设置；Styx 不会自动改写全局策略。",
                   )}
                 </p>
               )}
@@ -382,7 +382,7 @@ export function AgentSetupDialog({
                   {meta?.agentCommand && !meta.agentCommand.startsWith("npx") && (
                     <p className="command-dev-note">
                       {t(
-                        "开发模式命令：请在 superhive 仓库根目录的终端运行，使用的是当前仓库代码， 而非已发布的 npm 包。",
+                        "开发模式命令：请在 styxroom 仓库根目录的终端运行，使用的是当前仓库代码， 而非已发布的 npm 包。",
                       )}
                     </p>
                   )}
@@ -477,7 +477,7 @@ export function AgentSetupDialog({
                     </dd>
                   </div>
                   <div>
-                    <dt>Hive MCP</dt>
+                    <dt>Styx MCP</dt>
                     <dd>
                       <code>{meta?.mcpUrl ?? `${base}/mcp`}</code>
                     </dd>

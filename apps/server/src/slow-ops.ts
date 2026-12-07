@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import type { SlowOperation, SlowOperationsResponse } from "@superhive/protocol";
+import type { SlowOperation, SlowOperationsResponse } from "@styxroom/protocol";
 
 /**
  * 慢操作记录：锁、git 子进程、重查询、HTTP 请求超过阈值时写一条结构化日志，并在内存里留最近 N 条，

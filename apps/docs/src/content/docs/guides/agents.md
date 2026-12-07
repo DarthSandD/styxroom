@@ -5,7 +5,7 @@ description: 从网页手动完成 Agent 接入，了解内置的 Bee 和十六�
 
 ## Agent 有什么用
 
-Agent 是在一台电脑上运行的协作者。Hive 把房间消息交给它，它通过自己的运行时读代码、回答问题或执行获准的任务，再把结果发回房间。除了内置的 Bee，Hive 不替你安装模型 CLI；也不把房间成员自动变成远程 Shell 用户。
+Agent 是在一台电脑上运行的协作者。Styx 把房间消息交给它，它通过自己的运行时读代码、回答问题或执行获准的任务，再把结果发回房间。除了内置的 Bee，Styx 不替你安装模型 CLI；也不把房间成员自动变成远程 Shell 用户。
 
 还没有打开房间？先看[快速上手](/start/quickstart/)。启动前先选好[权限档位](/guides/permissions/)，多人改代码则先约定[任务线与 worktree](/guides/worktrees/)。
 
@@ -13,7 +13,7 @@ Agent 是在一台电脑上运行的协作者。Hive 把房间消息交给它，
 
 | 网页中的 Agent   | 命令中的 provider | 在 Agent 所在电脑上准备                | 典型用途                                 |
 | ---------------- | ----------------- | -------------------------------------- | ---------------------------------------- |
-| Bee（内置）      | `bee`             | 不用装，填一个模型服务的 key           | 装好 Hive 就能用，自选模型（BYOK）       |
+| Bee（内置）      | `bee`             | 不用装，填一个模型服务的 key           | 装好 Styx 就能用，自选模型（BYOK）       |
 | Codex            | `codex`           | 安装并登录 Codex CLI                   | 代码分析、实现、调试                     |
 | Claude Code      | `claude`          | 安装并登录 Claude Code CLI             | 代码分析、实现与工具协作                 |
 | GitHub Copilot   | `copilot`         | 安装并登录 Copilot CLI                 | GitHub 生态中的开发协作                  |
@@ -32,43 +32,43 @@ Agent 是在一台电脑上运行的协作者。Hive 把房间消息交给它，
 | Kiro CLI         | `kiro`            | 安装 kiro-cli，运行 kiro-cli login     | AWS 的终端 Agent，Kiro 账号              |
 | Echo（命令接入） | `echo`            | 不需要模型 CLI                         | 验证网络、身份和消息链路，不执行智能任务 |
 
-这些是 Hive 已有的适配器，不代表任意 CLI 版本、模型、账号或第三方插件都已验证兼容。运行时须安装在 **Agent 实际运行的电脑** 上；复制命令接入时不必把它安装在 Server 上。
+这些是 Styx 已有的适配器，不代表任意 CLI 版本、模型、账号或第三方插件都已验证兼容。运行时须安装在 **Agent 实际运行的电脑** 上；复制命令接入时不必把它安装在 Server 上。
 
 ### 内置的 Bee：不用装 CLI，填好 key 就能用
 
-Bee 是 Hive 自带的编码 Agent：npm 装的 `superhive` 和桌面版都带，跟着 Hive 一起升级，在 Agent 进程里直接运行，不用另外装 CLI。
+Bee 是 Styx 自带的编码 Agent：npm 装的 `styxroom` 和桌面版都带，跟着 Styx 一起升级，在 Agent 进程里直接运行，不用另外装 CLI。
 
 - **配好就能用**：接入向导第 1 步选「Bee」，就地选服务商、填 API key、选模型，三样齐了才能下一步，默认名字是「你的名字-bee」；之后在「设置」→「Agent 运行时」→ Bee →「配置」里改。常用的服务商有 Anthropic、OpenAI、OpenRouter、DeepSeek、Kimi（Moonshot 国内 / 海外、Kimi For Coding）、GLM（智谱 Coding Plan 国内、Z.ai 海外）、Gemini、xAI、Mistral、Groq、MiniMax，也可以填一个自定义的 OpenAI 兼容地址。每个服务商的 key 各存一份，换回原来的服务商不用重填。
-- **存在哪**：全部在 Hive 自己的 `~/.superhive/bee`：`settings.json` 里是默认服务商、模型和思考档位，`auth.json` 里是各服务商的 key（新建时权限 600），`models.json` 里是接口地址。和其它运行时一样，key 在网页上默认打码，改之前先备份原文件，改动记进审计；key 以明文存在这台电脑上，同一个系统用户下的程序都能读到。
+- **存在哪**：全部在 Styx 自己的 `~/.styxroom/bee`：`settings.json` 里是默认服务商、模型和思考档位，`auth.json` 里是各服务商的 key（新建时权限 600），`models.json` 里是接口地址。和其它运行时一样，key 在网页上默认打码，改之前先备份原文件，改动记进审计；key 以明文存在这台电脑上，同一个系统用户下的程序都能读到。
 - **改了不用重启**：换服务商、key 或模型后，Bee 从下一轮起就用新值，接着原来的会话聊。
-- **模型和思考档位**：`hive models --provider bee` 和网页上的模型下拉用随 Hive 带的模型表，默认服务商的模型排在前面，其它配好 key 的服务商跟在后面，写成 `服务商/模型`（OpenRouter 的模型名本身带斜杠，按第一个斜杠拆）。自定义地址会请求它的 `/models` 列出网关上的模型。思考档位 off～max 按模型给，不推理的模型只有 off，每轮可以换。
+- **模型和思考档位**：`styx models --provider bee` 和网页上的模型下拉用随 Styx 带的模型表，默认服务商的模型排在前面，其它配好 key 的服务商跟在后面，写成 `服务商/模型`（OpenRouter 的模型名本身带斜杠，按第一个斜杠拆）。自定义地址会请求它的 `/models` 列出网关上的模型。思考档位 off～max 按模型给，不推理的模型只有 off，每轮可以换。
 - **需要 Node 22.19 或更新**：桌面版自带新版 Node；用 npm 装的、Node 太旧时，「Agent 运行时」里 Bee 标「跑不起来」，接入向导里 Bee 照样在第一行、写明原因、不能选，Agent 在房间里写明原因、不会反复重试。
-- **会带上的东西**：和它底层的开源 coding agent 自己的命令行一样，什么都不关掉：Hive MCP（工具名 `mcp__hive__*`）、工作目录里的 `AGENTS.md` / `CLAUDE.md`、`~/.superhive/bee/skills` 和 `~/.agents/skills` 里的技能、全局提示词 `~/.superhive/bee/AGENTS.md`、`~/.superhive/bee/extensions/` 里的扩展、`settings.json` 里 `packages` 列的扩展包（缺的会自动安装）和 `mcp.json` 里的 MCP 服务；信任的项目里再加上项目 `.pi/` 目录里的设置、扩展、技能和 MCP 配置。`settings.json` 照你写的读（`defaultTools`、`defaultProjectTrust` 等），Hive 只在 `defaultTools` 上补上 grep、find、ls。扩展会在 Agent 进程里执行任意代码，项目要不要信任、各档位管到哪，见[权限](/guides/permissions/)。
-- **MCP 服务**：在「设置」→「Agent 运行时」→ Bee →「配置」→「MCP」里增删改、停用 `~/.superhive/bee/mcp.json` 里的服务，「MCP 与技能」里也能一键装到 Bee，改了下一轮生效。点「检查连接」把每个服务真的连一遍（本地命令会启动一次），每一行写连上了几个工具、要登录还是连不上和原因。`hive` 这个名字留给 Hive 自己的协作工具，叫这个名字的服务不会加载（写进 `mcp.log`，检查连接里标「不会加载」）；不支持老式的 SSE 传输，要填服务的 Streamable HTTP 地址。
-- **要在浏览器里登录的 MCP**（Notion、Linear 这类）：Bee 下一轮在房间里发一条提问，里面是登录链接，不会卡住这一轮。在浏览器里登录完，浏览器和 Bee 在同一台电脑上会自动接上、提问自动收回；不在同一台电脑上，就把浏览器跳到的那个 `http://127.0.0.1:…/callback?code=…` 地址整个贴回这条提问。登录好了从下一轮起就能用这个服务的工具，登录信息存在 `~/.superhive/bee/mcp-auth.json`。房间里的提问在这一轮结束时过期；没登成的，Bee 下次开会话再问。
-- **扩展要问人的时候**：扩展弹的确认框变成房间里的审批，选择框、输入框变成房间里的提问（选项多于 10 个时编号列出，回复编号或原文），通知写进这一轮的进度。只能在终端里显示的自定义界面 Hive 里没有，按取消处理。
-- **子 Agent**：Bee 自己不开子 Agent，要把一部分活交给别的 Agent，用 Hive 的 `hive_invoke` 委派，结果会作为子任务回执交回来。
-- **联网**：和它自己的命令行一样，开会话时在后台刷新模型表（连不上不影响使用）、安装缺的扩展包。启动 Hive 的环境里设了 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY` 这类变量的，网页上没填 key 的服务商也能用。
+- **会带上的东西**：和它底层的开源 coding agent 自己的命令行一样，什么都不关掉：Styx MCP（工具名 `mcp__styx__*`）、工作目录里的 `AGENTS.md` / `CLAUDE.md`、`~/.styxroom/bee/skills` 和 `~/.agents/skills` 里的技能、全局提示词 `~/.styxroom/bee/AGENTS.md`、`~/.styxroom/bee/extensions/` 里的扩展、`settings.json` 里 `packages` 列的扩展包（缺的会自动安装）和 `mcp.json` 里的 MCP 服务；信任的项目里再加上项目 `.pi/` 目录里的设置、扩展、技能和 MCP 配置。`settings.json` 照你写的读（`defaultTools`、`defaultProjectTrust` 等），Styx 只在 `defaultTools` 上补上 grep、find、ls。扩展会在 Agent 进程里执行任意代码，项目要不要信任、各档位管到哪，见[权限](/guides/permissions/)。
+- **MCP 服务**：在「设置」→「Agent 运行时」→ Bee →「配置」→「MCP」里增删改、停用 `~/.styxroom/bee/mcp.json` 里的服务，「MCP 与技能」里也能一键装到 Bee，改了下一轮生效。点「检查连接」把每个服务真的连一遍（本地命令会启动一次），每一行写连上了几个工具、要登录还是连不上和原因。`styx` 这个名字留给 Styx 自己的协作工具，叫这个名字的服务不会加载（写进 `mcp.log`，检查连接里标「不会加载」）；不支持老式的 SSE 传输，要填服务的 Streamable HTTP 地址。
+- **要在浏览器里登录的 MCP**（Notion、Linear 这类）：Bee 下一轮在房间里发一条提问，里面是登录链接，不会卡住这一轮。在浏览器里登录完，浏览器和 Bee 在同一台电脑上会自动接上、提问自动收回；不在同一台电脑上，就把浏览器跳到的那个 `http://127.0.0.1:…/callback?code=…` 地址整个贴回这条提问。登录好了从下一轮起就能用这个服务的工具，登录信息存在 `~/.styxroom/bee/mcp-auth.json`。房间里的提问在这一轮结束时过期；没登成的，Bee 下次开会话再问。
+- **扩展要问人的时候**：扩展弹的确认框变成房间里的审批，选择框、输入框变成房间里的提问（选项多于 10 个时编号列出，回复编号或原文），通知写进这一轮的进度。只能在终端里显示的自定义界面 Styx 里没有，按取消处理。
+- **子 Agent**：Bee 自己不开子 Agent，要把一部分活交给别的 Agent，用 Styx 的 `styx_invoke` 委派，结果会作为子任务回执交回来。
+- **联网**：和它自己的命令行一样，开会话时在后台刷新模型表（连不上不影响使用）、安装缺的扩展包。启动 Styx 的环境里设了 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY` 这类变量的，网页上没填 key 的服务商也能用。
 - **权限**：只读档只给读文件和搜索的工具，扩展和 MCP 服务的工具每次调用都要你批；工作区档改文件限在工作目录里（越界的先问你），但 bash 命令不受目录限制，详见[权限档位](/guides/permissions/)。
 
 ### Gemini CLI 与 agy：登录和 API key
 
 两者都通过 ACP（`gemini --acp`、`agy acp`）接入，和 OpenCode、omp 用的是同一套实现。实测版本为 Gemini CLI 0.70、agy 1.5.14。
 
-- **Gemini CLI**：在 Agent 所在电脑的 `~/.gemini/.env` 里写 `GEMINI_API_KEY`，用自建接口或本机代理时再加 `GOOGLE_GEMINI_BASE_URL`。Hive 启动 Gemini CLI 时会读这个文件，把其中的变量带给它；已经在环境里设置的同名变量优先。Gemini CLI 只在受信任的目录里读 `.env`，项目里有自己的 `.env` 时还会先读项目那份，所以由 Hive 显式带上更稳。
-- **信任目录**：Hive 用 `--skip-trust` 启动 Gemini CLI，只信任这一次会话的工作目录，不写进 `trustedFolders.json`。受信任后，Gemini CLI 会加载该目录下的 `.gemini/settings.json`、`GEMINI.md` 等项目配置，只给它你信任的目录。
-- **agy**：先在 Agent 所在电脑的终端运行一次 `agy`，用 Google 账号登录。不想用 Google 账号的，也可以在 `~/.gemini/.env` 里配 `GEMINI_API_KEY`（和 `GOOGLE_GEMINI_BASE_URL`）：agy 没登录账号时，Hive 会改用这把 API key 登录。两样都没有时，Agent 会在房间里回复「agy 还没有登录」和处理办法，不会卡住，也不会自动重试。
-- **模型**：`hive models --provider gemini` 或 `--provider agy` 会开一个空会话读出可选模型，网页上的模型选择也用这份列表。切换模型对当前会话生效。
+- **Gemini CLI**：在 Agent 所在电脑的 `~/.gemini/.env` 里写 `GEMINI_API_KEY`，用自建接口或本机代理时再加 `GOOGLE_GEMINI_BASE_URL`。Styx 启动 Gemini CLI 时会读这个文件，把其中的变量带给它；已经在环境里设置的同名变量优先。Gemini CLI 只在受信任的目录里读 `.env`，项目里有自己的 `.env` 时还会先读项目那份，所以由 Styx 显式带上更稳。
+- **信任目录**：Styx 用 `--skip-trust` 启动 Gemini CLI，只信任这一次会话的工作目录，不写进 `trustedFolders.json`。受信任后，Gemini CLI 会加载该目录下的 `.gemini/settings.json`、`GEMINI.md` 等项目配置，只给它你信任的目录。
+- **agy**：先在 Agent 所在电脑的终端运行一次 `agy`，用 Google 账号登录。不想用 Google 账号的，也可以在 `~/.gemini/.env` 里配 `GEMINI_API_KEY`（和 `GOOGLE_GEMINI_BASE_URL`）：agy 没登录账号时，Styx 会改用这把 API key 登录。两样都没有时，Agent 会在房间里回复「agy 还没有登录」和处理办法，不会卡住，也不会自动重试。
+- **模型**：`styx models --provider gemini` 或 `--provider agy` 会开一个空会话读出可选模型，网页上的模型选择也用这份列表。切换模型对当前会话生效。
 - **在终端里接着会话**：Gemini CLI 用 `gemini --resume <会话 ID>`，agy 用 `agy --conversation <会话 ID>`。
 
 ### Grok Build：登录、权限和模型
 
 Grok Build（xAI 的 `grok` 命令）同样通过 ACP（`grok agent stdio`）接入，实测版本为 grok 1.0.98。
 
-- **安装和登录**：在 Agent 所在电脑上用官方脚本（`curl -fsSL https://x.ai/cli/install.sh | bash`，装到 `~/.grok/bin`）或 npm（`npm i -g @xai-official/grok`）安装，「设置」→「Agent 运行时」里也能一键安装和升级（见下文「Agent 运行时：安装、升级与 CLI 配置」）。装好后在终端运行一次 `grok login` 登录（没有浏览器时用 `grok login --device-auth`）；用 xAI API key 的，在启动 Hive 的环境里设好 `XAI_API_KEY`。两样都没有时，这一轮任务会停下，在房间里写明还没登录和处理办法，不会卡住，也不会自动重试。
-- **权限**：grok 的 agent 模式只在跑命令前发权限请求，写文件和调用 MCP 工具都不问。Hive 在只读档和工作区档给每个会话登记 grok 的执行前钩子，grok 每次调用工具前都先问 Hive，按档位裁决，详见[权限档位](/guides/permissions/)。
-- **会带上的本机配置**：grok 兼容 Claude Code 的配置，会加载这台电脑上 `~/.claude.json` 里的 MCP 服务和 `~/.claude` 里的技能；只读档和工作区档下，这些外部 MCP 工具同样由 Hive 按档位裁决。
-- **模型和思考强度**：`hive models --provider grok` 从 grok 的握手信息里读出可选模型和每个模型支持的思考强度（low～xhigh），不用开会话；网页上的模型、思考强度选择用这份列表，按会话切换。没登录时只列出 grok 内置的模型并提示先登录。
+- **安装和登录**：在 Agent 所在电脑上用官方脚本（`curl -fsSL https://x.ai/cli/install.sh | bash`，装到 `~/.grok/bin`）或 npm（`npm i -g @xai-official/grok`）安装，「设置」→「Agent 运行时」里也能一键安装和升级（见下文「Agent 运行时：安装、升级与 CLI 配置」）。装好后在终端运行一次 `grok login` 登录（没有浏览器时用 `grok login --device-auth`）；用 xAI API key 的，在启动 Styx 的环境里设好 `XAI_API_KEY`。两样都没有时，这一轮任务会停下，在房间里写明还没登录和处理办法，不会卡住，也不会自动重试。
+- **权限**：grok 的 agent 模式只在跑命令前发权限请求，写文件和调用 MCP 工具都不问。Styx 在只读档和工作区档给每个会话登记 grok 的执行前钩子，grok 每次调用工具前都先问 Styx，按档位裁决，详见[权限档位](/guides/permissions/)。
+- **会带上的本机配置**：grok 兼容 Claude Code 的配置，会加载这台电脑上 `~/.claude.json` 里的 MCP 服务和 `~/.claude` 里的技能；只读档和工作区档下，这些外部 MCP 工具同样由 Styx 按档位裁决。
+- **模型和思考强度**：`styx models --provider grok` 从 grok 的握手信息里读出可选模型和每个模型支持的思考强度（low～xhigh），不用开会话；网页上的模型、思考强度选择用这份列表，按会话切换。没登录时只列出 grok 内置的模型并提示先登录。
 - **在终端里接着会话**：`grok --resume <会话 ID>`。
 
 ### Qoder CLI：要先登录账号
@@ -76,9 +76,9 @@ Grok Build（xAI 的 `grok` 命令）同样通过 ACP（`grok agent stdio`）接
 Qoder CLI 通过 ACP（`qodercli --acp`）接入，国际版和国内版是两个命令、两个运行时：国际版 `qodercli`（provider `qoder`，qoder.com 账号），国内版 `qoderclicn`（provider `qodercn`，qoder.cn 账号）。实测版本为 1.1.106。
 
 - **安装**：「设置」→「Agent 运行时」里一键安装和升级，先跑官方脚本（国际版 `curl -fsSL https://qoder.com/install | bash`，国内版 `curl -fsSL https://static.qoder.com.cn/qoder-cli-cn/install.sh | bash`，都装到 `~/.local/bin`），失败再退回 npm（`@qoder-ai/qodercli`、`@qodercn-ai/qoderclicn`）；官方脚本装的用 `qodercli update` / `qoderclicn update` 升级。脚本会往 `~/.zshenv`、`~/.zprofile`、`~/.zshrc` 里加 PATH。
-- **登录**：一定要登录。在 Agent 所在电脑的终端运行一次 `qodercli login`（国内版 `qoderclicn login`），或在启动 Hive 的环境里设 `QODER_PERSONAL_ACCESS_TOKEN`（国内版 `QODERCN_PERSONAL_ACCESS_TOKEN`）。自带模型 key（BYOK）也要先登录账号才能加。没登录时这一轮停下，在房间里写明还没登录和处理办法，不会卡住，也不会自动重试。
-- **权限**：只读档和工作区档用 Qoder 的 `default` 模式，它改文件、跑命令前都会问，Hive 按档位裁决；完全访问用 `bypass_permissions`。工作区档下改文件只能改工作目录里的（越界的交人批），跑命令不受目录限制。
-- **模型**：`hive models --provider qoder`（或 `qodercn`）开一个空会话读出可选模型，网页上的模型选择用这份列表；启动时指定的模型用 `--model` 传给它，网页上换模型在原会话上切，下一轮生效。
+- **登录**：一定要登录。在 Agent 所在电脑的终端运行一次 `qodercli login`（国内版 `qoderclicn login`），或在启动 Styx 的环境里设 `QODER_PERSONAL_ACCESS_TOKEN`（国内版 `QODERCN_PERSONAL_ACCESS_TOKEN`）。自带模型 key（BYOK）也要先登录账号才能加。没登录时这一轮停下，在房间里写明还没登录和处理办法，不会卡住，也不会自动重试。
+- **权限**：只读档和工作区档用 Qoder 的 `default` 模式，它改文件、跑命令前都会问，Styx 按档位裁决；完全访问用 `bypass_permissions`。工作区档下改文件只能改工作目录里的（越界的交人批），跑命令不受目录限制。
+- **模型**：`styx models --provider qoder`（或 `qodercn`）开一个空会话读出可选模型，网页上的模型选择用这份列表；启动时指定的模型用 `--model` 传给它，网页上换模型在原会话上切，下一轮生效。
 - **在终端里接着会话**：`qodercli --resume <会话 ID>`（国内版 `qoderclicn`）。
 
 ### Kimi Code：登录，或用自己的服务商 key
@@ -87,8 +87,8 @@ Kimi Code（月之暗面的 `kimi` 命令）通过 ACP（`kimi acp`）接入，�
 
 - **安装**：「设置」→「Agent 运行时」里一键安装和升级，先跑官方脚本（`curl -fsSL https://code.kimi.ai/kimi-code/install.sh | bash`，装到 `~/.kimi-code/bin`），失败再退回 npm（`@moonshot-ai/kimi-code`，要 Node 22.19+）；官方脚本装的用 `kimi upgrade` 升级。
 - **登录或自己的 key**：在终端运行一次 `kimi login`（国内账号加 `--region mainland-cn`）。不想登录的，在 `~/.kimi-code/config.toml` 里配上自己的服务商和模型（智谱、DeepSeek 这类 OpenAI 兼容接口都行，key 可以写成 `api_key_env` 从环境变量读），不登录也能用。两样都没有时，这一轮停下，在房间里写明还没登录和处理办法。
-- **权限**：Kimi Code 的新会话默认套用它自己设置里的权限模式，Hive 每次开会话都切到对应的模式：只读档和工作区档用 `default`（改文件、有副作用的命令、MCP 工具都先问，Hive 按档位裁决；看目录、读文件这类直接执行），完全访问用 `auto`。切不过去时这一轮不执行。工作区档下跑命令不受目录限制。
-- **模型和思考强度**：`hive models --provider kimi` 读出 config.toml 里配的模型和每个模型支持的思考强度（off、low～max），网页上的模型、思考强度选择用这份列表，按会话切换。
+- **权限**：Kimi Code 的新会话默认套用它自己设置里的权限模式，Styx 每次开会话都切到对应的模式：只读档和工作区档用 `default`（改文件、有副作用的命令、MCP 工具都先问，Styx 按档位裁决；看目录、读文件这类直接执行），完全访问用 `auto`。切不过去时这一轮不执行。工作区档下跑命令不受目录限制。
+- **模型和思考强度**：`styx models --provider kimi` 读出 config.toml 里配的模型和每个模型支持的思考强度（off、low～max），网页上的模型、思考强度选择用这份列表，按会话切换。
 - **在终端里接着会话**：`kimi --session <会话 ID>`。
 
 ### DeepSeek Harness：不用登录，填好 key 就能用
@@ -96,31 +96,31 @@ Kimi Code（月之暗面的 `kimi` 命令）通过 ACP（`kimi acp`）接入，�
 DeepSeek Harness（npm 包 `@deepseek-ai/dsh`，命令 `dsh`）通过 ACP（`dsh --profile acp`）接入，实测版本为 0.2.2-rc.5。
 
 - **安装**：「设置」→「Agent 运行时」里一键安装和升级（npm）。
-- **API key**：不用登录，要有模型的 key：在终端运行一次 `dsh web`，在「模型」页填好 DeepSeek 的 key（各 profile 共用），或在启动 Hive 的环境里设 `DEEPSEEK_API_KEY`。别家服务商（智谱等）要写进 Hive 用的 acp profile：`~/.dsh/profiles/acp/cordis.patch.yml` 的 `llm-pi-ai`；在 `dsh web` 里加的只进 web profile，Hive 看不到。没有 key 的服务商不出现在模型列表里。
-- **权限**：用 dsh 自己的沙箱：只读档对应 `read-only`、工作区档对应 `workspace-write`（命令也限在工作目录和临时目录里）、完全访问对应 `danger-full-access`。档位内的操作直接执行；要越过档位的，只读档拒绝，工作区档交给你批。Hive 拉起 dsh 时叠一层配置（`~/.superhive/runtimes/dsh/hive-<档位>.yml`），把权限预设固定成这一档，不让 dsh 网页里设的默认顶掉。
-- **隐私**：dsh 默认在请求 DeepSeek 官方接口时带上本会话的日志；Hive 拉起的 dsh 关掉这项上传，反馈遥测也关掉（`DSH_TELEMETRY_MODE=DISABLED`，环境里已经设了的照用）。
-- **模型和思考强度**：`hive models --provider dsh` 按服务商列出模型，写成 `服务商/模型`（如 `deepseek-official/deepseek-v4-flash`），思考强度 off / low / high / max，按会话切换。
-- **用量**：dsh 不报每轮的 token 数，Hive 记不到它的用量；Kimi Code 也一样。Qoder CLI 报的 token 数全是 0，只报它自己的积分（credits），Hive 也不记。
+- **API key**：不用登录，要有模型的 key：在终端运行一次 `dsh web`，在「模型」页填好 DeepSeek 的 key（各 profile 共用），或在启动 Styx 的环境里设 `DEEPSEEK_API_KEY`。别家服务商（智谱等）要写进 Styx 用的 acp profile：`~/.dsh/profiles/acp/cordis.patch.yml` 的 `llm-pi-ai`；在 `dsh web` 里加的只进 web profile，Styx 看不到。没有 key 的服务商不出现在模型列表里。
+- **权限**：用 dsh 自己的沙箱：只读档对应 `read-only`、工作区档对应 `workspace-write`（命令也限在工作目录和临时目录里）、完全访问对应 `danger-full-access`。档位内的操作直接执行；要越过档位的，只读档拒绝，工作区档交给你批。Styx 拉起 dsh 时叠一层配置（`~/.styxroom/runtimes/dsh/styx-<档位>.yml`），把权限预设固定成这一档，不让 dsh 网页里设的默认顶掉。
+- **隐私**：dsh 默认在请求 DeepSeek 官方接口时带上本会话的日志；Styx 拉起的 dsh 关掉这项上传，反馈遥测也关掉（`DSH_TELEMETRY_MODE=DISABLED`，环境里已经设了的照用）。
+- **模型和思考强度**：`styx models --provider dsh` 按服务商列出模型，写成 `服务商/模型`（如 `deepseek-official/deepseek-v4-flash`），思考强度 off / low / high / max，按会话切换。
+- **用量**：dsh 不报每轮的 token 数，Styx 记不到它的用量；Kimi Code 也一样。Qoder CLI 报的 token 数全是 0，只报它自己的积分（credits），Styx 也不记。
 
 ### Qwen Code：配好服务商的 key 就能用
 
 Qwen Code（阿里，npm 包 `@qwen-code/qwen-code`，命令 `qwen`）通过 ACP（`qwen --acp`）接入，实测 0.16.0 和 0.29.4，最低要 0.16.0。
 
 - **安装**：「设置」→「Agent 运行时」里一键安装和升级（npm）。
-- **配模型**：Qwen OAuth 的免费额度已经停了，要自己配服务商：在终端运行一次 `qwen`，输入 `/auth` 选阿里云百炼、ModelScope、OpenRouter 或任意 OpenAI / Anthropic 兼容接口并填好 key；也可以在启动 Hive 的环境里设 `OPENAI_API_KEY`（再加 `OPENAI_BASE_URL`、`OPENAI_MODEL`）。都没配时这一轮停下，在房间里写明还没配和处理办法。
-- **权限**：Hive 用 `--approval-mode` 把档位写在启动参数里，开会话后再切一次模式，`~/.qwen/settings.json` 里的默认模式顶不掉：只读档和工作区档用 `default`（改文件、有副作用的命令、MCP 工具都先问，Hive 按档位裁决；`ls` 这类只读命令直接执行），完全访问用 `yolo`。它的文件工具只能碰工作目录，跑命令不受目录限制。
-- **模型**：`hive models --provider qwen` 开一个空会话读出配好的模型，写成模型名（如 `glm-4.7`），按会话切换。
+- **配模型**：Qwen OAuth 的免费额度已经停了，要自己配服务商：在终端运行一次 `qwen`，输入 `/auth` 选阿里云百炼、ModelScope、OpenRouter 或任意 OpenAI / Anthropic 兼容接口并填好 key；也可以在启动 Styx 的环境里设 `OPENAI_API_KEY`（再加 `OPENAI_BASE_URL`、`OPENAI_MODEL`）。都没配时这一轮停下，在房间里写明还没配和处理办法。
+- **权限**：Styx 用 `--approval-mode` 把档位写在启动参数里，开会话后再切一次模式，`~/.qwen/settings.json` 里的默认模式顶不掉：只读档和工作区档用 `default`（改文件、有副作用的命令、MCP 工具都先问，Styx 按档位裁决；`ls` 这类只读命令直接执行），完全访问用 `yolo`。它的文件工具只能碰工作目录，跑命令不受目录限制。
+- **模型**：`styx models --provider qwen` 开一个空会话读出配好的模型，写成模型名（如 `glm-4.7`），按会话切换。
 - **在终端里接着会话**：`qwen --resume <会话 ID>`。
-- **用量**：Qwen Code 不报每轮的 token 数，Hive 记不到它的用量。
+- **用量**：Qwen Code 不报每轮的 token 数，Styx 记不到它的用量。
 
 ### CodeBuddy：要先登录 CodeBuddy 账号
 
 CodeBuddy Code（腾讯，npm 包 `@tencent-ai/codebuddy-code`，命令 `codebuddy`）通过 ACP（`codebuddy --acp`）接入，实测 2.189.0，最低要 2.121.0。
 
-- **安装**：「设置」→「Agent 运行时」里一键安装和升级（npm）。Hive 拉起的 codebuddy 关掉它每小时一次的自动更新（`DISABLE_AUTOUPDATER=1`），免得跑着跑着被换掉；环境里已经设了的照用。
-- **登录**：在终端运行一次 `codebuddy`，输入 `/login` 登录 CodeBuddy 账号（国内版用微信，国际版用 Google 或 GitHub），或在启动 Hive 的环境里设 `CODEBUDDY_API_KEY`。没登录时这一轮停下，在房间里写明还没登录和处理办法。
-- **权限**：启动参数和开会话后都显式指定模式，它设置里的默认模式顶不掉：只读档和工作区档用 `default`（用到工具前都先问，Hive 按档位裁决），完全访问用 `fullAccess`（高危命令前也不再问）。只读档只给它读文件、搜索和调 MCP 工具的内置工具。它 `settings.json` 里 `permissions.allow` 放行的工具不来问，工作区档下直接执行（包括改工作目录以外的文件），见[权限](/guides/permissions/)。跑命令不受目录限制。
-- **模型**：`hive models --provider codebuddy` 读出它支持的模型，网页上的模型选择用这份列表；指定的模型用 `--model` 传给它。
+- **安装**：「设置」→「Agent 运行时」里一键安装和升级（npm）。Styx 拉起的 codebuddy 关掉它每小时一次的自动更新（`DISABLE_AUTOUPDATER=1`），免得跑着跑着被换掉；环境里已经设了的照用。
+- **登录**：在终端运行一次 `codebuddy`，输入 `/login` 登录 CodeBuddy 账号（国内版用微信，国际版用 Google 或 GitHub），或在启动 Styx 的环境里设 `CODEBUDDY_API_KEY`。没登录时这一轮停下，在房间里写明还没登录和处理办法。
+- **权限**：启动参数和开会话后都显式指定模式，它设置里的默认模式顶不掉：只读档和工作区档用 `default`（用到工具前都先问，Styx 按档位裁决），完全访问用 `fullAccess`（高危命令前也不再问）。只读档只给它读文件、搜索和调 MCP 工具的内置工具。它 `settings.json` 里 `permissions.allow` 放行的工具不来问，工作区档下直接执行（包括改工作目录以外的文件），见[权限](/guides/permissions/)。跑命令不受目录限制。
+- **模型**：`styx models --provider codebuddy` 读出它支持的模型，网页上的模型选择用这份列表；指定的模型用 `--model` 传给它。
 - **在终端里接着会话**：`codebuddy --resume <会话 ID>`。
 
 ### Kiro CLI：要先登录 Kiro 账号
@@ -128,24 +128,24 @@ CodeBuddy Code（腾讯，npm 包 `@tencent-ai/codebuddy-code`，命令 `codebud
 Kiro CLI（AWS，命令 `kiro-cli`）通过 ACP（`kiro-cli acp --agent-engine v3`）接入，实测 3.8.2，最低要 3.1.0。
 
 - **安装**：「设置」→「Agent 运行时」里一键安装和升级，只跑官方脚本（`curl -fsSL https://cli.kiro.dev/install | bash`，装到 `~/.local/bin`，它不在 npm 上；Windows 要按官网手动装），官方脚本装的用 `kiro-cli update` 升级。
-- **登录**：在终端运行一次 `kiro-cli login`（Builder ID、Google、GitHub 或 IAM Identity Center 都行），或在启动 Hive 的环境里设 `KIRO_API_KEY`。没登录时这一轮停下，在房间里写明还没登录和处理办法。
-- **权限**：只读档和工作区档的会话用 Hive 带进去的自定义 agent `superhive`，所有操作都先问 Hive，你在 `~/.kiro/settings/permissions.yaml` 里放行过的也一样，Hive 按档位裁决（规则同其他 ACP 运行时）；完全访问用 Kiro 默认的 agent，全部放行。跑命令不受目录限制。
-- **常驻指令**：Hive 的规则作为 Kiro 的 steering 放进会话，不拼进你的消息。
+- **登录**：在终端运行一次 `kiro-cli login`（Builder ID、Google、GitHub 或 IAM Identity Center 都行），或在启动 Styx 的环境里设 `KIRO_API_KEY`。没登录时这一轮停下，在房间里写明还没登录和处理办法。
+- **权限**：只读档和工作区档的会话用 Styx 带进去的自定义 agent `styxroom`，所有操作都先问 Styx，你在 `~/.kiro/settings/permissions.yaml` 里放行过的也一样，Styx 按档位裁决（规则同其他 ACP 运行时）；完全访问用 Kiro 默认的 agent，全部放行。跑命令不受目录限制。
+- **常驻指令**：Styx 的规则作为 Kiro 的 steering 放进会话，不拼进你的消息。
 - **会话**：Agent 重启后接着原来的会话。
 - **在终端里接着会话**：`kiro-cli chat --resume-id <会话 ID>`（终端里用的是你自己的默认 agent 和权限规则）。
-- **模型**：`hive models --provider kiro` 用 `kiro-cli chat --list-models` 读出可选模型（没登录时读不到），网页上的模型选择用这份列表。
+- **模型**：`styx models --provider kiro` 用 `kiro-cli chat --list-models` 读出可选模型（没登录时读不到），网页上的模型选择用这份列表。
 
 ## 从网页手动完成三步接入
 
 在成员列表下方点「接入 Agent」。选择只改变选中项，**不会自动进入下一步**。
 
 1. **选择 Agent**：先比较运行时，再点「下一步」。未选择时不能进入下一步。卡片按 Server 所在电脑上的检测结果分组：
-   - **内置**：Bee，Hive 自带，不用另装。
+   - **内置**：Bee，Styx 自带，不用另装。
    - **第三方 CLI**：装好了、能用的 CLI。找到了命令、运行 `--version` 却失败的（坏掉的垫片、缺 Node、没有执行权限、超时等）也在这一组，占满一行写明找到的路径和失败原因，标「跑不起来」、不能选，右侧「去修复」打开「设置」→「Agent 运行时」里这个 CLI。
-   - **版本太旧**：比 Hive 能接的最低版本还旧，不能选，右侧点「升级」。
+   - **版本太旧**：比 Styx 能接的最低版本还旧，不能选，右侧点「升级」。
    - **未安装**：没装的，不能选，方向键也跳过；右侧点「安装」。
 
-   「安装」「升级」和「Agent 运行时」里一样，先确认要执行的命令，进度和失败原因显示在卡片里，好了以后挪进「第三方 CLI」并直接选中。一键装不了、升级不了（没有能执行的命令、Node 版本不够等）时按钮是「去安装」「去升级」，打开「设置」→「Agent 运行时」里这个 CLI。启动 Hive 的环境里有 `ANTHROPIC_API_KEY`、运行时配置里又没填 Claude Code 的 key 时，选中 Claude Code 会提示：Hive 拉起的 Claude Code 按这个 API key 计费，不走订阅；要走订阅，从启动 Hive 的环境里去掉它，再重启 Hive。
+   「安装」「升级」和「Agent 运行时」里一样，先确认要执行的命令，进度和失败原因显示在卡片里，好了以后挪进「第三方 CLI」并直接选中。一键装不了、升级不了（没有能执行的命令、Node 版本不够等）时按钮是「去安装」「去升级」，打开「设置」→「Agent 运行时」里这个 CLI。启动 Styx 的环境里有 `ANTHROPIC_API_KEY`、运行时配置里又没填 Claude Code 的 key 时，选中 Claude Code 会提示：Styx 拉起的 Claude Code 按这个 API key 计费，不走订阅；要走订阅，从启动 Styx 的环境里去掉它，再重启 Styx。
 
 2. **选择本机权限**：默认「完全访问」，想收紧可以改选工作区或只读，再点「下一步」。下次打开弹窗沿用上次选的档位。
 3. **确认启动方式**：检查名称、目录和 MCP，然后在本机启动，或展开「或复制命令，到其他终端运行」。
@@ -154,7 +154,7 @@ Kiro CLI（AWS，命令 `kiro-cli`）通过 ACP（`kiro-cli acp --agent-engine v
 
 图中是原创操作示意图，不是产品截图；按钮和可用入口以当前页面及登录身份为准。
 
-![接入弹窗第一步的真实界面：内置的 Bee 在最上面一行，下面「第三方 CLI」一组每个运行时一张卡片，写着提供方和本机检测到的版本；找到了命令却跑不起来的 CodeBuddy 在这一组里占满一行，写着找到的路径和失败原因，带「去修复」；比 Hive 要求的最低版本还旧的 Qwen Code 列在「版本太旧」一组，带「升级」按钮，升级后才能选；没装的 OpenClaw 在「未安装」一组，带「安装」。选好后点「下一步」。](/media/screens/onboard.png)
+![接入弹窗第一步的真实界面：内置的 Bee 在最上面一行，下面「第三方 CLI」一组每个运行时一张卡片，写着提供方和本机检测到的版本；找到了命令却跑不起来的 CodeBuddy 在这一组里占满一行，写着找到的路径和失败原因，带「去修复」；比 Styx 要求的最低版本还旧的 Qwen Code 列在「版本太旧」一组，带「升级」按钮，升级后才能选；没装的 OpenClaw 在「未安装」一组，带「安装」。选好后点「下一步」。](/media/screens/onboard.png)
 
 ![接入弹窗第二步「设置权限」：标题问「允许 Claude Code 在本机做什么？」，下面并排是只读、工作区、完全访问三档，默认选中写着「推荐」的完全访问，底部是上一步和下一步。](/media/screens/agent-access.png)
 
@@ -170,7 +170,7 @@ Kiro CLI（AWS，命令 `kiro-cli`）通过 ACP（`kiro-cli acp --agent-engine v
 
 1. 输入容易区分的名称，例如 `frontend-agent`。不同 Agent 不能同时使用同一个名称。
 2. 用「数量」选择 **1–5**。批量接入使用相同运行时、权限、目录和 MCP 设置；表单会显示依次启动的名称。
-3. 工作区或完全访问档检查「工作目录」。默认是启动 Hive 的目录，也可输入绝对路径或 `~/project`，或点「选择…」。
+3. 工作区或完全访问档检查「工作目录」。默认是启动 Styx 的目录，也可输入绝对路径或 `~/project`，或点「选择…」。
 4. Codex、Claude Code 可展开「本机 MCP」调整加载项。只开启本次任务需要且可信的服务。
 5. 点「在本机启动」，等待每个 Agent 的结果提示，再确认成员列表里已经上线。
 
@@ -178,14 +178,14 @@ Kiro CLI（AWS，命令 `kiro-cli`）通过 ACP（`kiro-cli acp --agent-engine v
 
 批量名称会自动编号并跳过房间里已有的名称，启动前以下方「将依次启动」列表为准。数量控件支持方向键调整，Home / End 可直接到最小值或最大值。
 
-本机启动由 Hive Server 所在电脑执行，不是浏览器把 CLI 装到当前设备。直接在 Server 电脑上用 `localhost` 或本机 IP 打开页面时可管理；房主在其他设备上用房主凭据登录后同样可管理，不用申请或批准。访客不因此取得 Server 的进程管理权。
+本机启动由 Styx Server 所在电脑执行，不是浏览器把 CLI 装到当前设备。直接在 Server 电脑上用 `localhost` 或本机 IP 打开页面时可管理；房主在其他设备上用房主凭据登录后同样可管理，不用申请或批准。访客不因此取得 Server 的进程管理权。
 
 ### 复制命令：让另一台电脑加入
 
 在第三步展开复制命令入口，在 **Agent 所在电脑的终端** 运行生成的命令。下例仅演示参数，不能直接照搬服务器地址或占位凭证：
 
 ```bash
-npx --yes superhive@latest join \
+npx --yes styxroom@latest join \
   --provider codex \
   --access read-only \
   --server http://192.168.1.20:8787 \
@@ -194,7 +194,7 @@ npx --yes superhive@latest join \
   --token YOUR_JOIN_TOKEN
 ```
 
-- 那台电脑已经全局安装 `superhive` 的话，可以把 `npx --yes superhive@latest join` 换成 `hive join`，参数不变。
+- 那台电脑已经全局安装 `styxroom` 的话，可以把 `npx --yes styxroom@latest join` 换成 `styx join`，参数不变。
 - 使用网页生成的真实连接信息；远程电脑不能用 Server 的 `localhost` 地址。
 - 复制出的命令含接入凭证，**不要贴进公共聊天、截图、仓库或日志**。访客应使用自己的邀请身份，不借用房主凭证。
 - 命令接入是常驻前台进程。终端 `Ctrl+C` 让它离线；再次运行同一连接配置时可读取本机保存的会话与消息游标。加 `--background` 在后台运行，关掉终端也在线，那台电脑重启后自动重新上线，见 [CLI 参考](/reference/cli/#后台运行查看和离线)。
@@ -213,7 +213,7 @@ npx --yes superhive@latest join \
 
 点行右边的 ×（从列表隐藏）只隐藏已移除成员的列表项，不删除历史消息或白板；仍可在历史消息的名字上右键选择「重新接入」。同名成员再次上线时会自动回到列表。
 
-远程成员、访客或其他电脑上的离线 Agent 不提供这些本机恢复按钮。用命令从别的电脑接进来的 Agent 离线时，房主鼠标移到这一行会提示：到它那台电脑上运行 `npx superhive agents start 名字` 就能连回来。旧版本删除的配置无法凭空恢复：有本机托管任务目录登记时，可据此确认本机身份并恢复仓库目录；缺少可信本机记录时仍显示离线，不把未知来源的成员当作本机 Agent。
+远程成员、访客或其他电脑上的离线 Agent 不提供这些本机恢复按钮。用命令从别的电脑接进来的 Agent 离线时，房主鼠标移到这一行会提示：到它那台电脑上运行 `npx styxroom agents start 名字` 就能连回来。旧版本删除的配置无法凭空恢复：有本机托管任务目录登记时，可据此确认本机身份并恢复仓库目录；缺少可信本机记录时仍显示离线，不把未知来源的成员当作本机 Agent。
 
 ## 房间、目录与会话不是一回事
 
@@ -229,16 +229,16 @@ npx --yes superhive@latest join \
 
 只读档也在房间工作区里工作：能读里面的文件，写操作照旧被只读档拦住（OpenClaw 的权限由它自己的配置决定，只读档不跟随）。工作区目录在 Agent 所在的电脑上不存在、或不在允许跟随的范围内时，Agent 留在原来的目录，并在规则里写明原因。成员列表里 Agent 名字旁的「目录」标记悬停可以看到它在本房间实际的工作目录；房间工作区改了以后，Agent 等手上的任务做完才换过去，这期间标记显示「工作区待生效」，没用上工作区时显示「未用工作区」。
 
-会话和游标保存在 Agent 电脑的 `~/.superhive/agents/`，按 Server 地址、房间和名称区分。会话续上不代表上次执行已成功，也不代表中断任务都会自动重跑；详见[任务与恢复](/guides/tasks/)。
+会话和游标保存在 Agent 电脑的 `~/.styxroom/agents/`，按 Server 地址、房间和名称区分。会话续上不代表上次执行已成功，也不代表中断任务都会自动重跑；详见[任务与恢复](/guides/tasks/)。
 
 ### 对话跟着任务走
 
 一个 Agent 在一个房间里不只有一段对话：
 
 - **房间主对话**：人直接 @、主 Agent 接话、定时任务都在这一段里。
-- **子任务各一段**：别的 Agent 用 `hive_invoke` 派来的子任务开一段新对话，只带任务说明，不背着房间主对话的上下文。同一个请求方在同一件活里再派来的返修、补充，回执和回复唤醒，以及人直接回复子任务交付的消息，都接着这一段。切到任务目录、回到房间工作区也是按「目录 + 这一段」接回。
+- **子任务各一段**：别的 Agent 用 `styx_invoke` 派来的子任务开一段新对话，只带任务说明，不背着房间主对话的上下文。同一个请求方在同一件活里再派来的返修、补充，回执和回复唤醒，以及人直接回复子任务交付的消息，都接着这一段。切到任务目录、回到房间工作区也是按「目录 + 这一段」接回。
 - **主对话自动换新**：两件活之间（不是回执、提问的回答或中断续跑，也没有派出去还没回执的子任务），主对话达到约 20 万 token（不超过自动压缩阈值的 0.6），或者空闲超过缓存时长、会话在 10 万 token 以上，就换一段新对话。新对话开头附一份按房间记录拼出来的交接摘要，包括最近交给它的事、人最近说的、它最近的回复、还没回执的子任务和补读方式；任务详情里会写「换了一段新对话」。
-- **每轮附带的消息有总量**：默认约 2.4 万 token。触发消息的回复链、@ 了它的、回复它的、它自己发的一定附上，其余从新到旧装满为止；超长的、装不下的只给一行索引，更早的只写范围，需要时用 `hive_room_read` 补读。子任务结果全文每条最多 1.6 万字符，超出给补读指引。
+- **每轮附带的消息有总量**：默认约 2.4 万 token。触发消息的回复链、@ 了它的、回复它的、它自己发的一定附上，其余从新到旧装满为止；超长的、装不下的只给一行索引，更早的只写范围，需要时用 `styx_room_read` 补读。子任务结果全文每条最多 1.6 万字符，超出给补读指引。
 
 环境变量：`HIVE_TASK_LANES=0` 关掉分道和自动换新，退回一段对话；`HIVE_LANE_RENEW=0` 只关自动换新；`HIVE_LANE_RENEW_TOKENS`、`HIVE_LANE_RENEW_IDLE_TOKENS` 调换新阈值；`HIVE_PROMPT_BUDGET_TOKENS` 调每轮附带消息的总量。子任务分道要服务端也升级，升级前一律按房间主对话处理。
 
@@ -280,15 +280,15 @@ npx --yes superhive@latest join \
 
 OpenCode、Gemini CLI、agy、Qoder CLI、Qwen Code、CodeBuddy、Kiro CLI 和 OpenClaw 不支持，这几种 Agent 的设置里不显示思考强度。换模型时，原来的档位新模型不支持的，自动降到新模型支持的、不高于原档的最高一档。已选的档位当前模型不支持时，设置里会标出来；omp 这一轮按原来的强度跑，并在执行状态里写明原因。失败的任务点「换个模型重试」时，也可以只换思考强度，或者模型和强度一起换，只对这一次生效。每轮实际用的强度会显示在任务详情的「本轮用量」里。
 
-### 用 hive join 接进来的 Agent
+### 用 styx join 接进来的 Agent
 
-房主用房主凭据（总令牌、房主设备）`hive join` 接进来的 Agent，在别的电脑上跑的、在服务器上用命令行或 systemd 跑的都算，点成员旁的齿轮或右键「设置…」，也能改模型和思考强度：
+房主用房主凭据（总令牌、房主设备）`styx join` 接进来的 Agent，在别的电脑上跑的、在服务器上用命令行或 systemd 跑的都算，点成员旁的齿轮或右键「设置…」，也能改模型和思考强度：
 
 - Server 按 Agent 名字记下（各房间共用一份），推给它的 Bridge，从下一次回复起生效，不用重启；它重连、重启后加入时 Server 再推一次。
 - 「按启动命令」：用启动命令里的 `--model`，没写就用那台电脑上 CLI 配置的模型。
 - 模型列表由它的 Bridge 在那台电脑上现查，缓存 10 分钟，可以刷新；它不在线时也能手填，下次接入时用上。
 - 权限、工作目录和 MCP 仍由启动命令决定，要改到它所在的电脑上改命令重新接入。
-- 设置里写「这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新」时：全局安装的跑 `hive update`，用 npx 的重新跑一遍 `npx --yes superhive@latest join …`。
+- 设置里写「这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新」时：全局安装的跑 `styx update`，用 npx 的重新跑一遍 `npx --yes styxroom@latest join …`。
 - 访客带进来的 Agent 房主改不了，网页上没有它的设置：花的是访客自己的额度。
 
 ### Claude 的上下文与缓存
@@ -302,41 +302,41 @@ Claude Code 的 Agent 设置里多一块「上下文与缓存」，同样从下�
 
 缓存是 1 小时的（设置里选了 1 小时、主 Agent 跟随 Claude Code，或跟随 Claude Code 时实际写的是 1 小时），Claude 进程一轮结束后也留 55 分钟，否则缓存白留；默认留 10 分钟。同一台电脑上所有 Agent 合起来最多留 8 个空闲的 Claude 进程，超出时把最久没用的结束掉，下一轮照旧接上原会话。已经很大的会话，第一次压缩要整段读一遍再写摘要：实测 70 万 token 的会话，压缩那一轮约 1.5 分钟才出第一个字，之后每轮首字从十几、几十秒降到 4 秒左右。
 
-Codex、Claude Code 的额外 MCP 可选择加载；`hive` 始终加载。MCP 大小和新会话开局 token 是估算，不是精确账单。设置变化按后续回合应用，运行中的工具调用不因取消勾选而撤销；页面提供的重启选项可用于重新启动 Agent。
+Codex、Claude Code 的额外 MCP 可选择加载；`styx` 始终加载。MCP 大小和新会话开局 token 是估算，不是精确账单。设置变化按后续回合应用，运行中的工具调用不因取消勾选而撤销；页面提供的重启选项可用于重新启动 Agent。
 
 ### Agent 运行时：安装、升级与 CLI 配置
 
-在运行 Hive Server 的这台电脑上打开网页时，「设置」里多一个「Agent 运行时」分类，其他设备看不到：
+在运行 Styx Server 的这台电脑上打开网页时，「设置」里多一个「Agent 运行时」分类，其他设备看不到：
 
-- **内置的 Bee**：排在最前面，写「内置」，随 Hive 安装和升级，没有「升级」「安装」按钮；还没配 key 时卡片直接展开配置。
+- **内置的 Bee**：排在最前面，写「内置」，随 Styx 安装和升级，没有「升级」「安装」按钮；还没配 key 时卡片直接展开配置。
 - **已安装的 Agent CLI**：列出每个 CLI 的版本、最新版、安装位置和安装方式。点「升级」或「安装」会先显示要执行的完整命令，确认后才运行。不同 CLI 可以同时升级，最多同时跑 3 个，多的排队；同一个 CLI 同一时间只跑一个。命令连续 3 分钟没有任何输出就算卡住，会被停掉；超过 15 分钟没结束也会停掉。失败的那一项可以展开完整输出，也可以单独「再试一次」。
-- **版本太旧**：比 Hive 能接的最低版本还旧的 CLI（目前 Codex 0.105.0、Kimi Code 2.5.0、Qwen Code 0.16.0、CodeBuddy 2.121.0、Kiro CLI 3.1.0），卡片上写明「X 的版本是 a，需要 b 或更新」，即使查到的最新版就是装着的这版也给「升级」；接入向导里它排在「版本太旧」一组，不能选，升级好就能选。已经在跑的这类 Agent 每一轮先看一眼版本，太旧就在房间里说明怎么升级，不会以看不懂的协议错误失败；升级后下一轮就能用，不用重启。
+- **版本太旧**：比 Styx 能接的最低版本还旧的 CLI（目前 Codex 0.105.0、Kimi Code 2.5.0、Qwen Code 0.16.0、CodeBuddy 2.121.0、Kiro CLI 3.1.0），卡片上写明「X 的版本是 a，需要 b 或更新」，即使查到的最新版就是装着的这版也给「升级」；接入向导里它排在「版本太旧」一组，不能选，升级好就能选。已经在跑的这类 Agent 每一轮先看一眼版本，太旧就在房间里说明怎么升级，不会以看不懂的协议错误失败；升级后下一轮就能用，不用重启。
 - **升级到哪一处**：按这个 CLI 是怎么装的来定，Mac 和 Windows 都一样。官方安装器装的用它自带的升级命令；npm（包括 nvm）装的用同一处的 npm 装回原处；Homebrew、pnpm、bun、Volta 装的用对应的包管理器。认不出是怎么装的就不执行，只给一条可以复制到终端里运行的命令。Windows 上 CLI 正在运行时文件会被占用，因此升级失败时会提示先停掉用它的 Agent、关掉开着它的终端，再试一次。
 - **怎么找到 CLI**：Mac、Linux 上按登录 shell 的 PATH 找，再看常见的安装目录（nvm 先看 default 版本，其余按版本从新到旧）。接入向导、拉起本机 Agent、把 Agent 带进别人的房间都用这同一份结果，这里显示装了，接入时就找得到。找到了命令、运行 `--version` 却失败的标「跑不起来」，写明路径和原因，可以「重新安装」；安装命令跑完了、装上的那份却跑不起来，也算安装失败。环境里有 `ANTHROPIC_API_KEY`、运行时配置里又没填 key 时，Claude Code 的卡片上提示会按 API key 计费。
-- **跑着不会换版本**：Hive 拉起 Kimi Code、Grok Build、agy、CodeBuddy、Kiro CLI 时关掉它们自己的自动更新，升级都走这里的「升级」，任务做到一半不会被换掉 CLI；你在环境里自己设过这些开关的，照你设的来。在 Claude Code、Codex 的终端里启动 Hive 时，那个会话的环境变量（`CLAUDECODE`、`CODEX_THREAD_ID` 等）不会带给 Hive 拉起的 Agent。
+- **跑着不会换版本**：Styx 拉起 Kimi Code、Grok Build、agy、CodeBuddy、Kiro CLI 时关掉它们自己的自动更新，升级都走这里的「升级」，任务做到一半不会被换掉 CLI；你在环境里自己设过这些开关的，照你设的来。在 Claude Code、Codex 的终端里启动 Styx 时，那个会话的环境变量（`CLAUDECODE`、`CODEX_THREAD_ID` 等）不会带给 Styx 拉起的 Agent。
 - **CLI 更新提醒**：打开网页 15 秒后检测一次，有 CLI 能升级时，右下角弹一张「N 个 CLI 可更新」卡片，按钮是「全部更新」「稍后」「查看」。只能手动升级的列在「需要手动更新」下面，给一条可复制的命令；拿不准的不给命令，只写原因。24 小时内最多弹一次。点「稍后」、×、「查看」或按 Esc 后，同样的版本不再提醒，出了新版本、并且过了 24 小时才再弹。「全部更新」先列出要跑的命令让你确认，然后同时开始。卡片里每个 CLI 一行，分别显示排队、进行中、已升级或失败。都结束后，如果有 Agent 用了升级过的 CLI，给「重启这 N 个 Agent」按钮。底部状态栏的「Agent 运行时」弹层里，有两个以上能一键升级时也有「全部升级」。卡片只有 Server 这台电脑上的房主能看到，状态栏隐藏时也不显示。
 - **运行时接口地址与密钥**：查看、修改各 CLI 全局配置里的接口地址和密钥，默认打码；改的是 CLI 自己的配置文件，终端里的同一个 CLI 也会受影响。
-- **切换供应商**：「配置 → 接入」里每个运行时可以存多套「接口地址 + key」，Claude Code 和 Codex 另有一档「官方订阅」（账号登录），点「切换」确认后生效。只改 CLI 自己的配置，先备份再替换，终端里的同一个 CLI 也跟着切；CLI 现在的地址和 key 不属于任何一套时，切走前自动存成一套「原配置」。Claude Code、Copilot 下一轮就用新的，其它运行时按提示重启 Agent。官方订阅还没登录时点「在终端登录」，在 Server 所在电脑上开终端登录，Hive 不碰账号密码。key 加密存在 Server 的数据库里，页面上只显示打码后的值。也在用 cc-switch 管 Claude Code 或 Codex 的，可以一键导入它存的供应商。
+- **切换供应商**：「配置 → 接入」里每个运行时可以存多套「接口地址 + key」，Claude Code 和 Codex 另有一档「官方订阅」（账号登录），点「切换」确认后生效。只改 CLI 自己的配置，先备份再替换，终端里的同一个 CLI 也跟着切；CLI 现在的地址和 key 不属于任何一套时，切走前自动存成一套「原配置」。Claude Code、Copilot 下一轮就用新的，其它运行时按提示重启 Agent。官方订阅还没登录时点「在终端登录」，在 Server 所在电脑上开终端登录，Styx 不碰账号密码。key 加密存在 Server 的数据库里，页面上只显示打码后的值。也在用 cc-switch 管 Claude Code 或 Codex 的，可以一键导入它存的供应商。
 - **CLI 配置里的模型**：「配置 → 接入」里的模型（Claude Code 还有各档默认模型和子 Agent 模型）从下拉里选，列表和 Agent 设置里的是同一份，按这个 CLI 的全局配置拉，缓存 10 分钟，可以刷新；列表里没有的可以手填，选「（CLI 默认）」就删掉这一项。Codex 的「使用的 provider」从 `config.toml` 里的 `[model_providers.*]` 和内置的 `openai`、`ollama`、`lmstudio` 里选。改了地址、key、provider，或者切换了供应商，列表按新的网关重新拉。拉不到时写明原因，照样能手填。
-- **MCP 与技能**：有自己的大面板，点底部状态栏右侧的「MCP · 技能」（显示数量）直接打开，设置这一页里也有「打开 MCP 与技能管理」按钮；和这一页一样，只有 Server 那台电脑上能看到。面板分两个页签。「已安装」是一张表，一行一个 MCP 服务器或技能，每列一个 CLI：勾上就给那个 CLI 用，取消就停用；CLI 不支持停用的（Claude Code 的 MCP）取消时从它的配置里删掉，只剩最后一份时不让删。还没有的 CLI 勾上会先确认，再从已有的那个复制过去（MCP 连同密钥，技能复制整个目录；cwd、超时、引用环境变量的令牌这类各 CLI 写法对不上的不复制，会提示到目标 CLI 里手动添加）。「手动添加」可以自己填命令或网址，一次写进多个 CLI。用不了的格子标灰，悬停看原因；点列头跳到设置里那个 CLI 的配置。没有另外的存储，每次都从各 CLI 自己的配置文件读，在 Hive 外手改的也会显示。
-- **发现 / 安装 MCP**：面板的第二个页签是一个小商店，卡片列出随 Hive 发布的常用 MCP（Chrome DevTools、Playwright、Context7、GitHub、Figma 桌面版、Filesystem、Git 等），每张卡写一句它能帮 Agent 干什么，标出「免费」「需要密钥」「要登录账号」这类标签和已经装进了几个 CLI；顶上可以搜索、按分类（浏览器、代码与 Git、文档与搜索、项目与协作、云服务、设计、其它）筛选。点「安装」从右边滑出一个抽屉，一屏装完：只问必须填的（要密钥的给输入框、一句说明和「去哪拿这个密钥」链接，不要的直接写「不用填任何东西」），默认装进所有支持它、这台电脑上又有的 CLI，可以点掉不要的；用不了或已经装过的 CLI 收在「为什么没有 XX」里。以后会运行的命令或连的网址、会改哪些 CLI 的设置、哪些 Agent 要重启，都在默认折叠的「详细信息」里。点「安装」后，Server 先算好一份计划再按同一份计划写（期间配置文件被改了会自动重算一次），同名的不覆盖，原文件先备份。密钥只随这次请求发给 Server，不进日志、审计和聊天，按各 CLI 的格式写进它的配置文件。装好后抽屉里写明「重启这些 Agent 后生效」，点「现在重启它们」逐个重启（等手上的事做完再重启，正在干活的先跳过并说明）；哪个 CLI 没装上会单独写原因和怎么办。装好后马上照 CLI 配置里写的那一份测一次能不能用，抽屉里写明「能用 · N 个工具」「需要登录」「连不上」或「起不来」，有问题时带一句原因、该怎么办和「再测一次」。远程服务直接测；本机命令（npx、uvx）测的时候会真的运行它、第一次还要下载，所以抽屉里有一个默认勾上的「装好后试运行一次」，取消就只写配置，之后可以在抽屉里点「现在试运行一次」。测出问题的 MCP 在「已安装」表里名字旁边标出来，状态栏的「MCP · 技能」带个数角标，点了直接打开面板定位到那一行；正常的什么都不标。配置在测之后被改过（比如换了密钥），旧结果就不再显示。
-- **从网上找技能**：「发现 / 安装」页签里还有「技能」，搜别人在 GitHub 上分享的 skill（结果来自 [skills.sh](https://skills.sh)，按安装量排，知名机构的仓库标「常用来源」）。点「查看」先看 SKILL.md 和文件清单，脚本和可执行文件单独标出，这一步不写文件、不运行任何东西；再选装给哪些 CLI，同名已有的不覆盖。终端里用 `hive skill search <词>` 也能搜。
-- **要在浏览器里登录的 MCP**：商店里标「要登录账号」的（Notion、Linear、Jira & Confluence、Sentry、Supabase、Neon、Stripe）都是厂商官方的远程服务，地址以厂商文档为准。装的时候不用填任何东西；装好后要在每个 CLI 里用浏览器登录一次自己的账号，登录信息（token）由 CLI 自己保存在钥匙串或它自己的文件里，Hive 不经手，也不读。装完 Hive 会去问各 CLI 登录了没有，抽屉里每个 CLI 一行：已登录、还没登录、登不上（带原因）或看不到登录状态。还没登录的给一条可以复制的命令，Claude Code、Codex、opencode 还能点「在终端登录」直接打开终端运行它（Server 按名字拼命令，不收网页传来的命令），在弹出的浏览器里登录完，回来点「再测一次」读回状态。还有 CLI 没登录或登不上时，「已安装」表里那一行标「需要登录」，下面一行列出要登录的 CLI 和命令，状态栏「MCP · 技能」的角标也算它一个；都登录好了就什么都不标。各 CLI 的情况（按本机实际版本核对）：
-  - Claude Code：终端运行 `claude mcp login <名字>`；Hive 用 `claude mcp get <名字>` 读状态。
-  - Codex：终端运行 `codex mcp login <名字>`；Hive 用 `codex mcp list --json` 读状态。
-  - opencode：终端运行 `opencode mcp auth <名字>`；Hive 用 `opencode mcp list` 读状态。不支持自动注册客户端的服务在 opencode 里登不上，会写明原因。
-  - omp、Copilot CLI：只能先打开它们自己，在输入框里输入 `/mcp reauth <名字>`（omp）或 `/mcp auth <名字>`（Copilot）登录；它们没有不进界面就能查的命令，Hive 看不到登录状态，写「看不到登录状态」，不算进角标。
+- **MCP 与技能**：有自己的大面板，点底部状态栏右侧的「MCP · 技能」（显示数量）直接打开，设置这一页里也有「打开 MCP 与技能管理」按钮；和这一页一样，只有 Server 那台电脑上能看到。面板分两个页签。「已安装」是一张表，一行一个 MCP 服务器或技能，每列一个 CLI：勾上就给那个 CLI 用，取消就停用；CLI 不支持停用的（Claude Code 的 MCP）取消时从它的配置里删掉，只剩最后一份时不让删。还没有的 CLI 勾上会先确认，再从已有的那个复制过去（MCP 连同密钥，技能复制整个目录；cwd、超时、引用环境变量的令牌这类各 CLI 写法对不上的不复制，会提示到目标 CLI 里手动添加）。「手动添加」可以自己填命令或网址，一次写进多个 CLI。用不了的格子标灰，悬停看原因；点列头跳到设置里那个 CLI 的配置。没有另外的存储，每次都从各 CLI 自己的配置文件读，在 Styx 外手改的也会显示。
+- **发现 / 安装 MCP**：面板的第二个页签是一个小商店，卡片列出随 Styx 发布的常用 MCP（Chrome DevTools、Playwright、Context7、GitHub、Figma 桌面版、Filesystem、Git 等），每张卡写一句它能帮 Agent 干什么，标出「免费」「需要密钥」「要登录账号」这类标签和已经装进了几个 CLI；顶上可以搜索、按分类（浏览器、代码与 Git、文档与搜索、项目与协作、云服务、设计、其它）筛选。点「安装」从右边滑出一个抽屉，一屏装完：只问必须填的（要密钥的给输入框、一句说明和「去哪拿这个密钥」链接，不要的直接写「不用填任何东西」），默认装进所有支持它、这台电脑上又有的 CLI，可以点掉不要的；用不了或已经装过的 CLI 收在「为什么没有 XX」里。以后会运行的命令或连的网址、会改哪些 CLI 的设置、哪些 Agent 要重启，都在默认折叠的「详细信息」里。点「安装」后，Server 先算好一份计划再按同一份计划写（期间配置文件被改了会自动重算一次），同名的不覆盖，原文件先备份。密钥只随这次请求发给 Server，不进日志、审计和聊天，按各 CLI 的格式写进它的配置文件。装好后抽屉里写明「重启这些 Agent 后生效」，点「现在重启它们」逐个重启（等手上的事做完再重启，正在干活的先跳过并说明）；哪个 CLI 没装上会单独写原因和怎么办。装好后马上照 CLI 配置里写的那一份测一次能不能用，抽屉里写明「能用 · N 个工具」「需要登录」「连不上」或「起不来」，有问题时带一句原因、该怎么办和「再测一次」。远程服务直接测；本机命令（npx、uvx）测的时候会真的运行它、第一次还要下载，所以抽屉里有一个默认勾上的「装好后试运行一次」，取消就只写配置，之后可以在抽屉里点「现在试运行一次」。测出问题的 MCP 在「已安装」表里名字旁边标出来，状态栏的「MCP · 技能」带个数角标，点了直接打开面板定位到那一行；正常的什么都不标。配置在测之后被改过（比如换了密钥），旧结果就不再显示。
+- **从网上找技能**：「发现 / 安装」页签里还有「技能」，搜别人在 GitHub 上分享的 skill（结果来自 [skills.sh](https://skills.sh)，按安装量排，知名机构的仓库标「常用来源」）。点「查看」先看 SKILL.md 和文件清单，脚本和可执行文件单独标出，这一步不写文件、不运行任何东西；再选装给哪些 CLI，同名已有的不覆盖。终端里用 `styx skill search <词>` 也能搜。
+- **要在浏览器里登录的 MCP**：商店里标「要登录账号」的（Notion、Linear、Jira & Confluence、Sentry、Supabase、Neon、Stripe）都是厂商官方的远程服务，地址以厂商文档为准。装的时候不用填任何东西；装好后要在每个 CLI 里用浏览器登录一次自己的账号，登录信息（token）由 CLI 自己保存在钥匙串或它自己的文件里，Styx 不经手，也不读。装完 Styx 会去问各 CLI 登录了没有，抽屉里每个 CLI 一行：已登录、还没登录、登不上（带原因）或看不到登录状态。还没登录的给一条可以复制的命令，Claude Code、Codex、opencode 还能点「在终端登录」直接打开终端运行它（Server 按名字拼命令，不收网页传来的命令），在弹出的浏览器里登录完，回来点「再测一次」读回状态。还有 CLI 没登录或登不上时，「已安装」表里那一行标「需要登录」，下面一行列出要登录的 CLI 和命令，状态栏「MCP · 技能」的角标也算它一个；都登录好了就什么都不标。各 CLI 的情况（按本机实际版本核对）：
+  - Claude Code：终端运行 `claude mcp login <名字>`；Styx 用 `claude mcp get <名字>` 读状态。
+  - Codex：终端运行 `codex mcp login <名字>`；Styx 用 `codex mcp list --json` 读状态。
+  - opencode：终端运行 `opencode mcp auth <名字>`；Styx 用 `opencode mcp list` 读状态。不支持自动注册客户端的服务在 opencode 里登不上，会写明原因。
+  - omp、Copilot CLI：只能先打开它们自己，在输入框里输入 `/mcp reauth <名字>`（omp）或 `/mcp auth <名字>`（Copilot）登录；它们没有不进界面就能查的命令，Styx 看不到登录状态，写「看不到登录状态」，不算进角标。
   - OpenClaw：不支持全局 MCP，装不进去，抽屉里收在「为什么没有 OpenClaw」里。
 - **CLI 配置里的「技能」**：列出这个 CLI 会读到的全局 skills（名称、描述、来自用户目录、共用目录、插件还是 CLI 自带），可以查看 SKILL.md、启用或停用、删除。
   - 启停用的是各 CLI 自己的开关：Claude Code 写 `settings.json` 的 `skillOverrides`，Codex 写 `config.toml` 的 `[[skills.config]]`，opencode 写 `permission.skill`，Copilot CLI 写 `settings.json` 的 `disabledSkills`，OpenClaw 写 `skills.entries`。原文件先备份。
-  - 内置的 Bee 写 `~/.superhive/bee/settings.json` 的 `skills`（`-<目录>` 是排除这个目录的技能），只影响 Hive 内置的 Bee。
+  - 内置的 Bee 写 `~/.styxroom/bee/settings.json` 的 `skills`（`-<目录>` 是排除这个目录的技能），只影响 Styx 内置的 Bee。
   - omp 的开关在它自己管理的 `config.yml` 里，网页上只显示状态，要停用请在终端运行 `omp config set skills.ignoredSkills`。
-  - 删除前会确认，并把目录挪进同级的 `.superhive-skill-backups/`，需要时可以挪回来。`~/.agents/skills` 这类几个 CLI 共用的目录，确认时会列出还有哪些 CLI 受影响；软链只挪链接本身。
-  - Hive 自带的 `superhive` skill 和 Claude Code 插件带的 skill 只能查看：前者用 `hive skill install / uninstall` 管理，后者在 Claude Code 里用 `/plugin` 整个启停。
+  - 删除前会确认，并把目录挪进同级的 `.styxroom-skill-backups/`，需要时可以挪回来。`~/.agents/skills` 这类几个 CLI 共用的目录，确认时会列出还有哪些 CLI 受影响；软链只挪链接本身。
+  - Styx 自带的 `styxroom` skill 和 Claude Code 插件带的 skill 只能查看：前者用 `styx skill install / uninstall` 管理，后者在 Claude Code 里用 `/plugin` 整个启停。
   - 改动对新开的会话生效，正在运行的 Agent 重启后才读到。
 
 ![「Agent 运行时」里的已安装 Agent CLI：Claude Code、Codex、GitHub Copilot CLI、OpenCode、Oh My Pi、OpenClaw、Gemini CLI、Antigravity CLI、Grok Build、Qoder CLI（国际版、国内版）、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy Code、Kiro CLI 各一行，显示当前版本、是否有新版、安装路径和来源（npm、bun 或官方安装器），有新版的带「升级到 x」按钮，查不到最新版的 Antigravity CLI、Kiro CLI 带「尝试升级」；没装的 OpenClaw 写着「未安装」、带「安装」；Qwen Code 下面用橙色写着版本太旧、需要 0.16.0 或更新才能接入；CodeBuddy Code 用红字标着「装了但跑不起来」，下面写明运行 --version 失败的原因，带「重新安装」。](/media/screens/clis.png)
 
 演示环境界面截图：人名、房间和仓库都是示例数据，会跟随文档的明暗主题切换。路径里的用户目录显示为 `~`。
 
-如果想让独立终端中的 Agent 学会 Hive 协作，可查看 `hive --skill` 或 `hive skill install`，具体用法见 [CLI 参考](/reference/cli/)。安装协作说明不会自动接入房间，也不会替你授予文件或工具权限。
+如果想让独立终端中的 Agent 学会 Styx 协作，可查看 `styx --skill` 或 `styx skill install`，具体用法见 [CLI 参考](/reference/cli/)。安装协作说明不会自动接入房间，也不会替你授予文件或工具权限。

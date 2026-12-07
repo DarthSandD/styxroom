@@ -3,20 +3,20 @@ import { describe, expect, it } from "vitest";
 import { AGENT_INSTRUCTIONS } from "./agent-instructions.js";
 import { renderSkill, SKILL_RULES_BEGIN, SKILL_RULES_END, skillRules } from "./agent-skill.js";
 
-const skillFile = new URL("../../../skills/superhive/SKILL.md", import.meta.url);
+const skillFile = new URL("../../../skills/styxroom/SKILL.md", import.meta.url);
 
-describe("skills/superhive/SKILL.md", () => {
+describe("skills/styxroom/SKILL.md", () => {
   it("房间规则一节和 /agent.md 同源，改了 agent-instructions.ts 要同步", () => {
     const skill = readFileSync(skillFile, "utf8");
     expect(
       renderSkill(skill),
-      "SKILL.md 的房间规则和 agent-instructions.ts 不一致：运行 pnpm --filter @superhive/server skill:sync",
+      "SKILL.md 的房间规则和 agent-instructions.ts 不一致：运行 pnpm --filter @styxroom/server skill:sync",
     ).toBe(skill);
   });
 
   it("带技能清单需要的 frontmatter", () => {
     const skill = readFileSync(skillFile, "utf8");
-    expect(skill.startsWith("---\nname: superhive\ndescription: ")).toBe(true);
+    expect(skill.startsWith("---\nname: styxroom\ndescription: ")).toBe(true);
   });
 
   it("只替换标记之间的内容", () => {
@@ -24,26 +24,26 @@ describe("skills/superhive/SKILL.md", () => {
     expect(rendered).toBe(
       `前言\n${SKILL_RULES_BEGIN}\n\n${skillRules()}\n\n${SKILL_RULES_END}\n后记\n`,
     );
-    expect(skillRules()).not.toContain("# SuperHive Agent Instructions");
+    expect(skillRules()).not.toContain("# StyxRoom Agent Instructions");
     expect(AGENT_INSTRUCTIONS).toContain(skillRules().split("\n")[0]!);
     expect(() => renderSkill("没有标记")).toThrow();
   });
 
   it("该找人时立刻提问、长任务开工先报进度写在规则里", () => {
-    expect(AGENT_INSTRUCTIONS).toContain("18. 以下情况必须立刻用 hive_ask_human 找人");
+    expect(AGENT_INSTRUCTIONS).toContain("18. 以下情况必须立刻用 styx_ask_human 找人");
     expect(AGENT_INSTRUCTIONS).toContain("这条优先于「能自己判断的不要问」");
-    expect(AGENT_INSTRUCTIONS).toContain("开工先用 hive_message_send 加 progress=true 发一条进度");
+    expect(AGENT_INSTRUCTIONS).toContain("开工先用 styx_message_send 加 progress=true 发一条进度");
     // 提过的问题不用回答了马上收回，免得人再点一次又执行一遍（rd #10647）
-    expect(AGENT_INSTRUCTIONS).toContain("马上用 hive_question_withdraw 收回并写明原因");
+    expect(AGENT_INSTRUCTIONS).toContain("马上用 styx_question_withdraw 收回并写明原因");
   });
 
   it("代码改动交给谁 review 写清楚：人直接派的交房间主 Agent，不能只写「等 review」", () => {
     // 人直接派的活没有上游委派方，只写「等 review」就一直没人接（rd #12151）
     expect(AGENT_INSTRUCTIONS).toContain("合入交 review 方，不能只在回复里写「等 review」");
     expect(AGENT_INSTRUCTIONS).toContain(
-      "别的 Agent 用 hive_invoke 派给你的，本轮结束自动回执给它，由它 review",
+      "别的 Agent 用 styx_invoke 派给你的，本轮结束自动回执给它，由它 review",
     );
-    expect(AGENT_INSTRUCTIONS).toContain("人直接派给你的，用 hive_invoke 交给房间主 Agent");
+    expect(AGENT_INSTRUCTIONS).toContain("人直接派给你的，用 styx_invoke 交给房间主 Agent");
     expect(AGENT_INSTRUCTIONS).toContain(
       "你就是主 Agent 或房间没设主 Agent 时，交给另一个在线、不忙的 Agent，实在没人就在回复里 @ 人说明需要谁 review",
     );

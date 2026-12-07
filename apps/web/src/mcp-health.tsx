@@ -1,4 +1,4 @@
-import type { McpHealth, McpSignIn, RuntimeOverview } from "@superhive/protocol";
+import type { McpHealth, McpSignIn, RuntimeOverview } from "@styxroom/protocol";
 // 对勾 / 感叹号标记的样式（.runtime-check-mark）在这里：Bee 的 MCP 设置区不经过总览页也要用
 import "./styles/runtime-overview.css";
 
@@ -36,7 +36,7 @@ export function McpHealthMark({ ok }: { ok: boolean }) {
 }
 
 /**
- * 一行 MCP 现在要不要人处理：要在浏览器里登录的，以各 CLI 自己的登录状态为准（Hive 自己连上去是 401，
+ * 一行 MCP 现在要不要人处理：要在浏览器里登录的，以各 CLI 自己的登录状态为准（Styx 自己连上去是 401，
  * 这是预料之中的），还没登录、登不上的 CLI 算问题，omp、Copilot 这种看不到状态的不算；其余看测试结果
  */
 export type McpRowProblem =

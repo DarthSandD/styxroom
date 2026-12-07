@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { homedir } from "node:os";
 import { describe, expect, it } from "vitest";
-import type { Invocation, ServerText } from "@superhive/protocol";
+import type { Invocation, ServerText } from "@styxroom/protocol";
 import {
   classifyClientError,
   classifyInvocation,
@@ -178,7 +178,7 @@ describe("incident classification", () => {
     a.stack =
       "Error: boom\n    at run (/Users/alice/repo/apps/server/src/worktrees.ts:10:5)\n    at node:internal/process/task_queues:95:5";
     const b = new Error("boom 7 at /Users/bob/other/x.ts");
-    b.stack = "Error: boom\n    at run (/home/bob/hive/apps/server/src/worktrees.ts:99:1)";
+    b.stack = "Error: boom\n    at run (/home/bob/styx/apps/server/src/worktrees.ts:99:1)";
     expect(classifyServerError(a, { route: "GET /x" }).fingerprint).toBe(
       classifyServerError(b, { route: "GET /x" }).fingerprint,
     );
@@ -308,7 +308,7 @@ describe("credential redaction", () => {
       "deadbeefcafe0011",
     ],
     ["JSON token field", '{"token": "hvi_supersecretvalue1"}', "hvi_supersecretvalue1"],
-    ["owner header", "x-hive-owner: 0123456789abcdef0123", "0123456789abcdef0123"],
+    ["owner header", "x-styx-owner: 0123456789abcdef0123", "0123456789abcdef0123"],
     ["password assignment", "password=correct-horse-battery", "correct-horse-battery"],
   ])("removes a %s", (_label, text, secret) => {
     const cleaned = redact(text);
@@ -455,7 +455,7 @@ describe("incident desk", () => {
   it("keeps credentials out of the dispatch message", () => {
     const target = desk({ settings: { threshold: 1 } });
     const token = "0wnerT0kenValue9876";
-    const error = new Error(`boom with x-hive-owner: hdr-secret-123 and ${token}`);
+    const error = new Error(`boom with x-styx-owner: hdr-secret-123 and ${token}`);
     error.stack = `Error: boom\n    at f (/repo/apps/server/src/a.ts:1:1)\n    at g (http://h/x?token=query-secret-456)`;
     const occurrence = classifyServerError(error, { route: "GET /x" });
     // 令牌在归档之后才登记，发出前那一遍也要能抹掉
@@ -610,13 +610,13 @@ describe("incident desk", () => {
   it("matches protected paths by exact file or directory prefix", () => {
     expect(
       protectedChanges([
-        "skills/superhive/SKILL.md",
+        "skills/styxroom/SKILL.md",
         "apps/server/src/incident-store.ts",
         "apps/server/src/incidents.test.ts",
         "apps/web/package.json",
         "package.json",
       ]),
-    ).toEqual(["skills/superhive/SKILL.md", "apps/server/src/incident-store.ts", "package.json"]);
+    ).toEqual(["skills/styxroom/SKILL.md", "apps/server/src/incident-store.ts", "package.json"]);
   });
 
   it("adds approved rule proposals to the agent rules", () => {

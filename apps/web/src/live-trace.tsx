@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Invocation, TraceStep } from "@superhive/protocol";
+import type { Invocation, TraceStep } from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { Pressable } from "./pressable";
 import { Tooltip } from "./tooltip";

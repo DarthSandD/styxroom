@@ -27,7 +27,7 @@ import type {
   WorkspaceStatus,
   WorkspaceTree,
   WorkspaceTreeEntry,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { t } from "./i18n";
 import { SplitResizer, useSplitWidth } from "./split-resizer";
 import { formatRelativeTime } from "./whiteboard";
@@ -87,9 +87,9 @@ const MARKDOWN_FILE = /\.(md|markdown|mdx)$/i;
 type Tab = "changes" | "files" | "commits";
 type DiffView = "unified" | "split";
 
-const VIEW_KEY = "superhive.workspace-diff-view";
+const VIEW_KEY = "styxroom.workspace-diff-view";
 /** 自动换行：正文类文件、代码文件分开记，各自的默认值不同 */
-const WRAP_KEY = "superhive.workspace-wrap";
+const WRAP_KEY = "styxroom.workspace-wrap";
 /** 打开时变更列表的刷新间隔 */
 const STATUS_REFRESH_MS = 4000;
 
@@ -223,7 +223,7 @@ function EmptyState({
   );
 }
 
-const SOURCE_KEY = "superhive.workspace-source";
+const SOURCE_KEY = "styxroom.workspace-source";
 
 /** 打开面板时要定位到哪：某个 Agent 的任务线、某份代码、某个提交；nonce 变了就再定位一次 */
 export type WorkspaceFocus = {
@@ -277,7 +277,7 @@ function sourceActivity(item: WorkspaceSourceInfo): string[] {
   return parts;
 }
 
-const LIST_WIDTH_KEY = "superhive.workspace-list-width";
+const LIST_WIDTH_KEY = "styxroom.workspace-list-width";
 const LIST_DEFAULT_WIDTH = 300;
 const LIST_MIN_WIDTH = 220;
 
@@ -604,7 +604,7 @@ export function WorkspacePanel({
   return (
     <WorkspaceRevealContext.Provider value={revealFile}>
       <SheetPanel
-        storageKey="superhive.workspace"
+        storageKey="styxroom.workspace"
         className="workspace-panel"
         panelRef={panelRef}
         icon={<WorkspaceGlyph size={17} />}

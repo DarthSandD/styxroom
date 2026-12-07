@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { RuntimeCredentialProvider } from "@superhive/protocol";
+import type { RuntimeCredentialProvider } from "@styxroom/protocol";
 import { AppDialog } from "./app-dialog";
 import { t } from "./i18n";
 import {

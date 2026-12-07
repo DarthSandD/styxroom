@@ -1,10 +1,10 @@
 /**
  * 匿名使用统计（telemetry）的公共部分：开关、随机安装 ID、事件白名单、本地队列。
  *
- * 与 packages/superhive/src/telemetry-core.ts 逐字相同（Server 和 superhive 包分别发布，各带一份；
+ * 与 packages/styxroom/src/telemetry-core.ts 逐字相同（Server 和 styxroom 包分别发布，各带一份；
  * apps/server 的 telemetry-core.test.ts 核对两份一致），改动请两边同步。只用 Node 自带模块。
  *
- * 同一台电脑上的 Server、桌面端、CLI 共用一份数据，放在 ~/.superhive/telemetry/：
+ * 同一台电脑上的 Server、桌面端、CLI 共用一份数据，放在 ~/.styxroom/telemetry/：
  * - state.json：开关、安装 ID、首次告知弹过没有、各功能第一次用到的日期、心跳和上报的日期、
  *   当天还没定下来的心跳（见 TelemetryState）
  * - queue.jsonl：等着上报的事件，一行一条，最多 QUEUE_LIMIT 条，超出丢最旧的
@@ -38,18 +38,18 @@ import path from "node:path";
 export const TELEMETRY_SCHEMA = 1;
 /**
  * 内置的上报地址：项目自部署的 Umami 的根地址。只给 npm 安装和桌面端安装包用；源码运行不用它，
- * 免得开发、测试时起的 Server 往正式统计里灌数据。环境变量 SUPERHIVE_TELEMETRY_URL 可以换
+ * 免得开发、测试时起的 Server 往正式统计里灌数据。环境变量 STYXROOM_TELEMETRY_URL 可以换
  * （自己部署统计服务、或调试时用），源码运行也认它。
  */
 export const DEFAULT_TELEMETRY_ENDPOINT = "https://60.205.92.58";
-/** Umami 里 SuperHive 这个站点的 websiteId；环境变量 SUPERHIVE_TELEMETRY_SITE 可以换 */
+/** Umami 里 StyxRoom 这个站点的 websiteId；环境变量 STYXROOM_TELEMETRY_SITE 可以换 */
 export const DEFAULT_TELEMETRY_SITE = "b2d13ec6-3fa6-47bf-9cbd-7317357517fc";
 /** 每条事件在 Umami 里记的域名：只是个标签，不对应真实网站 */
-export const TELEMETRY_HOSTNAME = "superhive.dev";
+export const TELEMETRY_HOSTNAME = "DarthSandD.github.io/styxroom";
 /** 本地队列最多留多少条，超出丢最旧的；每天一次把它们放进一个请求发完（Umami 的 /api/batch 一次最多收 500 条） */
 export const QUEUE_LIMIT = 200;
 /** 「使用统计」文档 */
-export const TELEMETRY_DOCS_URL = "https://superhive.dev/reference/telemetry/";
+export const TELEMETRY_DOCS_URL = "https://DarthSandD.github.io/styxroom/reference/telemetry/";
 
 /* ---------- 白名单 ---------- */
 
@@ -150,7 +150,7 @@ export const TELEMETRY_EVENTS = {
     messages: { kind: "enum", values: TELEMETRY_USAGE_BUCKETS, required: true },
     /** 人的消息派给 Agent 的任务（一条消息 @ 了几个 Agent 算几个） */
     tasks: { kind: "enum", values: TELEMETRY_USAGE_BUCKETS, required: true },
-    /** Agent 派给 Agent 的任务（hive_invoke、回复里 @ 别的 Agent；不算子任务回执） */
+    /** Agent 派给 Agent 的任务（styx_invoke、回复里 @ 别的 Agent；不算子任务回执） */
     delegations: { kind: "enum", values: TELEMETRY_USAGE_BUCKETS, required: true },
     /** 定时任务到点派给 Agent 的任务 */
     scheduled: { kind: "enum", values: TELEMETRY_USAGE_BUCKETS, required: true },
@@ -186,7 +186,7 @@ export type TelemetryLocale = (typeof TELEMETRY_LOCALES)[number];
 
 /** 每条事件都带的公共字段 */
 export type TelemetryContext = {
-  /** superhive 的版本号 */
+  /** styxroom 的版本号 */
   version: string;
   runMode: TelemetryRunMode;
   os: (typeof TELEMETRY_OS)[number];
@@ -336,7 +336,7 @@ export function telemetryContext(
 
 /**
  * 为什么一律不报：
- * env=SUPERHIVE_TELEMETRY=0；do_not_track=DO_NOT_TRACK=1；ci=在 CI 里跑；
+ * env=STYXROOM_TELEMETRY=0；do_not_track=DO_NOT_TRACK=1；ci=在 CI 里跑；
  * sandbox=沙箱预览（HIVE_SANDBOX=1）；test=在跑测试
  */
 export type TelemetryBlocker = "env" | "do_not_track" | "ci" | "sandbox" | "test";
@@ -372,7 +372,7 @@ function truthy(value: string | undefined): boolean {
 export function telemetryBlocker(
   env: NodeJS.ProcessEnv = process.env,
 ): TelemetryBlocker | undefined {
-  const setting = env.SUPERHIVE_TELEMETRY?.trim().toLowerCase();
+  const setting = env.STYXROOM_TELEMETRY?.trim().toLowerCase();
   if (setting && FALSE_VALUES.has(setting)) return "env";
   if (truthy(env.DO_NOT_TRACK)) return "do_not_track";
   if (env.HIVE_SANDBOX === "1") return "sandbox";
@@ -399,7 +399,7 @@ export function telemetryRunMode(
 }
 
 /**
- * 真正发往的地址：Umami 的 {根地址}/api/batch。环境变量 SUPERHIVE_TELEMETRY_URL 优先；没设时 npm 和
+ * 真正发往的地址：Umami 的 {根地址}/api/batch。环境变量 STYXROOM_TELEMETRY_URL 优先；没设时 npm 和
  * 桌面端用内置地址，源码运行为 undefined（不发）。设了但不是 http(s) 地址时也是 undefined，不退回内置地址。
  * 根地址可以带子路径（Umami 挂在反向代理的 /umami 下）；写成 …/api/send 或 …/api/batch 也认。
  */
@@ -408,7 +408,7 @@ export function telemetryEndpoint(
   runMode: TelemetryRunMode,
 ): string | undefined {
   const raw =
-    env.SUPERHIVE_TELEMETRY_URL?.trim() || (runMode === "source" ? "" : DEFAULT_TELEMETRY_ENDPOINT);
+    env.STYXROOM_TELEMETRY_URL?.trim() || (runMode === "source" ? "" : DEFAULT_TELEMETRY_ENDPOINT);
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
@@ -425,17 +425,17 @@ export function telemetryEndpoint(
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Umami 的 websiteId：环境变量 SUPERHIVE_TELEMETRY_SITE 优先（不是 UUID 时不认），其次内置的 */
+/** Umami 的 websiteId：环境变量 STYXROOM_TELEMETRY_SITE 优先（不是 UUID 时不认），其次内置的 */
 export function telemetrySite(env: NodeJS.ProcessEnv = process.env): string {
-  const override = env.SUPERHIVE_TELEMETRY_SITE?.trim();
+  const override = env.STYXROOM_TELEMETRY_SITE?.trim();
   return override && UUID_PATTERN.test(override) ? override.toLowerCase() : DEFAULT_TELEMETRY_SITE;
 }
 
 /* ---------- 本机状态 ---------- */
 
 export function telemetryDir(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
-  const override = env.SUPERHIVE_TELEMETRY_DIR?.trim();
-  return override ? path.resolve(override) : path.join(home, ".superhive", "telemetry");
+  const override = env.STYXROOM_TELEMETRY_DIR?.trim();
+  return override ? path.resolve(override) : path.join(home, ".styxroom", "telemetry");
 }
 
 export type TelemetryState = {
@@ -819,7 +819,7 @@ export function telemetryRequestBody(
  * 它只认真实 UA 里的平台标记（区分大小写），认不出 darwin、win32、linux 这种 Node 的写法。
  * - Macintosh → Mac OS（首页显示 macOS）
  * - Windows NT 10.0 → Windows 10（首页显示 Windows 10/11）：Windows 11 的内核版本也是 10.0，
- *   SuperHive 用的 Node 和 Electron 也只支持 Windows 10 及以上，写死不会错
+ *   StyxRoom 用的 Node 和 Electron 也只支持 Windows 10 及以上，写死不会错
  * - Linux → Linux
  * other 原样写，Umami 认不出、系统一栏留空。
  */
@@ -831,13 +831,13 @@ const UA_PLATFORMS: Record<TelemetryContext["os"], string> = {
 };
 
 /**
- * 请求头里的 User-Agent，形如「SuperHive/0.4.9 (Macintosh; arm64)」：开头是产品名和版本，括号里是系统和
- * CPU 架构。Umami 会把不带 UA、或 UA 像爬虫的请求（isbot 判断，比如只有「SuperHive/0.4.9」）当机器人丢掉
+ * 请求头里的 User-Agent，形如「StyxRoom/0.4.9 (Macintosh; arm64)」：开头是产品名和版本，括号里是系统和
+ * CPU 架构。Umami 会把不带 UA、或 UA 像爬虫的请求（isbot 判断，比如只有「StyxRoom/0.4.9」）当机器人丢掉
  * （只回 {"beep":"boop"}），所以必须带上；括号里的系统用 Umami 认得的写法（见 UA_PLATFORMS），不带
  * Mozilla、Chrome 之类浏览器的字样，不冒充浏览器。
  */
 export function telemetryUserAgent(
   context: Pick<TelemetryContext, "version" | "os" | "arch">,
 ): string {
-  return `SuperHive/${context.version} (${UA_PLATFORMS[context.os]}; ${context.arch})`;
+  return `StyxRoom/${context.version} (${UA_PLATFORMS[context.os]}; ${context.arch})`;
 }

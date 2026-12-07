@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { isTaskDirectoryEntry, type MetaResponse, type WhiteboardEntry } from "@superhive/protocol";
+import { isTaskDirectoryEntry, type MetaResponse, type WhiteboardEntry } from "@styxroom/protocol";
 import { t } from "./i18n";
 
 /** 推送来的白板变化：和 whiteboard.updated / whiteboard.removed 一一对应 */

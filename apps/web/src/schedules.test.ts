@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Schedule } from "@superhive/protocol";
-import type { Invocation } from "@superhive/protocol";
+import type { Schedule } from "@styxroom/protocol";
+import type { Invocation } from "@styxroom/protocol";
 import {
   formatRepeat,
   groupByTask,

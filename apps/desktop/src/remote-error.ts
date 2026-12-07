@@ -1,5 +1,5 @@
 /**
- * 别人的服务器窗口打不开（对方的 Hive 没开、不在同一个网络）时，在那个窗口里显示的本地出错页：
+ * 别人的服务器窗口打不开（对方的 Styx 没开、不在同一个网络）时，在那个窗口里显示的本地出错页：
  * 和启动加载页的出错样子一样（灰色静止的 logo、一句原因、按钮），跟主窗口的主题走，不弹系统对话框。
  *
  * - 页面是 data: URL，CSP 只放行内联样式和内联脚本，连不了网，也拿不到任何 Node / IPC 能力；
@@ -11,9 +11,9 @@ import { text, type Lang } from "./texts.js";
 
 export type RemoteErrorAction = "retry" | "close";
 
-const TITLE_PREFIX = "superhive-remote-error";
+const TITLE_PREFIX = "styxroom-remote-error";
 
-/** 页面按钮经 document.title 传回来的动作：「superhive-remote-error:retry:3」→ retry（序号让连点两次也算两次） */
+/** 页面按钮经 document.title 传回来的动作：「styxroom-remote-error:retry:3」→ retry（序号让连点两次也算两次） */
 export function parseRemoteErrorAction(title: string): RemoteErrorAction | undefined {
   const action = new RegExp(`^${TITLE_PREFIX}:([a-z]+):\\d+$`).exec(title)?.[1];
   return action === "retry" || action === "close" ? action : undefined;

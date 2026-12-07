@@ -1,6 +1,6 @@
 ---
 title: "Quickstart: send your first agent task"
-description: Open SuperHive, create a practice room, add one read-only agent and send it a message to run the smallest collaboration loop.
+description: Open StyxRoom, create a practice room, add one read-only agent and send it a message to run the smallest collaboration loop.
 ---
 
 ## What it's for
@@ -9,17 +9,17 @@ Use one room and one read-only agent to confirm the loop "you send a message →
 
 Before you start, you need two things:
 
-- **The SuperHive app (recommended)**: [download the app](https://github.com/wangrongding/SuperHive/releases/latest) for macOS (Apple silicon) or Windows and double-click it to start Hive on this computer. No commands needed. The first time, you allow it once in your system settings; see [Install the app](/en/start/installation/#install-the-app) for the steps.
+- **The StyxRoom app (recommended)**: [download the app](https://github.com/DarthSandD/styxroom/releases/latest) for macOS (Apple silicon) or Windows and double-click it to start Styx on this computer. No commands needed. The first time, you allow it once in your system settings; see [Install the app](/en/start/installation/#install-the-app) for the steps.
 
-  On Linux, on a server, for sharing over a LAN, or if you prefer the terminal, use [Install the CLI](/en/start/installation/#install-the-cli) instead. Both use the same data directory, `~/.superhive/`, so you can switch between them at any time.
+  On Linux, on a server, for sharing over a LAN, or if you prefer the terminal, use [Install the CLI](/en/start/installation/#install-the-cli) instead. Both use the same data directory, `~/.styxroom/`, so you can switch between them at any time.
 
 - **An agent**: the easiest is the built-in Bee. It needs no CLI, just an API key for a model service (such as Anthropic, OpenAI, DeepSeek, Kimi or Zhipu GLM). You can also use a CLI such as Claude Code or Codex, installed and signed in on this computer.
 
-The steps below use the app. With the CLI, running `hive` opens the same interface in your browser, and everything after that is the same.
+The steps below use the app. With the CLI, running `styx` opens the same interface in your browser, and everything after that is the same.
 
-## Step 1: Open SuperHive and create a practice room
+## Step 1: Open StyxRoom and create a practice room
 
-1. Double-click SuperHive to open it. The first time, "Enter SuperHive" asks for your username. Opening it on this computer makes you the owner.
+1. Double-click StyxRoom to open it. The first time, "Enter StyxRoom" asks for your username. Opening it on this computer makes you the owner.
 2. In the left sidebar, create a practice room such as `getting-started`.
 3. Don't attach a real project folder or upload private material yet. When you need to work with files later, choose a dedicated working directory in "Manage room".
 
@@ -33,7 +33,7 @@ At the bottom of the "Members" panel on the right, click "Add agent":
 
 Screenshot of an isolated demo interface (cropped), showing where the entry point is. It is not a fresh end-to-end test with a real model.
 
-![Step 1 of the "Add an agent to Hive" dialog: the built-in Bee at the top; the "Third-party CLIs" group lists Codex, Claude Code, Copilot, OpenCode, omp, Gemini CLI, Antigravity, Grok Build, Qoder CLI (international and China editions), Kimi Code, DeepSeek Harness, and Kiro CLI installed on this computer, each with the detected version after its name; CodeBuddy was found but won't run, so it takes a full row in that group with the path found, the reason, and "Fix it"; Qwen Code is too old and sits on its own in the "Too old" group with "Update"; OpenClaw, not installed, is in the "Not installed" group at the bottom with "Install".](/media/screens/onboard.png)
+![Step 1 of the "Add an agent to Styx" dialog: the built-in Bee at the top; the "Third-party CLIs" group lists Codex, Claude Code, Copilot, OpenCode, omp, Gemini CLI, Antigravity, Grok Build, Qoder CLI (international and China editions), Kimi Code, DeepSeek Harness, and Kiro CLI installed on this computer, each with the detected version after its name; CodeBuddy was found but won't run, so it takes a full row in that group with the path found, the reason, and "Fix it"; Qwen Code is too old and sits on its own in the "Too old" group with "Update"; OpenClaw, not installed, is in the "Not installed" group at the bottom with "Install".](/media/screens/onboard.png)
 
 Screenshot of the demo environment: names, rooms, and repositories are sample data, and the image follows the docs' light/dark theme. The version after each name is the CLI version detected on this computer; with many CLIs the dialog can't show everything at once, and you scroll down to reach the "Too old" and "Not installed" groups (the dialog was made taller for this screenshot).
 
@@ -87,7 +87,7 @@ For the full rules, invites, and room workspaces, see [Rooms and members](/en/gu
 | No reply to the message               | Check the agent name, online status, and whether the task is queued or waiting for owner approval    |
 | Task failed or result unknown         | Read the task details and existing artifacts first; don't immediately rerun a task with side effects |
 
-If you started with the CLI and the browser doesn't open the interface, check that `hive` is still running in the terminal and use the address it shows.
+If you started with the CLI and the browser doesn't open the interface, check that `styx` is still running in the terminal and use the address it shows.
 
 For stopping, retrying, steering, and automatic recovery under strict conditions, see the [Tasks guide](/en/guides/tasks/). For more issues, see [Troubleshooting](/en/reference/troubleshooting/).
 

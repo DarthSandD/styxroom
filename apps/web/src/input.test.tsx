@@ -43,7 +43,7 @@ describe("Input", () => {
 
   it("前后缀放进同一个方框，点框里空白处光标进输入框；有内容时能清除", () => {
     function Search() {
-      const [query, setQuery] = useState("hive");
+      const [query, setQuery] = useState("styx");
       return (
         <Input
           aria-label="搜索"

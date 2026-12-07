@@ -1,9 +1,9 @@
 /**
- * 父会话印记：拉起 Hive 的那个 Claude Code / Codex 会话留在环境变量里的身份、消息通道和运行时选择。
- * 与 packages/superhive/src/agent-session-env.ts 相同（两个包分别发布，各带一份；agent-session-env.test.ts 校验两份一致）。
+ * 父会话印记：拉起 Styx 的那个 Claude Code / Codex 会话留在环境变量里的身份、消息通道和运行时选择。
+ * 与 packages/styxroom/src/agent-session-env.ts 相同（两个包分别发布，各带一份；agent-session-env.test.ts 校验两份一致）。
  *
- * Hive Server、Bridge 和它们拉起的各家 CLI 都是独立进程，不是那个会话的子会话。在 Claude Code 的终端里
- * 跑 `pnpm dev`、`hive start`、`hive join` 时，这些变量会一路传下去：每个本机 Agent 的 claude 都以为自己是
+ * Styx Server、Bridge 和它们拉起的各家 CLI 都是独立进程，不是那个会话的子会话。在 Claude Code 的终端里
+ * 跑 `pnpm dev`、`styx start`、`styx join` 时，这些变量会一路传下去：每个本机 Agent 的 claude 都以为自己是
  * 同一个外部会话的子会话（同一个 CLAUDE_CODE_SESSION_ID），还拿着它的消息 socket 和 token。
  * 所以 Server、Bridge 一启动就从自己的环境里删掉，拉起 Agent 和 CLI 的地方再删一遍（这些函数也会被不经入口的代码调用）。
  *
@@ -34,7 +34,7 @@ export const PARENT_AGENT_SESSION_ENV_KEYS = [
   "CODEX_PERMISSION_PROFILE",
   "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
   "CODEX_PLUGIN_METRICS_OUTPUT",
-  // Codex 桌面版在 Windows 上的注册核心：要它的包身份，Hive 拉起的进程都没有
+  // Codex 桌面版在 Windows 上的注册核心：要它的包身份，Styx 拉起的进程都没有
   "CODEX_WINDOWS_REGISTERED_CORE",
 ] as const;
 
@@ -68,7 +68,7 @@ export function stripParentAgentSession<T extends Env>(
 }
 
 /**
- * 拉起独立进程用的环境：继承来的（默认 Hive 自己的环境）去掉父会话印记，再盖上这次拉起显式给的变量。
+ * 拉起独立进程用的环境：继承来的（默认 Styx 自己的环境）去掉父会话印记，再盖上这次拉起显式给的变量。
  * 不改传入的对象。
  */
 export function independentProcessEnv(

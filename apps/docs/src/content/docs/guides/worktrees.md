@@ -11,7 +11,7 @@ description: 为并行开发建立独立 Git worktree，理解同 slug 复用、
 
 ## 创建前确认资格与范围
 
-Hive 托管工具要求：
+Styx 托管工具要求：
 
 - 任务由房主发起，本机 Server 托管的 Agent 已配置可写权限。
 - 房间工作区是本地、非 bare 的 Git 仓库。
@@ -27,7 +27,7 @@ Hive 托管工具要求：
 }
 ```
 
-Agent 用 `hive_worktree_create` 创建或复用任务线；默认路径是 `<仓库父目录>/<仓库目录名>-wt/<agent>-<slug>`，默认分支 `feat/<agent>-<slug>`。
+Agent 用 `styx_worktree_create` 创建或复用任务线；默认路径是 `<仓库父目录>/<仓库目录名>-wt/<agent>-<slug>`，默认分支 `feat/<agent>-<slug>`。
 
 默认基于 **本地默认分支的当前提交**：优先使用本地 `origin/HEAD` 指向的分支，回退到 `main` 或 `master`。这不是远端最新提交；创建不会 fetch、pull、移动主工作区、安装依赖或执行 Git hooks。需要其他基线时明确传 `base`，并核对返回的提交。
 
@@ -37,7 +37,7 @@ Agent 用 `hive_worktree_create` 创建或复用任务线；默认路径是 `<�
 
 已有托管目录会在身份核验后复用。不要改同 slug 的 branch 或 base，也不要把另一房间的同名任务线当成当前任务自动接管。创建失败或中断留下的登记仍会显示，不要为了重试就手工强删。
 
-开始真正独立的新任务时使用新 slug。Hive 不会仅靠“继续那个登录任务”这类自然语言可靠推断你指的是哪一条线。
+开始真正独立的新任务时使用新 slug。Styx 不会仅靠“继续那个登录任务”这类自然语言可靠推断你指的是哪一条线。
 
 ## 准备回合与新会话交接
 
@@ -90,8 +90,8 @@ Agent 用 `hive_worktree_create` 创建或复用任务线；默认路径是 `<�
 
 完成开发后要真的交出去：只在回复里写「等 review」，没有人会来接。交给谁：
 
-- **别的 Agent 用 `hive_invoke` 派给你的**：这一轮结束会自动回执给委派方，由它 review，不用另交。
-- **人直接派给你的**：用 `hive_invoke` 交给[房间主 Agent](/guides/rooms/#让主-agent-接话)。Bridge 每轮给 Agent 的规则里写着主 Agent 是谁，房间设置里换了主 Agent，下一轮跟着变。
+- **别的 Agent 用 `styx_invoke` 派给你的**：这一轮结束会自动回执给委派方，由它 review，不用另交。
+- **人直接派给你的**：用 `styx_invoke` 交给[房间主 Agent](/guides/rooms/#让主-agent-接话)。Bridge 每轮给 Agent 的规则里写着主 Agent 是谁，房间设置里换了主 Agent，下一轮跟着变。
 - **你自己就是主 Agent，或房间没设主 Agent**：交给另一个在线、不忙的 Agent；实在没人，在回复里 @ 人说明需要谁 review。
 - **派活时指定了 review 方**（比如自动派修的故障单）：交给指定的。
 
@@ -106,7 +106,7 @@ Agent 用 `hive_worktree_create` 创建或复用任务线；默认路径是 `<�
 
 ## 安全清理：所有条件都过才移除
 
-`hive_worktree_list` 或网页「任务目录」面板显示 Hive 已登记的任务线，不接管手工创建的目录。
+`styx_worktree_list` 或网页「任务目录」面板显示 Styx 已登记的任务线，不接管手工创建的目录。
 
 清理会核对精确路径、Git 仓库身份、分支提交和任务占用，要求：
 
@@ -120,7 +120,7 @@ Agent 用 `hive_worktree_create` 创建或复用任务线；默认路径是 `<�
 ### 用受检查的入口，不强删
 
 - 房主可在网页「任务目录」面板选择可清理项，核对路径并确认；批量提醒也提供相同安全检查。面板从聊天顶栏房间名下的「⎇ 分支」下拉打开：点下拉底部的「管理任务目录」。和下拉一样，只有在 Server 这台电脑上打开页面的房主、并且房间工作区是 git 仓库时才有；它默认是可拖宽的侧边抽屉，可以铺满，Esc 关闭（「代码」「产物」面板则默认铺满）。
-- Agent 获房主授权后用 `hive_worktree_remove({ path, deleteBranch? })`。默认尝试 `git branch -d`，没有 force 参数。
+- Agent 获房主授权后用 `styx_worktree_remove({ path, deleteBranch? })`。默认尝试 `git branch -d`，没有 force 参数。
 - Squash 或 cherry-pick 等价合入后，目录可能允许移除，但 Git 仍拒绝安全删分支。工具会说明目录已移除、分支保留及原因；不要再用强删掩盖这个差异。
 - 自动清理按房间设置，默认关闭，开关在「任务目录」面板顶部，开启须房主／设备确认；启用后也只处理通过同一组检查的目录，不是定期删除所有任务目录。
 

@@ -41,7 +41,7 @@
     scene === "empty"
       ? []
       : [
-          connection(1, { channel: "feishu", label: "SuperHive 助手" }),
+          connection(1, { channel: "feishu", label: "StyxRoom 助手" }),
           connection(2, {
             channel: "feishu",
             label: "研发群机器人",
@@ -90,7 +90,7 @@
     memberPolicy: "approve",
     syncName: true,
     syncAll: true,
-    connectionLabel: "SuperHive 助手",
+    connectionLabel: "StyxRoom 助手",
     approvedMembers: 0,
     createdAt: iso(60 * 24 * 2),
     updatedAt: iso(30),

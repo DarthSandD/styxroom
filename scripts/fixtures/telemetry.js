@@ -51,7 +51,7 @@
       type: "event",
       payload: {
         website: "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-        hostname: "superhive.app",
+        hostname: "styxroom.app",
         url: `/${item.event}`,
         ...(item.event === "heartbeat" ? {} : { name: item.event }),
         language: item.context.locale,

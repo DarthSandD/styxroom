@@ -4,10 +4,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { ServerEvent, SlowOperationsResponse } from "@superhive/protocol";
+import type { ServerEvent, SlowOperationsResponse } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
-import { createHiveMcpServer, type HiveMcpContext } from "./hive-mcp.js";
+import { StyxDatabase } from "./database.js";
+import { createHiveMcpServer, type StyxMcpContext } from "./styx-mcp.js";
 import {
   DEFAULT_SLOW_OPS,
   SlowOps,
@@ -236,11 +236,11 @@ describe("slow operation recorder", () => {
 
 describe("slow operations in the server", () => {
   let root: string;
-  let database: HiveDatabase;
+  let database: StyxDatabase;
 
   beforeEach(async () => {
-    root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-slow-ops-")));
-    database = new HiveDatabase(":memory:");
+    root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-slow-ops-")));
+    database = new StyxDatabase(":memory:");
     slowOps.clear();
   });
 
@@ -294,22 +294,22 @@ describe("slow operations in the server", () => {
       now: () => Date.now(),
       timeZone: "UTC",
       formatScheduleTime: (iso: string) => iso,
-    } as unknown as HiveMcpContext);
+    } as unknown as StyxMcpContext);
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     await server.connect(serverTransport);
     const client = new Client({ name: "slow-ops-test", version: "0.1.0" });
     await client.connect(clientTransport);
     try {
-      await client.callTool({ name: "hive_members_list", arguments: {} });
+      await client.callTool({ name: "styx_members_list", arguments: {} });
       await client.callTool({
-        name: "hive_wait",
+        name: "styx_wait",
         arguments: { invocationId: "00000000-0000-4000-8000-000000000000" },
       });
       const names = slowOps.list().operations.map((item) => item.name);
-      expect(names).toContain("MCP hive_members_list");
-      expect(names).not.toContain("MCP hive_wait");
+      expect(names).toContain("MCP styx_members_list");
+      expect(names).not.toContain("MCP styx_wait");
       expect(
-        slowOps.list().operations.find((item) => item.name === "MCP hive_members_list"),
+        slowOps.list().operations.find((item) => item.name === "MCP styx_members_list"),
       ).toMatchObject({ kind: "request", roomId: "general" });
     } finally {
       await client.close();
@@ -326,7 +326,7 @@ describe("slow operations in the server", () => {
       slowOps: { thresholdMs: 60_000, requestThresholdMs: 0 },
       logger: { level: "warn", stream: { write: (line: string) => void lines.push(line) } },
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -343,9 +343,9 @@ describe("slow operations in the server", () => {
       const read = (headers: Record<string, string>, remoteAddress = "127.0.0.1") =>
         app.inject({ method: "GET", url: "/api/local/slow-ops", headers, remoteAddress });
       // 总令牌（Agent 也有）、别的电脑都不行
-      expect((await read({ "x-hive-owner": "test-token" })).statusCode).toBe(401);
-      expect((await read({ "x-hive-owner": ownerToken }, "10.0.0.9")).statusCode).toBe(403);
-      const response = await read({ "x-hive-owner": ownerToken });
+      expect((await read({ "x-styx-owner": "test-token" })).statusCode).toBe(401);
+      expect((await read({ "x-styx-owner": ownerToken }, "10.0.0.9")).statusCode).toBe(403);
+      const response = await read({ "x-styx-owner": ownerToken });
       expect(response.statusCode).toBe(200);
       const body = response.json() as SlowOperationsResponse;
       expect(body.requestThresholdMs).toBe(0);

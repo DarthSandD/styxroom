@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { NpmUpdateCheckResponse, NpmUpdateInfo, NpmUpdateJob } from "@superhive/protocol";
+import type { NpmUpdateCheckResponse, NpmUpdateInfo, NpmUpdateJob } from "@styxroom/protocol";
 import { NpmUpdateEntry, npmCheckNotice, npmUpdateReason } from "./npm-update";
 import { resetUpdateCenter, updateCenter } from "./update-center";
 import { UpdateCorner } from "./update-corner";
@@ -11,10 +11,10 @@ const info: NpmUpdateInfo = {
   current: "0.4.8",
   latest: "0.4.9",
   notes: ["更稳的更新 / Safer updates"],
-  releaseUrl: "https://github.com/wangrongding/SuperHive/releases/tag/v0.4.9",
+  releaseUrl: "https://github.com/DarthSandD/styxroom/releases/tag/v0.4.9",
   canUpdate: true,
   blocker: null,
-  manualCommand: "hive update",
+  manualCommand: "styx update",
   busyAgents: [],
   canHandover: true,
 };
@@ -105,7 +105,7 @@ function setup(
   vi.stubGlobal("fetch", fetcher);
   if (options.saved)
     sessionStorage.setItem(
-      "superhive.npm-update:http://localhost:9999",
+      "styxroom.npm-update:http://localhost:9999",
       JSON.stringify(options.saved),
     );
   render(
@@ -150,7 +150,7 @@ describe("npm web updates", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     const request = fetcher.mock.calls.find((call) => call[1]?.method === "POST")!;
     expect(JSON.parse(request[1]!.body as string)).toEqual({ target: "0.4.9" });
-    expect(request[1]!.headers).toMatchObject({ "X-Hive-Owner": "local-only" });
+    expect(request[1]!.headers).toMatchObject({ "X-Styx-Owner": "local-only" });
   });
   it("collapses the progress card to the status bar and expands it from there", async () => {
     setup({ saved: installing });
@@ -180,7 +180,7 @@ describe("npm web updates", () => {
     expect(card.textContent).toContain("更新命令超时");
     expect(card.textContent).toContain("已恢复旧包");
     fireEvent.click(within(card).getByRole("button", { name: "查看详情" }));
-    expect(await screen.findByRole("dialog", { name: "更新 SuperHive" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "更新 StyxRoom" })).toBeTruthy();
   });
   it("checks again after a failed update instead of only showing the old failure", async () => {
     const fetcher = setup({
@@ -189,7 +189,7 @@ describe("npm web updates", () => {
     await screen.findByRole("region", { name: "更新未完成" });
     await checkNow();
     expect(fetcher.mock.calls.some((call) => String(call[0]).includes("refresh=1"))).toBe(true);
-    expect(await screen.findByRole("dialog", { name: "更新 SuperHive" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "更新 StyxRoom" })).toBeTruthy();
   });
   it("shows non-owners a contact-owner notice, never an update action", async () => {
     const fetcher = setup({ guest: true });
@@ -208,7 +208,7 @@ describe("npm web updates", () => {
     const post = fetcher.mock.calls.find((call) => call[1]?.method === "POST")!;
     const headers = new Headers(post[1]!.headers);
     expect(headers.get("Authorization")).toBe("Bearer hod_device");
-    expect(headers.get("X-Hive-Owner")).toBeNull();
+    expect(headers.get("X-Styx-Owner")).toBeNull();
   });
   it("explains unsupported installs and gives the manual command", async () => {
     setup({
@@ -268,7 +268,7 @@ describe("npm web updates", () => {
   it("check now opens the update dialog when a new version shows up", async () => {
     setup({ noUpdate: true });
     await checkNow();
-    expect(await screen.findByRole("dialog", { name: "更新 SuperHive" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "更新 StyxRoom" })).toBeTruthy();
     expect(await screen.findByRole("button", { name: "更新并重启" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "有新版本 0.4.9" })).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
@@ -283,7 +283,7 @@ describe("npm web updates", () => {
     setup({ noUpdate: true, check: new Error("offline") });
     await checkNow();
     expect(screen.getByRole("status").textContent).toBe(
-      "没能检查更新：连不上 Hive Server，稍后再试。",
+      "没能检查更新：连不上 Styx Server，稍后再试。",
     );
   });
   it("stays silent offline", async () => {

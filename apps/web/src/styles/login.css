@@ -87,7 +87,7 @@
   gap: 10px;
 }
 
-.login-brand .hive-logo {
+.login-brand .styx-logo {
   width: 30px;
   height: 30px;
 }
@@ -772,12 +772,12 @@
   box-shadow: 0 0 0 1px var(--border-light);
 }
 
-.login-form-mark .hive-logo {
+.login-form-mark .styx-logo {
   width: 26px;
   height: 26px;
 }
 
-.login-form-mark .hive-logo svg {
+.login-form-mark .styx-logo svg {
   width: 26px;
   height: 26px;
 }

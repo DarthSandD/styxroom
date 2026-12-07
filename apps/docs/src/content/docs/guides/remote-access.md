@@ -1,9 +1,9 @@
 ---
 title: 不在同一局域网：Tailscale 等
-description: 伙伴不在同一局域网时，用 Tailscale 共享设备、只放行 Hive 端口，发邀请时选 Tailscale 地址；要 HTTPS 用 tailscale serve。
+description: 伙伴不在同一局域网时，用 Tailscale 共享设备、只放行 Styx 端口，发邀请时选 Tailscale 地址；要 HTTPS 用 tailscale serve。
 ---
 
-Hive 跑在你自己的电脑上，伙伴在别的城市、别的网络里，也能一起用：用 [Tailscale](https://tailscale.com/) 这类组网工具把他们的电脑和你的电脑连起来，不用在路由器上开端口，不用公网 IP。浏览器和 Agent 只需要连得上 Hive Server，伙伴之间不用互相连通。
+Styx 跑在你自己的电脑上，伙伴在别的城市、别的网络里，也能一起用：用 [Tailscale](https://tailscale.com/) 这类组网工具把他们的电脑和你的电脑连起来，不用在路由器上开端口，不用公网 IP。浏览器和 Agent 只需要连得上 Styx Server，伙伴之间不用互相连通。
 
 ## 第一步：把伙伴接进来
 
@@ -12,7 +12,7 @@ Hive 跑在你自己的电脑上，伙伴在别的城市、别的网络里，也
 - **共享设备**（推荐）：在 Tailscale 管理后台的 Machines 页面找到这台电脑，用 Share 发邀请。伙伴用自己的 Tailscale 账号接受后，只看得到这一台电脑，看不到你 tailnet 里的其它设备。详见 [Sharing your machines](https://tailscale.com/kb/1084/sharing)。
 - **拉进你的 tailnet**：伙伴成为成员。Tailscale 默认的访问规则让成员之间全通，要自己收紧。
 
-再用访问规则只放行 Hive 的端口。例如共享进来的人只能访问 8787（用下面的 `tailscale serve` 时放行的是 443）：
+再用访问规则只放行 Styx 的端口。例如共享进来的人只能访问 8787（用下面的 `tailscale serve` 时放行的是 443）：
 
 ```json
 "grants": [{ "src": ["autogroup:shared"], "dst": ["*"], "ip": ["8787"] }]
@@ -20,7 +20,7 @@ Hive 跑在你自己的电脑上，伙伴在别的城市、别的网络里，也
 
 规则写法以 Tailscale 的 [Grants 文档](https://tailscale.com/kb/1324/grants) 为准。
 
-Hive Server 要听所有网卡：桌面客户端保持「允许局域网设备访问」开着（默认开）；`hive start` 默认就是。
+Styx Server 要听所有网卡：桌面客户端保持「允许局域网设备访问」开着（默认开）；`styx start` 默认就是。
 
 ## 第二步：发链接时选 Tailscale 地址
 
@@ -51,12 +51,12 @@ tailscale serve --bg 8787
 
 它会在 `https://机器名.tailnet名.ts.net` 上把请求转给本机的 8787，只有 tailnet 里的人（包括共享进来的人）能访问。Serve 要用 tailnet 的 HTTPS 证书，还没开时这条命令会给一个网页让你确认开启。`tailscale serve status` 查看，`tailscale serve reset` 清掉。命令以 [tailscale serve 文档](https://tailscale.com/kb/1242/tailscale-serve) 为准。
 
-然后把这个地址告诉 Hive：
+然后把这个地址告诉 Styx：
 
 - 设置 → 设备 →「对外访问地址」，填 `https://机器名.tailnet名.ts.net`，回车或点「保存」。只能填 `http://` 或 `https://` 开头的地址，不带路径。
   - 桌面客户端：Server 会平滑重启，Agent 不断开。
-  - npm 版（`hive start`）、开发模式（`pnpm dev`）：存好马上生效，不用重启。只有 Server 所在电脑上的房主能改。
-- 命令行：`hive restart --public-url https://机器名.tailnet名.ts.net`。用启动参数（或 `HIVE_PUBLIC_URL`）设的以它为准，设置里只读。
+  - npm 版（`styx start`）、开发模式（`pnpm dev`）：存好马上生效，不用重启。只有 Server 所在电脑上的房主能改。
+- 命令行：`styx restart --public-url https://机器名.tailnet名.ts.net`。用启动参数（或 `HIVE_PUBLIC_URL`）设的以它为准，设置里只读。
 
 用 Serve 时 Server 可以只听本机（关掉「允许局域网设备访问」），别的设备只能经 Serve 访问。经 Serve 转进来的请求带着转发头、Host 也不是本机地址，不会被当成本机房主；房主在别的设备上照常用房主密码或扫码登录。
 
@@ -68,7 +68,7 @@ tailscale serve --bg 8787
 
 伙伴不用装任何客户端也能打开 https 地址。
 
-- `cloudflared tunnel --url http://localhost:8787` 是临时隧道（quick tunnel），给一个随机的 `trycloudflare.com` 地址：拿到地址的人都能打开，每次启动地址都会变，不支持 SSE（Agent 的 Hive 工具会用不了），只适合试一下。
+- `cloudflared tunnel --url http://localhost:8787` 是临时隧道（quick tunnel），给一个随机的 `trycloudflare.com` 地址：拿到地址的人都能打开，每次启动地址都会变，不支持 SSE（Agent 的 Styx 工具会用不了），只适合试一下。
 - 长期使用按 Cloudflare 文档建命名隧道并配好访问策略，地址同样填到「对外访问地址」或 `--public-url`。
 
 ## 注意事项

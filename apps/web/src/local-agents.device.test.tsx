@@ -3,7 +3,7 @@
 import { act, cleanup, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { LocalAgent } from "@superhive/protocol";
+import type { LocalAgent } from "@styxroom/protocol";
 import { OwnerDevicesPanel } from "./host-settings";
 import { AgentSettingsDialog } from "./agent-settings-dialog";
 import { useLocalAgents, type LocalAgentsState } from "./local-agents";
@@ -104,7 +104,7 @@ describe("房主设备上的本机功能", () => {
     expect(screen.queryByText(/申请管理|先申请/)).toBeNull();
     for (const call of calls.filter((item) => item.url.includes("/api/local/"))) {
       expect(call.headers.get("Authorization")).toBe(`Bearer ${DEVICE_TOKEN}`);
-      expect(call.headers.get("X-Hive-Owner")).toBeNull();
+      expect(call.headers.get("X-Styx-Owner")).toBeNull();
     }
   });
 
@@ -119,7 +119,7 @@ describe("房主设备上的本机功能", () => {
     await act(() => result.current.act(agent.id, "start"));
     const starts = calls.filter((call) => call.url.endsWith("/start"));
     expect(starts).toHaveLength(1);
-    expect(starts[0]!.headers.get("X-Hive-Approval")).toBeNull();
+    expect(starts[0]!.headers.get("X-Styx-Approval")).toBeNull();
     expect(calls.some((call) => call.url.includes("/api/local/approvals"))).toBe(false);
   });
 
@@ -143,7 +143,7 @@ describe("房主设备上的本机功能", () => {
       expect(result.current.canManage).toBe(false);
       await act(async () => void (await result.current.dataUsage()));
       const storage = calls.find((call) => call.url.endsWith("/api/local/storage"))!;
-      if (owner.mode === "local") expect(storage.headers.get("X-Hive-Owner")).toBe("owner-token");
+      if (owner.mode === "local") expect(storage.headers.get("X-Styx-Owner")).toBe("owner-token");
       else expect(storage.headers.get("Authorization")).toBe(`Bearer ${DEVICE_TOKEN}`);
       // Agent 列表不去拉
       expect(calls.some((call) => call.url.endsWith("/api/local/agents"))).toBe(false);

@@ -5,7 +5,7 @@ import {
   type PluginHostMessage,
   type PluginMethod,
   type PluginSummary,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 /**
  * 插件面板的宿主一侧（原型，见 docs/research/plugin-system.md）。
@@ -46,7 +46,7 @@ export function createPluginHost(options: {
   const post = (message: PluginHostMessage) =>
     options.frame.contentWindow?.postMessage(message, "*");
   const fail = (id: number, code: PluginErrorCode, message: string) =>
-    post({ superhive: 1, kind: "error", id, code, message });
+    post({ styxroom: 1, kind: "error", id, code, message });
 
   const handle = (method: PluginMethod, params: unknown): unknown => {
     switch (method) {
@@ -74,13 +74,13 @@ export function createPluginHost(options: {
   const listener = (event: MessageEvent) => {
     if (!options.frame.contentWindow || event.source !== options.frame.contentWindow) return;
     const data = event.data as {
-      superhive?: unknown;
+      styxroom?: unknown;
       kind?: unknown;
       id?: unknown;
       method?: unknown;
       params?: unknown;
     };
-    if (!data || data.superhive !== 1 || data.kind !== "request" || typeof data.id !== "number")
+    if (!data || data.styxroom !== 1 || data.kind !== "request" || typeof data.id !== "number")
       return;
     const id = data.id;
     const method = data.method;
@@ -90,7 +90,7 @@ export function createPluginHost(options: {
     if (needed && !granted.has(needed)) return fail(id, "PERMISSION_DENIED", `需要权限 ${needed}`);
     try {
       post({
-        superhive: 1,
+        styxroom: 1,
         kind: "result",
         id,
         result: handle(method as PluginMethod, data.params),
@@ -103,9 +103,9 @@ export function createPluginHost(options: {
   target.addEventListener("message", listener as EventListener);
   return {
     dispatchCommand: (name, args) =>
-      post({ superhive: 1, kind: "event", event: "command", data: { name, args } }),
+      post({ styxroom: 1, kind: "event", event: "command", data: { name, args } }),
     dispatchContext: (context) =>
-      post({ superhive: 1, kind: "event", event: "context", data: context }),
+      post({ styxroom: 1, kind: "event", event: "context", data: context }),
     dispose: () => target.removeEventListener("message", listener as EventListener),
   };
 }

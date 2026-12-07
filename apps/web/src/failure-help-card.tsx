@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AgentCliJob, AgentCliTool, Invocation } from "@superhive/protocol";
+import type { AgentCliJob, AgentCliTool, Invocation } from "@styxroom/protocol";
 import { Button } from "./button";
 import { ConfirmPopover } from "./confirm-popover";
 import { CommandSteps, JobStatus, cliPlan, pending, useJobPolling } from "./agent-clis";

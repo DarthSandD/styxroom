@@ -1,19 +1,19 @@
 ---
 title: 插件开发
-description: 写一个 SuperHive 插件：在右侧栏加面板、在输入框加 / 命令、给本机 Agent 加 MCP 工具；默认零权限，房主在本机批准后才生效。
+description: 写一个 StyxRoom 插件：在右侧栏加面板、在输入框加 / 命令、给本机 Agent 加 MCP 工具；默认零权限，房主在本机批准后才生效。
 ---
 
-插件是一个文件夹，根上放 `superhive-plugin.json` 清单。第一阶段能做三件事：
+插件是一个文件夹，根上放 `styxroom-plugin.json` 清单。第一阶段能做三件事：
 
-- **右侧栏面板**：一个网页，跑在无同源的沙箱 iframe 里，只能通过 `postMessage` 向 SuperHive 要数据；
+- **右侧栏面板**：一个网页，跑在无同源的沙箱 iframe 里，只能通过 `postMessage` 向 StyxRoom 要数据；
 - **斜杠命令**：输入框里输入 `/命令 参数`，交给插件的面板处理，结果只填进输入框，发不发由人决定；
 - **MCP 工具**：给本机 Agent 用的 stdio MCP Server，房主逐个确认后才写进运行时配置。
 
-Hive Server 不执行插件里的任何代码：面板代码在浏览器沙箱里跑，MCP 由 Agent 的运行时（Claude Code、Codex 等）按配置启动。
+Styx Server 不执行插件里的任何代码：面板代码在浏览器沙箱里跑，MCP 由 Agent 的运行时（Claude Code、Codex 等）按配置启动。
 
 ## 安装和批准
 
-1. 把插件文件夹放进 Hive 的插件目录：默认是数据目录下的 `plugins/`（和 `hive.sqlite` 同级），文件夹名要和清单里的 `id` 一致。可以用环境变量 `HIVE_PLUGINS_DIR` 换位置，`HIVE_PLUGINS=0` 整个关掉。
+1. 把插件文件夹放进 Styx 的插件目录：默认是数据目录下的 `plugins/`（和 `styx.sqlite` 同级），文件夹名要和清单里的 `id` 一致。可以用环境变量 `HIVE_PLUGINS_DIR` 换位置，`HIVE_PLUGINS=0` 整个关掉。
 2. 在 **Server 所在的电脑** 上打开网页，进入「设置 · 插件」，点「刷新」就能看到它，以及它申请的每一条权限的说明。
 3. 点「批准」后，面板出现在右侧栏的「插件」标签页，/ 命令开始生效。
 4. 插件带 MCP 时，在同一页逐个勾选要写进哪些运行时，点「确认写入」。
@@ -40,7 +40,7 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
   "name": "骰子",
   "version": "0.1.0",
   "description": "在右侧面板掷骰子，结果填进输入框",
-  "engines": { "superhive": ">=0.4.0" },
+  "engines": { "styxroom": ">=0.4.0" },
   "permissions": ["members:read", "composer:write"],
   "guests": false,
   "contributes": {
@@ -62,7 +62,7 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `id`                     | 小写字母、数字、点、短横线，3～64 个字符，和文件夹名一致                                                                      |
 | `version`                | `x.y.z`                                                                                                                       |
-| `engines.superhive`      | 兼容的 SuperHive 版本范围，支持 `*`、`x.y.z`、`>=`、`<`、`^`、`~`，空格分隔表示同时满足；写不认识的范围会按不兼容处理，不加载 |
+| `engines.styxroom`      | 兼容的 StyxRoom 版本范围，支持 `*`、`x.y.z`、`>=`、`<`、`^`、`~`，空格分隔表示同时满足；写不认识的范围会按不兼容处理，不加载 |
 | `permissions`            | 申请的权限，见下表；不写就是零权限                                                                                            |
 | `guests`                 | 访客（凭邀请进来的人）能不能看到面板和命令，默认 `false`                                                                      |
 | `contributes.panels`     | 最多 4 个；`entry` 是插件文件夹里的 `.html` 相对路径                                                                          |
@@ -85,24 +85,24 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
 
 面板是普通网页，但运行环境有这些限制：
 
-- iframe 不给 `allow-same-origin`，面板是不透明源：读不到 SuperHive 的 localStorage、Cookie，也不能带着登录调用 Hive 的接口；
+- iframe 不给 `allow-same-origin`，面板是不透明源：读不到 StyxRoom 的 localStorage、Cookie，也不能带着登录调用 Styx 的接口；
 - 响应头带 CSP：`connect-src 'none'`，不能联网（fetch、WebSocket 都会被拦下）；脚本、样式、图片只能来自插件自己的文件夹；
 - 面板只能用这些扩展名的文件：`.html`、`.js`、`.mjs`、`.css`、`.json`、`.svg`、`.png`、`.jpg`、`.webp`、`.woff2`。
 
-和 SuperHive 通信只有 `postMessage` 一条路。示例里的 `sdk.js` 是最小的封装，可以直接复制：
+和 StyxRoom 通信只有 `postMessage` 一条路。示例里的 `sdk.js` 是最小的封装，可以直接复制：
 
 ```js
 // 调用方法：返回 Promise
-const members = await superhive.call("room.members");
-await superhive.call("composer.insert", { text: "🎲 2d6: 3 + 5 = 8" });
+const members = await styxroom.call("room.members");
+await styxroom.call("composer.insert", { text: "🎲 2d6: 3 + 5 = 8" });
 
 // 收到 / 命令
-superhive.on("command", ({ name, args }) => {
+styxroom.on("command", ({ name, args }) => {
   /* 输入 /roll 2d6 时 name = "roll"，args = "2d6" */
 });
 
 // 主题、语言变化
-superhive.on("context", ({ theme, locale }) => {
+styxroom.on("context", ({ theme, locale }) => {
   document.documentElement.dataset.theme = theme;
 });
 ```
@@ -114,11 +114,11 @@ superhive.on("context", ({ theme, locale }) => {
 | `room.members`    | `members:read`   | `[{ name, type, online }]`                                          |
 | `composer.insert` | `composer:write` | 参数 `{ text }`（1～4000 字），接在输入框已有内容后面               |
 
-底层消息格式：插件发 `{ superhive: 1, kind: "request", id, method, params }`；SuperHive 回 `{ superhive: 1, kind: "result", id, result }` 或 `{ superhive: 1, kind: "error", id, code, message }`；事件是 `{ superhive: 1, kind: "event", event, data }`。错误码有 `PERMISSION_DENIED`、`UNKNOWN_METHOD`、`BAD_PARAMS`、`FAILED`。
+底层消息格式：插件发 `{ styxroom: 1, kind: "request", id, method, params }`；StyxRoom 回 `{ styxroom: 1, kind: "result", id, result }` 或 `{ styxroom: 1, kind: "error", id, code, message }`；事件是 `{ styxroom: 1, kind: "event", event, data }`。错误码有 `PERMISSION_DENIED`、`UNKNOWN_METHOD`、`BAD_PARAMS`、`FAILED`。
 
 ## 斜杠命令
 
-在输入框里输入 `/roll 2d6` 并发送时，如果当前房间有已批准的插件声明了 `roll`，这条内容不会发到房间里：SuperHive 打开右侧栏的「插件」标签页，切到对应面板，再把 `{ name: "roll", args: "2d6" }` 发给它。面板还没加载完时会等它加载完再送。
+在输入框里输入 `/roll 2d6` 并发送时，如果当前房间有已批准的插件声明了 `roll`，这条内容不会发到房间里：StyxRoom 打开右侧栏的「插件」标签页，切到对应面板，再把 `{ name: "roll", args: "2d6" }` 发给它。面板还没加载完时会等它加载完再送。
 
 没有插件认领的 `/xxx` 照常当普通消息发出去。带附件的消息不当命令处理。
 
@@ -130,7 +130,7 @@ superhive.on("context", ({ theme, locale }) => {
 - 别的（`node`、`python3`、`uvx` 等）当作 PATH 上的程序名原样写入；
 - 不经过 shell，不支持管道、变量等 shell 语法；带路径但不以 `./` 开头的命令会被拒绝。
 
-房主确认后，SuperHive 按「Agent 运行时」设置页同一套方式（备份、原子替换）把它写进所选运行时的全局 MCP 配置，名字是 `plugin-<id>-<name>`。Agent 从下一轮会话起就能用上。
+房主确认后，StyxRoom 按「Agent 运行时」设置页同一套方式（备份、原子替换）把它写进所选运行时的全局 MCP 配置，名字是 `plugin-<id>-<name>`。Agent 从下一轮会话起就能用上。
 
 MCP 会作为本机程序运行，权限和 Agent 一样大，所以每个 MCP 都要房主单独确认；撤销插件、或在设置页取消勾选时，对应的配置会被删掉。
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { QuestionAnswer, QuestionSpec, QuestionWithdrawal } from "@superhive/protocol";
+import type { QuestionAnswer, QuestionSpec, QuestionWithdrawal } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Button } from "./button";
 import { TextArea } from "./input";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Invocation, Participant } from "@superhive/protocol";
+import type { Invocation, Participant } from "@styxroom/protocol";
 import { agentActivity } from "./agent-activity";
 
 const agent = (

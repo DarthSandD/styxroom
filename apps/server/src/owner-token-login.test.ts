@@ -10,7 +10,7 @@ import type { SpawnAgent } from "./local-agents.js";
  * 直接就能管理 Server 所在电脑；接入令牌原文本身不直接打开 /api/local（网页会先换成设备令牌）。
  */
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: false, version: null });
 
 const remote = { remoteAddress: "203.0.113.50", headers: { host: "203.0.113.7:8787" } };
@@ -50,7 +50,7 @@ describe("接入令牌换房主设备会话", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken?: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken ?? "" };
+    const owner = { "x-styx-owner": session.ownerToken ?? "" };
     return { app, owner };
   }
 
@@ -156,7 +156,7 @@ describe("接入令牌换房主设备会话", () => {
     expect(
       (await call("PUT", "/api/local/agents/auto-update", { enabled: false })).statusCode,
     ).toBe(200);
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-owner-token-agent-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-owner-token-agent-"));
     const created = await call("POST", "/api/local/agents", {
       provider: "claude",
       name: "cloud-claude",
@@ -210,9 +210,9 @@ describe("接入令牌换房主设备会话", () => {
   });
 
   it("换了接入令牌：之前用旧令牌换的设备一起退出，密码登录的不受影响", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-owner-token-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-owner-token-"));
     const files = {
-      databasePath: path.join(dir, "hive.sqlite"),
+      databasePath: path.join(dir, "styx.sqlite"),
       imKeyPath: path.join(dir, "im-secret.key"),
     };
     const first = await setup({ ...files, ownerPassword: "s3cret-passphrase" });

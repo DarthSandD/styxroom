@@ -4,7 +4,7 @@ import path from "node:path";
 import { detectOS } from "detect-browser";
 import { isbot } from "isbot";
 import { afterEach, describe, expect, it } from "vitest";
-import { docsUrl } from "@superhive/protocol";
+import { docsUrl } from "@styxroom/protocol";
 import {
   DEFAULT_TELEMETRY_ENDPOINT,
   DEFAULT_TELEMETRY_SITE,
@@ -41,7 +41,7 @@ import {
 
 const dirs: string[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-telemetry-core-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-telemetry-core-"));
   dirs.push(dir);
   return dir;
 }
@@ -66,10 +66,10 @@ const umamiEvents = (body: UmamiPayload[]) =>
   body.filter((item): item is UmamiEvent => item.type === "event");
 
 describe("telemetry-core", () => {
-  it("is byte-identical to the copy shipped in the superhive package", () => {
+  it("is byte-identical to the copy shipped in the styxroom package", () => {
     const here = readFileSync(path.join(import.meta.dirname, "telemetry-core.ts"), "utf8");
     const cli = readFileSync(
-      path.resolve(import.meta.dirname, "../../../packages/superhive/src/telemetry-core.ts"),
+      path.resolve(import.meta.dirname, "../../../packages/styxroom/src/telemetry-core.ts"),
       "utf8",
     );
     expect(cli).toBe(here);
@@ -84,14 +84,14 @@ describe("telemetryBlocker", () => {
   it("reports nothing in an ordinary environment", () => {
     expect(telemetryBlocker({})).toBeUndefined();
     expect(
-      telemetryBlocker({ SUPERHIVE_TELEMETRY: "1", DO_NOT_TRACK: "0", CI: "false" }),
+      telemetryBlocker({ STYXROOM_TELEMETRY: "1", DO_NOT_TRACK: "0", CI: "false" }),
     ).toBeUndefined();
   });
 
   it.each([
-    [{ SUPERHIVE_TELEMETRY: "0" }, "env"],
-    [{ SUPERHIVE_TELEMETRY: "off" }, "env"],
-    [{ SUPERHIVE_TELEMETRY: "false" }, "env"],
+    [{ STYXROOM_TELEMETRY: "0" }, "env"],
+    [{ STYXROOM_TELEMETRY: "off" }, "env"],
+    [{ STYXROOM_TELEMETRY: "false" }, "env"],
     [{ DO_NOT_TRACK: "1" }, "do_not_track"],
     [{ DO_NOT_TRACK: "true" }, "do_not_track"],
     [{ CI: "true" }, "ci"],
@@ -108,7 +108,7 @@ describe("telemetryBlocker", () => {
   });
 
   it("checks the explicit opt-out before anything else", () => {
-    expect(telemetryBlocker({ SUPERHIVE_TELEMETRY: "0", CI: "true" })).toBe("env");
+    expect(telemetryBlocker({ STYXROOM_TELEMETRY: "0", CI: "true" })).toBe("env");
   });
 });
 
@@ -121,18 +121,18 @@ describe("telemetryEndpoint", () => {
 
   it("never uses the built-in endpoint when running from source, only an explicit one", () => {
     expect(telemetryEndpoint({}, "source")).toBeUndefined();
-    expect(telemetryEndpoint({ SUPERHIVE_TELEMETRY_URL: "  " }, "source")).toBeUndefined();
+    expect(telemetryEndpoint({ STYXROOM_TELEMETRY_URL: "  " }, "source")).toBeUndefined();
     expect(
-      telemetryEndpoint({ SUPERHIVE_TELEMETRY_URL: "https://stats.example.com" }, "source"),
+      telemetryEndpoint({ STYXROOM_TELEMETRY_URL: "https://stats.example.com" }, "source"),
     ).toBe("https://stats.example.com/api/batch");
   });
 
   it("accepts only http(s) addresses from the environment, without falling back to the built-in one", () => {
     for (const runMode of ["npm", "desktop", "source"] as const) {
       expect(
-        telemetryEndpoint({ SUPERHIVE_TELEMETRY_URL: "file:///etc/passwd" }, runMode),
+        telemetryEndpoint({ STYXROOM_TELEMETRY_URL: "file:///etc/passwd" }, runMode),
       ).toBeUndefined();
-      expect(telemetryEndpoint({ SUPERHIVE_TELEMETRY_URL: "not a url" }, runMode)).toBeUndefined();
+      expect(telemetryEndpoint({ STYXROOM_TELEMETRY_URL: "not a url" }, runMode)).toBeUndefined();
     }
   });
 
@@ -145,34 +145,34 @@ describe("telemetryEndpoint", () => {
     ["https://stats.example.com/api/send", "https://stats.example.com/api/batch"],
     ["https://stats.example.com/api/batch?x=1#y", "https://stats.example.com/api/batch"],
   ])("sends %s to Umami's batch endpoint", (base, url) => {
-    expect(telemetryEndpoint({ SUPERHIVE_TELEMETRY_URL: base }, "npm")).toBe(url);
+    expect(telemetryEndpoint({ STYXROOM_TELEMETRY_URL: base }, "npm")).toBe(url);
   });
 });
 
 describe("telemetryRunMode", () => {
   it.each([
     // npm、pnpm、bun、npx 装的都在 node_modules 里
-    ["/usr/local/lib/node_modules/superhive/dist/server", "npm"],
-    ["/Users/a/Library/pnpm/global/5/.pnpm/superhive@0.4.9/node_modules/superhive/dist", "npm"],
-    ["/Users/a/.npm/_npx/1a2b/node_modules/superhive/dist/server", "npm"],
-    ["C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\superhive\\dist\\server", "npm"],
+    ["/usr/local/lib/node_modules/styxroom/dist/server", "npm"],
+    ["/Users/a/Library/pnpm/global/5/.pnpm/styxroom@0.4.9/node_modules/styxroom/dist", "npm"],
+    ["/Users/a/.npm/_npx/1a2b/node_modules/styxroom/dist/server", "npm"],
+    ["C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\styxroom\\dist\\server", "npm"],
     // 仓库里：tsx 跑源码、自己 build 出来的 dist
-    ["/Users/a/Coding/ai-hive/apps/server/src", "source"],
-    ["/Users/a/Coding/ai-hive/packages/superhive/dist/server", "source"],
-    ["/Users/a/node_modules_backup/superhive/dist", "source"],
+    ["/Users/a/Coding/ai-styx/apps/server/src", "source"],
+    ["/Users/a/Coding/ai-styx/packages/styxroom/dist/server", "source"],
+    ["/Users/a/node_modules_backup/styxroom/dist", "source"],
   ] as const)("counts %s as %s", (location, runMode) => {
     expect(telemetryRunMode(location, {}, false)).toBe(runMode);
   });
 
   it("counts only the packaged desktop app as desktop", () => {
-    const location = "/Applications/SuperHive.app/Contents/Resources/app/superhive/dist/server";
+    const location = "/Applications/StyxRoom.app/Contents/Resources/app/styxroom/dist/server";
     expect(telemetryRunMode(location, { HIVE_DESKTOP_PACKAGED: "1" }, true)).toBe("desktop");
     // 没打包的桌面端（开发时 pnpm dev、冒烟测试）
     expect(telemetryRunMode(location, {}, true)).toBe("source");
     // 不在 Electron 里时这个变量不算数（比如安装包里的 Agent 又在仓库里起了开发 Server）
     expect(
       telemetryRunMode(
-        "/Users/a/Coding/ai-hive/apps/server/src",
+        "/Users/a/Coding/ai-styx/apps/server/src",
         { HIVE_DESKTOP_PACKAGED: "1" },
         false,
       ),
@@ -188,9 +188,9 @@ describe("telemetrySite", () => {
   it("uses the built-in Umami site unless a valid website ID is given", () => {
     expect(telemetrySite({})).toBe(DEFAULT_TELEMETRY_SITE);
     expect(
-      telemetrySite({ SUPERHIVE_TELEMETRY_SITE: "0F8C2A4E-1B3D-4E5F-8A9B-0C1D2E3F4A5B" }),
+      telemetrySite({ STYXROOM_TELEMETRY_SITE: "0F8C2A4E-1B3D-4E5F-8A9B-0C1D2E3F4A5B" }),
     ).toBe("0f8c2a4e-1b3d-4e5f-8a9b-0c1d2e3f4a5b");
-    expect(telemetrySite({ SUPERHIVE_TELEMETRY_SITE: "my site" })).toBe(DEFAULT_TELEMETRY_SITE);
+    expect(telemetrySite({ STYXROOM_TELEMETRY_SITE: "my site" })).toBe(DEFAULT_TELEMETRY_SITE);
   });
 });
 
@@ -205,7 +205,7 @@ describe("Umami request body", () => {
     ]);
     const payload = {
       website: site,
-      hostname: "superhive.dev",
+      hostname: "DarthSandD.github.io/styxroom",
       url: "/heartbeat",
       language: "zh-CN",
       // 整点（2026-11-28T04:00:00Z），晚发的也记在原来的时间上
@@ -326,18 +326,18 @@ describe("Umami request body", () => {
     expect(body!.payload.data.locale).toBe("other");
   });
 
-  it("identifies itself with a SuperHive User-Agent whose platform token Umami can read", () => {
+  it("identifies itself with a StyxRoom User-Agent whose platform token Umami can read", () => {
     expect(telemetryUserAgent({ version: "0.4.9", os: "darwin", arch: "arm64" })).toBe(
-      "SuperHive/0.4.9 (Macintosh; arm64)",
+      "StyxRoom/0.4.9 (Macintosh; arm64)",
     );
     expect(telemetryUserAgent({ version: "0.5.0-beta.1", os: "win32", arch: "x64" })).toBe(
-      "SuperHive/0.5.0-beta.1 (Windows NT 10.0; x64)",
+      "StyxRoom/0.5.0-beta.1 (Windows NT 10.0; x64)",
     );
     expect(telemetryUserAgent({ version: "0.4.9", os: "linux", arch: "x64" })).toBe(
-      "SuperHive/0.4.9 (Linux; x64)",
+      "StyxRoom/0.4.9 (Linux; x64)",
     );
     expect(telemetryUserAgent({ version: "0.4.9", os: "other", arch: "other" })).toBe(
-      "SuperHive/0.4.9 (other; other)",
+      "StyxRoom/0.4.9 (other; other)",
     );
   });
 
@@ -348,7 +348,7 @@ describe("Umami request body", () => {
       for (const arch of ["x64", "arm64", "other"] as const) {
         for (const version of ["0.4.9", "0.5.0-beta.1"]) {
           const ua = telemetryUserAgent({ version, os, arch });
-          expect(ua.startsWith(`SuperHive/${version} (`), ua).toBe(true);
+          expect(ua.startsWith(`StyxRoom/${version} (`), ua).toBe(true);
           expect(isbot(ua), ua).toBe(false);
           expect(detectOS(ua), ua).toBe(expected[os]);
           // 不冒充浏览器
@@ -357,9 +357,9 @@ describe("Umami request body", () => {
       }
     }
     // 旧写法 Umami 认不出系统（所以会话的 os 是空的）；只有「产品/版本」会被当成机器人
-    expect(detectOS("SuperHive/0.4.9 (darwin; arm64)")).toBeNull();
-    expect(detectOS("SuperHive/0.4.9 (win32; x64)")).toBeNull();
-    expect(isbot("SuperHive/0.4.9")).toBe(true);
+    expect(detectOS("StyxRoom/0.4.9 (darwin; arm64)")).toBeNull();
+    expect(detectOS("StyxRoom/0.4.9 (win32; x64)")).toBeNull();
+    expect(isbot("StyxRoom/0.4.9")).toBe(true);
   });
 });
 

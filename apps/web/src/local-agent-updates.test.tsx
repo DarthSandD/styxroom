@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LocalAgent, Participant } from "@superhive/protocol";
+import type { LocalAgent, Participant } from "@styxroom/protocol";
 import type { LocalAgentsState } from "./local-agents";
 import {
   LocalAgentAdvancedSettings,

@@ -3,77 +3,77 @@ import type { RemoteRoomView } from "./remote-rooms.js";
 
 /** 主进程与 preload 共用的 IPC 通道名和数据形状（preload 只引类型和常量，打包时内联） */
 export const IPC = {
-  terminalCreate: "superhive:terminal:create",
-  terminalWrite: "superhive:terminal:write",
-  terminalResize: "superhive:terminal:resize",
-  terminalKill: "superhive:terminal:kill",
+  terminalCreate: "styxroom:terminal:create",
+  terminalWrite: "styxroom:terminal:write",
+  terminalResize: "styxroom:terminal:resize",
+  terminalKill: "styxroom:terminal:kill",
   /** 页面刷新后列出这个页面名下还在跑的终端 */
-  terminalList: "superhive:terminal:list",
+  terminalList: "styxroom:terminal:list",
   /** 接回一个终端，拿到最近的输出用来回放 */
-  terminalAttach: "superhive:terminal:attach",
-  terminalData: "superhive:terminal:data",
-  terminalExit: "superhive:terminal:exit",
+  terminalAttach: "styxroom:terminal:attach",
+  terminalData: "styxroom:terminal:data",
+  terminalExit: "styxroom:terminal:exit",
   /** 主进程菜单「新建终端」通知页面 */
-  terminalNewRequest: "superhive:terminal:new-request",
+  terminalNewRequest: "styxroom:terminal:new-request",
   /** 主进程菜单「最大化终端」「切换终端位置」通知页面 */
-  terminalLayoutRequest: "superhive:terminal:layout-request",
+  terminalLayoutRequest: "styxroom:terminal:layout-request",
   /** 网页把顶栏高度和主题颜色同步给主进程（overlay 配色、红黄绿按钮位置） */
-  titlebarAppearance: "superhive:titlebar:appearance",
+  titlebarAppearance: "styxroom:titlebar:appearance",
   /** 主进程通知页面进出全屏 */
-  windowFullscreen: "superhive:window:fullscreen",
-  /** preload 同步问主进程：这个页面能不能拿到桌面端能力（答本机 Hive 的地址，或 null） */
-  originQuery: "superhive:origin:query",
+  windowFullscreen: "styxroom:window:fullscreen",
+  /** preload 同步问主进程：这个页面能不能拿到桌面端能力（答本机 Styx 的地址，或 null） */
+  originQuery: "styxroom:origin:query",
   /** 网页首屏画好了：主进程收起启动加载画面 */
-  appReady: "superhive:app:ready",
+  appReady: "styxroom:app:ready",
   /** 输入框「添加附件」：系统选文件窗口，起始目录是房间工作区 */
-  pickFiles: "superhive:files:pick",
+  pickFiles: "styxroom:files:pick",
   /** 有没有新版（主进程缓存的检查结果，没有就是 null） */
-  updateGet: "superhive:update:get",
+  updateGet: "styxroom:update:get",
   /** 打开新版的下载地址或发布页：网页只说打开哪个，地址由主进程自己取 */
-  updateOpen: "superhive:update:open",
+  updateOpen: "styxroom:update:open",
   /** 「忽略这个版本」 */
-  updateDismiss: "superhive:update:dismiss",
+  updateDismiss: "styxroom:update:dismiss",
   /** 「下载并更新」：网页只给版本号，要下载什么由主进程从检查结果里挑 */
-  updateInstall: "superhive:update:install",
+  updateInstall: "styxroom:update:install",
   /** 「取消」下载（Windows 下载完、Squirrel 在装时不能取消） */
-  updateCancel: "superhive:update:cancel",
+  updateCancel: "styxroom:update:cancel",
   /** 「重启以更新」：先看有没有本机 Agent 在执行任务，有就等人选等它们做完还是立即重启 */
-  updateRestart: "superhive:update:restart",
+  updateRestart: "styxroom:update:restart",
   /** 取消「等任务做完再重启」 */
-  updateCancelRestart: "superhive:update:cancel-restart",
+  updateCancelRestart: "styxroom:update:cancel-restart",
   /** 网页「检查更新」：马上查一次，结果交给网页自己显示（不弹系统对话框） */
-  updateCheckNow: "superhive:update:check-now",
+  updateCheckNow: "styxroom:update:check-now",
   /** 主进程查到新版、安装进度变了（或提示该收起）时通知页面 */
-  updateChanged: "superhive:update:changed",
+  updateChanged: "styxroom:update:changed",
   /** 打开过的别人的服务器 */
-  remoteList: "superhive:remote:list",
+  remoteList: "styxroom:remote:list",
   /** 打开（或切到）别人的服务器：网页只给地址，主进程自己校验 */
-  remoteOpen: "superhive:remote:open",
+  remoteOpen: "styxroom:remote:open",
   /** 忘掉一个服务器（关窗口、清掉访客凭证） */
-  remoteRemove: "superhive:remote:remove",
+  remoteRemove: "styxroom:remote:remove",
   /** 服务器列表或窗口开关变了 */
-  remoteChanged: "superhive:remote:changed",
+  remoteChanged: "styxroom:remote:changed",
   /** 「允许局域网设备访问」开关：读、改（改了会重启内置 Server）、状态变了时推给页面 */
-  lanGet: "superhive:lan:get",
-  lanSet: "superhive:lan:set",
-  lanChanged: "superhive:lan:changed",
-  /** 「对外访问地址」（同 hive start --public-url）：改了会交接重启内置 Server */
-  lanPublicUrl: "superhive:lan:public-url",
+  lanGet: "styxroom:lan:get",
+  lanSet: "styxroom:lan:set",
+  lanChanged: "styxroom:lan:changed",
+  /** 「对外访问地址」（同 styx start --public-url）：改了会交接重启内置 Server */
+  lanPublicUrl: "styxroom:lan:public-url",
   /** Windows 上只读检查防火墙有没有拦这个 exe */
-  lanFirewall: "superhive:lan:firewall",
-  /** 窗口里的 Hive 是桌面端自己起的还是连上已有的（状态栏写明，免得看到陌生房间不知道为什么） */
-  serverInfo: "superhive:server:info",
-  /** 菜单或 superhive:// 链接让页面弹出「加入别人的房间」/「带 Agent 加入」 */
-  joinRequest: "superhive:join:request",
+  lanFirewall: "styxroom:lan:firewall",
+  /** 窗口里的 Styx 是桌面端自己起的还是连上已有的（状态栏写明，免得看到陌生房间不知道为什么） */
+  serverInfo: "styxroom:server:info",
+  /** 菜单或 styxroom:// 链接让页面弹出「加入别人的房间」/「带 Agent 加入」 */
+  joinRequest: "styxroom:join:request",
   /**
-   * 主进程要人确认（superhive:// 链接要不要加入）、要「检查新版本…」时，交给主窗口里的网页用自己的弹窗、
+   * 主进程要人确认（styxroom:// 链接要不要加入）、要「检查新版本…」时，交给主窗口里的网页用自己的弹窗、
    * 更新卡片显示，不弹系统对话框（见 page-prompts.ts）
    */
-  promptRequest: "superhive:prompt:request",
+  promptRequest: "styxroom:prompt:request",
   /** 网页开始 / 停止接 promptRequest：主进程据此决定交给网页、排队，还是退回系统对话框 */
-  promptListen: "superhive:prompt:listen",
+  promptListen: "styxroom:prompt:listen",
   /** 网页的回答 */
-  promptAnswer: "superhive:prompt:answer",
+  promptAnswer: "styxroom:prompt:answer",
 } as const;
 
 /** 确认弹窗的文案：主进程按中英文各给一份，网页按自己的界面语言挑（网页可以和系统语言不一样） */
@@ -105,10 +105,10 @@ export const PAGE_PROMPT_RESULTS: readonly PagePromptResult[] = [
 ];
 
 /**
- * 窗口连的本机 Hive 是哪来的。
+ * 窗口连的本机 Styx 是哪来的。
  * owned：桌面端自己起的，用 dataDir 里的数据；devFallback 表示本来该连开发版（pnpm dev），
  *   等了 waitedMs 没等到，才换了个端口自己起；
- * connected：连上本机已经在跑的（dev：pnpm dev 起的；state / port：hive start 或别的桌面端起的）。
+ * connected：连上本机已经在跑的（dev：pnpm dev 起的；state / port：styx start 或别的桌面端起的）。
  */
 export type ServerInfo =
   | {
@@ -127,7 +127,7 @@ export type RemoteServerView = {
   lastOpenedAt: string;
   /** 窗口现在开着 */
   open: boolean;
-  /** 对方 Hive 的名字（对方页面汇报的）；没有就只显示地址 */
+  /** 对方 Styx 的名字（对方页面汇报的）；没有就只显示地址 */
   name?: string;
   /** 对方页面上次汇报的房间（你去过的、有访客身份的）：窗口没开时是上次的 */
   rooms: RemoteRoomView[];

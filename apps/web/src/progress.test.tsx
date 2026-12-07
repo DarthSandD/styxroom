@@ -3,7 +3,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation, WhiteboardEntry } from "@superhive/protocol";
+import type { ChatMessage, Invocation, WhiteboardEntry } from "@styxroom/protocol";
 import { ProgressPanel, activeCount, buildProgress, progressHeadline } from "./progress";
 
 const agentId = "00000000-0000-4000-8000-000000000002";

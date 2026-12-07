@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * 「对外访问地址」（同 HIVE_PUBLIC_URL / hive start --public-url）：经 Tailscale Funnel / Serve、
+ * 「对外访问地址」（同 HIVE_PUBLIC_URL / styx start --public-url）：经 Tailscale Funnel / Serve、
  * Cloudflare Tunnel、反向代理从别的网络访问时用的地址。邀请链接、接入命令、登录二维码、飞书卡片外链用它。
  *
  * 设置 → 设备里能填（GET / PUT /api/local/public-url，只限本机房主），存在 Server 数据目录的

@@ -1,9 +1,9 @@
 /**
  * Windows 安装包（Squirrel.Windows）在安装、更新、卸载时会带着 `--squirrel-*` 参数把应用拉起一次，
- * 应用要在这时建 / 删开始菜单和桌面快捷方式然后马上退出，不能把整个界面和 Hive 起起来。
+ * 应用要在这时建 / 删开始菜单和桌面快捷方式然后马上退出，不能把整个界面和 Styx 起起来。
  * `--squirrel-firstrun` 是装完第一次正常打开，照常启动。
  *
- * 快捷方式交给安装目录上一级的 Update.exe 去建：`Update.exe --createShortcut=SuperHive.exe`。
+ * 快捷方式交给安装目录上一级的 Update.exe 去建：`Update.exe --createShortcut=StyxRoom.exe`。
  */
 import path from "node:path";
 
@@ -45,7 +45,7 @@ export interface SquirrelDeps {
   run: (command: string, args: string[], done: () => void) => void;
   quit: () => void;
   /**
-   * 卸载时先做的清理：正式包启动时把 superhive:// 登记到这个版本的 exe（HKCU\Software\Classes），
+   * 卸载时先做的清理：正式包启动时把 styxroom:// 登记到这个版本的 exe（HKCU\Software\Classes），
    * 卸载不删的话链接会指向已经删掉的程序。出错不影响卸载
    */
   onUninstall?: () => void;

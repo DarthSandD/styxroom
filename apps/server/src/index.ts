@@ -1,7 +1,7 @@
 // 必须最先加载：给 Node 24 自带 fetch 的 setTypeOfService 崩溃打补丁
 import "./socket-tos-guard.js";
 import { remoteJoinsDir } from "./remote-joins.js";
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { errorText } from "./texts.js";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -31,9 +31,9 @@ stripParentAgentSession(process.env);
 
 const host = process.env.HIVE_HOST ?? "0.0.0.0";
 const port = Number.parseInt(process.env.HIVE_PORT ?? "8787", 10);
-const databasePath = process.env.HIVE_DATABASE ?? path.resolve("data/hive.sqlite");
+const databasePath = process.env.HIVE_DATABASE ?? path.resolve("data/styx.sqlite");
 /**
- * 换代交接标记：dev supervisor 经 HIVE_HANDOVER_FILE 指定；hive restart / hive update 经
+ * 换代交接标记：dev supervisor 经 HIVE_HANDOVER_FILE 指定；styx restart / styx update 经
  * POST /api/local/shutdown {"handover":true} 请 Server 自己写，默认放在数据目录里。
  */
 const handoverFile =
@@ -92,11 +92,11 @@ const webUrl = configuredWebUrl
 // 开发模式（tsx 直接运行 src/）默认生成仓库本地命令；构建产物（dist/）默认生成已发布的 npx 命令。
 const isDevRuntime = import.meta.dirname.endsWith(`${path.sep}src`);
 const agentCommandPrefix =
-  process.env.HIVE_AGENT_COMMAND ?? (isDevRuntime ? "pnpm agent" : "npx --yes superhive@latest");
+  process.env.HIVE_AGENT_COMMAND ?? (isDevRuntime ? "pnpm agent" : "npx --yes styxroom@latest");
 mkdirSync(path.dirname(databasePath), { recursive: true });
 
 /**
- * 同一份数据只给一个 Server 用（见 server-lock.ts）：在打开 hive.sqlite、动任何东西之前拿锁，
+ * 同一份数据只给一个 Server 用（见 server-lock.ts）：在打开 styx.sqlite、动任何东西之前拿锁，
  * 别的 Server 正在用就直接退出。进程退出时操作系统自动放锁，不用收尾。
  * 锁要一直被引用着：连接被垃圾回收时 better-sqlite3 会关掉它，锁就悄悄放开了
  */
@@ -112,13 +112,13 @@ if (databasePath !== ":memory:") {
     });
   } catch (error) {
     if (!(error instanceof ServerLockBusyError)) throw error;
-    console.error(`[hive] ${error.message}`);
+    console.error(`[styx] ${error.message}`);
     process.exit(1);
   }
 }
 
 /**
- * 本机 Agent 用同一份 superhive CLI 拉起：开发时走 tsx 运行仓库源码，打包后用同包内的 dist/cli.js，
+ * 本机 Agent 用同一份 styxroom CLI 拉起：开发时走 tsx 运行仓库源码，打包后用同包内的 dist/cli.js，
  * 都不经过 npx，不依赖网络。HIVE_LOCAL_AGENTS=0 可整体关闭。
  */
 // 开发模式下 pnpm 的 cwd 是 apps/server；本机 Agent 的默认工作目录应该是仓库根目录
@@ -131,17 +131,17 @@ function localAgentCli(): AgentCli | undefined {
   const override = agentCliOverride(process.env.HIVE_LOCAL_AGENT_CLI);
   if (override) {
     return withServerPackage(override, {
-      // Server 所在的 superhive：开发时是仓库里的 packages/superhive，打包后 dist/server/index.js 往上两级
+      // Server 所在的 styxroom：开发时是仓库里的 packages/styxroom，打包后 dist/server/index.js 往上两级
       packageRoot: isDevRuntime
-        ? path.resolve(import.meta.dirname, "../../../packages/superhive")
+        ? path.resolve(import.meta.dirname, "../../../packages/styxroom")
         : path.resolve(import.meta.dirname, "../.."),
       electron: Boolean(process.versions.electron),
     });
   }
-  return hiveCli();
+  return styxCli();
 }
 
-function hiveCli(update = false): AgentCli | undefined {
+function styxCli(update = false): AgentCli | undefined {
   const filename = update ? "web-update-cli" : "cli";
   if (isDevRuntime) {
     return {
@@ -149,7 +149,7 @@ function hiveCli(update = false): AgentCli | undefined {
       args: [
         "--import",
         import.meta.resolve("tsx"),
-        path.resolve(import.meta.dirname, `../../../packages/superhive/src/${filename}.ts`),
+        path.resolve(import.meta.dirname, `../../../packages/styxroom/src/${filename}.ts`),
       ],
     };
   }
@@ -159,7 +159,7 @@ function hiveCli(update = false): AgentCli | undefined {
 const agentCli = sandbox || process.env.HIVE_LOCAL_AGENTS === "0" ? undefined : localAgentCli();
 // 内置 Bee 的状态：设置里的「Agent 运行时」列表和接入向导（装了哪些运行时）共用一份
 const beeStatus = agentCli ? new BeeStatusProbe(agentCli) : undefined;
-// 内置 Agent 改名前（叫 Pi 时）的数据目录挪到 ~/.superhive/bee，在设置页和 Agent 读它之前
+// 内置 Agent 改名前（叫 Pi 时）的数据目录挪到 ~/.styxroom/bee，在设置页和 Agent 读它之前
 if (!sandbox) adoptLegacyBeeHome();
 // 本机 Agent 走回环地址连接，不受局域网 IP 变化影响；只监听了指定网卡时用那个地址
 const loopbackHost = ["0.0.0.0", "::", "localhost", "127.0.0.1"].includes(host)
@@ -194,8 +194,8 @@ delete process.env.HIVE_OWNER_PASSWORD;
 const shutdownToken = process.env.HIVE_SHUTDOWN_TOKEN;
 
 const app = await buildApp({
-  ...(!sandbox && !process.versions.electron && hiveCli(true)
-    ? { npmUpdates: new NpmUpdateManager(hiveCli(true)!, path.dirname(databasePath)) }
+  ...(!sandbox && !process.versions.electron && styxCli(true)
+    ? { npmUpdates: new NpmUpdateManager(styxCli(true)!, path.dirname(databasePath)) }
     : {}),
   databasePath,
   ...(roomAttachmentQuotaBytes ? { roomAttachmentQuotaBytes } : {}),
@@ -211,7 +211,7 @@ const app = await buildApp({
         remoteJoins: { dir: remoteJoinsDir() },
       }),
   imKeyPath: path.join(path.dirname(databasePath), "im-secret.key"),
-  // 匿名使用统计：同一台电脑上的 Server、桌面端、CLI 共用 ~/.superhive/telemetry；沙箱里一律不记
+  // 匿名使用统计：同一台电脑上的 Server、桌面端、CLI 共用 ~/.styxroom/telemetry；沙箱里一律不记
   ...(sandbox ? {} : { telemetry: { dir: telemetryDir() } }),
   publicUrl,
   publicUrlDetected,
@@ -225,7 +225,7 @@ const app = await buildApp({
   agentCommandPrefix,
   ...(staticDir ? { staticDir } : {}),
   // 插件（docs/research/plugin-system.md）：默认在数据目录的 plugins/ 下，HIVE_PLUGINS_DIR 可换位置；
-  // HIVE_PLUGINS=0 整个关掉。清单的 engines.superhive 按 superhive 包版本核对
+  // HIVE_PLUGINS=0 整个关掉。清单的 engines.styxroom 按 styxroom 包版本核对
   ...(process.env.HIVE_PLUGINS === "0"
     ? {}
     : {
@@ -263,7 +263,7 @@ const app = await buildApp({
   logger: true,
 });
 /**
- * 让启动本 Server 的程序（hive stop、dev supervisor）请它正常退出：Windows 上没有 SIGTERM，
+ * 让启动本 Server 的程序（styx stop、dev supervisor）请它正常退出：Windows 上没有 SIGTERM，
  * 结束进程就是强制结束，Agent 下线、IM 断开、交接文件这些收尾都不会执行。
  * 只接受本机回环请求，并且要带上启动时经环境变量传入的口令。
  */
@@ -276,7 +276,7 @@ function shutdown() {
     .then(() => {
       // app.close() 要等所有连接断开：没回应关闭握手的 WebSocket（卡住的页面、交接中保持运行的
       // Agent）要等 30 秒、长连接请求会一直等。稍等让正常的收尾，然后强制断开，
-      // 免得 hive restart / stop 等到超时把 Server 强杀，交接标记、数据库这些收尾没做完
+      // 免得 styx restart / stop 等到超时把 Server 强杀，交接标记、数据库这些收尾没做完
       setTimeout(() => {
         app.server.closeAllConnections();
         for (const client of app.websocketServer?.clients ?? []) client.terminate();
@@ -292,7 +292,7 @@ if (shutdownToken) {
     if (!fromLauncher(request)) {
       return reply.code(403).send({ ...errorText(serverText("error.auth.notAllowed")) });
     }
-    // 换代重启（hive restart / hive update）：本机 Agent 不随之下线，交给下一个 Server 接管
+    // 换代重启（styx restart / styx update）：本机 Agent 不随之下线，交给下一个 Server 接管
     const body = request.body as { handover?: unknown } | undefined;
     let handover = false;
     if (body?.handover === true && agentCli) {
@@ -323,7 +323,7 @@ const addresses = new Set([
   `http://localhost:${port}`,
 ]);
 
-app.log.info("SuperHive is ready");
+app.log.info("StyxRoom is ready");
 if (sandbox)
   app.log.warn(
     `Sandbox preview: IM, local Agents, schedules and worktree writes are disabled (data: ${databasePath})`,

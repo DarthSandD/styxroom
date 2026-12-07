@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RemoteJoin } from "@superhive/protocol";
+import type { RemoteJoin } from "@styxroom/protocol";
 import type { DesktopRemoteRoom, DesktopRemoteServer } from "./desktop-bridge";
 import {
   buildRemoteGroups,
@@ -67,7 +67,7 @@ describe("buildRemoteGroups", () => {
     const groups = buildRemoteGroups(
       [
         server("http://a:8787", {
-          name: "小明的 Hive",
+          name: "小明的 Styx",
           open: true,
           reportedAt: new Date(now - 5_000).toISOString(),
           rooms: [
@@ -88,7 +88,7 @@ describe("buildRemoteGroups", () => {
     expect(
       groups.map((group) => [group.origin, group.name, group.known, group.open, group.stale]),
     ).toEqual([
-      ["http://a:8787", "小明的 Hive", true, true, undefined],
+      ["http://a:8787", "小明的 Styx", true, true, undefined],
       ["http://b:8787", "b:8787", true, false, "closed"],
       ["http://c:8787", "c:8787", false, false, undefined],
     ]);
@@ -127,18 +127,18 @@ describe("buildRemoteGroups", () => {
     expect(groups[2]?.summary).toEqual({ unread: 0, mention: 0, attention: 0 });
   });
 
-  it("对方 Hive 没起名字（默认都叫 SuperHive）时组头写地址，起过名字的写名字", () => {
+  it("对方 Styx 没起名字（默认都叫 StyxRoom）时组头写地址，起过名字的写名字", () => {
     const groups = buildRemoteGroups(
       [
-        server("http://a:8787", { name: "SuperHive" }),
-        server("http://b:8787", { name: "小明的 Hive" }),
+        server("http://a:8787", { name: "StyxRoom" }),
+        server("http://b:8787", { name: "小明的 Styx" }),
         server("http://c:8787"),
       ],
       [],
     );
     expect(groups.map((group) => [group.name, group.host])).toEqual([
       ["a:8787", "a:8787"],
-      ["小明的 Hive", "b:8787"],
+      ["小明的 Styx", "b:8787"],
       ["c:8787", "c:8787"],
     ]);
   });
@@ -189,7 +189,7 @@ describe("buildRemoteGroups", () => {
 
   it("接入命令里的地址只认 http(s)，点房间的地址是对方的网页加 # 房间", () => {
     expect(remoteJoinOrigin("http://a:8787/#x?invite=1")).toBe("http://a:8787");
-    expect(remoteJoinOrigin("https://hive.example.com:443/")).toBe("https://hive.example.com");
+    expect(remoteJoinOrigin("https://styx.example.com:443/")).toBe("https://styx.example.com");
     expect(remoteJoinOrigin("file:///x")).toBeUndefined();
     expect(remoteJoinOrigin("不是地址")).toBeUndefined();
     expect(remoteRoomUrl("http://a:8787", "kx001")).toBe("http://a:8787/#kx001");

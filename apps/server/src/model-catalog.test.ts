@@ -212,7 +212,7 @@ describe("ModelCatalog", () => {
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
   it("fetches, caches to disk, and works offline from the cache", async () => {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-models-dev-"));
+    dir = mkdtempSync(path.join(tmpdir(), "styx-models-dev-"));
     const file = path.join(dir, "models-dev.json");
     let now = Date.parse("2026-11-30T00:00:00Z");
     const fetch = vi.fn(async () => response(API));
@@ -238,7 +238,7 @@ describe("ModelCatalog", () => {
   });
 
   it("keeps the old data when a refresh fails and backs off before retrying", async () => {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-models-dev-"));
+    dir = mkdtempSync(path.join(tmpdir(), "styx-models-dev-"));
     const file = path.join(dir, "models-dev.json");
     let now = Date.parse("2026-11-30T00:00:00Z");
     writeFileSync(
@@ -265,7 +265,7 @@ describe("ModelCatalog", () => {
   });
 
   it("treats unexpected payloads and unreadable caches as no data", async () => {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-models-dev-"));
+    dir = mkdtempSync(path.join(tmpdir(), "styx-models-dev-"));
     const file = path.join(dir, "models-dev.json");
     writeFileSync(file, "{not json");
     const catalog = new ModelCatalog({ file, fetch: async () => response(["not", "a", "map"]) });

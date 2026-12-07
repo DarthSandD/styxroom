@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// SuperHive 宣传片：一条命令录屏并合成。
+// StyxRoom 宣传片：一条命令录屏并合成。
 //
-//   pnpm --filter @superhive/docs promo                      # 构建、录屏、合成全部
-//   pnpm --filter @superhive/docs promo --skip-record        # 只按分镜重新合成（改了字幕、剪辑点时用）
-//   pnpm --filter @superhive/docs promo --only delegate,im   # 只重录这几个镜头，再合成
+//   pnpm --filter @styxroom/docs promo                      # 构建、录屏、合成全部
+//   pnpm --filter @styxroom/docs promo --skip-record        # 只按分镜重新合成（改了字幕、剪辑点时用）
+//   pnpm --filter @styxroom/docs promo --only delegate,im   # 只重录这几个镜头，再合成
 //
 // 成品在仓库根的 output/promo/（已被 .gitignore 忽略）。详见同目录 README.md。
 import { spawn } from "node:child_process";
@@ -55,10 +55,10 @@ function run(command, args, options = {}) {
 /** 录屏在子进程里跑：要用 tsx 直接导入 Server 源码，HOME 指向临时目录，不带本机的 HIVE_* 配置和令牌 */
 async function record() {
   if (!values["no-build"]) {
-    for (const pkg of ["@superhive/protocol", "@superhive/web", "@superhive/docs"])
+    for (const pkg of ["@styxroom/protocol", "@styxroom/web", "@styxroom/docs"])
       await run("pnpm", ["--filter", pkg, "build"]);
   }
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hive-promo-")));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "styx-promo-")));
   try {
     await run(
       process.execPath,
@@ -126,8 +126,8 @@ async function render() {
   const browser = await launchBrowser({ width: 1920, height: 1080, scale: 1 });
   try {
     const { cdp } = browser;
-    const main = await cut(MAIN, "superhive-promo", cdp);
-    const mainAudio = path.join(out, "superhive-promo-silent-audio.mp4");
+    const main = await cut(MAIN, "styxroom-promo", cdp);
+    const mainAudio = path.join(out, "styxroom-promo-silent-audio.mp4");
     // 带静音音轨的一版：配乐时直接替换音轨
     await run("ffmpeg", [
       "-hide_banner",
@@ -177,12 +177,12 @@ async function render() {
       "yuv420p",
       "-movflags",
       "+faststart",
-      path.join(out, "superhive-promo-share.mp4"),
+      path.join(out, "styxroom-promo-share.mp4"),
     ]);
-    const short = await cut(SHORT, "superhive-promo-30s", cdp);
+    const short = await cut(SHORT, "styxroom-promo-30s", cdp);
     const header = path.join(out, "work", "vertical-header.png");
     fs.writeFileSync(header, await renderTransparentPng(cdp, verticalHeaderHtml(), 1080, 1920));
-    const vertical = path.join(out, "superhive-promo-30s-vertical.mp4");
+    const vertical = path.join(out, "styxroom-promo-30s-vertical.mp4");
     toVertical(short.file, vertical, header);
     console.log(`[promo] ${path.relative(ROOT, vertical)}`);
 

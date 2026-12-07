@@ -4,7 +4,7 @@
  * - macOS：titleBarStyle "hidden"，红黄绿按钮浮在左侧栏顶上那一行，垂直居中（位置随网页顶栏高度调整）；
  * - Windows / Linux：titleBarStyle "hidden" + titleBarOverlay，保留系统的最小化、最大化、关闭按钮
  *   （Win11 悬停最大化按钮的贴靠布局照常可用），按钮底色和图标颜色跟网页主题走；
- * - SUPERHIVE_DESKTOP_TITLEBAR=native：退回系统标题栏（某些 Linux 窗口管理器画不出 overlay 时用）。
+ * - STYXROOM_DESKTOP_TITLEBAR=native：退回系统标题栏（某些 Linux 窗口管理器画不出 overlay 时用）。
  *
  * 这里只放纯函数，方便单测；和 Electron 打交道的部分在 main.ts。
  */
@@ -33,7 +33,7 @@ export function titlebarMode(
   platform: NodeJS.Platform,
   env: Record<string, string | undefined> = {},
 ): TitlebarMode {
-  if (env.SUPERHIVE_DESKTOP_TITLEBAR === "native") return "native";
+  if (env.STYXROOM_DESKTOP_TITLEBAR === "native") return "native";
   if (platform === "darwin") return "mac";
   if (platform === "win32" || platform === "linux") return "overlay";
   return "native";

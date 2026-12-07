@@ -19,7 +19,7 @@
   const params = new URLSearchParams(location.search);
   const only = params.get("mail");
   if (params.get("mailImages") === "off")
-    localStorage.setItem("superhive.mail-remote-images", "false");
+    localStorage.setItem("styxroom.mail-remote-images", "false");
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
   const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -30,7 +30,7 @@
   const agents = ["rd-claude", "rd-claude2", "rd-claude3"];
 
   const noticeLine = (mailbox, id) =>
-    `\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读这封（mailbox=${mailbox}，id=${id}）。`;
+    `\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读这封（mailbox=${mailbox}，id=${id}）。`;
   const contentOf = (mail) =>
     mail.mails.length === 1 && !mail.more
       ? `📬 ${mail.mailbox} 收到新邮件\n发件人：${mail.mails[0].fromName ? `${mail.mails[0].fromName} <${mail.mails[0].fromAddress}>` : mail.mails[0].fromAddress}${mail.mails[0].forged ? "（⚠️ 收件服务器判定发件人认证失败，很可能是伪造的）" : ""}\n主题：${mail.mails[0].subject || "-"}${mail.mails[0].snippet ? `\n\n${mail.mails[0].snippet}` : ""}${noticeLine(mail.mailbox, mail.mails[0].id)}`
@@ -44,7 +44,7 @@
           )
           .join(
             "\n",
-          )}\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读（mailbox=${mail.mailbox}，id 在每行开头）。`;
+          )}\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读（mailbox=${mail.mailbox}，id 在每行开头）。`;
 
   /** [分钟前, 结构化提醒] */
   const single = [
@@ -66,9 +66,9 @@
         id: "38271",
         fromName: "GitGuardian Team",
         fromAddress: "support@gitguardian.com",
-        subject: "[GitGuardian] Secret detected in rd/SuperHive",
+        subject: "[GitGuardian] Secret detected in rd/StyxRoom",
         snippet:
-          "GitGuardian 1 INTERNAL SECRET INCIDENT DETECTED Generic Password Repository rd/SuperHive Pushed by rd on main Secret detected in apps/server/test/fixtures/imap.json Fix this incident View incident details",
+          "GitGuardian 1 INTERNAL SECRET INCIDENT DETECTED Generic Password Repository rd/StyxRoom Pushed by rd on main Secret detected in apps/server/test/fixtures/imap.json Fix this incident View incident details",
         date: iso(51),
       },
     ],
@@ -149,7 +149,7 @@
             id: "38277",
             fromName: "Vercel",
             fromAddress: "notifications@vercel.com",
-            subject: "Deployment failed for superhive-docs (main)",
+            subject: "Deployment failed for styxroom-docs (main)",
             date: iso(21),
           },
           {
@@ -163,7 +163,7 @@
             id: "38275",
             fromName: "GitHub",
             fromAddress: "notifications@github.com",
-            subject: "[rd/SuperHive] feat(web): 新邮件提醒画成邮件卡片 (PR #412)",
+            subject: "[rd/StyxRoom] feat(web): 新邮件提醒画成邮件卡片 (PR #412)",
             date: iso(23),
             hasAttachments: true,
           },
@@ -179,7 +179,7 @@
             "38291",
             "GitHub",
             "notifications@github.com",
-            "[rd/SuperHive] CI 失败：web 测试 1 条没过 (#415)",
+            "[rd/StyxRoom] CI 失败：web 测试 1 条没过 (#415)",
             12,
           ],
           [
@@ -198,7 +198,7 @@
             15,
             { forged: true },
           ],
-          ["38288", "Figma", "no-reply@figma.com", "王芳 commented on 「Hive 邮件卡片 v3」", 18],
+          ["38288", "Figma", "no-reply@figma.com", "王芳 commented on 「Styx 邮件卡片 v3」", 18],
           ["38287", "", "billing@aliyun.com", "【阿里云】您的云服务器 ECS 将于 3 天后到期", 22],
           [
             "38286",
@@ -271,8 +271,8 @@
       id: "38190",
       from: "Cloudflare <noreply@notify.cloudflare.com>",
       forged: "",
-      subject: "superhive.dev 的 SSL 证书已续期",
-      snippet: "\n\nYour SSL/TLS certificate for superhive.dev has been renewed and is now active.",
+      subject: "DarthSandD.github.io/styxroom 的 SSL 证书已续期",
+      snippet: "\n\nYour SSL/TLS certificate for DarthSandD.github.io/styxroom has been renewed and is now active.",
     };
     push(
       {
@@ -285,14 +285,14 @@
     );
     // 改版前的多封提醒：逐行解析「id · 发件人 · 主题」拼成卡片
     const lines = [
-      "38180 · GitHub <notifications@github.com> · [rd/SuperHive] 1 new commit",
+      "38180 · GitHub <notifications@github.com> · [rd/StyxRoom] 1 new commit",
       "38181 · Linear <notifications@linear.app> · HIVE-470 状态改成 Done",
     ];
     push(
       {
         sender: "rd",
         kind: "mail",
-        content: `📬 ${MAILBOX} 收到 2 封新邮件：\n${lines.join("\n")}\n\n要处理就 @ 一个 Agent，让它用 hive_mail_read 读（mailbox=${MAILBOX}，id 在每行开头）。`,
+        content: `📬 ${MAILBOX} 收到 2 封新邮件：\n${lines.join("\n")}\n\n要处理就 @ 一个 Agent，让它用 styx_mail_read 读（mailbox=${MAILBOX}，id 在每行开头）。`,
         text: {
           key: "mail.noticeMany",
           params: { mailbox: MAILBOX, count: 2, lines: lines.join("\n") },
@@ -426,7 +426,7 @@
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:8px;overflow:hidden">
 <tr><td style="background:#1b2c5e;color:#fff;padding:18px 28px;font-size:18px;font-weight:bold"><img src="https://www.gitguardian.com/hubfs/logo-white.png" height="22" alt="GitGuardian"></td></tr>
 <tr><td style="padding:24px 28px;color:#1b2c5e"><p style="font-size:12px;letter-spacing:1px;color:#e84a5f;font-weight:bold">1 INTERNAL SECRET INCIDENT DETECTED</p>
-<table cellpadding="6" style="font-size:14px"><tr><td style="color:#7a85a3">Secret type</td><td><b>Generic Password</b></td></tr><tr><td style="color:#7a85a3">Repository</td><td>rd/SuperHive</td></tr><tr><td style="color:#7a85a3">Pushed by</td><td>rd on main</td></tr><tr><td style="color:#7a85a3">File</td><td><code>apps/server/test/fixtures/imap.json</code></td></tr></table>
+<table cellpadding="6" style="font-size:14px"><tr><td style="color:#7a85a3">Secret type</td><td><b>Generic Password</b></td></tr><tr><td style="color:#7a85a3">Repository</td><td>rd/StyxRoom</td></tr><tr><td style="color:#7a85a3">Pushed by</td><td>rd on main</td></tr><tr><td style="color:#7a85a3">File</td><td><code>apps/server/test/fixtures/imap.json</code></td></tr></table>
 <p style="margin-top:20px"><a href="https://dashboard.gitguardian.com/workspace/1/incidents/42" style="background:#e84a5f;color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none">Fix this incident</a></p></td></tr></table></td></tr></table>`,
       text: "GitGuardian 1 INTERNAL SECRET INCIDENT DETECTED",
       to: [MAILBOX],

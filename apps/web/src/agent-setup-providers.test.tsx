@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentCliJob, LocalProviderInfo } from "@superhive/protocol";
+import type { AgentCliJob, LocalProviderInfo } from "@styxroom/protocol";
 import { ProviderChoices, shortVersion } from "./agent-setup-providers";
 import { AgentSetupDialog } from "./agent-setup-dialog";
 import { JOB_POLL_MS } from "./agent-clis";
@@ -25,7 +25,7 @@ const versions: Record<string, string> = {
   claude: "2.1.332 (Claude Code)",
 };
 
-/** 比 Hive 能接的最低版本还旧的（Server 探测时标出 tooOld） */
+/** 比 Styx 能接的最低版本还旧的（Server 探测时标出 tooOld） */
 let tooOld: Partial<Record<string, { required: string; current: string }>> = {};
 
 /** Server 所在电脑上装了哪些运行时：除了 missing 里的都装了 */
@@ -186,7 +186,7 @@ describe("agent setup step 1: providers", () => {
         .getAllByRole("radio")
         .map((radio) => radio.dataset.provider),
     ).toEqual(["bee"]);
-    expect(builtin.textContent).toContain("Hive 自带，不用另装");
+    expect(builtin.textContent).toContain("Styx 自带，不用另装");
 
     // 第三方 CLI：装了的 14 个，标出个数；没有 Bee，也没有没装的
     const clis = screen.getByRole("group", { name: "第三方 CLI" });
@@ -241,7 +241,7 @@ describe("agent setup step 1: providers", () => {
     expect(codex.querySelector("small")?.textContent).toBe(
       "OpenAI Codex 命令行版（CLI），不是桌面 App",
     );
-    // 内置的 Bee 跟着 Hive 升级，不写版本
+    // 内置的 Bee 跟着 Styx 升级，不写版本
     expect(
       screen.getByRole("radio", { name: /^Bee/ }).querySelector(".provider-version"),
     ).toBeNull();
@@ -325,7 +325,7 @@ describe("agent setup step 1: providers", () => {
   it("keeps the built-in Bee on top when it can't run, saying why instead of offering to install it", async () => {
     const { chosenLog } = setup({ bee: { installed: false, version: null } });
     const bee = document.querySelector('[data-provider="bee"]')!;
-    expect(bee.textContent).toContain("这个 Hive 安装包里缺少内置的 Bee，重新安装 Hive 即可。");
+    expect(bee.textContent).toContain("这个 Styx 安装包里缺少内置的 Bee，重新安装 Styx 即可。");
     // 照样在「内置」一组里
     expect(screen.getByRole("group", { name: "内置" }).contains(bee)).toBe(true);
     // 在最上面那一行，排在所有单选项前面；它自己不是单选项，点了也不选中
@@ -498,7 +498,7 @@ describe("agent setup step 1: providers", () => {
     expect(api.installAgentCli).not.toHaveBeenCalled();
   });
 
-  it("keeps a CLI older than Hive can drive out of the choices, says which version it needs and upgrades it", async () => {
+  it("keeps a CLI older than Styx can drive out of the choices, says which version it needs and upgrades it", async () => {
     tooOld = { kimi: { required: "2.5.0", current: "2.4.1" } };
     const UPGRADE = "'/Users/a/.kimi-code/bin/kimi' upgrade --yes";
     const { api } = setup({

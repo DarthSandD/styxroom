@@ -10,11 +10,11 @@ describe("agentCliOverride", () => {
   it("splits the JSON array into command and fixed args", () => {
     expect(
       agentCliOverride(
-        '["/Applications/SuperHive.app/Contents/MacOS/SuperHive","--superhive-cli"]',
+        '["/Applications/StyxRoom.app/Contents/MacOS/StyxRoom","--styxroom-cli"]',
       ),
     ).toEqual({
-      command: "/Applications/SuperHive.app/Contents/MacOS/SuperHive",
-      args: ["--superhive-cli"],
+      command: "/Applications/StyxRoom.app/Contents/MacOS/StyxRoom",
+      args: ["--styxroom-cli"],
     });
     expect(agentCliOverride('["node"]')).toEqual({ command: "node", args: [] });
   });
@@ -28,21 +28,21 @@ describe("agentCliOverride", () => {
 });
 
 describe("withServerPackage", () => {
-  const server = { packageRoot: "/app/superhive", electron: true };
+  const server = { packageRoot: "/app/styxroom", electron: true };
 
-  it("points the desktop command (no cli entry in args) at the server's own superhive", () => {
-    const packaged = { command: "/app/SuperHive", args: ["--superhive-cli"] };
+  it("points the desktop command (no cli entry in args) at the server's own styxroom", () => {
+    const packaged = { command: "/app/StyxRoom", args: ["--styxroom-cli"] };
     expect(withServerPackage(packaged, server)).toEqual({
       ...packaged,
-      packageRoot: "/app/superhive",
+      packageRoot: "/app/styxroom",
       sameNodeAsServer: true,
     });
     // 开发时 Electron 多带一个应用目录
     const dev = {
       command: "/x/Electron",
-      args: ["/repo/apps/desktop/.stage/app", "--superhive-cli"],
+      args: ["/repo/apps/desktop/.stage/app", "--styxroom-cli"],
     };
-    expect(withServerPackage(dev, server)).toMatchObject({ packageRoot: "/app/superhive" });
+    expect(withServerPackage(dev, server)).toMatchObject({ packageRoot: "/app/styxroom" });
     // 不是 Electron 跑的 Server：Node 版本还是要问
     expect(
       withServerPackage(packaged, { ...server, electron: false }).sameNodeAsServer,
@@ -50,7 +50,7 @@ describe("withServerPackage", () => {
   });
 
   it("keeps a command that names its own cli entry as it is", () => {
-    const node = { command: "/opt/node", args: ["/elsewhere/superhive/dist/cli.js"] };
+    const node = { command: "/opt/node", args: ["/elsewhere/styxroom/dist/cli.js"] };
     expect(withServerPackage(node, server)).toEqual(node);
   });
 });

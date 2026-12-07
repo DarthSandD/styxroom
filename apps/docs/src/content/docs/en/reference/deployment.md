@@ -1,6 +1,6 @@
 ---
-title: Deploy the Hive Server
-description: Deploy SuperHive on a laptop, a LAN, or a cloud server behind an HTTPS reverse proxy, and understand listen addresses, persistent data, backups, and updates.
+title: Deploy the Styx Server
+description: Deploy StyxRoom on a laptop, a LAN, or a cloud server behind an HTTPS reverse proxy, and understand listen addresses, persistent data, backups, and updates.
 ---
 
 ## Pick a setup first
@@ -12,36 +12,36 @@ To set up a shared cloud server from scratch, follow [Cloud deployment and team 
 | Only on your own computer                       | Start locally and open the loopback address                    | The CLIs your agents need still have to be installed and signed in                 |
 | Several people on the same LAN                  | Keep the Server running; others join by invitation             | Firewall, device identity, access authorization                                    |
 | Remote or mobile access                         | A cloud server behind an HTTPS reverse proxy, or a trusted VPN | TLS, credentials, network reachability, and proxy headers                          |
-| Public docs only, no public collaboration rooms | Deploy `apps/docs` on its own                                  | See [Deploying the docs site](/en/reference/documentation/); no Hive Server needed |
+| Public docs only, no public collaboration rooms | Deploy `apps/docs` on its own                                  | See [Deploying the docs site](/en/reference/documentation/); no Styx Server needed |
 
-The Hive Server stores room data and coordinates messages. Agents can run on the same machine or connect from another device. **A Server with network access cannot read files on another device.**
+The Styx Server stores room data and coordinates messages. Agents can run on the same machine or connect from another device. **A Server with network access cannot read files on another device.**
 
-![Deployment architecture diagram: browsers and IM reach the Hive Server over the network, agents connect from their own devices through the Bridge, and local workspaces and private sessions are not part of the shared database. Not an actual UI screenshot.](/media/architecture/deployment.svg)
+![Deployment architecture diagram: browsers and IM reach the Styx Server over the network, agents connect from their own devices through the Bridge, and local workspaces and private sessions are not part of the shared database. Not an actual UI screenshot.](/media/architecture/deployment.svg)
 
 Diagram of the deployment model, not a screenshot of an actual service or admin UI.
 
 ## Starting and listen addresses
 
-You need Node.js **22.12+**; regular use does not require cloning the source. We recommend a global install, in two steps (if you'd rather not install globally, replace `hive` with `npx superhive`):
+You need Node.js **22.12+**; regular use does not require cloning the source. We recommend a global install, in two steps (if you'd rather not install globally, replace `styx` with `npx styxroom`):
 
-1. **Install** (once per computer; this gives you the `hive` command):
-
-   ```bash
-   npm i -g superhive
-   ```
-
-2. **Run** (starts Hive Server and opens the web UI; use this every time you start it):
+1. **Install** (once per computer; this gives you the `styx` command):
 
    ```bash
-   hive
+   npm i -g styxroom
    ```
 
-By default it starts in the background, listens on `0.0.0.0:8787`, and stores data in the current user's `~/.superhive/`. The terminal prints the Web UI address, and a browser on the same machine usually opens the loopback address automatically.
+2. **Run** (starts Styx Server and opens the web UI; use this every time you start it):
+
+   ```bash
+   styx
+   ```
+
+By default it starts in the background, listens on `0.0.0.0:8787`, and stores data in the current user's `~/.styxroom/`. The terminal prints the Web UI address, and a browser on the same machine usually opens the loopback address automatically.
 
 `0.0.0.0` means "listen on all network interfaces". It is not a browser address, and it does not mean "local only". If only this machine or a proxy on the same machine should reach it for now, restrict the listen address explicitly:
 
 ```bash
-hive --host 127.0.0.1 --no-open
+styx --host 127.0.0.1 --no-open
 ```
 
 For a different port, a dedicated data directory, or foreground logs, use `--port`, `--data-dir`, and `--foreground`; see the [CLI reference](/en/reference/cli/) for all options. This page describes the source baseline; the published npm version may lag behind, so go by your actual version and UI.
@@ -58,17 +58,17 @@ Home routers, firewalls, VPNs, and platform network policies can block access. T
 
 Below is an **example of the forwarding part** of an Nginx config, not a complete config ready for the public internet. You still need to set up certificates, the TLS listener, the domain, and access policies yourself, and you must replace the example domain.
 
-First make Hive listen only on loopback and generate the correct public links. If you don't need to run agents on the Server's computer, you can disable starting local agents from the web UI:
+First make Styx listen only on loopback and generate the correct public links. If you don't need to run agents on the Server's computer, you can disable starting local agents from the web UI:
 
 ```bash
-hive \
+styx \
   --host 127.0.0.1 \
-  --public-url https://hive.your-domain.com \
+  --public-url https://styx.your-domain.com \
   --no-local-agents \
   --no-open
 ```
 
-Currently `--no-local-agents` also disables owner-device pairing and management. Leave it off for initial pairing; re-enable local capability to add or revoke devices later. The owner can still sign in on the public address with the [owner password](/en/guides/cloud-deployment/#2-open-the-link-and-set-the-owner-password); `hive owner password` is not affected by this flag.
+Currently `--no-local-agents` also disables owner-device pairing and management. Leave it off for initial pairing; re-enable local capability to add or revoke devices later. The owner can still sign in on the public address with the [owner password](/en/guides/cloud-deployment/#2-open-the-link-and-set-the-owner-password); `styx owner password` is not affected by this flag.
 
 Add the following to the matching HTTPS `server` block in Nginx:
 
@@ -102,7 +102,7 @@ A backup should cover at least: the shared database, attachments, authentication
 The simplest consistent backup procedure:
 
 1. Notify the team and wait for or stop running tasks, checking external side effects first.
-2. Stop the Server cleanly with `hive stop`; if you use a custom data directory, pass the same `--data-dir`.
+2. Stop the Server cleanly with `styx stop`; if you use a custom data directory, pass the same `--data-dir`.
 3. Copy the complete data directory to a protected backup location, rather than copying only the SQLite main file while it's being written.
 4. Restart with the original configuration, and rehearse restores regularly in an isolated environment.
 
@@ -113,23 +113,23 @@ A Server backup does not back up project files, Git history, or provider private
 - Only check whether a new version is available:
 
   ```bash
-  hive update --check
+  styx update --check
   ```
 
 - Upgrade to the latest version with the original package manager; a running Server restarts on the new version automatically:
 
   ```bash
-  hive update
+  styx update
   ```
 
 - Restart the current version only:
 
   ```bash
-  hive restart
+  styx restart
   ```
 
-Both `hive update` and `hive restart` reuse the saved startup configuration; options passed explicitly to `restart` override it. During the restart the new Server takes over local Agents, so running tasks are not interrupted; if a handover isn't possible while tasks are running you're asked whether to wait or interrupt (scripts wait), and `--force` restarts right away. See the [CLI reference](/en/reference/cli/#updates-and-new-version-notices). When running via npx there is no `hive update`; use `npx superhive@latest restart` instead. For important environments, back up, read the release notes, and verify in an isolated environment before updating production. Don't treat development hot reload as a release process.
+Both `styx update` and `styx restart` reuse the saved startup configuration; options passed explicitly to `restart` override it. During the restart the new Server takes over local Agents, so running tasks are not interrupted; if a handover isn't possible while tasks are running you're asked whether to wait or interrupt (scripts wait), and `--force` restarts right away. See the [CLI reference](/en/reference/cli/#updates-and-new-version-notices). When running via npx there is no `styx update`; use `npx styxroom@latest restart` instead. For important environments, back up, read the release notes, and verify in an isolated environment before updating production. Don't treat development hot reload as a release process.
 
-After a global install, `hive autostart on` starts it at login and `hive autostart status` checks the state. The path stays the same after `hive update`, so you usually don't need to re-enable it. Autostart is not a high-availability guarantee against every shutdown, sleep, or network issue. For a long-running service, use an always-on device and an explicit process management strategy.
+After a global install, `styx autostart on` starts it at login and `styx autostart status` checks the state. The path stays the same after `styx update`, so you usually don't need to re-enable it. Autostart is not a high-availability guarantee against every shutdown, sleep, or network issue. For a long-running service, use an always-on device and an explicit process management strategy.
 
 Task recovery rules differ after a Server / agent restart or crash; see [Task states and safe recovery](/en/guides/tasks/). Don't use frequent restarts in place of troubleshooting, and don't rerun a task with external side effects just because you see "result unknown".

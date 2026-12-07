@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 import { DEV_STATUS_PATH, parseDevStatus } from "./src/dev-status";
 
-/** 提供 dev supervisor 状态文件的查询接口；Vite 不随 Hive Server 重启，Server 挂掉时页面仍能读到状态 */
+/** 提供 dev supervisor 状态文件的查询接口；Vite 不随 Styx Server 重启，Server 挂掉时页面仍能读到状态 */
 /**
  * dev supervisor 发布 protocol 产物时整个替换 dist 目录：Vite 的文件监听还挂在旧目录上，
  * 察觉不到新文件，会继续返回缓存的旧模块，页面因缺少新导出而白屏。
@@ -46,12 +46,12 @@ export function watchProtocolOutput(
   return () => clearInterval(timer);
 }
 
-export function hiveDevStatus(
-  statusFile = path.resolve(import.meta.dirname, "../../.superhive-dev/status.json"),
+export function styxDevStatus(
+  statusFile = path.resolve(import.meta.dirname, "../../.styxroom-dev/status.json"),
   protocolDist = path.resolve(import.meta.dirname, "../../packages/protocol/dist"),
 ): Plugin {
   return {
-    name: "hive-dev-status",
+    name: "styx-dev-status",
     apply: "serve",
     configureServer(server) {
       const stopWatching = watchProtocolOutput(server, protocolDist);

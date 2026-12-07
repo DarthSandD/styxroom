@@ -7,7 +7,7 @@ import { Button } from "./button";
  * 首次使用引导：第一次打开网页的房主，带着做完三件事——接入 Agent、开通知、连 IM。
  * 可以跳过；做完或跳过后不再出现。之前就用过的人（本机已有昵称）不显示。
  */
-export const ONBOARDING_STORAGE_KEY = "superhive.onboarding";
+export const ONBOARDING_STORAGE_KEY = "styxroom.onboarding";
 
 /** 页面加载时判断：本机还没有昵称，说明是第一次用，标成待引导 */
 export function markOnboardingIfNew(storage: Storage, usernameKey: string): void {

@@ -8,7 +8,7 @@
  * 都结束后提示哪些 Agent 要重启（同「重启这 N 个 Agent」）。只能手动升级的列在下面，给可复制的命令。
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { AgentCliJob } from "@superhive/protocol";
+import type { AgentCliJob } from "@styxroom/protocol";
 import { Icon } from "./app-icons";
 import { Button } from "./button";
 import { JobOutput, RepairCommand, pending, retryLabel, useRestartAgents } from "./agent-clis";
@@ -29,7 +29,7 @@ import { UpdateCard, UpdateCornerPortal } from "./update-card";
 export const CARD_STARTUP_DELAY_MS = 15_000;
 /** 两次提醒至少隔多久 */
 export const CARD_INTERVAL_MS = 24 * 60 * 60_000;
-const STORAGE_KEY = "superhive.cliUpdateCard.v1";
+const STORAGE_KEY = "styxroom.cliUpdateCard.v1";
 
 /** 记住的提醒：at 是上次弹出或关掉的时间，seen 是关掉时已经提醒过的「CLI@新版本」 */
 export type CardMemory = { at?: number; seen: string[] };

@@ -331,9 +331,9 @@ export function ThemeSwitcher({
   );
 }
 
-export function HiveLogo({ compact = false }: { compact?: boolean }) {
+export function StyxLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className={`hive-logo ${compact ? "compact" : ""}`} aria-hidden="true">
+    <span className={`styx-logo ${compact ? "compact" : ""}`} aria-hidden="true">
       <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
         <path d="m24 3 18 10.5v21L24 45 6 34.5v-21L24 3Z" />
         <path d="m24 12 10 6v12l-10 6-10-6V18l10-6Z" />

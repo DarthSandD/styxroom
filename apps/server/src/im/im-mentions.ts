@@ -1,4 +1,4 @@
-import { maskNonMentionText } from "@superhive/protocol";
+import { maskNonMentionText } from "@styxroom/protocol";
 
 /**
  * 推进飞书群的消息里，Agent 写的 @名字 换成飞书里真正的提及：对得上房主、群里的访客或群里别的机器人（智能体）时，
@@ -6,13 +6,13 @@ import { maskNonMentionText } from "@superhive/protocol";
  */
 export type ImMention = { id: string; name: string; token: string };
 
-/** 和 Hive 认提及同一条规则：@ 前紧贴 ASCII 字母数字或点（邮箱）不算，名字最多 32 个字符 */
+/** 和 Styx 认提及同一条规则：@ 前紧贴 ASCII 字母数字或点（邮箱）不算，名字最多 32 个字符 */
 const MENTION = /(?<![A-Za-z0-9_.])@([\p{L}\p{N}_.-]{1,32})/gu;
 
 /**
  * 推到 IM 的正文：@ 一律换成全角 ＠（只是转述，不在 IM 里变成提及），只留下 tokens 里那几处半角 @
  * （名字后面紧跟英文句点、连字符的去掉再比），
- * 之后由 linkMentions 换成平台的提及写法。代码、引号、引用行里的照样换成全角（和 Hive 认提及同一套规则），
+ * 之后由 linkMentions 换成平台的提及写法。代码、引号、引用行里的照样换成全角（和 Styx 认提及同一套规则），
  * 原文本来就写成全角 ＠ 的也不会变成提及
  */
 export function plainExcept(text: string, tokens: readonly string[] = []): string {
@@ -45,7 +45,7 @@ export function linkMentions(
 }
 
 /**
- * 名字后面紧跟的英文句点、连字符（「问下 @zwork.」）：Hive 认提及时算进名字里，
+ * 名字后面紧跟的英文句点、连字符（「问下 @zwork.」）：Styx 认提及时算进名字里，
  * 推进群时整个名字对不上就去掉它们再认（见 groupMentions）
  */
 export function trimMentionToken(token: string): string {

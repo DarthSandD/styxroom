@@ -11,10 +11,10 @@ import {
   type ServerTextKey,
   type WorkspaceOverview,
   type WorkspaceSourceInfo,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import {
   WorkspaceView,
   inlineMediaType,
@@ -191,7 +191,7 @@ export function registerWorkspaceFileRoutes(
   }
 
   function failed(reply: FastifyReply, error: unknown) {
-    if (error instanceof HiveError) {
+    if (error instanceof StyxError) {
       const mapped = ERRORS[error.code];
       if (mapped) return send(reply, mapped.status, mapped.key);
       if (error.code === "WORKSPACE_GIT_FAILED")
@@ -346,13 +346,13 @@ export function registerWorkspaceFileRoutes(
   /** 相对 base 的改动：worktree 默认它登记的 base，工作区默认仓库的默认分支 */
   route("compare", async ({ view, query, record }) => {
     const base = query.base ?? record?.base ?? (await options.defaultBranch(view.root));
-    if (!base) throw new HiveError("WORKSPACE_REF_NOT_FOUND", "No base");
+    if (!base) throw new StyxError("WORKSPACE_REF_NOT_FOUND", "No base");
     return view.compare(base);
   });
 
   route("diff", async ({ request, view, viewer, query, record }) => {
     if (query.reveal && viewer.kind !== "admin")
-      throw new HiveError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
+      throw new StyxError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
     const base =
       query.mode === "base"
         ? (query.base ?? record?.base ?? (await options.defaultBranch(view.root)))
@@ -378,7 +378,7 @@ export function registerWorkspaceFileRoutes(
 
   route("file", async ({ request, view, viewer, query }) => {
     if (query.reveal && viewer.kind !== "admin")
-      throw new HiveError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
+      throw new StyxError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
     const file = await view.file(query.path, query.reveal);
     audit(request, viewer, "file", {
       source: query.source,
@@ -416,11 +416,11 @@ export function registerWorkspaceFileRoutes(
    */
   route("raw-url", async ({ request, view, viewer, query }) => {
     if (query.reveal && viewer.kind !== "admin")
-      throw new HiveError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
+      throw new StyxError("WORKSPACE_REVEAL_FORBIDDEN", "Owner only");
     const relative = normalizeRelative(query.path);
     const sensitive = isSensitivePath(relative);
     if (sensitive && !query.reveal)
-      throw new HiveError(
+      throw new StyxError(
         viewer.kind === "admin" ? "WORKSPACE_SENSITIVE" : "WORKSPACE_REVEAL_FORBIDDEN",
         "Sensitive",
       );

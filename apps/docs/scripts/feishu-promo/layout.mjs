@@ -1,6 +1,6 @@
-// 飞书群宣传图的版式和文案：三步，从左到右——飞书手机群聊（示意）、SuperHive 侧栏、SuperHive 消息流和成员栏。
+// 飞书群宣传图的版式和文案：三步，从左到右——飞书手机群聊（示意）、StyxRoom 侧栏、StyxRoom 消息流和成员栏。
 // 右边两块是演示 Server 的真实界面截图（feishu-promo.mjs 截好传进来），左边的手机是这里画的，不是飞书截图。
-// 配色取文档首页（src/components/home/landing.css 的 --hl-*），图标取文档的 hive-mark.svg 和网页的 FeishuLogo。
+// 配色取文档首页（src/components/home/landing.css 的 --hl-*），图标取文档的 styx-mark.svg 和网页的 FeishuLogo。
 import fs from "node:fs";
 import path from "node:path";
 
@@ -74,7 +74,7 @@ export const TEXT = {
   "zh-CN": {
     lang: "zh-CN",
     brand: "飞书群",
-    headline: { lead: "飞书群，", rest: "直接在 SuperHive 里看。" },
+    headline: { lead: "飞书群，", rest: "直接在 StyxRoom 里看。" },
     steps: [
       { title: "把机器人拉进飞书群", sub: "群里收到一张欢迎卡片" },
       { title: "群自动出现在侧栏", sub: "不用自己建房间" },
@@ -83,8 +83,8 @@ export const TEXT = {
     phone: {
       group: "结算改版项目群",
       members: "6",
-      joined: "你把 SuperHive 拉进了群聊",
-      bot: "SuperHive",
+      joined: "你把 StyxRoom 拉进了群聊",
+      bot: "StyxRoom",
       botTag: "机器人",
       welcomeTitle: "已连接到房间「结算改版项目群」",
       welcomeBody: "群消息会同步进房间，@我 才派活。",
@@ -92,7 +92,7 @@ export const TEXT = {
         who: "王磊",
         avatar: "王",
         color: "#d1495b",
-        mention: "@SuperHive",
+        mention: "@StyxRoom",
         text: " @claude discount 按分还是按元？",
       },
       replyWho: "claude · 已完成",
@@ -103,20 +103,20 @@ export const TEXT = {
   en: {
     lang: "en",
     brand: "Feishu groups",
-    headline: { lead: "Your Feishu group,", rest: "right inside SuperHive." },
+    headline: { lead: "Your Feishu group,", rest: "right inside StyxRoom." },
     steps: [
       { title: "Add the bot to a group", sub: "A welcome card appears" },
       { title: "It's in your sidebar", sub: "No need to create a room" },
       {
-        title: "Read the group in SuperHive",
+        title: "Read the group in StyxRoom",
         sub: "Chatter folds into one line; @ an agent to assign work; replies go back",
       },
     ],
     phone: {
       group: "Checkout revamp",
       members: "6",
-      joined: "You added SuperHive",
-      bot: "SuperHive",
+      joined: "You added StyxRoom",
+      bot: "StyxRoom",
       botTag: "Bot",
       welcomeTitle: "Connected to “Checkout revamp”",
       welcomeBody: "Messages sync to the room. @ me to start a task.",
@@ -124,7 +124,7 @@ export const TEXT = {
         who: "Wang",
         avatar: "W",
         color: "#d1495b",
-        mention: "@SuperHive",
+        mention: "@StyxRoom",
         text: " @claude is discount in cents or yuan?",
       },
       replyWho: "claude · Done",
@@ -179,8 +179,8 @@ const THEMES = {
 const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
 
 /** 文档的品牌图标（和页头、分享图同一个），颜色跟正文 */
-function hiveMark(size) {
-  return read("apps/docs/src/assets/hive-mark.svg")
+function styxMark(size) {
+  return read("apps/docs/src/assets/styx-mark.svg")
     .replace(/width="40" height="40"/, `width="${size}" height="${size}"`)
     .replace("<svg ", '<svg aria-hidden="true" ');
 }
@@ -266,7 +266,7 @@ export function promoHtml({ format, locale, theme, side, chat }) {
     </div>`;
   const botCard = (inner) => `
     <div class="msg">
-      <span class="avatar bot">${hiveMark(16)}</span>
+      <span class="avatar bot">${styxMark(16)}</span>
       <div><span class="who">${escape(phone.bot)} <em>${escape(phone.botTag)}</em></span>
         <div class="card">${inner}</div></div>
     </div>`;
@@ -373,8 +373,8 @@ export function promoHtml({ format, locale, theme, side, chat }) {
 </head>
 <body>
   <header class="brand">
-    ${hiveMark(26)}<span>SuperHive</span><span class="x">×</span>${feishuLogo(22)}<span>${escape(text.brand)}</span>
-    <span class="site">superhive.dev</span>
+    ${styxMark(26)}<span>StyxRoom</span><span class="x">×</span>${feishuLogo(22)}<span>${escape(text.brand)}</span>
+    <span class="site">DarthSandD.github.io/styxroom</span>
   </header>
   ${square ? `<h1><span>${escape(text.headline.lead)}</span><span class="rest">${escape(text.headline.rest)}</span></h1>` : ""}
   <section class="steps">

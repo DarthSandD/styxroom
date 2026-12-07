@@ -10,20 +10,20 @@ describe("parseJoinInput", () => {
       roomId: "kx001",
       hasInvite: true,
     });
-    expect(parseJoinInput("https://hive.example.com")).toMatchObject({
+    expect(parseJoinInput("https://styx.example.com")).toMatchObject({
       kind: "room",
       hasInvite: false,
     });
   });
 
-  it("superhive://join 里的邀请链接", () => {
+  it("styxroom://join 里的邀请链接", () => {
     const invite = "http://10.0.0.2:8787/#kx001?invite=hvi_abc";
     expect(parseJoinInput(roomJoinLink(invite))).toMatchObject({ kind: "room", url: invite });
   });
 
-  it("接入命令：npx 和 hive 两种写法、--flag=value 和引号", () => {
+  it("接入命令：npx 和 styx 两种写法、--flag=value 和引号", () => {
     const command =
-      "npx --yes superhive@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token hvs_abcdefgh123";
+      "npx --yes styxroom@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token hvs_abcdefgh123";
     const expected = {
       kind: "agent",
       server: "http://10.0.0.2:8787",
@@ -34,7 +34,7 @@ describe("parseJoinInput", () => {
     expect(parseJoinInput(command)).toEqual(expected);
     expect(
       parseJoinInput(
-        `hive join --server="http://10.0.0.2:8787" --room=kx001 --name 'caibao-claude' --provider claude --token hvs_abcdefgh123`,
+        `styx join --server="http://10.0.0.2:8787" --room=kx001 --name 'caibao-claude' --provider claude --token hvs_abcdefgh123`,
       ),
     ).toEqual(expected);
     expect(parseJoinInput(agentJoinLink(expected as never))).toEqual(expected);
@@ -42,7 +42,7 @@ describe("parseJoinInput", () => {
 
   it("不填房间时加入对方的所有房间", () => {
     expect(
-      parseJoinInput("hive join --server http://h:8787 --name bot --token abcdefgh1234"),
+      parseJoinInput("styx join --server http://h:8787 --name bot --token abcdefgh1234"),
     ).toEqual({ kind: "agent", server: "http://h:8787", name: "bot", token: "abcdefgh1234" });
   });
 
@@ -50,12 +50,12 @@ describe("parseJoinInput", () => {
     expect(parseJoinInput("")).toBeUndefined();
     expect(parseJoinInput("file:///etc/passwd")).toBeUndefined();
     expect(parseJoinInput("javascript:alert(1)")).toBeUndefined();
-    expect(parseJoinInput("hive join --server http://h:8787 --name bot")).toBeUndefined();
+    expect(parseJoinInput("styx join --server http://h:8787 --name bot")).toBeUndefined();
     expect(
       parseJoinInput(
-        "hive join --server http://h:8787 --room ../x --name bot --token hvs_12345678",
+        "styx join --server http://h:8787 --room ../x --name bot --token hvs_12345678",
       ),
     ).toBeUndefined();
-    expect(parseJoinInput("superhive://format")).toBeUndefined();
+    expect(parseJoinInput("styxroom://format")).toBeUndefined();
   });
 });

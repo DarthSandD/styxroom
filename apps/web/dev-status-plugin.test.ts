@@ -9,7 +9,7 @@ describe("watchProtocolOutput", () => {
   afterEach(() => stop?.());
 
   it("reloads the page when the protocol dist directory is swapped out", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "hive-protocol-"));
+    const root = mkdtempSync(path.join(tmpdir(), "styx-protocol-"));
     const dist = path.join(root, "dist");
     mkdirSync(dist);
     writeFileSync(path.join(dist, "index.js"), "export const a = 1;");

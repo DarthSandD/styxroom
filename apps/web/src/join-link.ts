@@ -1,9 +1,9 @@
 /**
  * 「加入别人的房间」：解析别人发来的东西。可以是
- * - 邀请链接 `http://对方地址:8787/#房间?invite=hvi_…`（人加入），或者对方 Hive 的地址；
- * - `superhive://join?url=<邀请链接>`；
+ * - 邀请链接 `http://对方地址:8787/#房间?invite=hvi_…`（人加入），或者对方 Styx 的地址；
+ * - `styxroom://join?url=<邀请链接>`；
  * - 带 Agent 加入的接入命令 `… join --server … --room … --name … --token …`，
- *   或者 `superhive://agent-join?server=…&room=…&name=…&token=…`。
+ *   或者 `styxroom://agent-join?server=…&room=…&name=…&token=…`。
  */
 
 export type JoinTarget =
@@ -81,7 +81,7 @@ function commandFlags(command: string): Map<string, string> {
 export function parseJoinInput(raw: string): JoinTarget | undefined {
   const input = raw.trim();
   if (!input) return undefined;
-  if (/^superhive:/i.test(input)) {
+  if (/^styxroom:/i.test(input)) {
     let url: URL;
     try {
       url = new URL(input);
@@ -121,10 +121,10 @@ export function agentJoinLink(target: Extract<JoinTarget, { kind: "agent" }>): s
     name: target.name,
     token: target.token,
   });
-  return `superhive://agent-join?${params.toString()}`;
+  return `styxroom://agent-join?${params.toString()}`;
 }
 
 /** 在客户端里打开这个邀请链接 */
 export function roomJoinLink(url: string): string {
-  return `superhive://join?url=${encodeURIComponent(url)}`;
+  return `styxroom://join?url=${encodeURIComponent(url)}`;
 }

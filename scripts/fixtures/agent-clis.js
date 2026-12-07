@@ -13,7 +13,7 @@
 (() => {
   const query = new URLSearchParams(location.search);
   const scene = query.get("clis") ?? "offer";
-  localStorage.removeItem("superhive.cliUpdateCard.v1");
+  localStorage.removeItem("styxroom.cliUpdateCard.v1");
   const json = (body, status = 200) =>
     Promise.resolve(
       new Response(JSON.stringify(body), {

@@ -11,10 +11,10 @@ import type {
   ManagedWorktree,
   ServerEvent,
   WorktreeStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { Peer } from "./test-peer.js";
 import { worktreeGit } from "./worktrees.js";
 import type { SpawnAgent } from "./local-agents.js";
@@ -41,7 +41,7 @@ afterEach(async () => {
 });
 
 async function start(now?: () => number) {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-worktree-mcp-")));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-worktree-mcp-")));
   cleanup.push(() => rmSync(root, { recursive: true, force: true }));
   const repo = path.join(root, "repo");
   mkdirSync(repo);
@@ -57,7 +57,7 @@ async function start(now?: () => number) {
   await git(repo, ["add", "."]);
   await git(repo, ["commit", "-m", "initial"]);
   const filename = path.join(root, "db.sqlite");
-  const seed = new HiveDatabase(filename);
+  const seed = new StyxDatabase(filename);
   seed.updateRoom("general", { workspace: repo });
   for (const [name, access] of [
     ["helper", "full"],
@@ -120,8 +120,8 @@ async function start(now?: () => number) {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": name,
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": name,
           ...headers,
         },
       },
@@ -193,12 +193,12 @@ describe("worktree MCP permissions and bindings", () => {
     let helper = await fixture.join("helper", "agent");
     const trigger = await fixture.run(owner, helper, "helper");
     const call = await fixture.mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "waiting" });
+    const created = await call("styx_worktree_create", { slug: "waiting" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const validate = async (expected: number) => {
       const single = await fixture.app.inject({
@@ -219,7 +219,7 @@ describe("worktree MCP permissions and bindings", () => {
       }
     };
     await validate(200);
-    const asked = await call("hive_ask_human", { question: "继续吗？", options: ["继续", "停止"] });
+    const asked = await call("styx_ask_human", { question: "继续吗？", options: ["继续", "停止"] });
     const questionId = asked.structuredContent!.questionMessageId as string;
     const invocationId = asked.structuredContent!.invocationId as string;
     await nextEvent(
@@ -239,7 +239,7 @@ describe("worktree MCP permissions and bindings", () => {
     await fixture.join("reader", "agent");
     for (const restricted of [
       { ...headers, "x-forwarded-for": "203.0.113.1" },
-      { ...headers, "x-hive-agent-name": "reader" },
+      { ...headers, "x-styx-agent-name": "reader" },
     ]) {
       expect(
         (
@@ -347,7 +347,7 @@ describe("worktree MCP permissions and bindings", () => {
       const helper = await join("helper", "agent");
       const trigger = await run(owner, helper, "helper");
       const call = await mcp("helper");
-      const asked = await call("hive_ask_human", {
+      const asked = await call("styx_ask_human", {
         question: "继续吗？",
         options: ["继续", "停止"],
       });
@@ -374,8 +374,8 @@ describe("worktree MCP permissions and bindings", () => {
       );
       const headers = {
         authorization: "Bearer test-token",
-        "x-hive-room": "general",
-        "x-hive-agent-name": "helper",
+        "x-styx-room": "general",
+        "x-styx-agent-name": "helper",
       };
       expect(
         (await app.inject({ url: `/api/agent/worktree?messageId=${trigger.id}`, headers }))
@@ -408,12 +408,12 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await fixture.join("helper", "agent");
     const trigger = await fixture.run(owner, helper, "helper");
     const call = await fixture.mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "stale-wait" });
+    const created = await call("styx_worktree_create", { slug: "stale-wait" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const lookup = () =>
       fixture.app.inject({ url: `/api/agent/worktree?messageId=${trigger.id}`, headers });
@@ -453,12 +453,12 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await fixture.join("helper", "agent");
     const trigger = await fixture.run(owner, helper, "helper", "first task");
     const call = await fixture.mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "queued-resume" });
+    const created = await call("styx_worktree_create", { slug: "queued-resume" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const validate = async (expected: number) => {
       const single = await fixture.app.inject({
@@ -526,12 +526,12 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await fixture.join("helper", "agent");
     const trigger = await fixture.run(owner, helper, "helper", "first task");
     const call = await fixture.mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "continue-after-failed" });
+    const created = await call("styx_worktree_create", { slug: "continue-after-failed" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const lookup = () =>
       fixture.app.inject({ url: `/api/agent/worktree?messageId=${trigger.id}`, headers });
@@ -603,11 +603,11 @@ describe("worktree MCP permissions and bindings", () => {
     const first = await run(owner, helper, "helper", "first task");
     const second = await run(owner, helper, "helper", "second task");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "answered-early" });
+    const created = await call("styx_worktree_create", { slug: "answered-early" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     // 同一轮合并了两条消息：中途提问挂在第二条上，人在这一轮还没跑完时就回答了。
     // Agent 在线时回答会插进这一轮、调用不结束；这里是 Bridge 断线重连期间回答，插不进去，原调用照旧落定
-    const asked = await call("hive_ask_human", { question: "继续吗？", options: ["继续", "停止"] });
+    const asked = await call("styx_ask_human", { question: "继续吗？", options: ["继续", "停止"] });
     const askedId = asked.structuredContent!.invocationId as string;
     helper.socket.close();
     await nextEvent(
@@ -639,14 +639,14 @@ describe("worktree MCP permissions and bindings", () => {
     expect([first.id, second.id]).toContain(askedMessage);
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const verify = (payload: Record<string, unknown>, agent = "helper") =>
       app.inject({
         method: "POST",
         url: "/api/agent/worktree",
-        headers: { ...headers, "x-hive-agent-name": agent },
+        headers: { ...headers, "x-styx-agent-name": agent },
         payload,
       });
     // 开工前选目录：已结束的调用不能再拿来开工
@@ -670,9 +670,9 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const trigger = await run(owner, helper, "helper", "first task");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "two-accounts" });
+    const created = await call("styx_worktree_create", { slug: "two-accounts" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
-    const asked = await call("hive_ask_human", { question: "推送吗？", options: ["推送", "先不"] });
+    const asked = await call("styx_ask_human", { question: "推送吗？", options: ["推送", "先不"] });
     const questionId = asked.structuredContent!.questionMessageId as string;
     const askedId = asked.structuredContent!.invocationId as string;
     helper.send({ type: "invocation.report", messageId: trigger.id, status: "completed" });
@@ -700,8 +700,8 @@ describe("worktree MCP permissions and bindings", () => {
     if (woken.type !== "agent.mentioned") throw new Error("No answer wakeup");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const verify = (messageId: string) =>
       app.inject({
@@ -725,7 +725,7 @@ describe("worktree MCP permissions and bindings", () => {
         event.invocation.status === "running",
     );
     // 接着这条任务线时按规矩再登记一次同一个 slug：算 Alice 那件活的，照常复用（修之前 WORKTREE_CONFLICT）
-    const reused = await call("hive_worktree_create", { slug: "two-accounts" });
+    const reused = await call("styx_worktree_create", { slug: "two-accounts" });
     expect(reused.isError).toBeFalsy();
     expect(reused.structuredContent).toMatchObject({
       reused: true,
@@ -757,9 +757,9 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const trigger = await run(owner, helper, "helper", "owner task");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "guest-answer" });
+    const created = await call("styx_worktree_create", { slug: "guest-answer" });
     expect(created.isError).toBeFalsy();
-    const asked = await call("hive_ask_human", { question: "推送吗？", options: ["推送", "先不"] });
+    const asked = await call("styx_ask_human", { question: "推送吗？", options: ["推送", "先不"] });
     const questionId = asked.structuredContent!.questionMessageId as string;
     helper.send({ type: "invocation.report", messageId: trigger.id, status: "completed" });
     const invite = (
@@ -796,8 +796,8 @@ describe("worktree MCP permissions and bindings", () => {
       url: "/api/agent/worktree",
       headers: {
         authorization: "Bearer test-token",
-        "x-hive-room": "general",
-        "x-hive-agent-name": "helper",
+        "x-styx-room": "general",
+        "x-styx-agent-name": "helper",
       },
       payload: { messageIds: [woken.message.id] },
     });
@@ -814,7 +814,7 @@ describe("worktree MCP permissions and bindings", () => {
         event.invocation.messageId === woken.message.id &&
         event.invocation.status === "running",
     );
-    const reuse = await call("hive_worktree_create", { slug: "guest-answer" });
+    const reuse = await call("styx_worktree_create", { slug: "guest-answer" });
     expect(reuse.isError).toBe(true);
     expect(reuse.content[0]?.text).toContain("房主本人");
   }, 15_000);
@@ -825,13 +825,13 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const initial = await run(owner, helper, "helper");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "vanished" });
+    const created = await call("styx_worktree_create", { slug: "vanished" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const pending = await run(owner, helper, "helper", "followup");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const url = `/api/agent/worktree?messageId=${pending.id}`;
     expect((await app.inject({ url, headers })).statusCode).toBe(200);
@@ -918,8 +918,8 @@ describe("worktree MCP permissions and bindings", () => {
     };
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const lookup = async (message: ChatMessage) =>
       (await app.inject({ url: `/api/agent/worktree?messageId=${message.id}`, headers })).json();
@@ -927,16 +927,16 @@ describe("worktree MCP permissions and bindings", () => {
     // writer 把第一段派给 helper，helper 在自己的任务线里做完、合入
     const plan = await run(owner, writer, "writer", "split the work");
     expect(
-      (await writerCall("hive_invoke", { agent: "helper", task: "part one" })).isError,
+      (await writerCall("styx_invoke", { agent: "helper", task: "part one" })).isError,
     ).toBeFalsy();
     const partOne = await mentioned(helper, "deliver part one", "part one");
     await running(helper, partOne);
     await finish(owner, writer, plan);
-    const worktree = (await helperCall("hive_worktree_create", { slug: "part-one" }))
+    const worktree = (await helperCall("styx_worktree_create", { slug: "part-one" }))
       .structuredContent!.worktree as ManagedWorktree;
     // 第一段里 helper 又把审查派给 critic：它的回执是第一段的续跑
     expect(
-      (await helperCall("hive_invoke", { agent: "critic", task: "review part one" })).isError,
+      (await helperCall("styx_invoke", { agent: "critic", task: "review part one" })).isError,
     ).toBeFalsy();
     const review = await mentioned(critic, "deliver review", "review part one");
     await running(critic, review);
@@ -948,7 +948,7 @@ describe("worktree MCP permissions and bindings", () => {
     const reviewMerged = await mentioned(writer, "receipt to writer", "part one");
     const cleaning = await run(owner, helper, "helper", "clean the merged worktree");
     expect(
-      (await helperCall("hive_worktree_remove", { path: worktree.path })).structuredContent,
+      (await helperCall("styx_worktree_remove", { path: worktree.path })).structuredContent,
     ).toMatchObject({ removed: true });
     await finish(owner, helper, cleaning);
 
@@ -975,7 +975,7 @@ describe("worktree MCP permissions and bindings", () => {
     // writer 收到回执后再派第二段：委派链上虽然有第一段，但这是新活，回默认目录开工并说明原因
     await running(writer, reviewMerged);
     expect(
-      (await writerCall("hive_invoke", { agent: "helper", task: "part two" })).isError,
+      (await writerCall("styx_invoke", { agent: "helper", task: "part two" })).isError,
     ).toBeFalsy();
     const partTwo = await mentioned(helper, "deliver part two", "part two");
     expect(await lookup(partTwo)).toEqual({
@@ -987,7 +987,7 @@ describe("worktree MCP permissions and bindings", () => {
       },
     });
     await running(helper, partTwo);
-    const next = await helperCall("hive_worktree_create", { slug: "part-two" });
+    const next = await helperCall("styx_worktree_create", { slug: "part-two" });
     expect(next.isError).toBeFalsy();
     expect(next.structuredContent!.worktree).toMatchObject({ slug: "part-two" });
     expect((await lookup(partTwo)).worktree).toMatchObject({
@@ -1011,24 +1011,24 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const initial = await run(owner, helper, "helper");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "gone" });
+    const created = await call("styx_worktree_create", { slug: "gone" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     await finish(owner, helper, initial);
     await git(repo, ["worktree", "remove", worktree.path]);
     await git(repo, ["branch", "-d", worktree.branch]);
     const next = await run(owner, helper, "helper", "cleanup");
     expect(
-      (await call("hive_worktree_remove", { path: worktree.path })).structuredContent,
+      (await call("styx_worktree_remove", { path: worktree.path })).structuredContent,
     ).toMatchObject({ removed: true, branchDeleted: true });
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     expect(
       (await app.inject({ url: `/api/agent/worktree?messageId=${next.id}`, headers })).json(),
     ).toEqual({ worktree: null });
-    expect((await call("hive_worktree_create", { slug: "gone" })).structuredContent).toMatchObject({
+    expect((await call("styx_worktree_create", { slug: "gone" })).structuredContent).toMatchObject({
       reused: false,
     });
   }, 15_000);
@@ -1041,8 +1041,8 @@ describe("worktree MCP permissions and bindings", () => {
     const second = await run(owner, helper, "helper");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const payload = { messageIds: [first.id, second.id] };
     const unbound = await app.inject({
@@ -1054,7 +1054,7 @@ describe("worktree MCP permissions and bindings", () => {
     expect(unbound.statusCode).toBe(200);
     expect(unbound.json()).toEqual({ worktrees: { [first.id]: null, [second.id]: null } });
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "batch" });
+    const created = await call("styx_worktree_create", { slug: "batch" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     const selected = await app.inject({
       method: "POST",
@@ -1082,7 +1082,7 @@ describe("worktree MCP permissions and bindings", () => {
         await app.inject({
           method: "POST",
           url: "/api/agent/worktree",
-          headers: { ...headers, "x-hive-agent-name": "writer" },
+          headers: { ...headers, "x-styx-agent-name": "writer" },
           payload,
         })
       ).statusCode,
@@ -1110,11 +1110,11 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json();
-    const ownerHeaders = { "x-hive-owner": session.ownerToken };
+    const ownerHeaders = { "x-styx-owner": session.ownerToken };
     const lookup = (messageIds: string[]) =>
       app.inject({ method: "POST", url: "/api/agent/worktree", headers, payload: { messageIds } });
     const inventory = async () =>
@@ -1131,7 +1131,7 @@ describe("worktree MCP permissions and bindings", () => {
     // 今晚的现场：建任务线 → Agent 在里面直接 checkout 新分支去做下一件事
     const first = await run(owner, helper, "helper", "slow ops");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "slow-ops" });
+    const created = await call("styx_worktree_create", { slug: "slow-ops" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     await git(worktree.path, ["switch", "-c", "feat/helper-card-tiers"]);
 
@@ -1165,7 +1165,7 @@ describe("worktree MCP permissions and bindings", () => {
     expect(single.json()).toEqual({ worktree: null });
 
     // 复用 slug：拒绝并说明怎么办
-    const reused = await call("hive_worktree_create", { slug: "slow-ops" });
+    const reused = await call("styx_worktree_create", { slug: "slow-ops" });
     expect(reused.isError).toBe(true);
     expect(reused.content[0]?.text).toContain("slug slow-ops 的任务目录");
     expect(reused.content[0]?.text).toContain("新的 slug");
@@ -1217,7 +1217,7 @@ describe("worktree MCP permissions and bindings", () => {
     // 再切一次，这次按当前分支重新登记
     await git(worktree.path, ["switch", "-c", "feat/helper-renamed"]);
     const third = await run(owner, helper, "helper", "continue");
-    const reuseAfter = await call("hive_worktree_create", { slug: "slow-ops" });
+    const reuseAfter = await call("styx_worktree_create", { slug: "slow-ops" });
     expect(reuseAfter.isError).toBe(true);
     await finish(owner, helper, third);
     const adopted = await repair(worktree.id, "adopt");
@@ -1227,7 +1227,7 @@ describe("worktree MCP permissions and bindings", () => {
       code: "WORKTREE_NOT_SWITCHED",
     });
     const fourth = await run(owner, helper, "helper", "continue on the renamed line");
-    const continued = await call("hive_worktree_create", { slug: "slow-ops" });
+    const continued = await call("styx_worktree_create", { slug: "slow-ops" });
     expect(continued.isError).toBeFalsy();
     expect(continued.structuredContent).toMatchObject({
       reused: true,
@@ -1245,15 +1245,15 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "helper",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "helper",
     };
     const lookup = (messageIds: string[]) =>
       app.inject({ method: "POST", url: "/api/agent/worktree", headers, payload: { messageIds } });
 
     const first = await run(owner, helper, "helper", "rebase onto main");
     const call = await mcp("helper");
-    const worktree = (await call("hive_worktree_create", { slug: "rebase" })).structuredContent!
+    const worktree = (await call("styx_worktree_create", { slug: "rebase" })).structuredContent!
       .worktree as ManagedWorktree;
     writeFileSync(path.join(worktree.path, "test.txt"), "task line\n");
     await git(worktree.path, ["commit", "-am", "task line"]);
@@ -1269,16 +1269,16 @@ describe("worktree MCP permissions and bindings", () => {
     expect(resumed.statusCode).toBe(200);
     expect(resumed.json().worktrees[first.id]).toMatchObject({ id: worktree.id });
     expect(
-      (await call("hive_worktree_create", { slug: "rebase" })).structuredContent,
+      (await call("styx_worktree_create", { slug: "rebase" })).structuredContent,
     ).toMatchObject({ reused: true, worktree: { id: worktree.id } });
-    expect((await call("hive_worktree_list")).structuredContent?.worktrees).toMatchObject([
+    expect((await call("styx_worktree_list")).structuredContent?.worktrees).toMatchObject([
       { operation: "rebase", removable: false },
     ]);
     await finish(owner, helper, first);
 
     // 活结束了、没人占用了，也不清理：手动清理说清原因，后台扫描不出清理批次
     await run(owner, helper, "helper", "clean up");
-    const refused = await call("hive_worktree_remove", { path: worktree.path });
+    const refused = await call("styx_worktree_remove", { path: worktree.path });
     expect(refused.isError).toBe(true);
     expect(refused.content[0]?.text).toContain("正在变基");
     await (app as unknown as { runWorktreeCleanup(): Promise<void> }).runWorktreeCleanup();
@@ -1288,7 +1288,7 @@ describe("worktree MCP permissions and bindings", () => {
     // 变基做完以后一切照旧
     await git(worktree.path, ["-c", "core.editor=true", "rebase", "--continue"]);
     await git(repo, ["merge", "--ff-only", worktree.branch]);
-    const removed = await call("hive_worktree_remove", { path: worktree.path });
+    const removed = await call("styx_worktree_remove", { path: worktree.path });
     expect(removed.isError).toBeFalsy();
     expect(removed.structuredContent).toMatchObject({ removed: true, branchDeleted: true });
   }, 30_000);
@@ -1299,10 +1299,10 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const task = await run(owner, helper, "helper");
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "cleanup" });
+    const created = await call("styx_worktree_create", { slug: "cleanup" });
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     // 登记时记下正在处理的消息；分支还停在起点（没有提交）时扫描不当成已合入
-    const delivered = await call("hive_board_update", {
+    const delivered = await call("styx_board_update", {
       key: "feature",
       slot: "ready",
       summary: "功能做完了，等 review",
@@ -1340,7 +1340,7 @@ describe("worktree MCP permissions and bindings", () => {
     if (notice.type !== "worktree.cleanup") throw new Error("Missing cleanup notice");
     expect(helper.events.some((event) => event.type === "worktree.cleanup")).toBe(false);
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json();
-    const ownerHeaders = { "x-hive-owner": session.ownerToken };
+    const ownerHeaders = { "x-styx-owner": session.ownerToken };
     const inventory = await app.inject({
       method: "GET",
       url: "/api/local/worktrees/general",
@@ -1397,7 +1397,7 @@ describe("worktree MCP permissions and bindings", () => {
     const helper = await join("helper", "agent");
     const task = await run(owner, helper, "helper");
     const call = await mcp("helper");
-    const worktree = (await call("hive_worktree_create", { slug: "rebased" })).structuredContent!
+    const worktree = (await call("styx_worktree_create", { slug: "rebased" })).structuredContent!
       .worktree as ManagedWorktree;
     writeFileSync(path.join(worktree.path, "test.txt"), "feature\n");
     await git(worktree.path, ["commit", "-am", "feature"]);
@@ -1406,7 +1406,7 @@ describe("worktree MCP permissions and bindings", () => {
     await git(repo, ["commit", "-am", "feature (rebased)"]);
     await finish(owner, helper, task);
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json();
-    const ownerHeaders = { "x-hive-owner": session.ownerToken };
+    const ownerHeaders = { "x-styx-owner": session.ownerToken };
     const url = `/api/local/worktrees/general/items/${worktree.id}/discard`;
     const item = (
       await app.inject({ url: "/api/local/worktrees/general", headers: ownerHeaders })
@@ -1485,16 +1485,16 @@ describe("worktree MCP permissions and bindings", () => {
     const owner = await join("Alice", "human");
     const helper = await join("helper", "agent");
     const call = await mcp("helper");
-    expect((await call("hive_worktree_create", { slug: "feature" })).isError).toBe(true);
+    expect((await call("styx_worktree_create", { slug: "feature" })).isError).toBe(true);
     const task = await run(owner, helper, "helper");
-    const created = await call("hive_worktree_create", { slug: "feature" });
+    const created = await call("styx_worktree_create", { slug: "feature" });
     expect(created.isError).toBeFalsy();
     expect(created.structuredContent?.requiresWorkspaceApproval).toBe(false);
     const worktree = created.structuredContent!.worktree as ManagedWorktree;
     expect(
-      (await call("hive_worktree_create", { slug: "feature" })).structuredContent?.reused,
+      (await call("styx_worktree_create", { slug: "feature" })).structuredContent?.reused,
     ).toBe(true);
-    const conflict = await call("hive_board_update", {
+    const conflict = await call("styx_board_update", {
       key: "another-claim",
       slot: "in_progress",
       summary: "different entry",
@@ -1511,14 +1511,14 @@ describe("worktree MCP permissions and bindings", () => {
     await git(worktree.path, ["add", "."]);
     await git(worktree.path, ["commit", "-m", "feature"]);
     await git(repo, ["merge", "--ff-only", worktree.branch]);
-    const listed = await call("hive_worktree_list");
+    const listed = await call("styx_worktree_list");
     expect(listed.structuredContent?.worktrees).toMatchObject([
       { merged: true, removable: false, activeInvocationIds: expect.any(Array) },
     ]);
-    expect((await call("hive_worktree_remove", { path: worktree.path })).isError).toBe(true);
+    expect((await call("styx_worktree_remove", { path: worktree.path })).isError).toBe(true);
     await finish(owner, helper, task);
     await run(owner, helper, "helper", "clean the merged worktree");
-    const removed = await call("hive_worktree_remove", { path: worktree.path });
+    const removed = await call("styx_worktree_remove", { path: worktree.path });
     expect(removed.isError).toBeFalsy();
     expect(removed.structuredContent).toMatchObject({ removed: true, branchDeleted: true });
   }, 15_000);
@@ -1530,7 +1530,7 @@ describe("worktree MCP permissions and bindings", () => {
     const writer = await join("writer", "agent");
     const call = await mcp("helper");
     const task = await run(owner, helper, "helper");
-    const worktree = (await call("hive_worktree_create", { slug: "feature" })).structuredContent!
+    const worktree = (await call("styx_worktree_create", { slug: "feature" })).structuredContent!
       .worktree as ManagedWorktree;
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json();
     const active = async () =>
@@ -1538,11 +1538,11 @@ describe("worktree MCP permissions and bindings", () => {
         (
           await app.inject({
             url: "/api/local/worktrees/general",
-            headers: { "x-hive-owner": session.ownerToken },
+            headers: { "x-styx-owner": session.ownerToken },
           })
         ).json().worktrees as WorktreeStatus[]
       ).find((item) => item.worktree.id === worktree.id)!.activeInvocationIds;
-    const delegated = await call("hive_invoke", { agent: "writer", task: "review it" });
+    const delegated = await call("styx_invoke", { agent: "writer", task: "review it" });
     expect(delegated.isError).toBeFalsy();
     const mention = await nextEvent(
       writer,
@@ -1597,13 +1597,13 @@ describe("worktree MCP permissions and bindings", () => {
         url: `/api/agent/worktree?messageId=${task.id}`,
         headers: {
           authorization: "Bearer test-token",
-          "x-hive-room": "general",
-          "x-hive-agent-name": name,
+          "x-styx-room": "general",
+          "x-styx-agent-name": name,
         },
       });
       expect(resolved.statusCode).toBe(["writer", "helper"].includes(name) ? 200 : 403);
       const call = await mcp(name, name === "helper" ? { "x-forwarded-for": "203.0.113.1" } : {});
-      const created = await call("hive_worktree_create", { slug: "feature" });
+      const created = await call("styx_worktree_create", { slug: "feature" });
       if (name === "writer") {
         expect(created.isError).toBeFalsy();
         expect(created.structuredContent?.requiresWorkspaceApproval).toBe(false);
@@ -1621,8 +1621,8 @@ describe("worktree MCP permissions and bindings", () => {
     const writer = await join("writer", "agent");
     const headers = {
       authorization: "Bearer test-token",
-      "x-hive-room": "general",
-      "x-hive-agent-name": "writer",
+      "x-styx-room": "general",
+      "x-styx-agent-name": "writer",
     };
     const initial = await run(owner, writer, "writer");
     expect(
@@ -1630,7 +1630,7 @@ describe("worktree MCP permissions and bindings", () => {
         .statusCode,
     ).toBe(200);
     const call = await mcp("writer");
-    expect((await call("hive_worktree_create", { slug: "feature" })).isError).toBeFalsy();
+    expect((await call("styx_worktree_create", { slug: "feature" })).isError).toBeFalsy();
     await finish(owner, writer, initial);
     writer.socket.close();
     await nextEvent(
@@ -1643,13 +1643,13 @@ describe("worktree MCP permissions and bindings", () => {
     );
     const reconnected = await join("writer", "agent");
     const next = await run(owner, reconnected, "writer");
-    const blocked = await call("hive_worktree_create", { slug: "feature" });
+    const blocked = await call("styx_worktree_create", { slug: "feature" });
     expect(blocked.isError).toBe(true);
     expect(blocked.content[0]?.text).toContain("安全目录交接");
     expect(
       (await app.inject({ url: `/api/agent/worktree?messageId=${next.id}`, headers })).statusCode,
     ).toBe(200);
-    expect((await call("hive_worktree_create", { slug: "feature" })).isError).toBeFalsy();
+    expect((await call("styx_worktree_create", { slug: "feature" })).isError).toBeFalsy();
   });
 
   it("rejects a guest-origin task even when it targets a writable local agent", async () => {
@@ -1694,10 +1694,10 @@ describe("worktree MCP permissions and bindings", () => {
       (event) => event.type === "invocation.updated" && event.invocation.status === "running",
     );
     const call = await mcp("helper");
-    const created = await call("hive_worktree_create", { slug: "feature" });
+    const created = await call("styx_worktree_create", { slug: "feature" });
     expect(created.isError).toBe(true);
     expect(created.content[0]?.text).toContain("房主本人");
-    expect((await call("hive_worktree_remove", { path: "/unregistered" })).isError).toBe(true);
+    expect((await call("styx_worktree_remove", { path: "/unregistered" })).isError).toBe(true);
     const guestAgent = (
       await app.inject({
         method: "POST",
@@ -1708,7 +1708,7 @@ describe("worktree MCP permissions and bindings", () => {
     ).json() as { token: string };
     await join("guest-bot", "agent", guestAgent.token);
     const guestCall = await mcp("guest-bot", { Authorization: `Bearer ${guestAgent.token}` });
-    expect((await guestCall("hive_worktree_list")).isError).toBe(true);
-    expect((await guestCall("hive_worktree_create", { slug: "feature" })).isError).toBe(true);
+    expect((await guestCall("styx_worktree_list")).isError).toBe(true);
+    expect((await guestCall("styx_worktree_create", { slug: "feature" })).isError).toBe(true);
   }, 15_000);
 });

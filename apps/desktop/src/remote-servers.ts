@@ -1,22 +1,22 @@
 /**
- * 别人的 Hive：客户端除了本机 Hive，还能打开别人发来的邀请链接，进入对方的房间。
+ * 别人的 Styx：客户端除了本机 Styx，还能打开别人发来的邀请链接，进入对方的房间。
  *
  * - 每个外部服务器（按 origin 区分）开一个单独的窗口，和本机的主窗口分开：不给 preload，
  *   拿不到终端、选文件这些本机能力；存储放在单独的分区里，访客凭证只在那个 origin 下。
  * - 打开过的服务器记在 remote-servers.json，本机页面的侧栏据此列出「别人的服务器」，点一下切过去。
  *   里面还记着对方页面上次汇报的房间（房间名、未读、等你处理，见 remote-rooms.ts）：对方窗口没开着时
  *   侧栏照样能列出上次的房间，并标明是什么时候的。
- * - superhive:// 深链接：`superhive://join?url=<邀请链接>` 打开别人的房间；
- *   `superhive://agent-join?server=…&room=…&name=…&token=…` 让本机页面弹出「带 Agent 加入」，
+ * - styxroom:// 深链接：`styxroom://join?url=<邀请链接>` 打开别人的房间；
+ *   `styxroom://agent-join?server=…&room=…&name=…&token=…` 让本机页面弹出「带 Agent 加入」，
  *   由人选本机 Agent 并确认后才会接入。
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseRoomsReport, type RemoteRoomView } from "./remote-rooms.js";
 
-export const DEEP_LINK_SCHEME = "superhive";
-/** 别人的服务器共用一个持久化分区：和本机 Hive 的存储分开，重启后访客身份还在 */
-export const REMOTE_PARTITION = "persist:superhive-remote";
+export const DEEP_LINK_SCHEME = "styxroom";
+/** 别人的服务器共用一个持久化分区：和本机 Styx 的存储分开，重启后访客身份还在 */
+export const REMOTE_PARTITION = "persist:styxroom-remote";
 /** 最多记住多少个服务器；再多按最近打开的留 */
 const MAX_SERVERS = 30;
 
@@ -26,7 +26,7 @@ export type RemoteServer = {
   url: string;
   addedAt: string;
   lastOpenedAt: string;
-  /** 对方 Hive 的名字（对方页面汇报的）；没有就显示地址 */
+  /** 对方 Styx 的名字（对方页面汇报的）；没有就显示地址 */
   name?: string;
   /** 对方页面上次汇报的房间；对方窗口没开时侧栏显示的就是这份 */
   rooms?: RemoteRoomView[];
@@ -68,7 +68,7 @@ const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const NAME = /^[\p{L}\p{N}_.-]{1,64}$/u;
 const TOKEN = /^[A-Za-z0-9_-]{8,256}$/;
 
-/** 解析 superhive:// 深链接；格式不对或参数可疑时返回 undefined（什么都不做） */
+/** 解析 styxroom:// 深链接；格式不对或参数可疑时返回 undefined（什么都不做） */
 export function parseDeepLink(input: string): DeepLink | undefined {
   let parsed: URL;
   try {
@@ -77,7 +77,7 @@ export function parseDeepLink(input: string): DeepLink | undefined {
     return undefined;
   }
   if (parsed.protocol !== `${DEEP_LINK_SCHEME}:`) return undefined;
-  // superhive://join?… 里 join 是 host；superhive:join?… 时在 pathname
+  // styxroom://join?… 里 join 是 host；styxroom:join?… 时在 pathname
   const action = (parsed.host || parsed.pathname).replace(/^\/+|\/+$/g, "");
   const params = parsed.searchParams;
   if (action === "join" || action === "open") {
@@ -191,5 +191,5 @@ export function upsertRemoteServer(
 export function remoteWindowTitle(origin: string, pageTitle?: string): string {
   const host = new URL(origin).host;
   const page = pageTitle?.trim();
-  return page && page !== "SuperHive" ? `${page} — ${host}` : `SuperHive — ${host}`;
+  return page && page !== "StyxRoom" ? `${page} — ${host}` : `StyxRoom — ${host}`;
 }

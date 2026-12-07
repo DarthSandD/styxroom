@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HiveDatabase } from "../database.js";
+import { StyxDatabase } from "../database.js";
 import type { WorktreeCleanupBatch } from "../worktrees.js";
 import { ImHub, type ImHubDeps } from "./im-hub.js";
 import { ImStore } from "./im-store.js";
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 async function setup() {
-  const database = new HiveDatabase(":memory:");
+  const database = new StyxDatabase(":memory:");
   disposers.push(() => database.close());
   const store = new ImStore(database.connection(), SecretBox.open(undefined));
   database.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
@@ -174,7 +174,7 @@ describe("IM 新邮件提醒", () => {
       expect(item.text).toMatch(
         /^\[#general\] 📬 alice@example\.com 收到新邮件\n⚠️ 发件人可能是伪造的/u,
       );
-      expect(item.text).not.toContain("hive_mail_read");
+      expect(item.text).not.toContain("styx_mail_read");
     }
     // 几封的：打开房间，卡片在那里逐封能看
     enqueue.mockClear();

@@ -29,7 +29,7 @@ describe("desktopBridge", () => {
     expect(
       desktopBridge({ version: 1, platform: "darwin", terminal: { ...terminal, kill: "nope" } }),
     ).toBeUndefined();
-    expect(desktopBridge("superhive")).toBeUndefined();
+    expect(desktopBridge("styxroom")).toBeUndefined();
   });
 
   it("keeps the terminal when the title bar API is missing or malformed", () => {
@@ -169,7 +169,7 @@ describe("sanitizeRemoteServers", () => {
           url: "http://a:8787/#r1",
           lastOpenedAt: "2026-12-04T00:00:00Z",
           open: true,
-          name: "小明的 Hive",
+          name: "小明的 Styx",
           reportedAt: "2026-12-04T01:02:03Z",
           rooms: [
             {
@@ -216,7 +216,7 @@ describe("sanitizeRemoteServers", () => {
         url: "http://a:8787/#r1",
         lastOpenedAt: "2026-12-04T00:00:00Z",
         open: true,
-        name: "小明的 Hive",
+        name: "小明的 Styx",
         reportedAt: "2026-12-04T01:02:03Z",
         rooms: [
           {

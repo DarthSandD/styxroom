@@ -20,7 +20,7 @@ const INPUT: RoomGuessInput = {
       id: "build",
       name: "build",
       agents: ["rd-claude"],
-      workspace: "/Users/me/code/ai-hive",
+      workspace: "/Users/me/code/ai-styx",
       branch: "main",
       recent: ["rd: 飞书卡片再改改", "rd-claude: 好的"],
       lastActivityAt: 30,
@@ -78,7 +78,7 @@ describe("给小模型的提示词", () => {
   it("带房间名、工作区目录名、分支、Agent、最近几条和刚推过的消息，不带完整路径", () => {
     const prompt = buildGuessPrompt(INPUT);
     expect(prompt).toContain(
-      "- id: build | name: build | workspace: ai-hive | branch: main | agents: rd-claude (current)",
+      "- id: build | name: build | workspace: ai-styx | branch: main | agents: rd-claude (current)",
     );
     expect(prompt).toContain("workspace: zwork-backend");
     expect(prompt).not.toContain("/Users/me");

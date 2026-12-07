@@ -5,8 +5,8 @@ import {
   serverText,
   zhText,
   type ServerText,
-} from "@superhive/protocol";
-import { errorText, hiveErrorBody } from "./texts.js";
+} from "@styxroom/protocol";
+import { errorText, styxErrorBody } from "./texts.js";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { hostname } from "node:os";
 import path from "node:path";
@@ -62,9 +62,9 @@ import {
   type RuleProposalDecisionRequest,
   type UpdateIncidentSettingsRequest,
   updateRuntimeCredentialsRequestSchema,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import QRCode from "qrcode";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import { registerIncidentSecret } from "./incidents.js";
 import { ProxySettingsError } from "./network-proxy.js";
 import { PublicUrlError } from "./public-url-setting.js";
@@ -91,9 +91,9 @@ import { registerTelemetryRoutes } from "./telemetry-routes.js";
 import type { Telemetry } from "./telemetry.js";
 
 /**
- * 本机 Agent 的 HTTP 接口（管理 Hive Server 所在电脑）。请求方必须是下面两种之一：
+ * 本机 Agent 的 HTTP 接口（管理 Styx Server 所在电脑）。请求方必须是下面两种之一：
  * 1. 本机房主：来自 Server 所在电脑（checkLocalRequest：不经代理转发、Host 是本机、不是跨站请求），
- *    且携带本次进程启动时生成的房主 token（X-Hive-Owner），它只经 /api/local/session 交给本机页面；
+ *    且携带本次进程启动时生成的房主 token（X-Styx-Owner），它只经 /api/local/session 交给本机页面；
  * 2. 房主设备：凭房主凭据（房主密码、接入令牌、本机扫码、飞书卡片）登录的其他设备，
  *    Authorization 携带有效的设备令牌（hod_）。令牌放在请求头里，跨站页面带不上；可以单独退出。
  * 房主凭据登录的设备就是房主，和本机同等：启动 Agent、改设置、完全权限、运行时配置都直接可用，
@@ -105,7 +105,7 @@ import type { Telemetry } from "./telemetry.js";
  * 在别的设备上点了也看不到。
  */
 
-const OWNER_HEADER = "x-hive-owner";
+const OWNER_HEADER = "x-styx-owner";
 
 const ERROR_STATUS: Record<string, number> = {
   LOCAL_AGENT_NOT_FOUND: 404,
@@ -154,7 +154,7 @@ type Level = "owner" | "here";
 
 export type LocalRoomActions = {
   members?: {
-    removedAgents(): import("@superhive/protocol").RemovedLocalAgent[];
+    removedAgents(): import("@styxroom/protocol").RemovedLocalAgent[];
     requireRemoved(id: string, name?: string): void;
     hide(id: string): void;
     /** 本机 Agent 删掉之后：它所在房间里自动设的主 Agent 顺延 */
@@ -252,13 +252,13 @@ export type LocalRoomActions = {
   openTerminal?: (command: string) => Promise<void>;
   /** 房间工作区（或它的 worktree）里一个文件的真实路径；路径校验与只读浏览接口相同 */
   workspaceFile?: (roomId: string, source: string, path: string) => Promise<string>;
-  /** 房间绑定的工作区目录（桌面端选附件时用作对话框起始目录）；房间不存在时抛 HiveError，没绑定时为 undefined */
+  /** 房间绑定的工作区目录（桌面端选附件时用作对话框起始目录）；房间不存在时抛 StyxError，没绑定时为 undefined */
   roomWorkspace?: (roomId: string) => string | undefined;
   /** 在文件管理器里选中文件；测试里替换掉 */
   revealInFolder?: (file: string) => Promise<void>;
   /** 用系统默认应用打开文件；测试里替换掉 */
   openWithDefaultApp?: (file: string) => Promise<void>;
-  /** 房间里随消息发出、没撤回的附件；不在这个房间、还没发出或已撤回时抛 HiveError */
+  /** 房间里随消息发出、没撤回的附件；不在这个房间、还没发出或已撤回时抛 StyxError */
   roomAttachment?: (
     roomId: string,
     attachmentId: string,
@@ -297,8 +297,8 @@ export type LocalRoomActions = {
   /** 带到别人房间的 Agent 清单 */
   remoteJoins?: { dir: string; runJoinCli?: RunJoinCli };
   /**
-   * 房主自己用 hive join 接进来的 Agent（不归本机 Agent 管）：看、改它的模型和思考强度，列它那台电脑上
-   * 能用的模型。访客带进来的、本机 Agent 抛 HiveError（REMOTE_AGENT_GUEST / REMOTE_AGENT_LOCAL）
+   * 房主自己用 styx join 接进来的 Agent（不归本机 Agent 管）：看、改它的模型和思考强度，列它那台电脑上
+   * 能用的模型。访客带进来的、本机 Agent 抛 StyxError（REMOTE_AGENT_GUEST / REMOTE_AGENT_LOCAL）
    */
   remoteAgents?: {
     state(roomId: string, name: string): RemoteAgentState;
@@ -481,8 +481,8 @@ export function registerLocalAgentRoutes(
   }
 
   function fail(reply: FastifyReply, error: unknown) {
-    if (error instanceof HiveError && ERROR_STATUS[error.code]) {
-      return reply.code(ERROR_STATUS[error.code]!).send(hiveErrorBody(error));
+    if (error instanceof StyxError && ERROR_STATUS[error.code]) {
+      return reply.code(ERROR_STATUS[error.code]!).send(styxErrorBody(error));
     }
     throw error;
   }
@@ -497,7 +497,7 @@ export function registerLocalAgentRoutes(
       } catch (error) {
         return reply
           .code(409)
-          .send(error instanceof HiveError ? hiveErrorBody(error) : { error: String(error) });
+          .send(error instanceof StyxError ? styxErrorBody(error) : { error: String(error) });
       }
     },
   );
@@ -555,8 +555,8 @@ export function registerLocalAgentRoutes(
         );
         return { worktree: status };
       } catch (error) {
-        if (!(error instanceof HiveError)) throw error;
-        return reply.code(ERROR_STATUS[error.code] ?? 409).send(hiveErrorBody(error));
+        if (!(error instanceof StyxError)) throw error;
+        return reply.code(ERROR_STATUS[error.code] ?? 409).send(styxErrorBody(error));
       }
     },
   );
@@ -570,8 +570,8 @@ export function registerLocalAgentRoutes(
       try {
         return await rooms.worktrees.discardPreview(request.params.roomId, id.data);
       } catch (error) {
-        if (!(error instanceof HiveError)) throw error;
-        return reply.code(ERROR_STATUS[error.code] ?? 409).send(hiveErrorBody(error));
+        if (!(error instanceof StyxError)) throw error;
+        return reply.code(ERROR_STATUS[error.code] ?? 409).send(styxErrorBody(error));
       }
     },
   );
@@ -602,8 +602,8 @@ export function registerLocalAgentRoutes(
         );
         return result;
       } catch (error) {
-        if (!(error instanceof HiveError)) throw error;
-        return reply.code(ERROR_STATUS[error.code] ?? 409).send(hiveErrorBody(error));
+        if (!(error instanceof StyxError)) throw error;
+        return reply.code(ERROR_STATUS[error.code] ?? 409).send(styxErrorBody(error));
       }
     },
   );
@@ -1181,7 +1181,7 @@ export function registerLocalAgentRoutes(
     if (parsed.data.rejoinParticipantId) {
       try {
         if (!rooms.members)
-          throw new HiveError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
+          throw new StyxError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
         rooms.members.requireRemoved(parsed.data.rejoinParticipantId, parsed.data.name);
       } catch (error) {
         return fail(reply, error);
@@ -1210,7 +1210,7 @@ export function registerLocalAgentRoutes(
       return reply.code(400).send({ ...errorText(serverText("error.request.invalid")) });
     try {
       if (!rooms.members)
-        throw new HiveError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
+        throw new StyxError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
       rooms.members.requireRemoved(request.params.id);
       rooms.members.hide(request.params.id);
       return { ok: true };
@@ -1336,7 +1336,7 @@ export function registerLocalAgentRoutes(
     },
   );
 
-  /* 房主自己用 hive join 接进来的 Agent：网页上改模型、思考强度，Server 推给它的 Bridge，下一轮起生效 */
+  /* 房主自己用 styx join 接进来的 Agent：网页上改模型、思考强度，Server 推给它的 Bridge，下一轮起生效 */
   const remoteAgents = rooms.remoteAgents;
   if (remoteAgents) {
     type RemoteParams = { Params: { roomId: string; name: string } };
@@ -1475,7 +1475,7 @@ export function registerLocalAgentRoutes(
         audit(request, caller, { key: "im.audit.terminalOpened", params: { name: agent.name } });
         return { opened: true, command };
       } catch (error) {
-        if (error instanceof Error && !(error instanceof HiveError)) {
+        if (error instanceof Error && !(error instanceof StyxError)) {
           return reply.code(500).send({ error: error.message, code: "TERMINAL_FAILED" });
         }
         return fail(reply, error);
@@ -1506,7 +1506,7 @@ export function registerLocalAgentRoutes(
         // 先按原名判断，免得放了副本才拒绝；放好后再按磁盘上的实际文件名核一次（系统按它决定用什么程序打开）
         const blocked = (name: string) => mode === "open" && !canOpenWithDefaultApp(name);
         if (blocked(item.name))
-          throw new HiveError(
+          throw new StyxError(
             "ATTACHMENT_OPEN_BLOCKED",
             serverText("error.attachment.openBlocked"),
           );
@@ -1514,12 +1514,12 @@ export function registerLocalAgentRoutes(
           (error: NodeJS.ErrnoException) => {
             // 附件库里的文件已被清理
             if (error.code === "ENOENT" && error.path === item.filePath)
-              throw new HiveError("ATTACHMENT_GONE", serverText("error.attachment.gone"));
+              throw new StyxError("ATTACHMENT_GONE", serverText("error.attachment.gone"));
             throw error;
           },
         );
         if (blocked(path.basename(file)))
-          throw new HiveError(
+          throw new StyxError(
             "ATTACHMENT_OPEN_BLOCKED",
             serverText("error.attachment.openBlocked"),
           );
@@ -1539,14 +1539,14 @@ export function registerLocalAgentRoutes(
         );
         return { opened: true, name: path.basename(file) };
       } catch (error) {
-        if (error instanceof HiveError) {
+        if (error instanceof StyxError) {
           const status =
             {
               ATTACHMENT_OPEN_BLOCKED: 400,
               ATTACHMENT_REVOKED: 410,
               ATTACHMENT_GONE: 410,
             }[error.code] ?? 404;
-          return reply.code(status).send(hiveErrorBody(error));
+          return reply.code(status).send(styxErrorBody(error));
         }
         return reply.code(500).send({
           error: error instanceof Error ? error.message : String(error),
@@ -1569,7 +1569,7 @@ export function registerLocalAgentRoutes(
       try {
         return { workspace: rooms.roomWorkspace(request.params.roomId) ?? null };
       } catch (error) {
-        if (error instanceof HiveError) return reply.code(404).send(hiveErrorBody(error));
+        if (error instanceof StyxError) return reply.code(404).send(styxErrorBody(error));
         throw error;
       }
     },
@@ -1605,14 +1605,14 @@ export function registerLocalAgentRoutes(
         );
         return { revealed: true };
       } catch (error) {
-        if (error instanceof HiveError) {
+        if (error instanceof StyxError) {
           const status =
             error.code === "WORKSPACE_PATH_NOT_FOUND"
               ? 404
               : error.code.startsWith("WORKSPACE_")
                 ? 400
                 : 404;
-          return reply.code(status).send(hiveErrorBody(error));
+          return reply.code(status).send(styxErrorBody(error));
         }
         return reply.code(500).send({
           error: error instanceof Error ? error.message : String(error),
@@ -1962,7 +1962,7 @@ export function registerLocalAgentRoutes(
     return rooms.storage.dataUsage();
   });
 
-  /** 老库手动整理（「这台电脑」里的「整理数据库」）：期间 Hive 暂停响应几秒 */
+  /** 老库手动整理（「这台电脑」里的「整理数据库」）：期间 Styx 暂停响应几秒 */
   app.post("/api/local/storage/compact", async (request, reply) => {
     const caller = authorize(request, reply, "owner", true);
     if (!caller) return reply;

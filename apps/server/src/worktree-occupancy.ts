@@ -1,5 +1,5 @@
-import type { ManagedWorktree } from "@superhive/protocol";
-import type { HiveDatabase, OpenInvocationRef } from "./database.js";
+import type { ManagedWorktree } from "@styxroom/protocol";
+import type { StyxDatabase, OpenInvocationRef } from "./database.js";
 
 type Snapshot = {
   version: string;
@@ -18,7 +18,7 @@ type Snapshot = {
  * 网页每 15 秒轮询一次，发消息就会时不时等一下。现在只读没落定的那几条的几列，
  * 并按库的写入版本缓存：库没写过就直接复用，写过（调用状态变了、来了新消息）马上重算，不会读到旧状态
  */
-export function worktreeOccupancy(database: HiveDatabase): (record: ManagedWorktree) => string[] {
+export function worktreeOccupancy(database: StyxDatabase): (record: ManagedWorktree) => string[] {
   let snapshot: Snapshot | undefined;
   const current = (): Snapshot => {
     const version = database.writeVersion();

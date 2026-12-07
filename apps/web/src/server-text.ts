@@ -3,7 +3,7 @@ import {
   renderServerText,
   type ChatMessage,
   type WireServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { getLocale } from "./i18n";
 
 /**

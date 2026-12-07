@@ -6,7 +6,7 @@ import type {
   TraceStep,
   WhiteboardEntry,
   Todo,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { serverError } from "./server-text";
 import { upsertWhiteboardEntry } from "./whiteboard";
 import { t } from "./i18n";

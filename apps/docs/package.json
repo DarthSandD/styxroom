@@ -1,9 +1,9 @@
 {
-  "name": "@superhive/docs",
+  "name": "@styxroom/docs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Standalone static documentation for SuperHive.",
+  "description": "Standalone static documentation for StyxRoom.",
   "engines": {
     "node": ">=22.12"
   },

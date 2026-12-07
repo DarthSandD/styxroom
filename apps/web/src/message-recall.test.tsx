@@ -2,7 +2,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation, TraceStep } from "@superhive/protocol";
+import type { ChatMessage, Invocation, TraceStep } from "@styxroom/protocol";
 import { MessageList } from "./message-list";
 
 vi.mock("./shadow-content", () => ({

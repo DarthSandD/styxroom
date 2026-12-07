@@ -12,7 +12,7 @@ import DefaultThemeProvider from "@astrojs/starlight/components/ThemeProvider.as
     const chosen = () => {
       try {
         return (
-          localStorage.getItem("superhive.docs.theme-chosen") === "1" ||
+          localStorage.getItem("styxroom.docs.theme-chosen") === "1" ||
           ["light", "dark"].includes(localStorage.getItem("starlight-theme") || "")
         );
       } catch {
@@ -24,11 +24,11 @@ import DefaultThemeProvider from "@astrojs/starlight/components/ThemeProvider.as
     const DEFAULT_LABEL = root.lang === "en" ? "Default" : "默认";
     const syncPickers = () => {
       const isDefault = !chosen();
-      document.querySelectorAll("hive-theme-select").forEach((picker) => {
+      document.querySelectorAll("styx-theme-select").forEach((picker) => {
         const select = picker.querySelector("starlight-theme-select select");
         if (isDefault && select && select.value !== "dark") {
           select.value = "dark";
-          select.dispatchEvent(new Event("hive-theme-sync"));
+          select.dispatchEvent(new Event("styx-theme-sync"));
         }
         const option = picker.querySelector('.theme-option[data-theme="dark"]');
         let tag = option?.querySelector(".theme-default-tag");
@@ -53,7 +53,7 @@ import DefaultThemeProvider from "@astrojs/starlight/components/ThemeProvider.as
       (event) => {
         if (!event.target?.closest?.("starlight-theme-select")) return;
         try {
-          localStorage.setItem("superhive.docs.theme-chosen", "1");
+          localStorage.setItem("styxroom.docs.theme-chosen", "1");
         } catch {}
         setTimeout(syncPickers);
       },
@@ -61,7 +61,7 @@ import DefaultThemeProvider from "@astrojs/starlight/components/ThemeProvider.as
     );
     force();
     document.addEventListener("DOMContentLoaded", () =>
-      customElements.whenDefined("hive-theme-select").then(syncPickers),
+      customElements.whenDefined("styx-theme-select").then(syncPickers),
     );
     new MutationObserver(force).observe(root, {
       attributes: true,

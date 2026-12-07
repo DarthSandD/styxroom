@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { isMachineMessage, machinePreview, splitMentions } from "./machine-message";
 
 const base = {
@@ -33,7 +33,7 @@ describe("machine messages", () => {
       kind: "receipt",
       mentions: ["rd-claude"],
       content:
-        "@rd-claude 📬 子任务回执（Hive 代 rd-claude3 发出）\n状态：已完成\n委派内容：请 review\n结果（#1678）：\n可以合\n子任务 ID：x",
+        "@rd-claude 📬 子任务回执（Styx 代 rd-claude3 发出）\n状态：已完成\n委派内容：请 review\n结果（#1678）：\n可以合\n子任务 ID：x",
     };
     expect(isMachineMessage(receipt, isAgent)).toBe(true);
     expect(machinePreview(receipt)).toEqual({

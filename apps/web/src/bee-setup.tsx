@@ -1,4 +1,4 @@
-import type { LocalAgentModelsResponse, RuntimeConfig } from "@superhive/protocol";
+import type { LocalAgentModelsResponse, RuntimeConfig } from "@styxroom/protocol";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { t } from "./i18n";
 import { Button } from "./button";
@@ -14,7 +14,7 @@ import "./styles/bee-setup.css";
  * 内置 Bee 的「服务商 → API key（自定义地址再填 URL）→ 模型」，每一步选完就存：
  * - 设置 → Agent 运行时 → Bee →「接入」：BeeSetup，一直展开，模型是 Bee 的默认模型；
  * - 接入向导第 1 步的 Bee 卡片（bee-card.tsx）：展开后是同一份表单，模型换成给这个新 Agent 用的。
- * 两处写的是同一份配置（~/.superhive/bee），走运行时配置同样的接口：打码、备份、改动审计都一样。
+ * 两处写的是同一份配置（~/.styxroom/bee），走运行时配置同样的接口：打码、备份、改动审计都一样。
  */
 
 export type BeeSetupApi = Pick<
@@ -249,7 +249,7 @@ export function BeeSetupForm({
     url: `${idBase}-url`,
     key: `${idBase}-key`,
   };
-  const keyNote = t("key 存在这台电脑的 {0}，只在 Bee 调模型时用。", { 0: "~/.superhive/bee" });
+  const keyNote = t("key 存在这台电脑的 {0}，只在 Bee 调模型时用。", { 0: "~/.styxroom/bee" });
   // 「取消 / 保存」跟着最后一个输入框，在它那一行的右边（收起时「更换」的位置）；窄了整组换到下一行（ControlRow）
   const actions =
     (showKeyInput || showUrlInput) && credentials.apiKey.editable

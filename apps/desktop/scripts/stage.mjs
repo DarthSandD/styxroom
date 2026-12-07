@@ -3,19 +3,19 @@
  * 把桌面端组装成一个独立的 Electron 应用目录 .stage/app：
  *
  *   main.cjs / preload.cjs   主进程和预加载脚本（esbuild 打包）
- *   superhive/               随包的 superhive CLI、Server 构建产物、网页和协作说明（和 npm 包同一份）
+ *   styxroom/               随包的 styxroom CLI、Server 构建产物、网页和协作说明（和 npm 包同一份）
  *   node_modules/            运行时依赖，用 npm 单独装、再按 Electron 的 ABI 重新编译原生模块
  *
  * 另外在 .stage/node 放一份校验过的官方 Node（含 npm），打包时作为 resources/node 带上，
  * 给本机 Agent 跑和安装 npm 装的 CLI（见 scripts/node-runtime.mjs）。
- * 设 SUPERHIVE_SKIP_BUNDLED_NODE=1 跳过（离线开发用；这样打出来的包会被 forge 配置拒绝）。
+ * 设 STYXROOM_SKIP_BUNDLED_NODE=1 跳过（离线开发用；这样打出来的包会被 forge 配置拒绝）。
  *
  * 为什么不直接用仓库的 node_modules：better-sqlite3 要按 Electron 的 ABI 编译，
  * 在 pnpm 共享的依赖里改编译会让 server 的测试（跑在系统 Node 上）全部挂掉；
  * 而且仓库用的 better-sqlite3 12.x 在 Electron 45 的 V8 上编译不过，桌面端换成走 N-API 的 13.x。
  * 所以运行时依赖在这里另装一份，版本钉成仓库里实际装的版本（覆盖项见 package.json）。
  *
- * 用法：node scripts/stage.mjs [--rebuild]   --rebuild 强制重新构建 superhive 包
+ * 用法：node scripts/stage.mjs [--rebuild]   --rebuild 强制重新构建 styxroom 包
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -37,13 +37,13 @@ import { ensureNodeRuntime } from "./node-runtime.mjs";
 
 const desktopDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(desktopDir, "../..");
-const superhiveDir = path.join(repoRoot, "packages/superhive");
+const styxroomDir = path.join(repoRoot, "packages/styxroom");
 const stageDir = path.join(desktopDir, ".stage/app");
 const forceRebuild = process.argv.includes("--rebuild");
 const require = createRequire(import.meta.url);
 
 const desktopPkg = JSON.parse(readFileSync(path.join(desktopDir, "package.json"), "utf8"));
-const superhivePkg = JSON.parse(readFileSync(path.join(superhiveDir, "package.json"), "utf8"));
+const styxroomPkg = JSON.parse(readFileSync(path.join(styxroomDir, "package.json"), "utf8"));
 const electronVersion = JSON.parse(
   readFileSync(require.resolve("electron/package.json"), "utf8"),
 ).version;
@@ -59,26 +59,26 @@ function run(command, args, options = {}) {
   });
 }
 
-// 1. superhive 包：CLI、打包后的 Server、网页、skills
+// 1. styxroom 包：CLI、打包后的 Server、网页、skills
 const distReady =
-  existsSync(path.join(superhiveDir, "dist/cli.js")) &&
-  existsSync(path.join(superhiveDir, "dist/server/index.js")) &&
+  existsSync(path.join(styxroomDir, "dist/cli.js")) &&
+  existsSync(path.join(styxroomDir, "dist/server/index.js")) &&
   // 内置的 Bee 用的 pi bundle（scripts/vendor-pi.mjs 拷进来）：加它之前构建的 dist 里没有，要重新构建
-  existsSync(path.join(superhiveDir, "dist/vendor/pi/dist/bundle/index.js")) &&
-  existsSync(path.join(superhiveDir, "web/index.html")) &&
-  existsSync(path.join(superhiveDir, "skills"));
+  existsSync(path.join(styxroomDir, "dist/vendor/pi/dist/bundle/index.js")) &&
+  existsSync(path.join(styxroomDir, "web/index.html")) &&
+  existsSync(path.join(styxroomDir, "skills"));
 if (forceRebuild || !distReady) {
-  run("pnpm", ["--filter", "superhive", "build"], { cwd: repoRoot });
+  run("pnpm", ["--filter", "styxroom", "build"], { cwd: repoRoot });
 }
 
 mkdirSync(stageDir, { recursive: true });
-const stagedSuperhive = path.join(stageDir, "superhive");
-rmSync(stagedSuperhive, { recursive: true, force: true });
-mkdirSync(stagedSuperhive, { recursive: true });
+const stagedStyxroom = path.join(stageDir, "styxroom");
+rmSync(stagedStyxroom, { recursive: true, force: true });
+mkdirSync(stagedStyxroom, { recursive: true });
 for (const entry of ["dist", "web", "skills", "package.json", "README.md", "LICENSE"]) {
-  const from = path.join(superhiveDir, entry);
+  const from = path.join(styxroomDir, entry);
   if (existsSync(from))
-    cpSync(from, path.join(stagedSuperhive, entry), {
+    cpSync(from, path.join(stagedStyxroom, entry), {
       recursive: true,
       // 不带 source map 和类型声明
       filter: (file) => !/\.(map|d\.ts)$/.test(file),
@@ -116,7 +116,7 @@ cpSync(
   path.join(stageDir, "prune-natives.cjs"),
 );
 
-// 3. 运行时依赖：superhive 的 dependencies + node-pty，版本钉成仓库里实际装的
+// 3. 运行时依赖：styxroom 的 dependencies + node-pty，版本钉成仓库里实际装的
 function installedVersion(name, fromDir) {
   const localRequire = createRequire(path.join(fromDir, "package.json"));
   let dir = path.dirname(localRequire.resolve(name));
@@ -132,21 +132,21 @@ function installedVersion(name, fromDir) {
   throw new Error(`cannot find installed version of ${name}`);
 }
 const dependencies = {};
-// npm 包里 better-sqlite3 是可选依赖（npx superhive join 用不到它）；桌面端自带 Server，必须装上
-const superhiveDeps = { ...superhivePkg.optionalDependencies, ...superhivePkg.dependencies };
-for (const name of Object.keys(superhiveDeps).sort()) {
+// npm 包里 better-sqlite3 是可选依赖（npx styxroom join 用不到它）；桌面端自带 Server，必须装上
+const styxroomDeps = { ...styxroomPkg.optionalDependencies, ...styxroomPkg.dependencies };
+for (const name of Object.keys(styxroomDeps).sort()) {
   try {
     dependencies[name] = installedVersion(name, path.join(repoRoot, "apps/server"));
   } catch {
-    dependencies[name] = superhiveDeps[name];
+    dependencies[name] = styxroomDeps[name];
   }
 }
 dependencies["node-pty"] = desktopPkg.dependencies["node-pty"];
-// 只在桌面端这一份里换的版本（见 package.json 的 superhiveDesktop.dependencyOverrides）
-Object.assign(dependencies, desktopPkg.superhiveDesktop?.dependencyOverrides ?? {});
+// 只在桌面端这一份里换的版本（见 package.json 的 styxroomDesktop.dependencyOverrides）
+Object.assign(dependencies, desktopPkg.styxroomDesktop?.dependencyOverrides ?? {});
 
 const stagePkg = {
-  name: "superhive-desktop",
+  name: "styxroom-desktop",
   productName: desktopPkg.productName,
   version: desktopPkg.version,
   description: desktopPkg.description,
@@ -164,7 +164,7 @@ writeFileSync(path.join(stageDir, "package.json"), `${JSON.stringify(stagePkg, n
 const depsKey = createHash("sha256")
   .update(JSON.stringify({ dependencies, electronVersion, arch: process.arch }))
   .digest("hex");
-const depsKeyFile = path.join(stageDir, "node_modules/.superhive-deps");
+const depsKeyFile = path.join(stageDir, "node_modules/.styxroom-deps");
 const depsCurrent = existsSync(depsKeyFile) && readFileSync(depsKeyFile, "utf8").trim() === depsKey;
 if (!depsCurrent) {
   rmSync(path.join(stageDir, "node_modules"), { recursive: true, force: true });
@@ -199,8 +199,8 @@ if (existsSync(ptyPrebuilds)) {
 }
 
 // 4. 自带的 Node 运行时：版本和哈希写死在 node-runtime.mjs，校验不过直接中止
-if (process.env.SUPERHIVE_SKIP_BUNDLED_NODE === "1") {
-  console.log("[stage] SUPERHIVE_SKIP_BUNDLED_NODE=1: bundled Node skipped");
+if (process.env.STYXROOM_SKIP_BUNDLED_NODE === "1") {
+  console.log("[stage] STYXROOM_SKIP_BUNDLED_NODE=1: bundled Node skipped");
 } else {
   await ensureNodeRuntime({
     cacheDir: path.join(desktopDir, ".cache/node"),

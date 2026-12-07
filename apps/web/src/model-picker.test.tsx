@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Invocation, LocalAgentModelsResponse } from "@superhive/protocol";
+import type { Invocation, LocalAgentModelsResponse } from "@styxroom/protocol";
 import { InvocationChips } from "./invocations";
 import { FILTER_PANEL_MAX_HEIGHT } from "./select";
 import {
@@ -296,7 +296,7 @@ describe("ModelPicker with many models", () => {
       {
         id: "opusplan",
         label: "Opus Plan",
-        description: "计划模式用 Opus、其余用 Sonnet；Hive 里只有只读 Agent 跑在计划模式",
+        description: "计划模式用 Opus、其余用 Sonnet；Styx 里只有只读 Agent 跑在计划模式",
       },
     ],
   };
@@ -331,7 +331,7 @@ describe("ModelPicker with many models", () => {
     // 说明里写清是哪个具体模型：显示名加模型名
     expect(options[0]!.textContent).toBe("运行时默认现在是 Claude Opus 5.5 · claude-opus-5-5");
     expect(options.at(-1)!.textContent).toBe(
-      "Opus Planopusplan · 计划模式用 Opus、其余用 Sonnet；Hive 里只有只读 Agent 跑在计划模式",
+      "Opus Planopusplan · 计划模式用 Opus、其余用 Sonnet；Styx 里只有只读 Agent 跑在计划模式",
     );
     expect(options).toHaveLength(61);
     // 不再有单独的「手动输入…」
@@ -638,7 +638,7 @@ describe("思考强度按模型列", () => {
     expect(fitEffort(copilot, "gemini", "high")).toBe("high");
     expect(fitEffort(copilot, "", "max")).toBe("max");
     expect(fitEffort(copilot, "gemini", "")).toBe("");
-    // 没按模型列档位的（老版本 hive、其他运行时）不动
+    // 没按模型列档位的（老版本 styx、其他运行时）不动
     expect(fitEffort(copilot, "old", "max")).toBe("max");
   });
 

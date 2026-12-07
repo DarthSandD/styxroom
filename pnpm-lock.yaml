@@ -28,7 +28,7 @@ importers:
         version: 0.14.1
       styxroom:
         specifier: workspace:*
-        version: link:packages/superhive
+        version: link:packages/styxroom
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
@@ -136,7 +136,7 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
         version: 1.29.0(zod@3.25.76)
-      '@superhive/protocol':
+      '@styxroom/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@wechatbot/wechatbot':
@@ -215,7 +215,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@superhive/protocol':
+      '@styxroom/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@tiptap/core':
@@ -341,7 +341,7 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/debug@4.1.13)(@types/node@24.13.3)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(tsx@4.23.1)(yaml@2.9.1)
 
-  packages/superhive:
+  packages/styxroom:
     dependencies:
       '@fastify/cors':
         specifier: ^10.1.0

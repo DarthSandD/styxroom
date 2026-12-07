@@ -1,12 +1,12 @@
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentCodeVersion } from "@superhive/protocol";
+import type { AgentCodeVersion } from "@styxroom/protocol";
 import { slowOps } from "./slow-ops.js";
 
 /**
- * 本机 Agent 那份 superhive 代码「现在」的版本，用来判断在跑的 Agent 是不是旧的。
- * 算法要与 Bridge 端 packages/superhive/src/code-version.ts 一致（包版本 + 源码运行时的 HEAD 与树指纹），
+ * 本机 Agent 那份 styxroom 代码「现在」的版本，用来判断在跑的 Agent 是不是旧的。
+ * 算法要与 Bridge 端 packages/styxroom/src/code-version.ts 一致（包版本 + 源码运行时的 HEAD 与树指纹），
  * 区别只是这里每次现读：合入、git pull、npm 升级之后不重启 Server 也能看出来。
  */
 export type GitRunner = (cwd: string, args: string[]) => Promise<string>;
@@ -40,26 +40,26 @@ export async function codeVersionAt(
   if (!version) return undefined;
   const result: AgentCodeVersion = { package: version };
   if (
-    path.basename(packageRoot) !== "superhive" ||
+    path.basename(packageRoot) !== "styxroom" ||
     path.basename(path.dirname(packageRoot)) !== "packages"
   ) {
     return result;
   }
   try {
-    const [commit, superhive, protocol] = (
+    const [commit, styxroom, protocol] = (
       await git(path.dirname(path.dirname(packageRoot)), [
         "rev-parse",
         "HEAD",
-        "HEAD:packages/superhive",
+        "HEAD:packages/styxroom",
         "HEAD:packages/protocol",
       ])
     )
       .trim()
       .split("\n")
       .map((line) => line.trim());
-    if (commit && superhive && protocol && /^[0-9a-f]{7,64}$/.test(commit)) {
+    if (commit && styxroom && protocol && /^[0-9a-f]{7,64}$/.test(commit)) {
       result.commit = commit;
-      result.fingerprint = `${superhive.slice(0, 16)}.${protocol.slice(0, 16)}`;
+      result.fingerprint = `${styxroom.slice(0, 16)}.${protocol.slice(0, 16)}`;
     }
   } catch {
     /* 不是 git 仓库或没装 git：只比包版本 */

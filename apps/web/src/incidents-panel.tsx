@@ -7,7 +7,7 @@ import type {
   IncidentsResponse,
   Participant,
   RuleProposal,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AvatarGlyph } from "./avatar";
 import { Select, type SelectOption } from "./select";
 import { Stepper } from "./stepper";
@@ -104,7 +104,7 @@ export type IncidentAttentionItem = {
   id: string;
   kind: "incident" | "proposal";
   title: string;
-  /** 规则提议是哪个 Agent 提的；故障单是 Hive 自己出的错，不属于哪个 Agent */
+  /** 规则提议是哪个 Agent 提的；故障单是 Styx 自己出的错，不属于哪个 Agent */
   agentName?: string;
 };
 
@@ -129,7 +129,7 @@ export function incidentAttentionItems(
 
 /**
  * 本机在设置里选了只看某个 Agent 时，「需要你处理」里留哪些故障单和规则提议：筛选是筛 Agent，
- * 规则提议是那个 Agent 提的，照它筛；故障单是 Hive 自己出的错（修它的 Agent 只是被派去的），不属于哪个 Agent，
+ * 规则提议是那个 Agent 提的，照它筛；故障单是 Styx 自己出的错（修它的 Agent 只是被派去的），不属于哪个 Agent，
  * 整个藏起来。藏起来的在左侧「故障」入口上照样有数字，侧栏标题的筛选标记也写明藏了几张
  */
 export function incidentAttentionForAgent(

@@ -3,7 +3,7 @@ import type { NetworkInterfaceInfo } from "node:os";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { normalizePublicUrl } from "@superhive/protocol";
+import { normalizePublicUrl } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import {
   loadPublicUrl,
@@ -16,7 +16,7 @@ import type { SpawnAgent } from "./local-agents.js";
 
 let dirs: string[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-public-url-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-public-url-"));
   dirs.push(dir);
   return dir;
 }
@@ -30,11 +30,11 @@ describe("normalizePublicUrl（protocol，和桌面端同一套校验）", () =>
     expect(normalizePublicUrl("https://rd-mac.tail1234.ts.net/")).toEqual({
       url: "https://rd-mac.tail1234.ts.net",
     });
-    expect(normalizePublicUrl("  http://hive.example.com:8443 ")).toEqual({
-      url: "http://hive.example.com:8443",
+    expect(normalizePublicUrl("  http://styx.example.com:8443 ")).toEqual({
+      url: "http://styx.example.com:8443",
     });
-    expect(normalizePublicUrl("HTTPS://Hive.Example.com")).toEqual({
-      url: "https://hive.example.com",
+    expect(normalizePublicUrl("HTTPS://Styx.Example.com")).toEqual({
+      url: "https://styx.example.com",
     });
     expect(normalizePublicUrl("")).toEqual({ url: undefined });
     expect(normalizePublicUrl("   ")).toEqual({ url: undefined });
@@ -43,11 +43,11 @@ describe("normalizePublicUrl（protocol，和桌面端同一套校验）", () =>
   it("带路径、查询串、账号密码、别的协议、不是地址的都不收", () => {
     for (const bad of [
       "rd-mac.tail1234.ts.net",
-      "ftp://hive.example.com",
-      "https://hive.example.com/hive",
-      "https://hive.example.com/?a=1",
-      "https://hive.example.com/#x",
-      "https://user:pass@hive.example.com",
+      "ftp://styx.example.com",
+      "https://styx.example.com/styx",
+      "https://styx.example.com/?a=1",
+      "https://styx.example.com/#x",
+      "https://user:pass@styx.example.com",
       "javascript:alert(1)",
       "not a url",
     ]) {
@@ -80,12 +80,12 @@ describe("PublicUrlSetting", () => {
   it("格式不对不改原来的值，也不动文件", () => {
     const file = path.join(tempDir(), "public-url.json");
     const setting = new PublicUrlSetting({ file });
-    setting.set("https://hive.example.com");
-    for (const bad of ["https://hive.example.com/path", "ftp://x.example.com", "nope"]) {
+    setting.set("https://styx.example.com");
+    for (const bad of ["https://styx.example.com/path", "ftp://x.example.com", "nope"]) {
       expect(() => setting.set(bad)).toThrow(PublicUrlError);
     }
-    expect(setting.current()).toBe("https://hive.example.com");
-    expect(loadPublicUrl(file)).toBe("https://hive.example.com");
+    expect(setting.current()).toBe("https://styx.example.com");
+    expect(loadPublicUrl(file)).toBe("https://styx.example.com");
   });
 
   it("文件坏了、存的不对、没有文件都按没设过处理", () => {
@@ -94,7 +94,7 @@ describe("PublicUrlSetting", () => {
     expect(loadPublicUrl(file)).toBeUndefined();
     writeFileSync(file, "{not json");
     expect(new PublicUrlSetting({ file }).current()).toBeUndefined();
-    writeFileSync(file, JSON.stringify({ url: "https://hive.example.com/with/path" }));
+    writeFileSync(file, JSON.stringify({ url: "https://styx.example.com/with/path" }));
     expect(new PublicUrlSetting({ file }).current()).toBeUndefined();
     writeFileSync(file, "null");
     expect(new PublicUrlSetting({ file }).current()).toBeUndefined();
@@ -140,7 +140,7 @@ describe("PublicUrlSetting", () => {
       const setting = new PublicUrlSetting({ file });
       chmodSync(dir, 0o500);
       try {
-        expect(() => setting.set("https://hive.example.com")).toThrow(
+        expect(() => setting.set("https://styx.example.com")).toThrow(
           expect.objectContaining({ reason: "saveFailed" }),
         );
         expect(setting.current()).toBeUndefined();
@@ -152,8 +152,8 @@ describe("PublicUrlSetting", () => {
 
   it("没给文件（内存数据库）时只记在内存里", () => {
     const setting = new PublicUrlSetting();
-    expect(setting.set("https://hive.example.com")).toEqual({ url: "https://hive.example.com" });
-    expect(setting.current()).toBe("https://hive.example.com");
+    expect(setting.set("https://styx.example.com")).toEqual({ url: "https://styx.example.com" });
+    expect(setting.current()).toBe("https://styx.example.com");
   });
 });
 
@@ -173,7 +173,7 @@ const INTERFACES = {
   en0: [ipv4("192.168.1.110")],
 };
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const spawn = vi.fn<SpawnAgent>(() => {
   throw new Error("these tests don't start agents");
 });
@@ -220,7 +220,7 @@ describe("/api/local/public-url", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken?: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken ?? "" };
+    const owner = { "x-styx-owner": session.ownerToken ?? "" };
     const put = (url: string, headers: Record<string, string> = owner, remoteAddress?: string) =>
       app.inject({
         method: "PUT",
@@ -300,8 +300,8 @@ describe("/api/local/public-url", () => {
 
   it("格式不对回 400，原来的值不变", async () => {
     const { app, owner, put } = await setup();
-    await put("https://hive.example.com");
-    for (const bad of ["https://hive.example.com/hive", "ftp://x.example.com", "x"]) {
+    await put("https://styx.example.com");
+    for (const bad of ["https://styx.example.com/styx", "ftp://x.example.com", "x"]) {
       const response = await put(bad);
       expect(response.statusCode, bad).toBe(400);
       expect(response.json().text.key).toBe("error.publicUrl.invalid");
@@ -314,7 +314,7 @@ describe("/api/local/public-url", () => {
     });
     expect(notString.statusCode).toBe(400);
     expect((await app.inject({ url: "/api/local/public-url", headers: owner })).json()).toEqual({
-      url: "https://hive.example.com",
+      url: "https://styx.example.com",
     });
   });
 
@@ -355,7 +355,7 @@ describe("/api/local/public-url", () => {
     // 本机但没带房主令牌、拿总令牌冒充
     expect((await put("https://evil.example.com", {})).statusCode).toBe(401);
     expect(
-      (await put("https://evil.example.com", { "x-hive-owner": "join-token" })).statusCode,
+      (await put("https://evil.example.com", { "x-styx-owner": "join-token" })).statusCode,
     ).toBe(401);
     // tailscale funnel / serve 把 https://<机器>.ts.net 转给 127.0.0.1:8787：对端是回环地址，
     // 带 X-Forwarded-*，Host 是 ts.net 域名
@@ -428,7 +428,7 @@ describe("/api/local/public-url", () => {
     };
     const response = await app.inject({
       url: "/api/local/public-url",
-      headers: { "x-hive-owner": session.ownerToken },
+      headers: { "x-styx-owner": session.ownerToken },
     });
     expect(response.statusCode).toBe(404);
   });

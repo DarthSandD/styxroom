@@ -3,7 +3,7 @@ import type {
   RuntimeCredentialProvider,
   RuntimeProfile,
   RuntimeProfiles,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Button, IconButton } from "./button";
 import { ConfirmPopover } from "./confirm-popover";
 import { ContextMenu } from "./context-menu";
@@ -325,7 +325,7 @@ export function ProfilesSection({
             profile.active,
             <>
               <strong>{profile.name}</strong>
-              {profile.source !== "hive" && (
+              {profile.source !== "styx" && (
                 <span className="runtime-credentials-badge">
                   {profile.source === "cc-switch" ? t("来自 cc-switch") : t("原配置")}
                 </span>

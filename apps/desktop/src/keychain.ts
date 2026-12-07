@@ -1,7 +1,7 @@
 /**
  * macOS 上不让 Chromium 碰系统钥匙串。
  *
- * 打包时开了 EnableCookieEncryption fuse，Chromium 一启动就去钥匙串读「SuperHive Safe Storage」，
+ * 打包时开了 EnableCookieEncryption fuse，Chromium 一启动就去钥匙串读「StyxRoom Safe Storage」，
  * 拿它当 cookie 的加密密钥。我们的 Mac 包是 ad-hoc 签名，钥匙串按 cdhash 认程序，每次构建都不一样，
  * 所以每装一个新版本（手动覆盖或应用内更新）都会弹框要登录密码。
  *

@@ -1,5 +1,5 @@
 /**
- * 给交付和文档截图（不算回归测试）：SUPERHIVE_DESKTOP_SHOTS=1 pnpm exec playwright test test/screenshots.smoke.ts
+ * 给交付和文档截图（不算回归测试）：STYXROOM_DESKTOP_SHOTS=1 pnpm exec playwright test test/screenshots.smoke.ts
  * 建一个带工作区（本仓库）的房间，深色、浅色各截一张主界面和终端面板，存到 screenshots/（已 gitignore）。
  */
 import {
@@ -16,14 +16,14 @@ import path from "node:path";
 import { desktopDir, enterRoom, shotDir } from "./flows.js";
 
 test.skip(
-  !process.env.SUPERHIVE_DESKTOP_SHOTS,
-  "set SUPERHIVE_DESKTOP_SHOTS=1 to take screenshots",
+  !process.env.STYXROOM_DESKTOP_SHOTS,
+  "set STYXROOM_DESKTOP_SHOTS=1 to take screenshots",
 );
 
 const repoRoot = path.resolve(desktopDir, "../..");
 const cjkSample = path.join(desktopDir, "test/fixtures/cjk-sample.sh");
-/** 文件名后缀，方便留一份修改前的图做对比：SUPERHIVE_DESKTOP_SHOTS_SUFFIX=-before */
-const suffix = process.env.SUPERHIVE_DESKTOP_SHOTS_SUFFIX ?? "";
+/** 文件名后缀，方便留一份修改前的图做对比：STYXROOM_DESKTOP_SHOTS_SUFFIX=-before */
+const suffix = process.env.STYXROOM_DESKTOP_SHOTS_SUFFIX ?? "";
 
 async function openTerminal(page: Page, command: string) {
   await page.getByRole("button", { name: /^(终端|Terminal)$/ }).click();
@@ -36,14 +36,14 @@ async function openTerminal(page: Page, command: string) {
 
 test("desktop screenshots", async () => {
   test.setTimeout(180_000);
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-shots-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-shots-"));
   const port = 18_600 + Math.floor(Math.random() * 90);
   const app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
       // 终端里不加载用户自己的 shell 配置，截图干净
       SHELL: "/bin/zsh",
@@ -81,9 +81,9 @@ test("desktop screenshots", async () => {
     expect([200, 201]).toContain(created);
     for (const theme of ["dark", "light"] as const) {
       await main.evaluate((value) => {
-        localStorage.setItem("superhive.theme", value);
+        localStorage.setItem("styxroom.theme", value);
         // 终端面板拉高一些，样例和 git log、ls 能一屏看全
-        localStorage.setItem("superhive.terminal-height", "600");
+        localStorage.setItem("styxroom.terminal-height", "600");
       }, theme);
       await main.goto(`http://127.0.0.1:${port}/#desktop`);
       // 主题在页面加载时读，刷新一次（终端刷新后会接回来，所以上一轮结束时已经关掉）
@@ -111,14 +111,14 @@ test("desktop screenshots", async () => {
 /** 终端放底部、右侧、最大化（深色），再补一张浅色的右侧 */
 test("terminal layout screenshots", async () => {
   test.setTimeout(180_000);
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-layout-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-layout-"));
   const port = 18_600 + Math.floor(Math.random() * 90);
   const app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
       SHELL: "/bin/zsh",
       ZDOTDIR: dataDir,
@@ -153,7 +153,7 @@ test("terminal layout screenshots", async () => {
       return response.status;
     }, repoRoot);
     expect([200, 201]).toContain(created);
-    await main.evaluate(() => localStorage.setItem("superhive.theme", "dark"));
+    await main.evaluate(() => localStorage.setItem("styxroom.theme", "dark"));
     await main.goto(`http://127.0.0.1:${port}/#desktop`);
     await main.reload();
     await expect(main.locator("header.chat-header")).toBeVisible({ timeout: 30_000 });
@@ -175,7 +175,7 @@ test("terminal layout screenshots", async () => {
     await expect(panel).toHaveAttribute("data-maximized", "");
     await shot("maximized-dark");
     // 浅色：刷新后终端接回来，还原到右侧
-    await main.evaluate(() => localStorage.setItem("superhive.theme", "light"));
+    await main.evaluate(() => localStorage.setItem("styxroom.theme", "light"));
     await main.reload();
     await expect(main.locator(".terminal-tab")).toHaveCount(1, { timeout: 30_000 });
     await main.getByRole("button", { name: /^(还原终端面板|Restore terminal panel)$/ }).click();
@@ -212,14 +212,14 @@ async function windowShot(app: ElectronApplication, page: Page, file: string) {
 
 test("titlebar screenshots", async () => {
   test.setTimeout(180_000);
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-titlebar-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-titlebar-"));
   const port = 18_600 + Math.floor(Math.random() * 90);
   const app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
   });
@@ -248,12 +248,12 @@ test("titlebar screenshots", async () => {
       await main.waitForTimeout(800);
     };
     for (const theme of ["dark", "light"] as const) {
-      await load({ "superhive.theme": theme, "superhive.rooms-collapsed": "false" });
+      await load({ "styxroom.theme": theme, "styxroom.rooms-collapsed": "false" });
       await windowShot(app, main, `titlebar-${theme}${suffix}.png`);
     }
-    await load({ "superhive.theme": "dark", "superhive.rooms-collapsed": "true" });
+    await load({ "styxroom.theme": "dark", "styxroom.rooms-collapsed": "true" });
     await windowShot(app, main, `titlebar-collapsed${suffix}.png`);
-    await load({ "superhive.theme": "dark", "superhive.rooms-collapsed": "false" });
+    await load({ "styxroom.theme": "dark", "styxroom.rooms-collapsed": "false" });
     await app.evaluate(({ BrowserWindow }) => {
       for (const win of BrowserWindow.getAllWindows()) win.setFullScreen(true);
     });

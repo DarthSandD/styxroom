@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { renderServerText, type RoomSummary } from "@superhive/protocol";
-import { HiveError } from "./database.js";
+import { renderServerText, type RoomSummary } from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { resolveRoom, roomCandidatesText, roomsNamedLike } from "./room-lookup.js";
 
 const room = (id: string, name: string, archivedAt?: string): RoomSummary =>
@@ -20,12 +20,12 @@ const rooms = [
   room("dup-b", "设计"),
 ];
 
-function failure(query: string, list = rooms, exclude = "general"): HiveError {
+function failure(query: string, list = rooms, exclude = "general"): StyxError {
   try {
     resolveRoom(query, list, { exclude });
   } catch (error) {
-    expect(error).toBeInstanceOf(HiveError);
-    return error as HiveError;
+    expect(error).toBeInstanceOf(StyxError);
+    return error as StyxError;
   }
   throw new Error(`expected ${query} to fail`);
 }
@@ -82,7 +82,7 @@ describe("resolveRoom", () => {
   it("says so when there is no other room at all", () => {
     const error = failure("nowhere", [room("general", "大厅")]);
     expect(error.code).toBe("ROOM_NOT_FOUND");
-    expect(renderServerText(error.text!, "zh-CN")).toContain("hive_room_create");
+    expect(renderServerText(error.text!, "zh-CN")).toContain("styx_room_create");
   });
 
   it("caps the candidate list", () => {

@@ -1,13 +1,13 @@
 ---
-title: Use Hive from Feishu (Lark) and WeChat
+title: Use Styx from Feishu (Lark) and WeChat
 description: Connect Feishu (Lark) or personal WeChat to pick rooms, assign tasks, and get notifications on your phone, plus card, attachment, and risk limits.
 ---
 
 ## What it's for
 
-An IM connection lets you send messages to rooms and receive task results while you're away from the Hive web app. It's a message channel between Hive Server and the IM platform, not a way to install agents on your phone: tasks still run on the agents connected to Hive.
+An IM connection lets you send messages to rooms and receive task results while you're away from the Styx web app. It's a message channel between Styx Server and the IM platform, not a way to install agents on your phone: tasks still run on the agents connected to Styx.
 
-We recommend first using the [Quickstart](/en/start/quickstart/) to confirm that tasks from the web app get replies, then connecting IM. That makes it easier to tell Hive connection problems apart from IM channel problems.
+We recommend first using the [Quickstart](/en/start/quickstart/) to confirm that tasks from the web app get replies, then connecting IM. That makes it easier to tell Styx connection problems apart from IM channel problems.
 
 ## Choose a channel first
 
@@ -94,12 +94,12 @@ Bundling produces about 20 digest cards per hour for each continuously active ro
 - When an Agent needs you to pick an option or type something mid-task (a Bee extension's select or input dialog, or pasting the redirected address during an MCP sign-in), it arrives as a question card, not a permission request: tap an option or reply with its letter, or reply to the card with your answer. These cards only go to the owner's direct messages; once the time limit passes, the turn ends or the Agent no longer needs an answer, the card changes to "Expired", "Closed" or "Withdrawn" and loses its buttons.
 - Mid-task progress on your own tasks may also be pushed; a progress note is not proof of completion.
 - If an Agent asks a question and then posts a note or progress update in the same turn, replying to that note (without @-mentioning anyone else) also answers the question it's waiting on, instead of becoming a new task for it. If the note was deleted, the turn's task has been stopped, or the question was withdrawn, the reply goes to that Agent as a normal message. This doesn't apply to permission requests or email approvals: reply to the request card itself.
-- Supported cards let you answer options, approve, retry, or continue directly; these actions still go through Hive's permission and task-state checks.
+- Supported cards let you answer options, approve, retry, or continue directly; these actions still go through Styx's permission and task-state checks.
 - Replying to a card from another room posts to the card's room; you can't tell where a reply goes from your current `/room` alone.
 
 ### When a card waiting for you gets pushed up
 
-In a busy direct message, cards waiting for your answer, approval or decision quickly scroll out of view. Feishu has no API for the bot to take you to a specific message, so Hive reposts the card at the bottom instead:
+In a busy direct message, cards waiting for your answer, approval or decision quickly scroll out of view. Feishu has no API for the bot to take you to a specific message, so Styx reposts the card at the bottom instead:
 
 - **When you're told**: once the bot has sent 3 or more messages after a card that's still waiting for you, every card it sends after that gets a small line at the bottom, "N more items are waiting for you" (with the item's title when there's only one), and a "Move here" button. Cards that haven't been pushed up or are already handled don't count; group cards never get the line.
 - **What the button does**: the waiting items are reposted at the bottom as they were, up to 3 at a time, oldest first; if more remain, the last reposted card carries the line again with "Open on the web". The old card changes in place to "Moved below ↓" and loses its buttons, so only one card per item can be tapped; the button shows "Moved to the bottom".
@@ -107,7 +107,7 @@ In a busy direct message, cards waiting for your answer, approval or decision qu
 - **No spam**: if the item is already the last message, or was reposted less than a minute ago, the button only says "Already at the bottom".
 - **Without the button**: send `pending` in the direct message, or add the event key `pending` to the bot menu. On connections without card callbacks, the line says to send "pending".
 
-Hive doesn't pin the card or send an urgent alert: pinning replaces the group's own pinned message and doesn't work in direct messages, and urgent alerts are too disruptive.
+Styx doesn't pin the card or send an urgent alert: pinning replaces the group's own pinned message and doesn't work in direct messages, and urgent alerts are too disruptive.
 
 - WeChat conveys the same information as text; interactions it can't handle are completed in the web app.
 
@@ -115,7 +115,7 @@ To avoid duplicate alerts, after connecting IM you can set "Settings → Notific
 
 ## Connect a Feishu group to a room
 
-![Three steps to bring a Feishu group into SuperHive: add the bot to the group and it posts a welcome card; the group shows up under Feishu in the SuperHive sidebar; read the group in SuperHive, where chatter folds into one "5 group messages" line, another bot in the group is tagged Bot, the message that @-mentions claude starts a task, and claude's reply goes back to the group; the member list on the right shows who's online: gemini, grok, three codex agents, three claude agents (claude is the lead) and three people.](/media/promo/feishu-group.png)
+![Three steps to bring a Feishu group into StyxRoom: add the bot to the group and it posts a welcome card; the group shows up under Feishu in the StyxRoom sidebar; read the group in StyxRoom, where chatter folds into one "5 group messages" line, another bot in the group is tagged Bot, the message that @-mentions claude starts a task, and claude's reply goes back to the group; the member list on the right shows who's online: gemini, grok, three codex agents, three claude agents (claude is the lead) and three people.](/media/promo/feishu-group.png)
 
 The Feishu chat on the left is an illustration; the two panels on the right are screenshots of the demo environment. The group, names and messages are sample data.
 
@@ -174,14 +174,14 @@ Notifications @ the person who started the task (except other bots in the group;
 
 **Ask an agent to post to the group**: the level only controls what is pushed automatically. Tell an agent on the web or in a direct message to "post it to the group as a card when you're done", and it posts that message straight to every group bound to the room, whatever the level, as a new message in the group (the same cards as notifications; screenshots already in the room go into the card, with any beyond the first few under a collapsed "N more images"). Nobody needs to @ the bot in the group first.
 
-- Only tasks the owner started (including the owner's schedules) can do this; tasks started by guests or other group members can't. If you ask an agent in another room to forward work to this room (`hive_room_post`), the forwarded task counts as yours too, so it can post straight to the groups bound to this room without you coming over to say it again.
+- Only tasks the owner started (including the owner's schedules) can do this; tasks started by guests or other group members can't. If you ask an agent in another room to forward work to this room (`styx_room_post`), the forwarded task counts as yours too, so it can post straight to the groups bound to this room without you coming over to say it again.
 - If the room has no bound group, the group was unbound, the bot was removed or the connection is down, the message isn't sent and the agent tells you why. If Feishu rejects it, the agent says so too and nothing is resent behind your back.
 - The same message never shows up twice in the group, and isn't pushed to your direct messages again. Every post to a group is audited.
 - Agents don't post to groups unless you ask.
 
 ### Bots connected with an older scan: update permissions
 
-When a new feature needs new Feishu permissions or events, a Feishu app admin has to approve them once for a bot that's already connected. That step can't be skipped. SuperHive works out what's missing on its own, so you don't need to track which release added what:
+When a new feature needs new Feishu permissions or events, a Feishu app admin has to approve them once for a bot that's already connected. That step can't be skipped. StyxRoom works out what's missing on its own, so you don't need to track which release added what:
 
 - In "Connect IM", the bot's card shows "Permissions update" and lists what's missing and what to do in the meantime. Click "Update permissions" on the card, scan once with Feishu and approve the new permissions and events on the confirmation page. It stays the same bot, with the same default room, push level, scope and language. The scan itself sends nothing to your groups, and groups already told that their messages are synced aren't told again. Only a group that couldn't receive all messages before is told once, when the permission is approved and syncing actually starts.
 - "Manage room → Feishu groups" has the same "Update permissions" button. It opens "Connect IM" and jumps to the bot that needs updating.
@@ -206,7 +206,7 @@ Messages sent to the bot in a private chat, messages that @ the bot in a group, 
 
 ## Diagram: the message channel doesn't change where work runs
 
-![IM flow diagram: a phone message enters the Hive room, the computer hosting the agent processes it, and the task record is pushed back as a Feishu card or WeChat text](/media/codex2/im-flow.svg)
+![IM flow diagram: a phone message enters the Styx room, the computer hosting the agent processes it, and the task record is pushed back as a Feishu card or WeChat text](/media/codex2/im-flow.svg)
 
 This is an original diagram of the message channel, not a Feishu or WeChat screenshot. Neither the IM connection nor an owner device login gives your phone terminal access to the Server computer; managing that computer needs its own authorization. Tasks always run on the computer hosting the agent.
 
@@ -214,7 +214,7 @@ This is an original diagram of the message channel, not a Feishu or WeChat scree
 
 The "View on web" link or `/web` in a Feishu direct message can carry a one-time owner login ticket, valid for 24 hours. Get a new one when you need to sign in on another device; a consumed ticket can't be reused, and don't forward it to anyone. Group cards don't carry an owner login ticket, and `/web` in a group doesn't provide a direct-message login link. Owner login tickets inside incoming messages (a bot link forwarded or quoted back, or one you paste yourself) are always removed before the message enters the room, so nobody in the room and no agent can use them.
 
-Feishu supports sending and receiving images and files both ways, still subject to attachment format, size, platform API limits, and what the Runtime can read. Images in an Agent message go right into the card and open full size when tapped. Several images are laid out like a phone photo grid: 2 side by side, 4 in two rows of two, 3 and 5–9 three to a row, all shown at once. Only a 10th image (a message has at most 10 attachments) sits under a collapsed "1 more image" panel that expands right in the card. Expanding and viewing full size happen in the Feishu client, so they keep working even when Hive is down. Files, and images that can't go into the card (over 10 MB, or the upload failed), are listed by name in the card and sent as replies below it. WeChat is text only for now; to upload or download files, use [attachments in the web app](/en/guides/messaging/#upload-images-or-files).
+Feishu supports sending and receiving images and files both ways, still subject to attachment format, size, platform API limits, and what the Runtime can read. Images in an Agent message go right into the card and open full size when tapped. Several images are laid out like a phone photo grid: 2 side by side, 4 in two rows of two, 3 and 5–9 three to a row, all shown at once. Only a 10th image (a message has at most 10 attachments) sits under a collapsed "1 more image" panel that expands right in the card. Expanding and viewing full size happen in the Feishu client, so they keep working even when Styx is down. Files, and images that can't go into the card (over 10 MB, or the upload failed), are listed by name in the card and sent as replies below it. WeChat is text only for now; to upload or download files, use [attachments in the web app](/en/guides/messaging/#upload-images-or-files).
 
 ## Notes and troubleshooting
 

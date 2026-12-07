@@ -1,4 +1,4 @@
-import type { AgentCliTool, FailureKind, Invocation } from "@superhive/protocol";
+import type { AgentCliTool, FailureKind, Invocation } from "@styxroom/protocol";
 import { agentProviderLabel } from "./agent-setup";
 import { t } from "./i18n";
 

@@ -27,8 +27,8 @@ export function agentCliOverride(value: string | undefined): AgentCli | undefine
 }
 
 /**
- * 桌面端的命令是程序本身加 --superhive-cli（开发时多一个应用目录），参数里没有 cli 入口：它跑的就是
- * Server 所在的这份 superhive（应用里的 superhive/dist/cli.js），随包的 pi 和代码版本按这份找，
+ * 桌面端的命令是程序本身加 --styxroom-cli（开发时多一个应用目录），参数里没有 cli 入口：它跑的就是
+ * Server 所在的这份 styxroom（应用里的 styxroom/dist/cli.js），随包的 pi 和代码版本按这份找，
  * 不然内置的 Bee 会被当成没装。Agent 和 Server 跑在同一个 Electron 上，Node 版本也一样。
  * 参数里带着 cli 入口的（指定了别的 node 和 cli.js）照旧按入口找、问那个 node
  */

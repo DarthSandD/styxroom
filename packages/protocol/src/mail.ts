@@ -142,7 +142,7 @@ export const MAIL_NOTICE_MAX_ITEMS = 10;
  * 服务端已压成一行、限长、把会被当成提及的 @ 换成全角；网页一律按纯文本显示
  */
 export const mailNoticeItemSchema = z.object({
-  /** 邮件在收件箱里的 id（IMAP UID），Agent 用 hive_mail_read 读它 */
+  /** 邮件在收件箱里的 id（IMAP UID），Agent 用 styx_mail_read 读它 */
   id: z.string().min(1).max(32),
   /** 发件人显示名；没有时网页显示地址 */
   fromName: z.string().max(400).optional(),

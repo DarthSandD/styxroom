@@ -1,4 +1,4 @@
-import type { ImConnection } from "@superhive/protocol";
+import type { ImConnection } from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 
 /**

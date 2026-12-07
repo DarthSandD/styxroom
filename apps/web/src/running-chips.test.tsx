@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation, Participant } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant } from "@styxroom/protocol";
 import { MIN_NAME_WIDTH, RunningChips, fitChips, layoutChips } from "./running-chips";
 
 const at = "2026-12-05T06:00:00.000Z";

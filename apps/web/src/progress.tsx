@@ -4,7 +4,7 @@ import {
   type ChatMessage,
   type Invocation,
   type WhiteboardEntry,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   answerAwaits,
   attentionKind,

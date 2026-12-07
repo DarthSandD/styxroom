@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { HiveLogo } from "./app-icons";
+import { StyxLogo } from "./app-icons";
 import { t, useLocale } from "./i18n";
 import { mountLoadingStatus, type LoadingStatus } from "./loading-status";
 
@@ -25,7 +25,7 @@ export function RoomLoading({ phase, error, retrying }: LoadingStatus) {
       aria-hidden={behindSplash || undefined}
     >
       <div aria-hidden="true">
-        <HiveLogo compact />
+        <StyxLogo compact />
       </div>
       <div className="loading-copy" role="status" aria-live="polite" aria-atomic="true">
         <p className="loading-title" data-loading-title />

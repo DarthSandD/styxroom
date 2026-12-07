@@ -19,14 +19,14 @@ describe("SandboxBadge", () => {
 
   it("沙箱 Server 上在顶部标出「沙箱预览」并给标题加前缀，卸载后还原", async () => {
     const fetchMock = serve({ status: "ok", sandbox: true });
-    document.title = "SuperHive";
+    document.title = "StyxRoom";
     const view = render(<SandboxBadge base="http://127.0.0.1:4321" />);
     expect(await screen.findByText("沙箱预览")).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("http://127.0.0.1:4321/health", { cache: "no-store" });
-    expect(document.title).toBe("[沙箱] SuperHive");
+    expect(document.title).toBe("[沙箱] StyxRoom");
     expect(document.documentElement.dataset.sandbox).toBe("true");
     view.unmount();
-    expect(document.title).toBe("SuperHive");
+    expect(document.title).toBe("StyxRoom");
     expect(document.documentElement.dataset.sandbox).toBeUndefined();
   });
 

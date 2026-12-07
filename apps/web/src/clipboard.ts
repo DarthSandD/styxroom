@@ -8,7 +8,7 @@ function copyTextWithSelection(text: string): boolean {
   textarea.readOnly = true;
   textarea.tabIndex = -1;
   textarea.setAttribute("aria-hidden", "true");
-  textarea.dataset.superhiveClipboard = "true";
+  textarea.dataset.styxroomClipboard = "true";
   Object.assign(textarea.style, {
     position: "fixed",
     top: "0",

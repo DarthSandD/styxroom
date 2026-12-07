@@ -4,7 +4,7 @@ import {
   type ChatMessage,
   type Invocation,
   type Participant,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AvatarGlyph } from "./avatar";
 import { attentionKind } from "./attention";
 import {
@@ -40,7 +40,7 @@ const toolLabels: Record<
   write: t("在改文件"),
   search: t("在搜索"),
   command: t("在跑命令"),
-  collaboration: t("在用 Hive 工具"),
+  collaboration: t("在用 Styx 工具"),
   other: t("在用工具"),
 }));
 

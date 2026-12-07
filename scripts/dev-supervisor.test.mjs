@@ -55,11 +55,11 @@ function fakeServer(ready = async () => {}) {
 }
 
 function fixture(t, overrides = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-test-"));
   const statuses = [];
   const servers = [];
   const supervisor = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     debounceMs: 20,
     build: async () => ({}),
     startServer: async () => {
@@ -83,22 +83,22 @@ test("source allowlist excludes Vite-only changes and generated/runtime data", (
   for (const file of [
     "apps/server/src/app.ts",
     "packages/protocol/src/index.ts",
-    "packages/superhive/src/bridge.ts",
+    "packages/styxroom/src/bridge.ts",
     "tsconfig.base.json",
     "apps/server/tsconfig.json",
-    "packages\\superhive\\src\\bridge.ts",
+    "packages\\styxroom\\src\\bridge.ts",
   ])
     assert.equal(isWatchedFile(file), true, file);
   for (const file of [
     "apps/web/src/App.tsx",
-    ".superhive-dev/status.json",
-    "apps/server/data/hive.sqlite",
+    ".styxroom-dev/status.json",
+    "apps/server/data/styx.sqlite",
     "packages/protocol/dist/index.js",
-    "packages/protocol/.superhive-dev/build/index.d.ts",
-    "packages/superhive/src/node_modules/x.js",
+    "packages/protocol/.styxroom-dev/build/index.d.ts",
+    "packages/styxroom/src/node_modules/x.js",
     "apps/server/src/logs/x.json",
     "README.md",
-    "packages/superhive/package.json",
+    "packages/styxroom/package.json",
   ])
     assert.equal(isWatchedFile(file), false, file);
 });
@@ -446,7 +446,7 @@ test("public error summaries never include raw exception contents", () => {
 });
 
 test("the dev loader uses cached JavaScript while keeping original source URLs and dependencies", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-loader-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-loader-"));
   const sourceDir = path.join(root, "src");
   const outputDir = path.join(root, "compiled");
   fs.mkdirSync(sourceDir);
@@ -558,7 +558,7 @@ test("health checks require the new instance rather than any listener on the por
 });
 
 test("managed child startup errors settle and stopping is idempotent", async () => {
-  const missing = startProcess("/definitely/no/hive-test-executable", []);
+  const missing = startProcess("/definitely/no/styx-test-executable", []);
   await missing.exited;
   assert.ok(missing.spawnError);
   await Promise.all([missing.stop(), missing.stop()]);
@@ -587,11 +587,11 @@ test(
   "real file-watch -> process restart -> generation health, with failure and recovery",
   { timeout: 15_000 },
   async (t) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-e2e-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-e2e-"));
     for (const dir of SOURCE_ROOTS) fs.mkdirSync(path.join(root, dir), { recursive: true });
     const files = {
       server: "apps/server/src/app.json",
-      bridge: "packages/superhive/src/bridge.json",
+      bridge: "packages/styxroom/src/bridge.json",
       protocol: "packages/protocol/src/index.json",
     };
     for (const file of Object.values(files)) fs.writeFileSync(path.join(root, file), "0");
@@ -602,7 +602,7 @@ test(
     let launches = 0;
     const statuses = [];
     const supervisor = new DevSupervisor({
-      statusPath: path.join(root, ".superhive-dev/status.json"),
+      statusPath: path.join(root, ".styxroom-dev/status.json"),
       debounceMs: 25,
       build: async () => {
         try {
@@ -668,11 +668,11 @@ test(
 );
 
 test("a code update leaves a handover marker so local Agents survive; a real stop removes it", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-handover-"));
-  const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-handover-"));
+  const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
   const seenAtStop = [];
   const supervisor = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     handoverPath,
     debounceMs: 20,
     build: async () => ({}),
@@ -706,12 +706,12 @@ test("stopping pnpm dev hands local Agents over by default; only an explicit ful
     [{ handover: true }, true],
     [{}, false],
   ]) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-stop-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-stop-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+    const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
     const seenAtStop = [];
     const supervisor = new DevSupervisor({
-      statusPath: path.join(root, ".superhive-dev/status.json"),
+      statusPath: path.join(root, ".styxroom-dev/status.json"),
       handoverPath,
       debounceMs: 20,
       build: async () => ({}),
@@ -737,13 +737,13 @@ test("stopping pnpm dev hands local Agents over by default; only an explicit ful
 });
 
 test("failed replacements and automatic retries stop by handover, keeping the adopted Agents", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-failed-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-failed-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+  const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
   const seenAtStop = [];
   let launches = 0;
   const supervisor = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     handoverPath,
     debounceMs: 20,
     restartDelay: () => 5,
@@ -777,8 +777,8 @@ test("failed replacements and automatic retries stop by handover, keeping the ad
 });
 
 test("a supervisor without its Server reclaims the old generation by handover instead of failing on the busy port", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-reclaim-"));
-  const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-reclaim-"));
+  const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
   const events = [];
   const orphan = fakeServer();
   orphan.stop = async () => {
@@ -786,7 +786,7 @@ test("a supervisor without its Server reclaims the old generation by handover in
   };
   let reclaims = 0;
   const supervisor = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     handoverPath,
     debounceMs: 20,
     build: async () => ({}),
@@ -824,10 +824,10 @@ function trackedServer(events, label, handoverPath) {
 }
 
 test("a supervisor self-update keeps the Server serving until the next generation's build passes", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-self-update-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-self-update-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const statusPath = path.join(root, ".superhive-dev/status.json");
-  const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+  const statusPath = path.join(root, ".styxroom-dev/status.json");
+  const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
   const events = [];
   let launches = 0;
   const startServer = async () => {
@@ -884,12 +884,12 @@ test("a supervisor self-update keeps the Server serving until the next generatio
 });
 
 test("stopping pnpm dev before the first build passes also stops the Server left by the last generation", async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-dev-stop-adopted-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-dev-stop-adopted-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const handoverPath = path.join(root, ".superhive-dev/agent-handover");
+  const handoverPath = path.join(root, ".styxroom-dev/agent-handover");
   const events = [];
   const supervisor = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     handoverPath,
     debounceMs: 20,
     build: ({ signal }) =>
@@ -950,7 +950,7 @@ test("a port held by something other than our old Server fails with its reason a
   let starts = 0;
   const f = fixture(t, {
     reclaim: async () => {
-      throw new DevError("端口 8787 被其他程序占用（不是 Hive Server）");
+      throw new DevError("端口 8787 被其他程序占用（不是 Styx Server）");
     },
     startServer: async () => {
       starts += 1;
@@ -959,12 +959,12 @@ test("a port held by something other than our old Server fails with its reason a
   });
   f.supervisor.changed(["initial-start"], { immediate: true });
   await until(() => f.statuses.some((s) => s.state === "failed"));
-  assert.match(f.statuses.at(-1).error, /不是 Hive Server/);
+  assert.match(f.statuses.at(-1).error, /不是 Styx Server/);
   assert.equal(starts, 0);
 });
 
 test("a busy machine's slow health answer retries on its own instead of blaming another program", async (t) => {
-  // rd #10758：负载很高时上一代 Server 来不及回健康检查，不能报成「不是 Hive Server」然后一直挂着
+  // rd #10758：负载很高时上一代 Server 来不及回健康检查，不能报成「不是 Styx Server」然后一直挂着
   let starts = 0;
   let reclaims = 0;
   const f = fixture(t, {
@@ -989,7 +989,7 @@ test("a busy machine's slow health answer retries on its own instead of blaming 
   await until(() => f.statuses.some((s) => s.state === "ready"));
   const failed = f.statuses.find((s) => s.state === "failed");
   assert.match(failed.error, /太忙/);
-  assert.doesNotMatch(failed.error, /不是 Hive Server/);
+  assert.doesNotMatch(failed.error, /不是 Styx Server/);
   assert.equal(reclaims, 2);
   assert.equal(starts, 1);
 });
@@ -1015,7 +1015,7 @@ test("transient retries stop at their limit, and other failures never retry by t
     transientRetryMs: 10,
     reclaim: async () => {
       hard += 1;
-      throw new DevError("端口 8787 被其他程序占用（不是 Hive Server）");
+      throw new DevError("端口 8787 被其他程序占用（不是 Styx Server）");
     },
   });
   g.supervisor.changed(["initial-start"], { immediate: true });
@@ -1057,7 +1057,7 @@ test("health checks that time out are retried and reported as a busy machine, no
   assert.ok(error instanceof DevError);
   assert.equal(error.transient, true);
   assert.match(error.message, /太忙/);
-  assert.doesNotMatch(error.message, /不是 Hive Server/);
+  assert.doesNotMatch(error.message, /不是 Styx Server/);
   assert.equal(requests, 3);
   requests = 0;
   answerAfter = 2;
@@ -1099,7 +1099,7 @@ test("an old Server that is still starting is waited for, not reported as anothe
   assert.ok(error instanceof DevError);
   assert.equal(error.transient, true);
   assert.match(error.message, /还在启动/);
-  assert.doesNotMatch(error.message, /不是 Hive Server/);
+  assert.doesNotMatch(error.message, /不是 Styx Server/);
   assert.equal(requests, 3);
   requests = 0;
   readyAfter = 2;
@@ -1108,7 +1108,7 @@ test("an old Server that is still starting is waited for, not reported as anothe
   assert.equal(requests, 2);
 });
 
-test("only this checkout's unmanaged Hive Server is reclaimed from a busy port", async (t) => {
+test("only this checkout's unmanaged Styx Server is reclaimed from a busy port", async (t) => {
   let body = { status: "ok", pid: 4242, instanceId: "old" };
   const listener = http.createServer((_request, response) => {
     response.setHeader("Content-Type", "application/json");
@@ -1136,9 +1136,9 @@ test("only this checkout's unmanaged Hive Server is reclaimed from a busy port",
   await assert.rejects(find(), /另一个 pnpm dev/);
   managed = false;
   command = "node /elsewhere/apps/server/src/index.ts";
-  await assert.rejects(find(), /另一个 Hive Server/);
-  body = "<html>not hive</html>";
-  await assert.rejects(find(), /不是 Hive Server/);
+  await assert.rejects(find(), /另一个 Styx Server/);
+  body = "<html>not styx</html>";
+  await assert.rejects(find(), /不是 Styx Server/);
   const probe = http.createServer();
   await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const freePort = probe.address().port;

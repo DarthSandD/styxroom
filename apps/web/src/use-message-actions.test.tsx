@@ -10,7 +10,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Invocation, WhiteboardEntry } from "@superhive/protocol";
+import type { Invocation, WhiteboardEntry } from "@styxroom/protocol";
 import { useMessageActions } from "./use-message-actions";
 
 afterEach(cleanup);

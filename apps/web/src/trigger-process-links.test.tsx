@@ -2,7 +2,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cleanup, fireEvent, render, renderHook, act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation } from "@superhive/protocol";
+import type { ChatMessage, Invocation } from "@styxroom/protocol";
 import { MessageList } from "./message-list";
 import { RunningChips } from "./running-chips";
 import { useMessageJump } from "./use-message-timeline";

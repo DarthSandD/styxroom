@@ -1,4 +1,4 @@
-import { type Invocation, type InvocationState, type TraceStep } from "@superhive/protocol";
+import { type Invocation, type InvocationState, type TraceStep } from "@styxroom/protocol";
 import { t } from "./i18n";
 
 const toolLabels: Record<string, string> = {

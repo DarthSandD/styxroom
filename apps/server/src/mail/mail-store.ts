@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
-import type { MailChannel, Mailbox, MailNotify } from "@superhive/protocol";
+import type { MailChannel, Mailbox, MailNotify } from "@styxroom/protocol";
 import type { SecretBox } from "../im/secret-box.js";
 import type { MailCursor } from "./mailbox.js";
 

@@ -1,4 +1,4 @@
-import type { Invocation, Participant } from "@superhive/protocol";
+import type { Invocation, Participant } from "@styxroom/protocol";
 import { attentionKind } from "./attention";
 import { localized, t } from "./i18n";
 

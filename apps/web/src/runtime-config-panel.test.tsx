@@ -8,7 +8,7 @@ import type {
   RuntimeConfigField,
   RuntimeCredentialProvider,
   RuntimeMcpStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { RuntimeConfigResult } from "./local-agents";
 import { mcpInput, RuntimeConfigPanel } from "./runtime-config-panel";
 import { REVEAL_MS } from "./runtime-credentials";
@@ -263,7 +263,7 @@ describe("RuntimeConfigPanel", () => {
     const bee = config("bee", {
       mcp: {
         supported: true,
-        file: "~/.superhive/bee/mcp.json",
+        file: "~/.styxroom/bee/mcp.json",
         canToggle: true,
         canCheck: true,
         note: "改了下一轮生效。只读档每次调用这些服务的工具都要人批准",
@@ -290,7 +290,7 @@ describe("RuntimeConfigPanel", () => {
             envKeys: [],
             enabled: true,
           },
-          { name: "hive", transport: "stdio", command: "x", args: [], envKeys: [], enabled: true },
+          { name: "styx", transport: "stdio", command: "x", args: [], envKeys: [], enabled: true },
           { name: "off", transport: "stdio", command: "y", args: [], envKeys: [], enabled: false },
         ],
       },
@@ -303,7 +303,7 @@ describe("RuntimeConfigPanel", () => {
         { name: "docs", state: "connected", tools: 3 },
         { name: "notion", state: "needs-auth", tools: 0 },
         { name: "gone", state: "failed", tools: 0, error: "fetch failed" },
-        { name: "hive", state: "reserved", tools: 0 },
+        { name: "styx", state: "reserved", tools: 0 },
         { name: "off", state: "disabled", tools: 0 },
       ],
       errors: ['mcp.json: server "old": legacy SSE transport is not supported'],
@@ -320,7 +320,7 @@ describe("RuntimeConfigPanel", () => {
     expect(row("notion").textContent).toContain("Bee 下一轮会在房间里发登录链接");
     expect(row("gone").textContent).toContain("连不上");
     expect(row("gone").textContent).toContain("fetch failed");
-    expect(row("hive").textContent).toContain("不会加载");
+    expect(row("styx").textContent).toContain("不会加载");
     // 停用的不标状态，只有「已停用」
     expect(row("off").textContent).not.toContain("连不上");
     expect(screen.getByText(/legacy SSE transport is not supported/)).toBeTruthy();

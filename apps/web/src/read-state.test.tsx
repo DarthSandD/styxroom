@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import type { MetaResponse } from "@superhive/protocol";
+import type { MetaResponse } from "@styxroom/protocol";
 import {
   countsAsNewMessage,
   mergeReadSeqs,
@@ -111,8 +111,8 @@ describe("useReadState", () => {
   });
 
   it("首次对齐：两边取较大值，本地更新的写回 Server", async () => {
-    localStorage.setItem("superhive.read-seq.a", "7");
-    localStorage.setItem("superhive.read-seq.b", "1");
+    localStorage.setItem("styxroom.read-seq.a", "7");
+    localStorage.setItem("styxroom.read-seq.b", "1");
     localStorage.setItem(schedulesSeenKey, "2026-11-28T00:00:05.000Z");
     const server = stubServer({
       rooms: { b: 9, c: 3 },
@@ -125,8 +125,8 @@ describe("useReadState", () => {
       { rooms: { a: 7 }, schedulesSeenAt: "2026-11-28T00:00:05.000Z" },
     ]);
     // Server 上更大的也写进本地缓存，离线时照样显示已读
-    expect(localStorage.getItem("superhive.read-seq.b")).toBe("9");
-    expect(localStorage.getItem("superhive.read-seq.c")).toBe("3");
+    expect(localStorage.getItem("styxroom.read-seq.b")).toBe("9");
+    expect(localStorage.getItem("styxroom.read-seq.c")).toBe("3");
   });
 
   it("这台设备读了：只进不退，攒一下再写，一次写完", async () => {
@@ -152,7 +152,7 @@ describe("useReadState", () => {
     act(() => result.current.advance({ a: 8 }));
     act(() => result.current.apply({ rooms: { a: 6, b: 4 } }));
     expect(result.current.readSeqs).toEqual({ a: 8, b: 4 });
-    expect(localStorage.getItem("superhive.read-seq.b")).toBe("4");
+    expect(localStorage.getItem("styxroom.read-seq.b")).toBe("4");
     await act(() => vi.advanceTimersByTimeAsync(500));
     expect(server.writes).toEqual([{ rooms: { a: 8 } }]);
   });

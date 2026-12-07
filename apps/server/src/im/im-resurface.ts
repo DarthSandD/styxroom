@@ -4,7 +4,7 @@
  * 原来那张原地改成「已移到下方 ↓」。飞书没有接口能让客户端跳到某条消息，所以只能重新发。
  * 这里只放和中枢状态无关的判断：哪些卡片还停着、各自之后又发了几条、这次该提示 / 重发哪几件。
  */
-import { isResumableUnknown, type Invocation } from "@superhive/protocol";
+import { isResumableUnknown, type Invocation } from "@styxroom/protocol";
 import type { SentDelivery, SentMark } from "./im-store.js";
 
 /** 原卡片之后这个会话里又发了这么多条，才算被冲上去、开始在后面的卡片底部提示 */

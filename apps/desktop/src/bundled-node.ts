@@ -4,9 +4,9 @@ import path from "node:path";
 /**
  * 桌面端自带的 Node 运行时（打包时放进 resources/node，见 scripts/node-runtime.mjs）怎么交给 Agent：
  *
- * - SUPERHIVE_BUNDLED_NODE：node 本体的绝对路径。Windows 上解析 npm 的 .cmd 垫片时，
+ * - STYXROOM_BUNDLED_NODE：node 本体的绝对路径。Windows 上解析 npm 的 .cmd 垫片时，
  *   垫片旁边没有 node.exe 就用它，再不行才找 PATH（windows-command.ts）。
- * - SUPERHIVE_AGENT_CLIS_DIR：一键安装 CLI 用自带 npm 时的全局前缀（<userData>/agent-clis），
+ * - STYXROOM_AGENT_CLIS_DIR：一键安装 CLI 用自带 npm 时的全局前缀（<userData>/agent-clis），
  *   不需要管理员权限，也不往系统目录里装东西。
  * - PATH：把 agent-clis 的命令目录和自带 Node 所在目录追加到**末尾**——用户自己装的 node / CLI 排在前面，
  *   照样优先；没装的时候 `#!/usr/bin/env node` 脚本也能找到 node。
@@ -85,8 +85,8 @@ export function bundledRuntimeEnv(
   if (runtime.node)
     dirs.push((platform === "win32" ? path.win32 : path.posix).dirname(runtime.node));
   return {
-    SUPERHIVE_AGENT_CLIS_DIR: runtime.agentClisDir,
-    ...(runtime.node ? { SUPERHIVE_BUNDLED_NODE: runtime.node } : {}),
+    STYXROOM_AGENT_CLIS_DIR: runtime.agentClisDir,
+    ...(runtime.node ? { STYXROOM_BUNDLED_NODE: runtime.node } : {}),
     [pathKey]: appendPath(env[pathKey] ?? "", dirs, platform),
   };
 }

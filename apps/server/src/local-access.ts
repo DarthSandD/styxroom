@@ -1,9 +1,9 @@
-import { serverText, type ServerText } from "@superhive/protocol";
+import { serverText, type ServerText } from "@styxroom/protocol";
 import { timingSafeEqual } from "node:crypto";
 import { networkInterfaces } from "node:os";
 
 /**
- * 判断一个 HTTP 请求是否来自 Hive Server 所在的这台电脑本身。
+ * 判断一个 HTTP 请求是否来自 Styx Server 所在的这台电脑本身。
  * "本机 Agent" 能在这台电脑上启动进程，只能给坐在这台电脑前的房主用：
  * - 对端地址必须是回环地址或本机网卡地址（允许用局域网 IP 访问自己）
  * - 经过反向代理的请求一律拒绝：同机代理会让所有外部访问者看起来都像本机
@@ -92,12 +92,12 @@ export function checkLocalRequest(
 }
 
 /**
- * 启动 Server 的程序（hive start / stop / owner password、dev supervisor）发来的请求：
+ * 启动 Server 的程序（styx start / stop / owner password、dev supervisor）发来的请求：
  * 来自本机（回环地址或本机网卡地址：只监听某块网卡时本机请求也从那个地址来），
- * 并带着启动时经环境变量传给 Server 的口令（X-Hive-Shutdown）。
+ * 并带着启动时经环境变量传给 Server 的口令（X-Styx-Shutdown）。
  */
 export function isLauncherRequest(request: LocalRequestLike, token: string): boolean {
-  const header = request.headers["x-hive-shutdown"];
+  const header = request.headers["x-styx-shutdown"];
   const provided = Buffer.from(typeof header === "string" ? header : "");
   const expected = Buffer.from(token);
   const remote = normalizeAddress(request.socket.remoteAddress ?? "");

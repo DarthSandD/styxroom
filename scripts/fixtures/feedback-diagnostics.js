@@ -29,7 +29,7 @@
     provider,
     name,
     access: "full",
-    cwd: "/Users/rd/Coding/ai-hive",
+    cwd: "/Users/rd/Coding/ai-styx",
     model: null,
     status: "running",
     pid: 4000 + n,
@@ -216,14 +216,14 @@
     "  --port      port to listen on",
     "  --hostname  hostname to listen on",
     "ERROR Unrecognized flag: --cwd in command opencode acp",
-    `[hive] 处理 @mention 失败：${exit}`,
+    `[styx] 处理 @mention 失败：${exit}`,
   ];
   const logs = [
-    "[hive] 已加入 #build，公共消息最新 seq=9050",
+    "[styx] 已加入 #build，公共消息最新 seq=9050",
     ...attempt(),
     ...attempt(),
     ...attempt(),
-    "[hive] #9051 连续失败 3 次，已标记为失败，可在界面中重试。",
+    "[styx] #9051 连续失败 3 次，已标记为失败，可在界面中重试。",
   ];
 
   const original = window.fetch.bind(window);

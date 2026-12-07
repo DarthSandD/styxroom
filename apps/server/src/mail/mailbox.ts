@@ -17,7 +17,7 @@ import {
   type MailFlags,
   type MailMessageView,
   type ServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 /**
  * 邮箱的 IMAP / SMTP 操作：QQ 邮箱、网易邮箱、Gmail 共用。
@@ -42,7 +42,7 @@ const POLL_MS = 60_000;
 const RECONNECT_MIN_MS = 5_000;
 const RECONNECT_MAX_MS = 5 * 60_000;
 /** 自己发出的信带这个 Message-ID 前缀：发给自己的不当新邮件提醒 */
-const SENT_ID_PREFIX = "superhive.";
+const SENT_ID_PREFIX = "styxroom.";
 
 export type MailAccount = { channel: MailChannel; address: string; password: string };
 export type MailFolder = "inbox" | "sent";
@@ -151,7 +151,7 @@ export const realMailClients: MailClients = {
       auth: { user, pass },
       logger: false,
       // 网易要求客户端先报上名字（IMAP ID），否则登录后选不了收件箱（Unsafe Login）
-      clientInfo: { name: "SuperHive", vendor: "SuperHive", version: "1.0" },
+      clientInfo: { name: "StyxRoom", vendor: "StyxRoom", version: "1.0" },
       connectionTimeout: 20_000,
       ...(proxy ? { proxy: mailProxyUrl(proxy) } : {}),
     }),
@@ -776,7 +776,7 @@ export async function sendMail(
 ): Promise<{ messageId: string }> {
   const thread = draft.replyTo ? await threadOf(account, clients, draft.replyTo) : undefined;
   if (draft.replyTo && !thread) throw new MailError(serverText("error.mail.messageNotFound"));
-  const messageId = `<${SENT_ID_PREFIX}${randomUUID()}@${mailDomain(account.address) || "superhive"}>`;
+  const messageId = `<${SENT_ID_PREFIX}${randomUUID()}@${mailDomain(account.address) || "styxroom"}>`;
   const options: SendMailOptions = {
     from: account.address,
     to: draft.to,

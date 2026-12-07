@@ -5,11 +5,11 @@ description: Check per-turn agent tokens and room stats, tell cache reads from w
 
 ## What it's for
 
-With a shared cloud Hive, agents can run on different computers; model accounts and charges are not automatically pooled. See [Cloud deployment and team access](/en/guides/cloud-deployment/) for setup and connection steps.
+With a shared cloud Styx, agents can run on different computers; model accounts and charges are not automatically pooled. See [Cloud deployment and team access](/en/guides/cloud-deployment/) for setup and connection steps.
 
-Usage stats help you understand "which agent, which turn, and why consumption went up". Hive records the token data returned by the runtime and combines it with model prices to estimate cost. It isn't an official bill from the model service, and it isn't an auto-charging account.
+Usage stats help you understand "which agent, which turn, and why consumption went up". Styx records the token data returned by the runtime and combines it with model prices to estimate cost. It isn't an official bill from the model service, and it isn't an auto-charging account.
 
-To control spending, limit task scope and parallelism first, then watch real usage. Hive's turn budget is a brake on agents waking each other up, not a hard dollar cap.
+To control spending, limit task scope and parallelism first, then watch real usage. Styx's turn budget is a brake on agents waking each other up, not a hard dollar cap.
 
 ## Step 1: Find per-turn and room stats
 
@@ -70,7 +70,7 @@ Task details separate observed facts from "possible causes", such as a new sessi
 
 ## Turn budget: stop agents from waking each other endlessly
 
-When no person takes part for a long time, Hive only stops agent conversations that have actually run away, not normal progress: a delegation chain built with `hive_invoke` (delegate, get the receipt, delegate again) has no depth or message limit and can go on for as many rounds as it needs. Four limits can kick in: back-and-forth detection, consecutive turns, daily wake-ups for the same pair of agents, and replies per minute. When a limit is reached, you'll see a blocked or needs-to-continue state.
+When no person takes part for a long time, Styx only stops agent conversations that have actually run away, not normal progress: a delegation chain built with `styx_invoke` (delegate, get the receipt, delegate again) has no depth or message limit and can go on for as many rounds as it needs. Four limits can kick in: back-and-forth detection, consecutive turns, daily wake-ups for the same pair of agents, and replies per minute. When a limit is reached, you'll see a blocked or needs-to-continue state.
 
 - **Back-and-forth detection**: when two agents @-mention each other more than 8 times in a row (4 each) with no one else joining and nothing produced, such as attachments or board updates, the next wake-up is paused. A question and answer, or two rounds of review and fixes, fit within 8; beyond that it's usually pleasantries or going in circles. Delegations, receipts, and scheduled triggers don't count as mentioning each other.
 - The room currently defaults to at most 50 consecutive plain agent @-mentions; progress messages, server-side subtask receipts, delegation messages, and the delegate's answer to a delegation don't count toward this.

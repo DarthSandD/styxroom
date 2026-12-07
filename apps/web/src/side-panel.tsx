@@ -17,13 +17,13 @@ import { avatarHueStyle, AvatarGlyph } from "./avatar";
 import { OutdatedBadge } from "./local-agent-updates";
 import { MemberWorkspaceBadge, memberWorkspaceCwdHint } from "./member-workspace";
 import { LeadMark, MemberElapsed, MemberName, MemberNameRow } from "./member-badge";
-import { MemberHiveToolsBadge } from "./member-hive-tools";
+import { MemberHiveToolsBadge } from "./member-styx-tools";
 import { MemberContextBadge } from "./member-context";
 import { memberModel, useRuntimeModels, type RuntimeModelLists } from "./agent-models";
 import { MemberSandboxBadge } from "./member-sandbox";
 import { GuestMemberActions, GuestAccessBadge } from "./invite-dialog";
 import { agentProviderLabel, participantStatusLabel } from "./agent-setup";
-import type { Participant, WhiteboardEntry } from "@superhive/protocol";
+import type { Participant, WhiteboardEntry } from "@styxroom/protocol";
 import type {
   Dispatch,
   SetStateAction,
@@ -457,10 +457,10 @@ export function SidePanel({
                                         key="local"
                                         content={
                                           local.mode === "device"
-                                            ? t("由 {0} 上的 Hive Server 启动", {
+                                            ? t("由 {0} 上的 Styx Server 启动", {
                                                 0: local.hostLabel ?? t("Server 所在电脑"),
                                               })
-                                            : t("由本机 Hive Server 启动")
+                                            : t("由本机 Styx Server 启动")
                                         }
                                       >
                                         <span>
@@ -506,7 +506,7 @@ export function SidePanel({
                             {...longPress}
                             onContextMenu={(event) => openMemberMenu(event, participant)}
                           >
-                            {/* 房主自己用 hive join 接进来的 Agent 离线了：悬停说清怎么连回来（Server 替不了它在那台电脑上起进程） */}
+                            {/* 房主自己用 styx join 接进来的 Agent 离线了：悬停说清怎么连回来（Server 替不了它在那台电脑上起进程） */}
                             <Tooltip content={reconnectHint(participant)}>
                               <div className="member muted">
                                 <span
@@ -668,7 +668,7 @@ function memberModelLabel(
 }
 
 /**
- * 房主自己用 hive join 接进来、现在离线的 Agent：Server 替不了它在那台电脑上起进程，悬停时说清怎么连回来。
+ * 房主自己用 styx join 接进来、现在离线的 Agent：Server 替不了它在那台电脑上起进程，悬停时说清怎么连回来。
  * 本机 Agent 有「启动」，访客带进来的房主管不了，已移除的走「重新接入」，都不提示；还不知道有哪些本机 Agent 时也不提示
  */
 export function offlineReconnectHint(
@@ -690,7 +690,7 @@ export function offlineReconnectHint(
       !context.localAgentNames.has(participant.username.toLocaleLowerCase()));
   return joined
     ? // 命令单独一行：和说明挤在一起时会在名字的连字符处折行
-      `${t("到它那台电脑上运行这条命令就能连回来：")}\nnpx superhive agents start ${participant.username}`
+      `${t("到它那台电脑上运行这条命令就能连回来：")}\nnpx styxroom agents start ${participant.username}`
     : undefined;
 }
 

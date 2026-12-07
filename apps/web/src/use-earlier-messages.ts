@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import type { ChatMessage, MessagesResponse } from "@superhive/protocol";
+import type { ChatMessage, MessagesResponse } from "@styxroom/protocol";
 import { localizeServerPayload } from "./server-text";
 import { mergeMessages } from "./timeline";
 import { t } from "./i18n";

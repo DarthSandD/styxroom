@@ -30,7 +30,7 @@ function fakeApi(options: { inline?: boolean; fail?: string } = {}) {
       inline: options.inline ?? !query.download,
     };
   });
-  return Object.assign(api, { base: "http://hive.test" }) as typeof api & RawUrlApi;
+  return Object.assign(api, { base: "http://styx.test" }) as typeof api & RawUrlApi;
 }
 
 describe("mediaKind / changeSides", () => {
@@ -79,7 +79,7 @@ describe("MediaView", () => {
       const table = await screen.findByRole("table", { name: "Sheet1" }, { timeout: 5000 });
       expect(table.textContent).toContain("上海");
       expect(String(fetchMock.mock.calls[0]![0])).toBe(
-        "http://hive.test/api/rooms/general/workspace/raw?t=worktree-docs/weather.csv",
+        "http://styx.test/api/rooms/general/workspace/raw?t=worktree-docs/weather.csv",
       );
       cleanup();
 
@@ -97,7 +97,7 @@ describe("MediaView", () => {
     render(<MediaView api={api} source="workspace" path="img/logo.png" />);
     const image = await screen.findByRole<HTMLImageElement>("img", { name: "logo.png" });
     expect(image.src).toBe(
-      "http://hive.test/api/rooms/general/workspace/raw?t=worktree-img/logo.png",
+      "http://styx.test/api/rooms/general/workspace/raw?t=worktree-img/logo.png",
     );
     expect(api).toHaveBeenCalledWith("/raw-url", {
       source: "workspace",
@@ -227,7 +227,7 @@ describe("MediaCompare", () => {
       expect.stringContaining("index-logo.png"),
     ]);
     await userEvent.click(screen.getByRole("radio", { name: "滑动对比" }));
-    expect(localStorage.getItem("superhive.workspace-image-compare")).toBe("slider");
+    expect(localStorage.getItem("styxroom.workspace-image-compare")).toBe("slider");
     const slider = await screen.findByRole<HTMLInputElement>("slider", {
       name: "左边是改前，右边是改后；拖动调整分界",
     });

@@ -1,6 +1,6 @@
 /**
- * 桌面端（Electron）经 preload 暴露的能力。只在 SuperHive 桌面端、并且页面是本机 Hive 时才有；
- * 浏览器里打开（包括局域网、远程访问）时 window.superhiveDesktop 不存在，终端入口完全不出现。
+ * 桌面端（Electron）经 preload 暴露的能力。只在 StyxRoom 桌面端、并且页面是本机 Styx 时才有；
+ * 浏览器里打开（包括局域网、远程访问）时 window.styxroomDesktop 不存在，终端入口完全不出现。
  */
 export type DesktopTerminalCreateResult = { id: string; shell: string; cwd: string };
 export type DesktopTerminalExit = { id: string; exitCode: number; signal?: number };
@@ -52,7 +52,7 @@ export type DesktopPickedFile = {
   skipped?: "too-large" | "total" | "count";
 };
 
-/** 输入框「添加附件」：系统选文件窗口默认打开房间工作区（起始目录由桌面端自己向 Hive 查，网页只给房间 ID） */
+/** 输入框「添加附件」：系统选文件窗口默认打开房间工作区（起始目录由桌面端自己向 Styx 查，网页只给房间 ID） */
 export type DesktopFilesApi = {
   pick(request: {
     roomId?: string | null;
@@ -87,7 +87,7 @@ export type DesktopInstallFailure =
   | "bad-package"
   | "unknown";
 
-/** 检查、下载更新走的是哪种代理（地址已打码）；system=跟随系统，env=启动 Hive 的环境变量，manual=手填，none=直连 */
+/** 检查、下载更新走的是哪种代理（地址已打码）；system=跟随系统，env=启动 Styx 的环境变量，manual=手填，none=直连 */
 export type DesktopProxyView = {
   source: "system" | "env" | "manual" | "none";
   url?: string;
@@ -202,7 +202,7 @@ export type DesktopRemoteServer = {
   lastOpenedAt: string;
   /** 窗口现在开着 */
   open: boolean;
-  /** 对方 Hive 的名字；没有就只显示地址 */
+  /** 对方 Styx 的名字；没有就只显示地址 */
   name?: string;
   /** 对方页面上次汇报的房间；窗口没开着时是上次的 */
   rooms?: DesktopRemoteRoom[];
@@ -210,7 +210,7 @@ export type DesktopRemoteServer = {
   reportedAt?: string;
 };
 
-/** 菜单「加入别人的房间」或 superhive:// 链接让页面弹出的对话框 */
+/** 菜单「加入别人的房间」或 styxroom:// 链接让页面弹出的对话框 */
 export type DesktopJoinRequest =
   { kind: "room" } | { kind: "agent"; server: string; roomId: string; name: string; token: string };
 
@@ -226,15 +226,15 @@ export type DesktopRemoteApi = {
 /** 「允许局域网设备访问」开关的状态 */
 export type DesktopLanState = {
   enabled: boolean;
-  /** 连的是别人起的 Server（hive start）时为 false，开关不显示 */
+  /** 连的是别人起的 Server（styx start）时为 false，开关不显示 */
   managed: boolean;
   /** 正在换监听地址重启 Server */
   restarting: boolean;
-  /** 设置里填的「对外访问地址」（同 hive start --public-url）；没填、老版本桌面端没有这一项 */
+  /** 设置里填的「对外访问地址」（同 styx start --public-url）；没填、老版本桌面端没有这一项 */
   publicUrl?: string;
 };
 
-/** Windows 防火墙对 SuperHive.exe 的入站规则（只读检查） */
+/** Windows 防火墙对 StyxRoom.exe 的入站规则（只读检查） */
 export type DesktopFirewallStatus = {
   status: "ok" | "blocked" | "missing" | "unknown";
   program: string;
@@ -251,9 +251,9 @@ export type DesktopLanApi = {
 };
 
 /**
- * 窗口里的 Hive 是哪来的（和 apps/desktop/src/ipc-contract.ts 的 ServerInfo 一致）。
+ * 窗口里的 Styx 是哪来的（和 apps/desktop/src/ipc-contract.ts 的 ServerInfo 一致）。
  * owned：桌面端自己起的，用 dataDir 的数据；devFallback：本来该连开发版（pnpm dev），没等到才自己起；
- * connected：连上本机已经在跑的（dev：pnpm dev；state / port：hive start 或别的桌面端）
+ * connected：连上本机已经在跑的（dev：pnpm dev；state / port：styx start 或别的桌面端）
  */
 export type DesktopServerInfo =
   | {
@@ -275,7 +275,7 @@ export type DesktopServerApi = {
 export type DesktopPromptResult = "confirmed" | "canceled" | "started" | "unsupported";
 
 /**
- * 桌面端要问人（superhive:// 链接要不要加入）、菜单「检查新版本…」时交给网页做，不弹系统对话框。
+ * 桌面端要问人（styxroom:// 链接要不要加入）、菜单「检查新版本…」时交给网页做，不弹系统对话框。
  * 请求的形状由网页自己校验（见 desktop-prompts.ts）；登记了桌面端才发过来，没登记的老网页由桌面端弹系统对话框
  */
 export type DesktopPromptsApi = {
@@ -298,7 +298,7 @@ export type DesktopBridge = {
   remote?: DesktopRemoteApi;
   /** 局域网访问开关（老版本桌面端没有这一项，不显示开关） */
   lan?: DesktopLanApi;
-  /** 窗口里的 Hive 是自己起的还是连上已有的（老版本桌面端没有这一项，状态栏不写） */
+  /** 窗口里的 Styx 是自己起的还是连上已有的（老版本桌面端没有这一项，状态栏不写） */
   server?: DesktopServerApi;
   /** 桌面端要网页弹的确认、要做的检查更新（老版本桌面端没有这一项，它自己弹系统对话框） */
   prompts?: DesktopPromptsApi;
@@ -306,7 +306,7 @@ export type DesktopBridge = {
 
 declare global {
   interface Window {
-    superhiveDesktop?: unknown;
+    styxroomDesktop?: unknown;
   }
 }
 
@@ -389,7 +389,7 @@ function sanitizeRemoteRooms(value: readonly unknown[]): DesktopRemoteRoom[] {
 
 /** 读取并校验桌面端能力；形状不对（版本不兼容、被别的脚本冒充）就当作不在桌面端 */
 export function desktopBridge(
-  source: unknown = globalThis.window?.superhiveDesktop,
+  source: unknown = globalThis.window?.styxroomDesktop,
 ): DesktopBridge | undefined {
   if (!source || typeof source !== "object") return undefined;
   const value = source as Partial<DesktopBridge>;

@@ -102,7 +102,7 @@ const cloud = [
 const marqueeRows = [s.agents.terms.slice(0, 12), s.agents.terms.slice(12)];
 
 // 背景蜂巢：几格六边形按固定节奏轮流亮起
-const hiveCells = Array.from({ length: 14 }, (_, index) => ({
+const styxCells = Array.from({ length: 14 }, (_, index) => ({
   x: (4 + rand() * 92).toFixed(1),
   y: (6 + rand() * 84).toFixed(1),
   size: (2.4 + rand() * 3.2).toFixed(2),
@@ -219,9 +219,9 @@ const hiveCells = Array.from({ length: 14 }, (_, index) => ({
 
   <!-- 一句话：滚动时逐字上色 -->
   <section class="hl-statement" aria-label={t.statement.label} data-hl-statement>
-    <div class="hl-hive" aria-hidden="true">
+    <div class="hl-styx" aria-hidden="true">
       {
-        hiveCells.map((cell) => (
+        styxCells.map((cell) => (
           <span
             class:list={{ "is-warm": cell.warm }}
             style={`--x:${cell.x}%;--y:${cell.y}%;--s:${cell.size}rem;--delay:${cell.delay}s;--dur:${cell.dur}s`}

@@ -13,24 +13,24 @@ const { FuseV1Options, FuseVersion } = require("@electron/fuses");
 const { prune: pruneNatives } = require("./prune-natives.cjs");
 
 // scripts/forge.mjs 传进来；Forge 加载配置时 __dirname 不一定是 .stage/app
-const desktopDir = process.env.SUPERHIVE_DESKTOP_DIR ?? path.resolve(__dirname, "../..");
+const desktopDir = process.env.STYXROOM_DESKTOP_DIR ?? path.resolve(__dirname, "../..");
 const { version } = require(path.join(desktopDir, "package.json"));
 
 /**
  * 自带的 Node 运行时（scripts/stage.mjs 下载并校验好的 .stage/node），打包后在 resources/node。
  * 缺了就不打包：没有它的桌面端会让没装 Node 的用户跑不起 npm 装的 CLI。
- * 只有显式设了 SUPERHIVE_SKIP_BUNDLED_NODE=1（离线开发）才放行。
+ * 只有显式设了 STYXROOM_SKIP_BUNDLED_NODE=1（离线开发）才放行。
  */
 const bundledNodeDir = path.join(desktopDir, ".stage", "node");
-const hasBundledNode = fs.existsSync(path.join(bundledNodeDir, ".superhive-node"));
+const hasBundledNode = fs.existsSync(path.join(bundledNodeDir, ".styxroom-node"));
 function assertBundledNode() {
-  if (hasBundledNode || process.env.SUPERHIVE_SKIP_BUNDLED_NODE === "1") return;
+  if (hasBundledNode || process.env.STYXROOM_SKIP_BUNDLED_NODE === "1") return;
   throw new Error(`Bundled Node runtime missing: ${bundledNodeDir}. Run scripts/stage.mjs first.`);
 }
 
 /** Windows 安装包文件名带版本和架构，和 Release 上的文件名一致，不用再手动改名 */
 function setupExeName(arch) {
-  return `SuperHive-${version}-win-${arch}-Setup.exe`;
+  return `StyxRoom-${version}-win-${arch}-Setup.exe`;
 }
 
 /**
@@ -40,7 +40,7 @@ function setupExeName(arch) {
  */
 function adHocSign(outputPaths) {
   for (const dir of outputPaths) {
-    const app = path.join(dir, "SuperHive.app");
+    const app = path.join(dir, "StyxRoom.app");
     execFileSync("codesign", ["--force", "--deep", "--sign", "-", app], { stdio: "inherit" });
     execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "inherit" });
   }
@@ -49,14 +49,14 @@ function adHocSign(outputPaths) {
 module.exports = {
   outDir: path.join(desktopDir, "out"),
   packagerConfig: {
-    name: "SuperHive",
-    executableName: process.platform === "linux" ? "superhive" : "SuperHive",
-    appBundleId: "dev.superhive.desktop",
+    name: "StyxRoom",
+    executableName: process.platform === "linux" ? "styxroom" : "StyxRoom",
+    appBundleId: "dev.styxroom.desktop",
     appCategoryType: "public.app-category.developer-tools",
-    // Mac 的 Info.plist 里声明 superhive:// 链接（打开别人的邀请、带 Agent 加入）；Windows 由主进程启动时注册
-    protocols: [{ name: "SuperHive", schemes: ["superhive"] }],
+    // Mac 的 Info.plist 里声明 styxroom:// 链接（打开别人的邀请、带 Agent 加入）；Windows 由主进程启动时注册
+    protocols: [{ name: "StyxRoom", schemes: ["styxroom"] }],
     // Mac：主程序默认不进 Dock（LSUIElement），正常打开时主进程再 app.dock.show()（src/main.ts）。
-    // Server 拉本机 Agent、查模型和 MCP 都是用这个主程序加 --superhive-cli 起的子进程；不这样的话
+    // Server 拉本机 Agent、查模型和 MCP 都是用这个主程序加 --styxroom-cli 起的子进程；不这样的话
     // 每起一个子进程 Dock 都会先冒出一个图标、等 JS 跑起来调 dock.hide() 才消失（issue #24）。
     // 启动参数和环境变量都改不了这一点：进程是否进 Dock 在 JS 运行之前就按 Info.plist 定了
     extendInfo: { LSUIElement: true },
@@ -86,27 +86,27 @@ module.exports = {
       name: "@electron-forge/maker-squirrel",
       platforms: ["win32"],
       // config 写成函数：Forge 按目标架构调用（maker-base 的 prepareConfig）
-      config: (arch) => ({ name: "SuperHive", setupExe: setupExeName(arch) }),
+      config: (arch) => ({ name: "StyxRoom", setupExe: setupExeName(arch) }),
     },
     {
       name: "@electron-forge/maker-deb",
       platforms: ["linux"],
       config: {
-        options: { name: "superhive", productName: "SuperHive", categories: ["Development"] },
+        options: { name: "styxroom", productName: "StyxRoom", categories: ["Development"] },
       },
     },
     {
       name: "@electron-forge/maker-rpm",
       platforms: ["linux"],
       config: {
-        options: { name: "superhive", productName: "SuperHive", categories: ["Development"] },
+        options: { name: "styxroom", productName: "StyxRoom", categories: ["Development"] },
       },
     },
   ],
   // TODO(发布)：publishers: [{ name: "@electron-forge/publisher-github", config: { repository: { owner, name }, draft: true } }]
   // 应用内更新：Windows 用 autoUpdater（Squirrel，读 Release 里的 RELEASES 和 -full.nupkg），
-  // Mac 下载 Release 里 maker-zip 打的 SuperHive-darwin-arm64-<版本>.zip 自己替换 .app（src/mac-update.ts）。
-  // 发版要上传的文件用 `pnpm --filter @superhive/desktop release-assets` 收集，见 docs/research/desktop-auto-update.md
+  // Mac 下载 Release 里 maker-zip 打的 StyxRoom-darwin-arm64-<版本>.zip 自己替换 .app（src/mac-update.ts）。
+  // 发版要上传的文件用 `pnpm --filter @styxroom/desktop release-assets` 收集，见 docs/research/desktop-auto-update.md
   hooks: {
     prePackage: async () => assertBundledNode(),
     postPackage: async (_config, { platform, outputPaths }) => {
@@ -116,7 +116,7 @@ module.exports = {
   plugins: [
     new FusesPlugin({
       version: FuseVersion.V1,
-      // Electron 不能被当成任意 Node 用；本机 Agent 走 --superhive-cli，只跑包里的 CLI
+      // Electron 不能被当成任意 Node 用；本机 Agent 走 --styxroom-cli，只跑包里的 CLI
       [FuseV1Options.RunAsNode]: false,
       // Windows 用 DPAPI 真加密；Mac 上主进程加了 use-mock-keychain，密钥固定、不碰钥匙串（src/keychain.ts）
       [FuseV1Options.EnableCookieEncryption]: true,

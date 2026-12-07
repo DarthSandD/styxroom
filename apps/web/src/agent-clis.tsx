@@ -6,7 +6,7 @@ import type {
   AgentCliJob,
   AgentCliSource,
   AgentCliTool,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { ConfirmPopover } from "./confirm-popover";
 import { copyTextToClipboard } from "./clipboard";
 import { t } from "./i18n";
@@ -541,12 +541,12 @@ function AgentCliCard({
       )}
       {info.builtin && (
         <small className="agent-cli-path">
-          {t("随 Hive 安装和升级，配置在 {0}", { 0: "~/.superhive/bee" })}
+          {t("随 Styx 安装和升级，配置在 {0}", { 0: "~/.styxroom/bee" })}
         </small>
       )}
       {info.builtin && info.status === "broken" && !info.nodeGap && (
         <p className="settings-note warning">
-          {t("这个 Hive 安装包里缺少内置的 Bee，重新安装 Hive 即可。")}
+          {t("这个 Styx 安装包里缺少内置的 Bee，重新安装 Styx 即可。")}
         </p>
       )}
       {launched && !launched.runnable && launched.error && (
@@ -569,7 +569,7 @@ function AgentCliCard({
         <p className="settings-note warning">
           {info.builtin
             ? t(
-                "内置的 Bee 需要 Node {0}，跑 Agent 的是 Node {1}。升级 Node 后重启 Hive，或改用桌面版（自带新版 Node）。",
+                "内置的 Bee 需要 Node {0}，跑 Agent 的是 Node {1}。升级 Node 后重启 Styx，或改用桌面版（自带新版 Node）。",
                 {
                   0: info.nodeGap.required,
                   1: info.nodeGap.current,
@@ -747,12 +747,12 @@ export function CommandSteps({
 }
 
 /**
- * 环境里有 ANTHROPIC_API_KEY 时 Hive 拉起的 Claude Code 按它计费：接入向导选中 Claude Code 时、
+ * 环境里有 ANTHROPIC_API_KEY 时 Styx 拉起的 Claude Code 按它计费：接入向导选中 Claude Code 时、
  * 设置里 Claude Code 的卡片上同一句话
  */
 export function apiKeyBillingNote(name: string): string {
   return t(
-    "这台电脑的环境里有 {0}，Hive 拉起的 Claude Code 会按 API key 计费，不走订阅。要走订阅，从启动 Hive 的环境里去掉它，再重启 Hive。",
+    "这台电脑的环境里有 {0}，Styx 拉起的 Claude Code 会按 API key 计费，不走订阅。要走订阅，从启动 Styx 的环境里去掉它，再重启 Styx。",
     { 0: name },
   );
 }
@@ -779,7 +779,7 @@ function StatusLine({ info }: { info: AgentCliWithAgents }) {
   if (info.builtin) {
     return (
       <span className={`agent-cli-status${info.status === "broken" ? " broken" : ""}`}>
-        {/* 跟着 Hive 升级，不单独写版本 */}
+        {/* 跟着 Styx 升级，不单独写版本 */}
         {t("内置")}
         {info.status === "broken" ? ` · ${t("跑不起来")}` : ""}
       </span>

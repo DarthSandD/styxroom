@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { confirmAction } from "./confirm-dialog";
-import type { ChatMessage, Invocation, WhiteboardEntry } from "@superhive/protocol";
+import type { ChatMessage, Invocation, WhiteboardEntry } from "@styxroom/protocol";
 import { createClientMessageId } from "./client-id";
 import { BUDGET_EXTEND_TURNS } from "./invocations";
 import { copyTextToClipboard } from "./clipboard";
@@ -85,7 +85,7 @@ export function useMessageActions({
   function recallMessage(messageId: string, stop = false) {
     const socket = socketRef.current;
     if (socket?.readyState !== WebSocket.OPEN) {
-      setError(t("当前未连接到 Hive Server，无法撤回。"));
+      setError(t("当前未连接到 Styx Server，无法撤回。"));
       return;
     }
     socket.send(JSON.stringify({ type: "message.delete", messageId, ...(stop ? { stop } : {}) }));
@@ -95,7 +95,7 @@ export function useMessageActions({
   function sendClientEvent(payload: Record<string, unknown>, failure: string): void {
     const socket = socketRef.current;
     if (socket?.readyState !== WebSocket.OPEN) {
-      setError(t("当前未连接到 Hive Server，{0}", { 0: failure }));
+      setError(t("当前未连接到 Styx Server，{0}", { 0: failure }));
       return;
     }
     socket.send(JSON.stringify(payload));
@@ -136,7 +136,7 @@ export function useMessageActions({
    * 返回停止后的调用；停不了时抛出服务端给的原因
    */
   async function stopInvocation(invocation: Invocation): Promise<Invocation | undefined> {
-    if (!authToken) throw new Error(t("尚未连接 Hive Server。"));
+    if (!authToken) throw new Error(t("尚未连接 Styx Server。"));
     const response = await fetch(
       `${base}/api/invocations/${encodeURIComponent(invocation.id)}/cancel`,
       {

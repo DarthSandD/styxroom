@@ -47,14 +47,14 @@ const schema = {
       ...(group && groups[group] ? { articleSection: groups[group] } : {}),
     },
     { "@type": "BreadcrumbList", itemListElement: breadcrumbs },
-    // 首页额外说明 SuperHive 这个软件本身：免费、开源，附源码和 npm 地址
+    // 首页额外说明 StyxRoom 这个软件本身：免费、开源，附源码和 npm 地址
     ...(pageId
       ? []
       : [
           {
             "@type": "SoftwareApplication",
             "@id": `${home}#software`,
-            name: "SuperHive",
+            name: "StyxRoom",
             description: route.entry.data.description,
             applicationCategory: "DeveloperApplication",
             operatingSystem: "macOS, Linux, Windows",
@@ -104,7 +104,7 @@ const schema = {
       const rest = path.slice(base.length);
       let want = null;
       try {
-        want = localStorage.getItem("superhive.docs.locale");
+        want = localStorage.getItem("styxroom.docs.locale");
       } catch {}
       const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
       const chineseBrowser = languages.some((language) => /^zh/i.test(language || ""));

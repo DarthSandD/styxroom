@@ -34,9 +34,9 @@ export async function runTerminalCommand(page: Page, screenshot?: string): Promi
   await expect(panel).toBeVisible();
   await expect(page.locator(".terminal-tab")).toHaveCount(1, { timeout: 15_000 });
   await page.locator(".terminal-panel .xterm").click();
-  await page.keyboard.type("echo superhive-smoke-$((40+2))");
+  await page.keyboard.type("echo styxroom-smoke-$((40+2))");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".terminal-panel .xterm-rows")).toContainText("superhive-smoke-42", {
+  await expect(page.locator(".terminal-panel .xterm-rows")).toContainText("styxroom-smoke-42", {
     timeout: 20_000,
   });
   // 中文走放大过的系统 CJK 字体（填满两个单元格，不出现字间空隙），macOS 上 PingFang 一定在
@@ -45,7 +45,7 @@ export async function runTerminalCommand(page: Page, screenshot?: string): Promi
       const faces: FontFace[] = [];
       document.fonts.forEach((face) => faces.push(face));
       return faces
-        .filter((face) => face.family.replace(/"/g, "") === "SuperHive Terminal CJK")
+        .filter((face) => face.family.replace(/"/g, "") === "StyxRoom Terminal CJK")
         .map((face) => `${face.weight}:${face.status}`);
     });
     expect(loaded).toContain("400:loaded");
@@ -62,7 +62,7 @@ async function ownerFetch(page: Page, url: string, init?: { method: string; body
       const session = (await (await fetch("/api/local/session")).json()) as { ownerToken?: string };
       const response = await fetch(url, {
         ...(init ? { method: init.method, body: JSON.stringify(init.body) } : {}),
-        headers: { "content-type": "application/json", "x-hive-owner": session.ownerToken ?? "" },
+        headers: { "content-type": "application/json", "x-styx-owner": session.ownerToken ?? "" },
       });
       return { status: response.status, body: (await response.json()) as unknown };
     },
@@ -70,7 +70,7 @@ async function ownerFetch(page: Page, url: string, init?: { method: string; body
   );
 }
 
-/** 在本机接入一个 Agent，确认它跑起来、在成员列表上线，并且进程是桌面端自己（--superhive-cli） */
+/** 在本机接入一个 Agent，确认它跑起来、在成员列表上线，并且进程是桌面端自己（--styxroom-cli） */
 export async function launchLocalAgent(page: Page, name = "smoke-agent"): Promise<void> {
   const created = await ownerFetch(page, "/api/local/agents", {
     method: "POST",
@@ -95,7 +95,7 @@ export async function launchLocalAgent(page: Page, name = "smoke-agent"): Promis
     const processes = execFileSync("ps", ["-axo", "command"], { encoding: "utf8" });
     const line = processes
       .split("\n")
-      .find((cmd) => cmd.includes("--superhive-cli") && cmd.includes(name));
+      .find((cmd) => cmd.includes("--styxroom-cli") && cmd.includes(name));
     expect(line, "agent process").toBeTruthy();
     expect(line).toContain("join");
   }

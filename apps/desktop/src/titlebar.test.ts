@@ -26,8 +26,8 @@ describe("titlebarMode", () => {
   });
 
   it("falls back to the native frame when asked (window managers without overlay support)", () => {
-    expect(titlebarMode("linux", { SUPERHIVE_DESKTOP_TITLEBAR: "native" })).toBe("native");
-    expect(titlebarMode("darwin", { SUPERHIVE_DESKTOP_TITLEBAR: "native" })).toBe("native");
+    expect(titlebarMode("linux", { STYXROOM_DESKTOP_TITLEBAR: "native" })).toBe("native");
+    expect(titlebarMode("darwin", { STYXROOM_DESKTOP_TITLEBAR: "native" })).toBe("native");
   });
 });
 
@@ -117,7 +117,7 @@ describe("acceptAppearance", () => {
     senderFrame: { url, parent },
   });
 
-  it("applies appearance from the local Hive's top frame", () => {
+  it("applies appearance from the local Styx's top frame", () => {
     expect(acceptAppearance(event(), good, allowed)?.height).toBe(52);
   });
 

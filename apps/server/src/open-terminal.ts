@@ -38,7 +38,7 @@ export async function openTerminal(command: string, platform = process.platform)
   if (platform === "win32") {
     // start 不等新窗口结束；第一个带引号的参数是窗口标题。
     // 原样交给 cmd：Node 默认按 MSVCRT 规则给参数加 \" 转义，cmd 不认，引号会被拆坏
-    await run("cmd.exe", ["/d", "/s", "/c", `start "SuperHive" cmd.exe /k ${command}`], {
+    await run("cmd.exe", ["/d", "/s", "/c", `start "StyxRoom" cmd.exe /k ${command}`], {
       windowsVerbatimArguments: true,
     });
     return;

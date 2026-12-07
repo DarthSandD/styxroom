@@ -52,7 +52,7 @@ const reasonText: Record<Extract<GateState, { kind: "none" }>["reason"], string>
     no_invite: t("这个房间需要邀请才能进入。请向房主要一个邀请链接。"),
     expired: t("你的访问期限已到。请联系房主续期，或要一个新的邀请链接。"),
     revoked: t("房主已把你移出这个房间。"),
-    unreachable: t("无法连接 Hive Server，请确认服务已启动并检查网络。"),
+    unreachable: t("无法连接 Styx Server，请确认服务已启动并检查网络。"),
   }),
 );
 
@@ -224,7 +224,7 @@ export function AccessGate() {
           kind: "none",
           reason: "unreachable",
           detail: controller.signal.aborted
-            ? t("等待 Hive Server 响应超时，请确认服务已启动并检查网络。")
+            ? t("等待 Styx Server 响应超时，请确认服务已启动并检查网络。")
             : reason instanceof Error
               ? reason.message
               : String(reason),
@@ -294,7 +294,7 @@ export function AccessGate() {
                 try {
                   const session = await redeemInvite(base, state.token, username);
                   localStorage.setItem(GUEST_TOKEN_KEY, session.token);
-                  localStorage.setItem("superhive.username", session.username);
+                  localStorage.setItem("styxroom.username", session.username);
                   stripInviteFromHash(session.roomId);
                   setState({ kind: "guest", guest: session });
                 } catch (reason) {
@@ -342,7 +342,7 @@ function RedeemForm({
   error: string | undefined;
   onSubmit: (username: string) => Promise<void>;
 }) {
-  const [username, setUsername] = useState(localStorage.getItem("superhive.username") ?? "");
+  const [username, setUsername] = useState(localStorage.getItem("styxroom.username") ?? "");
   const [busy, setBusy] = useState(false);
   const unusable =
     preview?.state === "expired"
@@ -412,10 +412,10 @@ function insideDesktopClient(): boolean {
   return /\bElectron\//.test(navigator.userAgent);
 }
 
-const CLIENT_TRIED_KEY = "superhive.invite.clientTried";
+const CLIENT_TRIED_KEY = "styxroom.invite.clientTried";
 
 /**
- * 浏览器里打开邀请链接时，先试着唤起本机客户端（superhive://join），由客户端确认后加入；
+ * 浏览器里打开邀请链接时，先试着唤起本机客户端（styxroom://join），由客户端确认后加入；
  * 和 Zoom、飞书会议一样：每个邀请只自动试一次，之后只留一个按钮，没装客户端就照旧在网页里加入。
  * 用隐藏 iframe 唤起（见 launchClient），没装客户端时 Safari 不弹报错、Firefox 不跳错误页；
  * 浏览器第一次会弹它自己的「是否打开」提示，网页跳不过去。
@@ -483,7 +483,7 @@ function SetupPasswordForm({
           <h2>{t("设置链接已失效")}</h2>
           <p className="login-copy">
             {t(
-              "房主密码已经设过了，或者 Server 重启过。直接输入密码登录；忘了密码就在服务器上运行 npx superhive owner password 重设。",
+              "房主密码已经设过了，或者 Server 重启过。直接输入密码登录；忘了密码就在服务器上运行 npx styxroom owner password 重设。",
             )}
           </p>
         </div>
@@ -500,7 +500,7 @@ function SetupPasswordForm({
       <div className="login-form-heading">
         <h2>{t("设置房主密码")}</h2>
         <p className="login-copy">
-          {t("以后从任何地址打开这个 Hive，输入这个密码就能以房主身份进入。这个链接只能用一次。")}
+          {t("以后从任何地址打开这个 Styx，输入这个密码就能以房主身份进入。这个链接只能用一次。")}
         </p>
       </div>
       <form
@@ -711,7 +711,7 @@ function NoAccess({
           {ownerPanel
             ? ownerPassword
               ? t("输入房主密码，以房主身份进入。不是房主请向房主要邀请链接。")
-              : t("还没设房主密码。先在运行 Hive 的那台电脑上设一个，再回到这里输入。")
+              : t("还没设房主密码。先在运行 Styx 的那台电脑上设一个，再回到这里输入。")
             : showOwner === "token" && reachable
               ? t("输入房主接入令牌，以房主身份进入。")
               : reasonText[reason]}

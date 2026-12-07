@@ -7,7 +7,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { ChatMessage, Invocation, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, Invocation, ServerEvent } from "@styxroom/protocol";
 import WebSocket from "ws";
 import { buildApp } from "./app.js";
 import { parseChoice } from "./im/im-hub.js";
@@ -280,7 +280,7 @@ class FakeChannel {
       externalId: this.sentIds.get(item)!,
       chatId: item.chatId,
       operatorId,
-      value: { hive: "1", ...value },
+      value: { styx: "1", ...value },
     });
   }
 }
@@ -408,9 +408,9 @@ describe("IM 连接", () => {
   }
 
   it("群：重启后群和房间的绑定、群成员的授权都还在", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-im-group-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-im-group-"));
     const files = {
-      databasePath: path.join(dir, "hive.sqlite"),
+      databasePath: path.join(dir, "styx.sqlite"),
       imKeyPath: path.join(dir, "im-secret.key"),
     };
     const restart = async () => {
@@ -461,9 +461,9 @@ describe("IM 连接", () => {
   });
 
   it("沙箱预览不恢复已保存的 IM 连接、也不能扫码新连；正常重启照常恢复", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-im-sandbox-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-im-sandbox-"));
     const files = {
-      databasePath: path.join(dir, "hive.sqlite"),
+      databasePath: path.join(dir, "styx.sqlite"),
       imKeyPath: path.join(dir, "im-secret.key"),
     };
     const restart = async () => {
@@ -622,15 +622,15 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "发到哪个环境？", options: ["测试环境", "正式环境"] },
     });
     const pushed = await until(() => fake.sent.find((item) => item.text.includes("发到哪个环境")));
@@ -675,8 +675,8 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
@@ -684,7 +684,7 @@ describe("IM 连接", () => {
     await client.connect(transport as unknown as Transport);
     // 短的：卡片上照常能点「允许」。黄色的申请卡片：操作、发件邮箱是字段，整段围栏原样放进灰底块
     await client.callTool({
-      name: "hive_mail_send",
+      name: "styx_mail_send",
       arguments: { to: ["boss@example.com"], subject: "短", text: "能来" },
     });
     const short = await until(() =>
@@ -721,7 +721,7 @@ describe("IM 连接", () => {
     expect(short.rich?.body).toBeUndefined();
     // 长的：卡片（这里上限 1000 字）放不下全文
     await client.callTool({
-      name: "hive_mail_send",
+      name: "styx_mail_send",
       arguments: { to: ["boss@example.com"], subject: "长", text: "很长的正文。".repeat(300) },
     });
     const long = await until(() =>
@@ -735,7 +735,7 @@ describe("IM 连接", () => {
         externalId,
         chatId: "chat-1",
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "answer", key: "A" },
+        value: { styx: "1", do: "answer", key: "A" },
       }),
     ).toMatchObject({ toast: { type: "warning", text: expect.stringContaining("请到网页上") } });
     // 回复这张卡片打「允许」也不算批准：当成引用这张卡片的普通消息进房间
@@ -791,7 +791,7 @@ describe("IM 连接", () => {
       externalId,
       chatId: "chat-1",
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "answer", key: "A" },
+      value: { styx: "1", do: "answer", key: "A" },
     });
     expect(result).toMatchObject({
       toast: { type: "success" },
@@ -854,7 +854,7 @@ describe("IM 连接", () => {
       externalId,
       chatId: "chat-1",
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "answer", key: "A" },
+      value: { styx: "1", do: "answer", key: "A" },
     });
     expect(result).toMatchObject({
       toast: { type: "success" },
@@ -1018,15 +1018,15 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "发到哪个环境？", options: ["测试环境", "正式环境"] },
     });
     const pushed = await until(() => fake.sent.find((item) => item.rich?.tone === "question"));
@@ -1050,14 +1050,14 @@ describe("IM 连接", () => {
         externalId,
         chatId: "chat-1",
         operatorId: "someone-else",
-        value: { hive: "1", do: "answer", key: "B" },
+        value: { styx: "1", do: "answer", key: "B" },
       }),
     ).toMatchObject({ toast: { type: "error" } });
     const result = fake.events!.onAction!({
       externalId,
       chatId: "chat-1",
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "answer", key: "B" },
+      value: { styx: "1", do: "answer", key: "B" },
     });
     expect(result).toMatchObject({
       toast: { type: "success" },
@@ -1073,7 +1073,7 @@ describe("IM 连接", () => {
         externalId,
         chatId: "chat-1",
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "answer", key: "A" },
+        value: { styx: "1", do: "answer", key: "A" },
       }),
     ).toMatchObject({ toast: { type: "info" }, rich: { resolved: { text: "已结束" } } });
     await client.close();
@@ -1094,15 +1094,15 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "要通知哪些人？", options: ["测试", "产品", "运营"], multiple: true },
     });
     const card = await until(() => fake.sent.find((item) => item.rich?.choice?.multiple));
@@ -1141,7 +1141,7 @@ describe("IM 连接", () => {
         event.invocation.status === "running",
     );
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "现在发吗？", options: ["发", "不发"] },
     });
     const second = await until(() =>
@@ -1181,8 +1181,8 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
@@ -1190,7 +1190,7 @@ describe("IM 连接", () => {
     await client.connect(transport as unknown as Transport);
     const asked = (
       await client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question: "要发进群吗？", options: ["发进群", "先不发"] },
       })
     ).structuredContent as { questionMessageId: string; invocationId: string };
@@ -1207,7 +1207,7 @@ describe("IM 连接", () => {
     const sentBefore = fake.sent.length;
 
     const withdrawn = await client.callTool({
-      name: "hive_question_withdraw",
+      name: "styx_question_withdraw",
       arguments: { questionMessageId: asked.questionMessageId, reason: "已在 #12 发进群了" },
     });
     expect(withdrawn.isError).toBeFalsy();
@@ -1229,7 +1229,7 @@ describe("IM 连接", () => {
         externalId,
         chatId: "chat-1",
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "answer", key: "A" },
+        value: { styx: "1", do: "answer", key: "A" },
       }),
     ).toMatchObject({
       toast: { type: "info", text: "helper 已经收回这条提问，不用再回答了" },
@@ -1276,8 +1276,8 @@ describe("IM 连接", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
@@ -1285,7 +1285,7 @@ describe("IM 连接", () => {
     await client.connect(transport as unknown as Transport);
     const asked = (
       await client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question: "继续吗？", options: ["继续", "停止"] },
       })
     ).structuredContent as { invocationId: string };
@@ -1308,7 +1308,7 @@ describe("IM 连接", () => {
         externalId,
         chatId: "chat-1",
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "answer", key: "A" },
+        value: { styx: "1", do: "answer", key: "A" },
       }),
     ).toMatchObject({ toast: { type: "info" }, rich: { resolved: { text: "已结束" } } });
     await expect(helper.next((event) => event.type === "agent.mentioned", 300)).rejects.toThrow(
@@ -1376,7 +1376,7 @@ describe("IM 连接", () => {
         externalId: fake.sentIds.get(sent2)!,
         chatId: sent2.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "stop", message: second.id },
+        value: { styx: "1", do: "stop", message: second.id },
       }),
     ).toMatchObject({ toast: { type: "success", text: "已请求停止 1 个任务" } });
     await helper.next((event) => event.type === "agent.cancel");
@@ -1779,7 +1779,7 @@ describe("IM 推送档位", () => {
     expect(fake.sent.some((item) => item.text.includes("改动有三项"))).toBe(false);
   });
 
-  /** agent 在执行 trigger 时用 hive_invoke 把 task 派给 delegate，返回 delegate 收到的委派消息 */
+  /** agent 在执行 trigger 时用 styx_invoke 把 task 派给 delegate，返回 delegate 收到的委派消息 */
   async function invokeFrom(
     port: number,
     rd: Peer,
@@ -1797,7 +1797,7 @@ describe("IM 推送档位", () => {
         event.invocation.status === "running",
     );
     const tools = await agentTools(port, agent.name);
-    const result = await tools.call("hive_invoke", { agent: delegate.name, task });
+    const result = await tools.call("styx_invoke", { agent: delegate.name, task });
     expect(result.isError).toBeFalsy();
     await tools.close();
     const event = await delegate.peer.next(
@@ -1818,7 +1818,7 @@ describe("IM 推送档位", () => {
   }
 
   it.each(["im", "mine", "agents", "all"])(
-    "%s：hive_invoke 委派出去、回执唤醒后交给房主的汇报推到私聊，和直接派的最终结果同一种卡片、回复同一条消息；委派、回执、子 Agent 的回复不推；回执和子 Agent 的 @ 两轮都报这条回复，也只推一次",
+    "%s：styx_invoke 委派出去、回执唤醒后交给房主的汇报推到私聊，和直接派的最终结果同一种卡片、回复同一条消息；委派、回执、子 Agent 的回复不推；回执和子 Agent 的 @ 两轮都报这条回复，也只推一次",
     async (level) => {
       const { fake, helper, rd, join, setLevel, port } = await setup({ richCards: true });
       await setLevel(level);
@@ -2128,8 +2128,8 @@ describe("IM 推送档位", () => {
         requestInit: {
           headers: {
             Authorization: "Bearer test-token",
-            "X-Hive-Room": "general",
-            "X-Hive-Agent-Name": "helper",
+            "X-Styx-Room": "general",
+            "X-Styx-Agent-Name": "helper",
           },
         },
       });
@@ -2137,7 +2137,7 @@ describe("IM 推送档位", () => {
       await client.connect(transport as unknown as Transport);
       try {
         const created = await client.callTool({
-          name: "hive_schedule_create",
+          name: "styx_schedule_create",
           arguments: {
             runAt: new Date(Date.now() + 2 * 60_000).toISOString(),
             task: "给 Agent 的长备忘，不应推送",
@@ -2167,7 +2167,7 @@ describe("IM 推送档位", () => {
             event.invocation.status === "running",
         );
         await client.callTool({
-          name: "hive_ask_human",
+          name: "styx_ask_human",
           arguments: { question: "定时检查需要确认吗？", options: ["确认", "取消"] },
         });
         await until(() => fake.sent.find((item) => item.rich?.tone === "question"));
@@ -2277,7 +2277,7 @@ describe("IM 推送档位", () => {
       externalId,
       chatId: notice.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "retry" },
+      value: { styx: "1", do: "retry" },
     });
     expect(result).toMatchObject({
       toast: { type: "success", text: "已重试" },
@@ -2293,7 +2293,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: notice.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "retry" },
+        value: { styx: "1", do: "retry" },
       }),
     ).toMatchObject({
       toast: { type: "info", text: "这条任务已经处理过了" },
@@ -2305,7 +2305,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: notice.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "continue" },
+        value: { styx: "1", do: "continue" },
       }),
     ).toMatchObject({ toast: { type: "info" } });
     // 只有房主本人能点
@@ -2314,7 +2314,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: notice.chatId,
         operatorId: "someone-else",
-        value: { hive: "1", do: "retry" },
+        value: { styx: "1", do: "retry" },
       }),
     ).toMatchObject({ toast: { type: "error", text: "只有房主本人可以操作" } });
   });
@@ -2350,7 +2350,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: picker.chatId,
         operatorId,
-        value: { hive: "1", do: "target", agent },
+        value: { styx: "1", do: "target", agent },
       });
     expect(click("someone-else", "rd-codex")).toMatchObject({ toast: { type: "error" } });
     const picked = click("owner-open-id", "rd-codex");
@@ -2399,7 +2399,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: card.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", ...value },
+        value: { styx: "1", ...value },
       });
     expect(tap({ do: "follow", agent: "helper" })).toEqual({
       toast: { type: "success", text: "之后直接打字就发给 helper" },
@@ -2434,7 +2434,7 @@ describe("IM 推送档位", () => {
         externalId: fake.sentIds.get(picker)!,
         chatId: picker.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", ...action.value },
+        value: { styx: "1", ...action.value },
       });
     expect(click()).toMatchObject({ rich: { resolved: { text: "已发给 rd-claude" } } });
     const woken = await one.next((event) => event.type === "agent.mentioned");
@@ -2463,7 +2463,7 @@ describe("IM 推送档位", () => {
       externalId: fake.sentIds.get(picker)!,
       chatId: picker.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "room", room: "proj" },
+      value: { styx: "1", do: "room", room: "proj" },
     });
     expect(switched).toMatchObject({ rich: { title: "已切换到 项目", tag: "当前：未指定" } });
     const [connection] = (await api("GET", "/api/rooms/proj/im")).body.connections;
@@ -2546,7 +2546,7 @@ describe("IM 推送档位", () => {
         externalId: `card-${chatId}`,
         chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "room" },
+        value: { styx: "1", do: "room" },
       });
     fake.chatTypes.set("oc_private", "p2p");
     tap("oc_private");
@@ -2594,7 +2594,7 @@ describe("IM 推送档位", () => {
       externalId: "card-1",
       chatId: "chat-1",
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "to" },
+      value: { styx: "1", do: "to" },
     });
     const picker = await until(() =>
       fake.sent.find((item) => item.chatId === "chat-1" && item.rich?.title === "选择对话对象"),
@@ -2608,7 +2608,7 @@ describe("IM 推送档位", () => {
     const { fake, api, id } = await setup({ richCards: true });
     fake.emit({ text: "/help" });
     const help = await until(() =>
-      fake.sent.find((item) => item.rich?.title === "SuperHive 使用说明"),
+      fake.sent.find((item) => item.rich?.title === "StyxRoom 使用说明"),
     );
     expect(help.rich!.sections!.map((section) => section.title)).toEqual([
       "💬 发消息",
@@ -2636,7 +2636,7 @@ describe("IM 推送档位", () => {
         externalId,
         chatId: help.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", ...value },
+        value: { styx: "1", ...value },
       });
     click(fake.sentIds.get(help)!, { do: "who" });
     const who = await until(() => fake.sent.find((item) => item.rich?.title === "谁在忙"));
@@ -2689,18 +2689,18 @@ describe("IM 推送档位", () => {
 
     fake.emit({ text: "/web" });
     const web = await until(() =>
-      fake.sent.find((item) => item.rich?.title === "在网页上打开 Hive"),
+      fake.sent.find((item) => item.rich?.title === "在网页上打开 Styx"),
     );
     expect(web.rich!.link!.url).toContain("login=hoi_");
   });
 
-  it("单条转发进来的 Hive 网页链接、引用里的：房主登录票不管谁发的都不进房间；人贴的别的 token 链接原样", async () => {
+  it("单条转发进来的 Styx 网页链接、引用里的：房主登录票不管谁发的都不进房间；人贴的别的 token 链接原样", async () => {
     const { fake, helper } = await setup({ richCards: true, webUrl: "http://10.0.0.8:5188" });
     fake.emit({ text: "/web" });
     const web = await until(() =>
-      fake.sent.find((item) => item.rich?.title === "在网页上打开 Hive"),
+      fake.sent.find((item) => item.rich?.title === "在网页上打开 Styx"),
     );
-    // 真签发的票：单条转发 Hive 发的这段文字时，平台上发送人就是房主自己
+    // 真签发的票：单条转发 Styx 发的这段文字时，平台上发送人就是房主自己
     const url = web.rich!.link!.url;
     const ticket = new URL(url).searchParams.get("login")!;
     expect(ticket).toMatch(/^hoi_/);
@@ -2737,7 +2737,7 @@ describe("IM 推送档位", () => {
     });
     fake.emit({ text: "/web" });
     const web = await until(() =>
-      fake.sent.find((item) => item.rich?.title === "在网页上打开 Hive"),
+      fake.sent.find((item) => item.rich?.title === "在网页上打开 Styx"),
     );
     const ticket = new URL(web.rich!.link!.url).searchParams.get("login")!;
     const { token } = (
@@ -2773,7 +2773,7 @@ describe("IM 推送档位", () => {
         externalId: "old-card",
         chatId: "user:owner-open-id",
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "host_approval", id: "old-approval", decision: "allow" },
+        value: { styx: "1", do: "host_approval", id: "old-approval", decision: "allow" },
       }),
     ).toMatchObject({
       toast: { type: "info", text: "现在用房主身份登录的设备直接就能管理这台电脑，不用再批准了" },
@@ -2807,7 +2807,7 @@ describe("IM 推送档位", () => {
     // 私聊照常带票
     fake.emit({ text: "/web" });
     const web = await until(() =>
-      fake.sent.find((item) => item.rich?.title === "在网页上打开 Hive"),
+      fake.sent.find((item) => item.rich?.title === "在网页上打开 Styx"),
     );
     expect(web.rich!.link!.url).toContain("login=hoi_");
   });
@@ -2845,7 +2845,7 @@ describe("IM 推送档位", () => {
     });
 
     fake.emit({ text: "/help" });
-    const help = await until(() => fake.sent.find((item) => item.rich?.title === "SuperHive help"));
+    const help = await until(() => fake.sent.find((item) => item.rich?.title === "StyxRoom help"));
     expect(help.rich!.locale).toBe("en");
     expect(help.rich!.actions!.map((action) => action.label)).toEqual([
       "Pick agent",
@@ -2891,7 +2891,7 @@ describe("IM 推送档位", () => {
       externalId: fake.sentIds.get(notice)!,
       chatId: notice.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "retry" },
+      value: { styx: "1", do: "retry" },
     });
     expect(retried).toMatchObject({
       toast: { text: "Retried" },
@@ -2904,7 +2904,7 @@ describe("IM 推送档位", () => {
         externalId: fake.sentIds.get(menu)!,
         chatId: menu.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "lang", locale: "zh-CN" },
+        value: { styx: "1", do: "lang", locale: "zh-CN" },
       }),
     ).toMatchObject({ toast: { text: "已切换为中文" }, rich: { title: "控制面板" } });
 
@@ -2934,15 +2934,15 @@ describe("IM 推送档位", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "Which environment?", options: ["staging", "production"] },
     });
     const pushed = await until(() =>
@@ -2957,7 +2957,7 @@ describe("IM 推送档位", () => {
     ]);
     // 命令中英文都认：「菜单」「menu」都打开控制面板（文字渠道回用法）
     fake.emit({ text: "菜单" });
-    await until(() => fake.sent.find((item) => item.text.startsWith("Using SuperHive:")));
+    await until(() => fake.sent.find((item) => item.text.startsWith("Using StyxRoom:")));
     fake.emit({ text: "/lang 中文" });
     await until(() => fake.sent.find((item) => item.text === "已切换为中文。"));
     fake.emit({ text: "/lang klingon" });
@@ -3081,7 +3081,7 @@ describe("IM 推送档位", () => {
         externalId: fake.sentIds.get(notice)!,
         chatId: notice.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "retry" },
+        value: { styx: "1", do: "retry" },
       }),
     ).toMatchObject({ toast: { type: "success", text: "已重试" } });
     await omp.next((event) => event.type === "agent.mentioned" && event.message.id === failing.id);
@@ -3091,7 +3091,7 @@ describe("IM 推送档位", () => {
       externalId: fake.sentIds.get(result)!,
       chatId: result.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "goto", room: "proj" },
+      value: { styx: "1", do: "goto", room: "proj" },
     });
     expect(gone).toMatchObject({
       toast: { type: "success", text: expect.stringContaining("已切换到房间「项目」") },
@@ -3224,7 +3224,7 @@ describe("IM 推送档位", () => {
         externalId: fake.sentIds.get(menu)!,
         chatId: menu.chatId,
         operatorId: "owner-open-id",
-        value: { hive: "1", do: "goto", room: "proj" },
+        value: { styx: "1", do: "goto", room: "proj" },
       }),
     ).toMatchObject({
       toast: { type: "error", text: expect.stringContaining("还不是房间「项目」的成员") },
@@ -3449,15 +3449,15 @@ describe("IM 推送档位", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "部署到哪？", options: ["测试", "正式"] },
     });
     const question = await until(() =>
@@ -3627,7 +3627,7 @@ describe("IM 推送档位", () => {
     expect(JSON.stringify(renderFeishuCard(unbound.rich!))).not.toContain("（无内容）");
   });
 
-  /* ---------- Agent 照房主要求发进群（hive_message_send toImGroup） ---------- */
+  /* ---------- Agent 照房主要求发进群（styx_message_send toImGroup） ---------- */
 
   type ToolResult = {
     isError?: boolean;
@@ -3635,14 +3635,14 @@ describe("IM 推送档位", () => {
     structuredContent?: Record<string, any>;
   };
 
-  /** 以 agent 的身份连 Hive MCP，返回发消息、调别的工具的函数 */
+  /** 以 agent 的身份连 Styx MCP，返回发消息、调别的工具的函数 */
   async function agentTools(port: number, agent = "helper", room = "general") {
     const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": room,
-          "X-Hive-Agent-Name": agent,
+          "X-Styx-Room": room,
+          "X-Styx-Agent-Name": agent,
         },
       },
     });
@@ -3651,7 +3651,7 @@ describe("IM 推送档位", () => {
     const call = async (name: string, args: Record<string, unknown>) =>
       (await client.callTool({ name, arguments: args })) as ToolResult;
     return {
-      send: (args: Record<string, unknown>) => call("hive_message_send", args),
+      send: (args: Record<string, unknown>) => call("styx_message_send", args),
       call,
       close: () => client.close(),
     };
@@ -3678,9 +3678,9 @@ describe("IM 推送档位", () => {
     );
 
   it("群：房主让 Agent 发进群（toImGroup）——tasks、quiet 档也发，作为群里的新消息；带上房间里的截图，卡片里按九宫格放图；同一条再调不重发、私聊不再推；记审计", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-im-group-post-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-im-group-post-"));
     try {
-      const databasePath = path.join(dir, "hive.db");
+      const databasePath = path.join(dir, "styx.db");
       const { fake, api, helper, rd, port } = await setup({
         richCards: true,
         images: true,
@@ -3891,7 +3891,7 @@ describe("IM 推送档位", () => {
     await tools.close();
   });
 
-  it("群：在别的房间替房主用 hive_room_post 转过来的任务也算房主本人发起，能发群，往下委派的也能；但不能再转", async () => {
+  it("群：在别的房间替房主用 styx_room_post 转过来的任务也算房主本人发起，能发群，往下委派的也能；但不能再转", async () => {
     const { fake, api, helper, join, port } = await setup({ richCards: true });
     await bindForPost(fake, api);
     const worker = await join("worker", "agent");
@@ -3913,7 +3913,7 @@ describe("IM 推送档位", () => {
     });
     await take(helperSide, "让 general 那边把结果发进群");
     const sideTools = await agentTools(port, "helper", "side");
-    const posted = await sideTools.call("hive_room_post", {
+    const posted = await sideTools.call("styx_room_post", {
       room: "general",
       content: "@helper 跑完了发群里",
     });
@@ -3927,8 +3927,8 @@ describe("IM 推送档位", () => {
     expect(relayed.structuredContent!.imGroups).toEqual([{ group: "飞书群", status: "sent" }]);
     expect(inGroup(fake, "转过来的也能发群")).toHaveLength(1);
 
-    // 往下 hive_invoke 委派的照样算
-    const delegated = await tools.call("hive_invoke", { agent: "worker", task: "你也发一条进群" });
+    // 往下 styx_invoke 委派的照样算
+    const delegated = await tools.call("styx_invoke", { agent: "worker", task: "你也发一条进群" });
     expect(delegated.isError).toBeFalsy();
     await take(worker, "你也发一条进群");
     const workerTools = await agentTools(port, "worker");
@@ -3938,7 +3938,7 @@ describe("IM 推送档位", () => {
     await workerTools.close();
 
     // 只转一跳：转过来的任务不能再往别的房间转
-    const bounce = await tools.call("hive_room_post", {
+    const bounce = await tools.call("styx_room_post", {
       room: "side",
       content: "@helper 再转回去",
     });
@@ -4036,7 +4036,7 @@ describe("IM 推送档位", () => {
     const welcome = await until(() =>
       fake.sent.find((item) => item.chatId === "oc_g" && item.rich?.title.includes("已连接到房间")),
     );
-    expect(welcome.rich!.body).toContain("群里的消息会同步到 SuperHive 房间「general」");
+    expect(welcome.rich!.body).toContain("群里的消息会同步到 StyxRoom 房间「general」");
     // 有主 Agent：普通的人话本来会交给它接
     expect((await api("PATCH", "/api/rooms/general", { leadAgent: "helper" })).status).toBe(200);
     const sentBefore = fake.sent.length;
@@ -4587,7 +4587,7 @@ describe("IM 推送档位", () => {
     const welcome = await until(() =>
       fake.sent.find((item) => item.chatId === "oc_g" && item.rich?.title.includes("已连接到房间")),
     );
-    expect(welcome.rich!.body).toContain("群里的消息会同步到 SuperHive 房间「general」");
+    expect(welcome.rich!.body).toContain("群里的消息会同步到 StyxRoom 房间「general」");
     await until(() => fake.historyCalls.length === 1);
     // 批下来了；房主接着点了「更新授权」
     fake.historyError = undefined;
@@ -4843,7 +4843,7 @@ describe("IM 推送档位", () => {
     expect((await api("PATCH", "/api/rooms/general", { leadAgent: "helper" })).status).toBe(200);
     // helper 先调一次工具建立游标：之后的新消息附在下一个工具结果里
     const tools = await agentTools(port);
-    await tools.call("hive_members_list", {});
+    await tools.call("styx_members_list", {});
     const sentBefore = fake.sent.length;
     const created = async (content: string) =>
       (
@@ -4897,7 +4897,7 @@ describe("IM 推送档位", () => {
     expect(fake.sent.slice(sentBefore)).toEqual([]);
 
     // Agent 看到的发送人写明是别的机器人、不派活
-    const read = await tools.call("hive_board_read", {});
+    const read = await tools.call("styx_board_read", {});
     const inbox = (
       read.structuredContent as {
         inbox?: { messages: Array<{ sender: string; content: string }> };
@@ -4909,7 +4909,7 @@ describe("IM 推送档位", () => {
     await tools.close();
 
     // 这个机器人自己发的、私聊里别的机器人发的：不记、不回
-    fake.emit({ ...bot, senderId: "ou_self", fromSelf: true, text: "Hive 自己的卡片" });
+    fake.emit({ ...bot, senderId: "ou_self", fromSelf: true, text: "Styx 自己的卡片" });
     fake.emit({
       text: "私聊里的机器人",
       chatType: "p2p",
@@ -4924,7 +4924,7 @@ describe("IM 推送档位", () => {
       rd.next(
         (event) =>
           event.type === "message.created" &&
-          ["Hive 自己的卡片", "私聊里的机器人", "关掉后的日报"].includes(event.message.content),
+          ["Styx 自己的卡片", "私聊里的机器人", "关掉后的日报"].includes(event.message.content),
         300,
       ),
     ).rejects.toThrow();
@@ -5019,7 +5019,7 @@ describe("IM 推送档位", () => {
     await until(() => fake.sentIds.get(asked));
     // helper 先调一次工具建立游标：之后的新消息附在下一个工具结果里
     const tools = await agentTools(port);
-    await tools.call("hive_members_list", {});
+    await tools.call("styx_members_list", {});
 
     // ZWork 回复了这张卡片：唤醒 helper 接着聊（按 ZWork 的访客身份发进房间，标成机器人、不是 passive）
     const zwork = {
@@ -5049,7 +5049,7 @@ describe("IM 推送档位", () => {
     expect(woken.content).toContain("@helper 主要是 ＠活动 下线了");
     // Agent 看到的发送人写明是机器人在接话、不是人
     const inbox = (
-      (await tools.call("hive_board_read", {})).structuredContent as {
+      (await tools.call("styx_board_read", {})).structuredContent as {
         inbox?: { messages: Array<{ id: string; sender: string }> };
       }
     ).inbox;
@@ -5235,7 +5235,7 @@ describe("IM 推送档位", () => {
         senderId: "ou_self",
         fromBot: true,
         fromSelf: true,
-        text: "Hive 推过的卡片",
+        text: "Styx 推过的卡片",
         sentAt,
       },
     ]);
@@ -5252,7 +5252,7 @@ describe("IM 推送档位", () => {
     });
     await expect(
       rd.next(
-        (event) => event.type === "message.created" && event.message.content === "Hive 推过的卡片",
+        (event) => event.type === "message.created" && event.message.content === "Styx 推过的卡片",
         300,
       ),
     ).rejects.toThrow();
@@ -5570,9 +5570,9 @@ describe("IM 推送档位", () => {
   });
 
   it("图片按九宫格直接显示，只有第 10 张收进「还有 1 张图」折叠面板，不再有翻页按钮；旧卡片点翻页（谁都能点）原地换成新排法，往后翻时展开；卡片没图时提示", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-im-images-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-im-images-"));
     try {
-      const databasePath = path.join(dir, "hive.db");
+      const databasePath = path.join(dir, "styx.db");
       const { fake, helper, assign, port } = await setup({
         richCards: true,
         images: true,
@@ -5780,15 +5780,15 @@ describe("IM 推送档位", () => {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "helper",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "helper",
         },
       },
     });
     const client = new Client({ name: "im-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question, options: ["测试环境", "正式环境"] },
     });
     const card = await until(() =>
@@ -5885,7 +5885,7 @@ describe("IM 推送档位", () => {
     if (question.type !== "message.created") throw new Error("Expected question");
     if (note.progress) {
       await asked.client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content: note.content, progress: true },
       });
     } else {
@@ -5996,7 +5996,7 @@ describe("IM 推送档位", () => {
     }
   });
 
-  /** 私聊里发一次 /menu，等控制面板发出来：给会话里添一条 Hive 发的消息 */
+  /** 私聊里发一次 /menu，等控制面板发出来：给会话里添一条 Styx 发的消息 */
   async function menuCard(fake: FakeChannel) {
     const before = fake.sent.length;
     fake.emit({ text: "/menu" });
@@ -6009,7 +6009,7 @@ describe("IM 推送档位", () => {
     const { card, externalId: original, client } = await askFromFeishu(env);
     expect(card.rich?.pending).toBeUndefined();
 
-    // 原卡片之后 Hive 又发了 3 条：这 3 条本身还不提示（发第 3 条时它之后只有 2 条）
+    // 原卡片之后 Styx 又发了 3 条：这 3 条本身还不提示（发第 3 条时它之后只有 2 条）
     for (let i = 0; i < 3; i += 1) {
       expect((await menuCard(fake)).rich?.pending).toBeUndefined();
     }
@@ -6052,7 +6052,7 @@ describe("IM 推送档位", () => {
       externalId: copyId,
       chatId: copy.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", do: "answer", key: "B" },
+      value: { styx: "1", do: "answer", key: "B" },
     });
     expect(answered).toMatchObject({ rich: { resolved: { text: "已回答" }, selected: ["B"] } });
     const woken = await helper.next(
