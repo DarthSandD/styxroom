@@ -1,0 +1,37 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Verify the CLI entry point
+        run: |
+          test -f packages/superhive/dist/cli.js || (echo "dist/cli.js missing" >&2; exit 1)
+          node --check packages/superhive/dist/cli.js
+          ls packages/superhive/dist | head -20
+
+      - name: Verify the web bundle
+        run: |
+          test -d packages/superhive/web || (echo "web bundle missing" >&2; exit 1)
+          ls packages/superhive/web | head -10
