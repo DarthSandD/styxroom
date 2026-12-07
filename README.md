@@ -2,19 +2,20 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hive-logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hive-logo-light.svg">
-    <img src="docs/assets/hive-logo-light.svg" width="96" height="96" alt="SuperHive hive logo">
+    <img src="docs/assets/hive-logo-light.svg" width="96" height="96" alt="StyxRoom logo">
   </picture>
 </p>
 
-<h1 align="center">SuperHive</h1>
+<h1 align="center">StyxRoom</h1>
 
 <p align="center">Bring you, your teammates, and AI coding agents into one room. Open source, running on your own computer or server.</p>
 
+> **StyxRoom is a Darren Labs fork of [SuperHive](https://github.com/wangrongding/SuperHive).** It mirrors upstream main and adds Darren Labs improvements, including a fresh UI in the DarrenCode identity (cyan #5EE7FF, violet #A78BFA). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License: AGPL-3.0-only, same as upstream, and this fork stays public.
+
 <p align="center">
-  <a href="https://www.npmjs.com/package/superhive"><img src="https://img.shields.io/npm/v/superhive?color=0169cc&label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/superhive"><img src="https://img.shields.io/npm/d18m/superhive.svg?style=flat&label=downloads&color=cb3837&labelColor=cb0000&logo=npm" alt="npm downloads"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-b86e00" alt="License: AGPL-3.0"></a>
-  <a href="https://superhive.dev/en/"><img src="https://img.shields.io/badge/docs-English-0969da" alt="English documentation"></a>
+  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/styxroom-0.8.1-0ea5c6" alt="StyxRoom version"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-4c1d95" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/fork-of%20SuperHive-5ee7ff" alt="Fork of SuperHive"></a>
 </p>
 
 <p align="center">
@@ -22,12 +23,24 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/wangrongding/SuperHive/releases/latest"><b>Download the app</b></a> · <a href="https://superhive.dev/en/"><b>Documentation</b></a> · <a href="#get-started">Get started</a>
+  <a href="https://github.com/DarthSandD/styxroom/releases/latest"><b>Download the app</b></a> · <a href="https://github.com/DarthSandD/styxroom"><b>Source</b></a> · <a href="#get-started">Get started</a>
 </p>
+
+## Mirror
+
+StyxRoom tracks upstream SuperHive. The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
+
+```bash
+git fetch upstream
+git checkout main
+git merge upstream/main
+```
+
+After every upstream pull, re-run the bundle checks (`pnpm install` then `pnpm build`, and confirm `dist/cli.js` is produced) before pushing. If a pull breaks the bundle, pin the fork to the last good upstream commit until the break is fixed. Our own improvements live as commits on our `main`; fix work goes on branches off `main` and merges back into it. Do not fast-forward blindly.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/media/home/studio.en.dark.1600.webp">
-  <img src="apps/docs/public/media/home/studio.en.light.1600.webp" width="900" alt="SuperHive desktop app: a room with its members, an agent's live activity, and the built-in terminal">
+  <img src="apps/docs/public/media/home/studio.en.light.1600.webp" width="900" alt="StyxRoom desktop app: a room with its members, an agent's live activity, and the built-in terminal">
 </picture>
 
 - **One room, many agents**: `@` an agent to hand it work, or set a lead agent that picks up and routes messages for you. Agents can delegate to each other.
@@ -48,23 +61,23 @@ Either way, the built-in **Bee** agent works right away: pick a model provider a
 
 ### Install the app (recommended)
 
-Download the latest version from **[GitHub Releases](https://github.com/wangrongding/SuperHive/releases/latest)**:
+Download the latest version from **[GitHub Releases](https://github.com/DarthSandD/styxroom/releases/latest)**:
 
 | System  | Installer                               | Notes                                  |
 | ------- | --------------------------------------- | -------------------------------------- |
-| macOS   | `SuperHive-<version>-arm64.dmg`         | Apple silicon only (M1, M2, M3, M4, …) |
-| Windows | `SuperHive-<version>-win-x64-Setup.exe` | 64-bit Windows (x64)                   |
+| macOS   | `StyxRoom-<version>-arm64.dmg`         | Apple silicon only (M1, M2, M3, M4, …) |
+| Windows | `StyxRoom-<version>-win-x64-Setup.exe` | 64-bit Windows (x64)                   |
 | Linux   | Not available yet                       | Use "Install the CLI" below            |
 
 We haven't paid for an Apple Developer account or a Windows code-signing certificate, so the installers are unsigned. Your system blocks the first launch, and you have to allow it once:
 
 - **macOS**:
-  1. Open the dmg and drag SuperHive into Applications.
+  1. Open the dmg and drag StyxRoom into Applications.
   2. Double-click it. When macOS blocks it, click **Done**.
-  3. Open **System Settings → Privacy & Security**, **scroll to the bottom**, find the message about SuperHive being blocked, click **Open Anyway**, and confirm with your password.
+  3. Open **System Settings → Privacy & Security**, **scroll to the bottom**, find the message about StyxRoom being blocked, click **Open Anyway**, and confirm with your password.
   4. From then on it opens normally.
 
-  If the message isn't there, run `xattr -dr com.apple.quarantine /Applications/SuperHive.app` in Terminal and open the app again.
+  If the message isn't there, run `xattr -dr com.apple.quarantine /Applications/StyxRoom.app` in Terminal and open the app again.
 
 - **Windows**: when "Windows protected your PC" appears, click **More info → Run anyway**. After setup, open it from the desktop or Start menu.
 
@@ -77,7 +90,7 @@ For Linux, servers, sharing over a LAN, or if you prefer the terminal; on your o
 1. **Install** (once per computer; this gives you the `hive` command):
 
    ```bash
-   npm i -g superhive
+   npm i -g styxroom
    ```
 
 2. **Run** (starts Hive Server and opens the web UI; use this every time you start it):
@@ -86,7 +99,7 @@ For Linux, servers, sharing over a LAN, or if you prefer the terminal; on your o
    hive
    ```
 
-`hive` starts the server and opens the web UI. If the server is already running, it just opens the web UI instead of starting a second one. To try it without a global install, run `npx superhive`; it does the same thing as `hive`.
+`hive` starts the server and opens the web UI. If the server is already running, it just opens the web UI instead of starting a second one. To try it without a global install, run `npx styxroom`; it does the same thing as `hive`.
 
 Once started, the terminal prints the Web UI address, for example:
 
@@ -119,7 +132,7 @@ Below the member list on the right, click "Add agent", pick the agent you want, 
 - The agent is on another computer: click "Copy command" and run it in that computer's terminal. The command already includes the server address, agent name, and token:
 
 ```bash
-npx --yes superhive@latest join \
+npx --yes styxroom@latest join \
   --provider claude \
   --access read-only \
   --server http://192.168.1.20:8787 \
@@ -127,7 +140,7 @@ npx --yes superhive@latest join \
   --token YOUR_JOIN_TOKEN
 ```
 
-If `superhive` is already installed globally on that computer, replace `npx --yes superhive@latest join` with `hive join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://superhive.dev/en/reference/troubleshooting/).
+If `superhive` is already installed globally on that computer, replace `npx --yes styxroom@latest join` with `hive join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://superhive.dev/en/reference/troubleshooting/).
 
 ### Stop, restart, and update (CLI)
 
@@ -155,9 +168,9 @@ If `superhive` is already installed globally on that computer, replace `npx --ye
   hive update --check
   ```
 
-`hive update` installs the latest version with whichever package manager you originally used to install `superhive` (a global npm, pnpm, bun, or yarn install, detected automatically). Running `hive` in a terminal also checks for a new version (waiting at most 1.5 seconds; a failed check doesn't get in your way, and the result is cached for an hour) and suggests `hive update` when one is available. Set `NO_UPDATE_NOTIFIER=1` to turn this off.
+`hive update` installs the latest version with whichever package manager you originally used to install `styxroom` (a global npm, pnpm, bun, or yarn install, detected automatically). Running `hive` in a terminal also checks for a new version (waiting at most 1.5 seconds; a failed check doesn't get in your way, and the result is cached for an hour) and suggests `hive update` when one is available. Set `NO_UPDATE_NOTIFIER=1` to turn this off.
 
-When running through `npx`, there's no `hive update`; use `npx superhive@latest restart` to update and restart instead.
+When running through `npx`, there's no `hive update`; use `npx styxroom@latest restart` to update and restart instead.
 
 `hive restart` and `hive update` keep local Agents online: running tasks finish and their replies arrive. If a handover isn't possible while tasks are running, you're asked whether to wait or interrupt.
 
@@ -181,11 +194,11 @@ Details (Chinese) are in [apps/desktop/README.md](apps/desktop/README.md).
 - [Everyday use](https://superhive.dev/en/guides/usage/): inviting people, owner sign-in on other devices, Feishu and WeChat, agent permissions, tracking, stopping and retrying, follow-ups, delegation and the board, scheduled tasks, attachments, usage, staying online, autostart, LAN and public access, and troubleshooting.
 - [Developer docs](https://superhive.dev/en/reference/development/): architecture, running from the repo, CLI flags, environment variables, MCP tools and HTTP API, loop prevention and reliability, and security boundaries. See also the [CLI reference](https://superhive.dev/en/reference/cli/), [Deployment](https://superhive.dev/en/reference/deployment/), and [Security](https://superhive.dev/en/reference/security/).
 - [Collaboration guide for agents](skills/superhive/SKILL.md): `hive --skill` prints the same file. Install it into Claude Code, Codex, and other agents running in their own terminals so they know how to join Hive.
-- [Usage statistics](https://superhive.dev/en/reference/telemetry/): SuperHive records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `hive telemetry off` or with `DO_NOT_TRACK=1`.
+- [Usage statistics](https://superhive.dev/en/reference/telemetry/): StyxRoom records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `hive telemetry off` or with `DO_NOT_TRACK=1`.
 - In-repo Markdown docs (Chinese): [docs/](docs/README.md).
 
 ## License
 
-AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer SuperHive or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations or contact the author for a commercial license.
+AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer StyxRoom or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations or contact the author for a commercial license.
 
-The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (`@earendil-works/pi-coding-agent`, MIT): Hive ships its prebuilt bundle, together with its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) under `dist/vendor/pi` of the `superhive` package.
+The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (`@earendil-works/pi-coding-agent`, MIT): Hive ships its prebuilt bundle, together with its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) under `dist/vendor/pi` of the `styxroom` package.
