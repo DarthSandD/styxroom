@@ -26,7 +26,7 @@ importers:
       prettier-plugin-astro:
         specifier: ^0.14.1
         version: 0.14.1
-      superhive:
+      styxroom:
         specifier: workspace:*
         version: link:packages/superhive
       typescript:
