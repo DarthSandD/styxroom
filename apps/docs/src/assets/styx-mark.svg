@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 300 300" fill="none">
-  <!-- StyxRoom river mark: three rivers converge into the room (violet circle, cyan center, deep-ink dot). -->
-  <circle cx="150" cy="150" r="72" fill="none" stroke="#A78BFA" stroke-width="14"/>
-  <path d="M 40 60 C 80 80, 100 110, 118 132" stroke="#A78BFA" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M 40 240 C 80 220, 100 190, 118 168" stroke="#5EE7FF" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M 260 150 C 230 150, 210 150, 192 150" stroke="#A78BFA" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <circle cx="40" cy="60" r="10" fill="#A78BFA"/>
-  <circle cx="40" cy="240" r="10" fill="#5EE7FF"/>
-  <circle cx="260" cy="150" r="10" fill="#A78BFA"/>
-  <circle cx="150" cy="150" r="26" fill="#5EE7FF"/>
-  <circle cx="150" cy="150" r="10" fill="#0B1226"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 48 48" fill="none">
+  <!-- StyxRoom river mark: three rivers converge into the room. Inherits the document theme via currentColor. -->
+  <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="11.5" fill="currentColor" stroke="none" />
+    <path d="M6.4 9.6 C12.8 12.8, 16 17.6, 18.9 21.1" fill="none" />
+    <path d="M6.4 38.4 C12.8 35.2, 16 30.4, 18.9 26.9" fill="none" opacity="0.45" />
+    <path d="M41.6 24 C36.8 24, 33.6 24, 30.7 24" fill="none" />
+    <circle cx="6.4" cy="9.6" r="1.6" fill="currentColor" stroke="none" />
+    <circle cx="6.4" cy="38.4" r="1.6" fill="currentColor" stroke="none" />
+    <circle cx="41.6" cy="24" r="1.6" fill="currentColor" stroke="none" />
+    <circle cx="24" cy="24" r="4.2" fill="currentColor" stroke="none" />
+    <circle cx="24" cy="24" r="1.6" fill="currentColor" stroke="none" />
+  </g>
 </svg>
