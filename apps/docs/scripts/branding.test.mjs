@@ -9,7 +9,7 @@ test("documentation mark retains the main application's StyxLogo geometry and tr
   const app = readFileSync(new URL("../../web/src/app-icons.tsx", import.meta.url), "utf8");
   const logo = app.match(/function StyxLogo\([\s\S]*?\n}\n/)?.[0];
   assert.ok(logo, "main application StyxLogo exists");
-  const paths = [...logo.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
+  const paths = [...logo.matchAll(/<path[^>]*d="([^"]+)"/g)].map((match) => match[1]);
   const svg = load(mark, { xmlMode: true });
   assert.deepEqual(
     svg("path")
