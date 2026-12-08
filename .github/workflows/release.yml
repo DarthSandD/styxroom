@@ -1,5 +1,5 @@
 # 发布 styxroom 到 npm：推 v* 标签时自动发版；也可以手动运行做一次空跑（只检查、打包，不发布）。
-# 用 npm 可信发布（OIDC）：仓库里不存 npm token，发布时由 GitHub Actions 的身份换取一次性凭证；仓库公开，npm 会自动附带来源证明（provenance）。
+# 用 NPM_TOKEN 发布：仓库 secrets 里存 Automation token（绕过 2FA）。
 name: Release
 
 on:
@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write # 创建 GitHub Release
-  id-token: write # npm 可信发布
 
 concurrency:
   group: release
@@ -66,6 +65,8 @@ jobs:
       - name: 发布到 npm
         if: github.event_name == 'push' || inputs.dry_run == false
         working-directory: packages/styxroom
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public
 
       - name: 创建 GitHub Release
