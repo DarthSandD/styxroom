@@ -198,7 +198,9 @@ describe("地址选择", () => {
   it("只有局域网时给一行 Tailscale 提示；有别的地址、访客（没有候选）都不给", () => {
     const { rerender } = render(<ShareAddressTailscaleTip />, { wrapper: wrap(address([LAN])) });
     const link = screen.getByRole("link", { name: /用 Tailscale/ });
-    expect(link.getAttribute("href")).toBe("https://DarthSandD.github.io/styxroom/guides/remote-access/");
+    expect(link.getAttribute("href")).toBe(
+      "https://DarthSandD.github.io/styxroom/guides/remote-access/",
+    );
     expect(link.closest(".share-address-tip")?.textContent).toContain("不在同一局域网？");
     for (const urls of [
       [LAN, PUBLIC],
