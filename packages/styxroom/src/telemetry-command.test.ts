@@ -47,8 +47,8 @@ describe("styx telemetry", () => {
   it("is on by default and, installed from npm or the desktop app, reports to the built-in Umami", () => {
     for (const runMode of ["npm", "desktop"] as const) {
       const { text } = run(["status"], {}, tempDir(), runMode);
-      expect(text).toContain("匿名使用统计：开\n");
-      expect(text).toContain("上报到：https://60.205.92.58（自部署的 Umami，每天最多发一次）");
+      expect(text).toContain("Anonymous usage stats: on\n");
+      expect(text).toContain("Reporting to: https://60.205.92.58 (self-hosted Umami, at most once a day)");
       expect(text).toContain("styx telemetry off");
     }
   });
@@ -56,30 +56,30 @@ describe("styx telemetry", () => {
   it("running from source only records locally unless STYXROOM_TELEMETRY_URL is set", () => {
     const { text } = run(["status"]);
     expect(text).toContain(
-      "匿名使用统计：开（源码运行默认不上报：只在本机记录，一条都不发；要发设 STYXROOM_TELEMETRY_URL）",
+      "Anonymous usage stats: on (running from source does not report by default: only recorded locally, nothing is sent; to send, set STYXROOM_TELEMETRY_URL)",
     );
-    expect(text).not.toContain("上报到");
+    expect(text).not.toContain("Reporting to");
     expect(
       run(["status"], { STYXROOM_TELEMETRY_URL: "https://stats.example.com" }).text,
-    ).toContain("上报到：https://stats.example.com（自部署的 Umami，每天最多发一次）");
+    ).toContain("Reporting to: https://stats.example.com (self-hosted Umami, at most once a day)");
     // 设错了不退回内置地址
     expect(
       run(["status"], { STYXROOM_TELEMETRY_URL: "stats.example.com" }, tempDir(), "npm").text,
-    ).toContain("STYXROOM_TELEMETRY_URL 不是 http(s) 地址：只在本机记录，一条都不发");
+    ).toContain("STYXROOM_TELEMETRY_URL is not an http(s) address: only recorded locally, nothing is sent");
   });
 
   it("works out the run mode from where this copy of styxroom lives", () => {
     // 跑测试时就在仓库里：按源码运行算
     const output: string[] = [];
     telemetryCommand(["status"], { env: {}, dir: tempDir(), write: (text) => output.push(text) });
-    expect(output.join("\n")).toContain("源码运行默认不上报");
+    expect(output.join("\n")).toContain("running from source does not report by default");
   });
 
   it("explains why it is off when the environment blocks it", () => {
     expect(run(["status"], { DO_NOT_TRACK: "1" }).text).toContain(
-      "关（设置了环境变量 DO_NOT_TRACK）",
+      "off (environment variable DO_NOT_TRACK is set)",
     );
-    expect(run(["status"], { CI: "true" }).text).toContain("关（在 CI 环境里运行）");
+    expect(run(["status"], { CI: "true" }).text).toContain("off (running in a CI environment)");
     expect(run([], { STYXROOM_TELEMETRY: "0" }).text).toContain("STYXROOM_TELEMETRY=0");
   });
 
@@ -87,11 +87,11 @@ describe("styx telemetry", () => {
     const dir = tempDir();
     writeTelemetryState(dir, readTelemetryState(dir).state);
     queued(dir);
-    expect(run(["off"], {}, dir).text).toContain("已关闭");
+    expect(run(["off"], {}, dir).text).toContain("turned off");
     expect(readTelemetryState(dir).state.enabled).toBe(false);
     expect(readTelemetryQueue(dir)).toEqual([]);
-    expect(run(["status"], {}, dir).text).toContain("关（你选了关闭");
-    expect(run(["preview"], {}, dir).text).toBe("匿名使用统计已关闭，没有要发送的数据。");
+    expect(run(["status"], {}, dir).text).toContain("off (you turned it off");
+    expect(run(["preview"], {}, dir).text).toBe("Anonymous usage stats is off, nothing to send.");
     run(["on"], {}, dir);
     expect(readTelemetryState(dir).state.enabled).toBe(true);
   });
@@ -100,7 +100,7 @@ describe("styx telemetry", () => {
     const dir = tempDir();
     const { state } = readTelemetryState(dir);
     writeTelemetryState(dir, state);
-    expect(run(["preview"], {}, dir).text).toBe("还没有要发送的数据。");
+    expect(run(["preview"], {}, dir).text).toBe("No data waiting to be sent.");
     queued(dir);
     const payload = JSON.parse(run(["preview"], {}, dir).text);
     expect(payload).toEqual([
@@ -165,7 +165,7 @@ describe("styx telemetry", () => {
       expect.objectContaining({ agents_claude: 1, rooms: "1", active: "no" }),
       { version: "0.4.9", runMode: "npm", os: "linux", arch: "x64", locale: "en" },
     ]);
-    expect(run(["status"], {}, dir).text).toContain("等着发的数据：1 条");
+    expect(run(["status"], {}, dir).text).toContain("Data waiting to send: 1 items");
     // 当天有人发过消息：发出去时是 active=yes
     writeTelemetryState(dir, {
       ...readTelemetryState(dir).state,

@@ -39,7 +39,7 @@ export function skillInstallCommand(args: string[], options: SkillCommandOptions
   const [targetArg, ...extra] = args;
   if (extra.length > 0) {
     throw new Error(
-      `多余的参数：“${extra[0]}”。用法：styx skill install [claude|codex|openclaw]。`,
+      `Extra argument: "${extra[0]}". Usage: styx skill install [claude|codex|openclaw].`,
     );
   }
   for (const target of requireDetected(targetsFor(targetArg, home))) {
@@ -92,7 +92,7 @@ export function skillUninstallCommand(args: string[], home = homedir()): void {
   const [targetArg, ...extra] = args;
   if (extra.length > 0) {
     throw new Error(
-      `多余的参数：“${extra[0]}”。用法：styx skill uninstall [claude|codex|openclaw]。`,
+      `Extra argument: "${extra[0]}". Usage: styx skill uninstall [claude|codex|openclaw].`,
     );
   }
   const targets = targetArg ? [findSkillTarget(targetArg)] : targetsFor(undefined, home);

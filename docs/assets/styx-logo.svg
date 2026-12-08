@@ -1,14 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" fill="none" role="img" aria-label="StyxRoom">
-  <!-- Readable on both light and dark backgrounds (npm, which has no <picture> support). Same hexagon mark as the web app sidebar and the docs site (apps/docs/src/assets/styx-mark.svg). -->
-  <defs>
-    <linearGradient id="g" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2b8ff0" />
-      <stop offset="1" stop-color="#e5940f" />
-    </linearGradient>
-  </defs>
-  <g stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round">
-    <path d="m24 3 18 10.5v21L24 45 6 34.5v-21L24 3Z" />
-    <path d="m24 12 10 6v12l-10 6-10-6V18l10-6Z" opacity="0.5" />
-    <circle cx="24" cy="24" r="3" fill="url(#g)" stroke="none" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 300 300" fill="none" role="img" aria-label="StyxRoom">
+  <!-- StyxRoom river mark: three rivers converge into the room (violet circle, cyan center, deep-ink dot). -->
+  <circle cx="150" cy="150" r="72" fill="none" stroke="#A78BFA" stroke-width="14"/>
+  <path d="M 40 60 C 80 80, 100 110, 118 132" stroke="#A78BFA" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M 40 240 C 80 220, 100 190, 118 168" stroke="#5EE7FF" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M 260 150 C 230 150, 210 150, 192 150" stroke="#A78BFA" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="60" r="10" fill="#A78BFA"/>
+  <circle cx="40" cy="240" r="10" fill="#5EE7FF"/>
+  <circle cx="260" cy="150" r="10" fill="#A78BFA"/>
+  <circle cx="150" cy="150" r="26" fill="#5EE7FF"/>
+  <circle cx="150" cy="150" r="10" fill="#0B1226"/>
 </svg>

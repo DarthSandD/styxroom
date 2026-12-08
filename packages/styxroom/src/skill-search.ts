@@ -107,23 +107,23 @@ export async function searchSkills(
       `skills.sh 暂时连不上（${(error as Error).name || "network error"}），稍后再试。`,
     );
   }
-  if (!response.ok) throw new Error(`skills.sh 暂时连不上（HTTP ${response.status}），稍后再试。`);
+  if (!response.ok) throw new Error(`skills.sh is unreachable right now (HTTP ${response.status}), try again later.`);
   return normalizeSkillSearch(await response.json().catch(() => ({})));
 }
 
 export function formatSkillResults(items: SkillSearchItem[], query: string): string {
-  if (!items.length) return `skills.sh 上没有找到「${query}」，换个词试试。\n`;
+  if (!items.length) return `No results for "${query}" on skills.sh, try another word.\n`;
   const width = Math.min(48, Math.max(...items.map((item) => item.id.length)));
   const lines = items.map((item) => {
     const installs = formatSkillInstalls(item.installs).padStart(6);
-    const popular = item.popular ? "  常用来源" : "";
-    return `${item.id.padEnd(width)}  ${installs} 次安装${popular}`;
+    const popular = item.popular ? "  popular source" : "";
+    return `${item.id.padEnd(width)}  ${installs} installs${popular}`;
   });
   return [
-    `skills.sh 上「${query}」的结果（${items.length} 个，按安装量排序）：`,
+    `Results for "${query}" on skills.sh (${items.length}, sorted by installs):`,
     ...lines,
     "",
-    "要安装：在网页里打开「MCP 与技能 → 发现 / 安装 → 技能」，搜同一个词，预览后选要装给哪些 CLI。",
+    "To install: open \"MCP & Skills → Discover / Install → Skills\" on the web page, search the same word, preview, then pick which CLIs to install to.",
     "",
   ].join("\n");
 }
@@ -140,12 +140,12 @@ export async function skillSearchCommand(
   const query = normalizeSkillQuery(positionals.join(" "));
   if (!query) {
     throw new Error(
-      "用法：styx skill search <词> [--owner GitHub用户名] [--json]（词要 2～100 个字）。",
+      "Usage: styx skill search <word> [--owner GitHub-username] [--json] (word must be 2-100 characters).",
     );
   }
   if (values.owner !== undefined && !SKILL_OWNER_PATTERN.test(values.owner)) {
     throw new Error(
-      `--owner 要写 GitHub 用户名或组织名，例如 anthropics；收到的是“${values.owner}”。`,
+      `--owner must be a GitHub username or org name, e.g. anthropics; got "${values.owner}".`,
     );
   }
   if (!options.fetch) {

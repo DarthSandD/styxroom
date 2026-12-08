@@ -57,10 +57,10 @@ describe("styx skill search", () => {
     });
     expect(net.calls).toEqual(["https://skills.sh/api/search?q=pdf&owner=anthropics"]);
     const lines = out.split("\n");
-    expect(lines[0]).toBe("skills.sh 上「pdf」的结果（2 个，按安装量排序）：");
-    expect(lines[1]).toMatch(/^anthropics\/skills\/pdf\s+238.4K 次安装 {2}常用来源$/);
-    expect(lines[2]).toMatch(/^someone\/skills\/pdf-tool\s+120 次安装$/);
-    expect(out).toContain("MCP 与技能 → 发现 / 安装 → 技能");
+    expect(lines[0]).toBe("Results for \"pdf\" on skills.sh (2, sorted by installs):");
+    expect(lines[1]).toMatch(/^anthropics\/skills\/pdf\s+238.4K installs {2}popular source$/);
+    expect(lines[2]).toMatch(/^someone\/skills\/pdf-tool\s+120 installs$/);
+    expect(out).toContain("MCP & Skills → Discover / Install → Skills");
   });
 
   it("prints JSON with --json, the same shape the web uses", async () => {
@@ -80,7 +80,7 @@ describe("styx skill search", () => {
 
   it("explains bad input and an unreachable skills.sh", async () => {
     const net = fake({});
-    await expect(skillSearchCommand(["x"], { fetch: net.fetchImpl })).rejects.toThrow(/用法/);
+    await expect(skillSearchCommand(["x"], { fetch: net.fetchImpl })).rejects.toThrow(/Usage/);
     await expect(
       skillSearchCommand(["pdf", "--owner", "no/slash"], { fetch: net.fetchImpl }),
     ).rejects.toThrow(/--owner/);
@@ -88,6 +88,6 @@ describe("styx skill search", () => {
     await expect(skillSearchCommand(["pdf"], { fetch: fake({}, 503).fetchImpl })).rejects.toThrow(
       /HTTP 503/,
     );
-    expect(formatSkillResults([], "zzz")).toContain("没有找到「zzz」");
+    expect(formatSkillResults([], "zzz")).toContain('No results for "zzz"');
   });
 });

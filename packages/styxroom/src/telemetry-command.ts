@@ -25,22 +25,22 @@ import {
 } from "./telemetry-core.js";
 
 const BLOCKER_TEXT: Record<TelemetryBlocker, string> = {
-  env: "设置了环境变量 STYXROOM_TELEMETRY=0",
-  do_not_track: "设置了环境变量 DO_NOT_TRACK",
-  ci: "在 CI 环境里运行",
-  sandbox: "在沙箱预览里运行",
-  test: "在测试环境里运行",
+  env: "environment variable STYXROOM_TELEMETRY=0 is set",
+  do_not_track: "environment variable DO_NOT_TRACK is set",
+  ci: "running in a CI environment",
+  sandbox: "running in a sandbox preview",
+  test: "running in a test environment",
 };
 
-const usage = `用法：
-  styx telemetry status   查看匿名使用统计开着没有、为什么
-  styx telemetry on       打开
-  styx telemetry off      关闭，并删掉还没发出的数据
-  styx telemetry preview  打印等着发送的数据（发给统计服务的原始 JSON，每天最多发一次）
-  styx telemetry reset    换一个新的随机安装 ID，并删掉还没发出的数据
+const usage = `Usage:
+  styx telemetry status   Show whether anonymous usage stats are on, and why
+  styx telemetry on       Turn on
+  styx telemetry off      Turn off, and delete data not yet sent
+  styx telemetry preview  Print the data waiting to be sent (the raw JSON sent to the stats service, at most once a day)
+  styx telemetry reset    Switch to a new random install ID, and delete data not yet sent
 
-也可以设环境变量 STYXROOM_TELEMETRY=0 或 DO_NOT_TRACK=1 一律关闭。
-说明：${TELEMETRY_DOCS_URL}`;
+You can also set the environment variable STYXROOM_TELEMETRY=0 or DO_NOT_TRACK=1 to turn it off entirely.
+Docs: ${TELEMETRY_DOCS_URL}`;
 
 export type TelemetryCommandOptions = {
   env?: NodeJS.ProcessEnv;
@@ -60,31 +60,31 @@ export function telemetryStatusText(
   const enabled = state.enabled !== false;
   const lines: string[] = [];
   if (blocker) {
-    lines.push(`匿名使用统计：关（${BLOCKER_TEXT[blocker]}）`);
+    lines.push(`Anonymous usage stats: off (${BLOCKER_TEXT[blocker]})`);
     if (!enabled) lines.push("另外你也选了关闭。");
   } else if (!enabled) {
-    lines.push("匿名使用统计：关（你选了关闭，打开用 styx telemetry on）");
+    lines.push("Anonymous usage stats: off (you turned it off, turn it on with styx telemetry on)");
   } else {
     const endpoint = telemetryEndpoint(env, runMode);
     lines.push(
       endpoint
-        ? "匿名使用统计：开"
+        ? "Anonymous usage stats: on"
         : env.STYXROOM_TELEMETRY_URL?.trim()
-          ? "匿名使用统计：开（STYXROOM_TELEMETRY_URL 不是 http(s) 地址：只在本机记录，一条都不发）"
-          : "匿名使用统计：开（源码运行默认不上报：只在本机记录，一条都不发；要发设 STYXROOM_TELEMETRY_URL）",
+          ? "Anonymous usage stats: on (STYXROOM_TELEMETRY_URL is not an http(s) address: only recorded locally, nothing is sent)"
+          : "Anonymous usage stats: on (running from source does not report by default: only recorded locally, nothing is sent; to send, set STYXROOM_TELEMETRY_URL)",
     );
     if (endpoint)
       lines.push(
-        `  上报到：${endpoint.replace(/\/api\/batch$/, "")}（自部署的 Umami，每天最多发一次）`,
+        `  Reporting to: ${endpoint.replace(/\/api\/batch$/, "")} (self-hosted Umami, at most once a day)`,
       );
     lines.push(
-      `  等着发的数据：${telemetryOutbox(dir, state).length} 条（styx telemetry preview 查看）`,
+      `  Data waiting to send: ${telemetryOutbox(dir, state).length} items (view with styx telemetry preview)`,
     );
-    lines.push("  关闭：styx telemetry off，或设环境变量 STYXROOM_TELEMETRY=0");
+    lines.push("  Turn off: styx telemetry off, or set the environment variable STYXROOM_TELEMETRY=0");
   }
   if (stored)
-    lines.push(`  安装 ID：${state.installId}（随机生成，styx telemetry reset 可换一个）`);
-  lines.push(`  收什么、不收什么：${TELEMETRY_DOCS_URL}`);
+    lines.push(`  Install ID: ${state.installId} (randomly generated, styx telemetry reset changes it)`);
+  lines.push(`  What is and is not collected: ${TELEMETRY_DOCS_URL}`);
   return lines.join("\n");
 }
 
@@ -105,11 +105,11 @@ export function telemetryCommand(args: string[], options: TelemetryCommandOption
     setTelemetryEnabled(dir, sub === "on");
     write(
       sub === "on"
-        ? "已打开匿名使用统计。收什么、不收什么见：" + TELEMETRY_DOCS_URL
-        : "已关闭匿名使用统计，还没发出的数据也已删掉。",
+        ? "Anonymous usage stats turned on. What is and is not collected: " + TELEMETRY_DOCS_URL
+        : "Anonymous usage stats turned off, and data not yet sent has been deleted.",
     );
     const blocker = telemetryBlocker(env);
-    if (sub === "on" && blocker) write(`不过现在${BLOCKER_TEXT[blocker]}，这时仍然一律不记。`);
+    if (sub === "on" && blocker) write(`But ${BLOCKER_TEXT[blocker]}, so nothing is recorded right now.`);
     return;
   }
   if (sub === "preview") {
@@ -118,10 +118,10 @@ export function telemetryCommand(args: string[], options: TelemetryCommandOption
     if (blocker || state.enabled === false || !stored) {
       write(
         blocker
-          ? `匿名使用统计没在记录（${BLOCKER_TEXT[blocker]}），没有要发送的数据。`
+          ? `Anonymous usage stats is not recording (${BLOCKER_TEXT[blocker]}), nothing to send.`
           : state.enabled === false
-            ? "匿名使用统计已关闭，没有要发送的数据。"
-            : "还没有要发送的数据。",
+            ? "Anonymous usage stats is off, nothing to send."
+            : "No data waiting to be sent.",
       );
       return;
     }
@@ -129,13 +129,13 @@ export function telemetryCommand(args: string[], options: TelemetryCommandOption
     write(
       queue.length
         ? JSON.stringify(telemetryRequestBody(telemetrySite(env), state.installId, queue), null, 2)
-        : "还没有要发送的数据。",
+        : "No data waiting to be sent.",
     );
     return;
   }
   if (sub === "reset") {
     const state = resetTelemetryId(dir);
-    write(`已换成新的安装 ID：${state.installId}，还没发出的数据也已删掉。`);
+    write(`Switched to a new install ID: ${state.installId}, and data not yet sent has been deleted.`);
     return;
   }
   throw new Error(`未知的子命令：“telemetry ${sub}”。\n${usage}`);

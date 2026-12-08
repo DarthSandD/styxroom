@@ -335,9 +335,15 @@ export function StyxLogo({ compact = false }: { compact?: boolean }) {
   return (
     <span className={`styx-logo ${compact ? "compact" : ""}`} aria-hidden="true">
       <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
-        <path d="m24 3 18 10.5v21L24 45 6 34.5v-21L24 3Z" />
-        <path d="m24 12 10 6v12l-10 6-10-6V18l10-6Z" />
-        <circle cx="24" cy="24" r="2.75" />
+        <circle className="river-room" cx="24" cy="24" r="11.5" />
+        <path className="river" d="M6.4 9.6 C12.8 12.8, 16 17.6, 18.9 21.1" />
+        <path className="river cyan" d="M6.4 38.4 C12.8 35.2, 16 30.4, 18.9 26.9" />
+        <path className="river" d="M41.6 24 C36.8 24, 33.6 24, 30.7 24" />
+        <circle className="river-src" cx="6.4" cy="9.6" r="1.6" />
+        <circle className="river-src cyan" cx="6.4" cy="38.4" r="1.6" />
+        <circle className="river-src" cx="41.6" cy="24" r="1.6" />
+        <circle className="river-center" cx="24" cy="24" r="4.2" />
+        <circle className="river-dot" cx="24" cy="24" r="1.6" />
       </svg>
     </span>
   );

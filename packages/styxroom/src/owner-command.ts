@@ -4,23 +4,23 @@ import { styxroomHome } from "./home-dir.js";
 import path from "node:path";
 
 const usage = `
-用法：
+Usage:
   styx owner password [--data-dir PATH] [--stdin]
 
-说明：
-  设置或修改房主密码。设好后从任何地址打开网页（例如云服务器的 http://公网IP:8787），
-  在「需要邀请」页点「房主登录」输入密码即可进入。改密码后，之前用旧密码登录的设备会退出。
-  要先用 styx start 启动 Server。密码至少 8 个字符。
+Notes:
+  Set or change the room owner password. Once set, open the web page from any address (for example a cloud server's http://public-IP:8787),
+  click "Owner login" on the "Invitation needed" page and enter the password. After changing the password, devices signed in with the old password are signed out.
+  Start the Server with styx start first. Password must be at least 8 characters.
 
-选项：
-  --data-dir PATH  Server 的数据目录（默认 ~/.styxroom）
-  --stdin          从标准输入读密码（一行），方便脚本里用；不写时在终端里输入两次，不回显
+Options:
+  --data-dir PATH  The Server's data directory (default ~/.styxroom)
+  --stdin          Read the password from standard input (one line), for scripts; without it, type it twice in the terminal, no echo
 `;
 
 /** 在终端里读一行，不回显（密码） */
 async function promptHidden(question: string): Promise<string> {
   const input = process.stdin;
-  if (!input.isTTY) throw new Error("没有可交互的终端；脚本里请加 --stdin 从标准输入传密码。");
+  if (!input.isTTY) throw new Error("No interactive terminal; in scripts pass the password with --stdin from standard input.");
   process.stdout.write(question);
   input.setRawMode(true);
   input.resume();
@@ -38,7 +38,7 @@ async function promptHidden(question: string): Promise<string> {
     const onData = (chunk: string) => {
       for (const char of chunk) {
         if (char === "\r" || char === "\n") return done();
-        if (char === "\u0003") return done(new Error("已取消。"));
+        if (char === "\u0003") return done(new Error("Cancelled."));
         if (char === "\u007f" || char === "\b") value = value.slice(0, -1);
         else if (char >= " ") value += char;
       }
@@ -57,7 +57,7 @@ export async function ownerCommand(args: string[]): Promise<void> {
   const [sub, ...rest] = args;
   if (sub !== "password") {
     console.log(usage);
-    if (sub && sub !== "--help" && sub !== "-h") throw new Error(`未知子命令：“${sub}”。`);
+    if (sub && sub !== "--help" && sub !== "-h") throw new Error(`Unknown subcommand: "${sub}".`);
     return;
   }
   const parsed = parseArgs({

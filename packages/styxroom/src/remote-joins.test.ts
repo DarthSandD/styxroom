@@ -294,8 +294,8 @@ describe("formatJoins", () => {
   it("prints an empty hint, and status, place and process for each agent", () => {
     expect(formatJoins([])).toContain("--background");
     const text = formatJoins([viewOf(record(), { isAlive: () => true })]);
-    expect(text).toContain("在线  caibao-claude（claude）  http://10.0.0.2:8787 #kx001");
-    expect(text).toContain(`进程 ${process.pid}（后台）`);
+    expect(text).toContain("online  caibao-claude（claude）  http://10.0.0.2:8787 #kx001");
+    expect(text).toContain(`process ${process.pid} (background)`);
   });
 });
 

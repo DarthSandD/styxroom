@@ -2192,7 +2192,7 @@
   "「终端里运行」的 Agent 关掉终端就会离线；想一直在线，重新上线时会改成后台运行。": "Agents \"running in a terminal\" go offline when the terminal closes. Bringing one back online runs it in the background instead.",
   "用哪个 Agent": "Which agent",
   "在你自己的电脑上运行。它在后台运行，关掉终端也在线；之后运行 npx styxroom agents 查看、npx styxroom leave 名字 让它离线（装了 styx 就把 npx styxroom 换成 styx）。": "Run this on your own computer. It runs in the background and stays online after you close the terminal. Later, run npx styxroom agents to check on it and npx styxroom leave NAME to take it offline (use styx instead of npx styxroom if you have it installed).",
-  "打开蜂巢": "Opening the styx",
+  "打开蜂巢": "Opening StyxRoom",
   "正在载入页面…": "Loading the page…",
   "网页资源还在载入，请检查网络或重新加载。": "Page resources are still loading. Check your network or reload.",
   "网页资源加载失败或超时，请检查网络后重新加载。": "Page resources failed to load or timed out. Check your network, then reload.",

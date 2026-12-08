@@ -48,47 +48,48 @@ export type ServiceState = {
 };
 
 const startUsage = `
-用法：
-  styx start [选项]
+Usage:
+  styx start [options]
 
-选项：
-  --host ADDRESS     监听地址（默认 0.0.0.0）
-  --port PORT        监听端口（默认 8787）
-  --data-dir PATH    数据、PID 和日志目录（默认 ~/.styxroom）
-  --public-url URL   对外访问地址；反向代理或多网卡时使用
-  --token TOKEN      固定 Join Token；默认首次启动时自动生成
-  --no-local-agents  关闭网页上的"在本机启动 Agent"
-  --foreground       在前台运行，不启动后台进程
-  --no-open          启动后不自动用默认浏览器打开网页
+Options:
+  --host ADDRESS     Listen address (default 0.0.0.0)
+  --port PORT        Listen port (default 8787)
+  --data-dir PATH    Data, PID and log directory (default ~/.styxroom)
+  --public-url URL   Public access address; use with a reverse proxy or multiple network cards
+  --token TOKEN      Fixed Join Token; auto-generated on first start by default
+  --no-local-agents  Turn off "Start Agent on this machine" on the web page
+  --foreground       Run in the foreground, do not start a background process
+  --no-open          Do not open the web page in the default browser after starting
 `;
 
 const stopUsage = `
-用法：
+Usage:
   styx stop [--data-dir PATH]
 `;
 
 const restartUsage = `
-用法：
-  styx restart [选项]
+Usage:
+  styx restart [options]
 
-说明：
-  默认沿用上次启动时的 host、port 和 public-url；显式传入的选项会覆盖原配置。
-  本机 Agent 不下线：旧 Server 把它们交给新 Server 接管，正在跑的任务继续做完，回复照常送达。
-  交接不了时（正在运行的是旧版 Server、换了端口或 Join Token、关掉本机 Agent），有 Agent 正在干活
-  就先问你：等它们做完再重启，还是立即重启（中断任务）；不在终端里运行时等它们做完。
+Notes:
+  By default keeps the previous host, port and public-url; options passed explicitly override the saved config.
+  Local Agents stay online: the old Server hands them over to the new Server, running tasks finish, replies still arrive.
+  When handover is not possible (an old Server version is running, the port or Join Token changed, or local Agents are off),
+  if an Agent is working you are asked first: wait for them to finish then restart, or restart now (interrupts tasks);
+  when not running in a terminal, waits for them to finish.
 
-选项：
-  --host ADDRESS     监听地址
-  --port PORT        监听端口
-  --data-dir PATH    数据、PID 和日志目录（默认 ~/.styxroom）
-  --public-url URL   对外访问地址
-  --token TOKEN      更新固定 Join Token
-  --no-local-agents  关闭网页上的"在本机启动 Agent"
-  --local-agents     重新开启网页上的"在本机启动 Agent"
-  --open             重启后用默认浏览器打开网页（默认不打开，已开着的页面刷新即可）
-  --foreground       重启后在前台运行
-  --wait             交接不了时不问，等本机 Agent 手上的任务做完再重启（最多 30 分钟）
-  --force            交接不了时不问也不等，立即重启（会中断正在跑的任务）
+Options:
+  --host ADDRESS     Listen address
+  --port PORT        Listen port
+  --data-dir PATH    Data, PID and log directory (default ~/.styxroom)
+  --public-url URL   Public access address
+  --token TOKEN      Update the fixed Join Token
+  --no-local-agents  Turn off "Start Agent on this machine" on the web page
+  --local-agents     Turn "Start Agent on this machine" on the web page back on
+  --open             Open the web page in the default browser after restarting (default: do not open, an already open page refreshes)
+  --foreground       Run in the foreground after restarting
+  --wait             When handover is not possible, do not ask; wait for local Agents to finish their tasks then restart (up to 30 minutes)
+  --force            When handover is not possible, do not ask or wait; restart immediately (interrupts running tasks)
 `;
 
 function pathsFor(dataDir?: string): {

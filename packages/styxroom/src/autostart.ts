@@ -18,20 +18,20 @@ import { savedStartArgs } from "./service.js";
 export { autostartFileContent, type AutostartPlan };
 
 const usage = `
-用法：
-  styx autostart on [选项]              登录这台电脑后自动在后台启动 Styx Server
-  styx autostart off                    关闭
-  styx autostart status                 查看是否已开启
+Usage:
+  styx autostart on [options]              Start the Styx Server automatically in the background after logging in to this computer
+  styx autostart off                    Turn off
+  styx autostart status                 Show whether it is on
 
-选项（on）：
-  --host / --port / --public-url / --no-local-agents  同 styx start；都不写时沿用正在运行的
-                     Server 上次的启动配置
-  --data-dir PATH    数据目录（默认 ~/.styxroom）
+Options (on):
+  --host / --port / --public-url / --no-local-agents  Same as styx start; when none are given, reuses
+                     the launch config of the currently running Server
+  --data-dir PATH    Data directory (default ~/.styxroom)
 
-说明：
-  不会打开浏览器。
-  Server 起来后，网页上启动过、没手动停止的本机 Agent 会跟着逐个恢复。
-  记下的是当前这份 styxroom 的路径：建议先 npm i -g styxroom 再开启，升级后重新运行一次 on。
+Notes:
+  Does not open the browser.
+  After the Server is up, local Agents started on the web page that were not stopped manually come back one by one.
+  Saves the path of this styxroom copy: install it globally first with npm i -g styxroom, and run on again after upgrading.
 `;
 
 export type AutostartInput = {

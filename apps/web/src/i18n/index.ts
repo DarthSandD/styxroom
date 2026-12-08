@@ -29,7 +29,7 @@ export function systemLocale(languages: readonly string[] = navigatorLanguages()
     if (lower.startsWith("zh")) return "zh-CN";
     if (lower.startsWith("en")) return "en";
   }
-  return "zh-CN";
+  return "en";
 }
 
 let defaultLanguages: readonly string[] = [];

@@ -37,12 +37,12 @@ import { commandFor } from "./windows-command.js";
 import { noSelfUpdateEnv } from "./cli-self-update.js";
 
 const usage = `
-用法：
+Usage:
   styx models --provider codex|claude|copilot|opencode|omp|openclaw|gemini|agy|grok|qoder|qodercn|kimi|dsh|
                          qwen|codebuddy|kiro|bee
               [--command PATH] [--cwd DIR] [--json]
 
-列出这个 Agent CLI 能用的模型，供网页上选择模型、「换个模型重试」使用。
+Lists the models this Agent CLI can use, for the web page model picker and "retry with another model".
 codex 走自定义网关（当前 provider 有 base_url）时按它实际生效的配置（--cwd 是 Agent 的工作目录，
 项目里的 .codex/config.toml 会盖过全局配置）请求 {base_url}/models，拉不到或用官方接口、账号登录时用 app-server 的
 model/list，配置里的 model 不在列表里也补在最前；opencode 用 opencode models，omp 用 omp models --json，
@@ -1211,15 +1211,15 @@ export async function modelsCommand(argv: string[]): Promise<void> {
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return;
   }
-  if (result.error) console.log(`拉取模型列表失败：${result.error}`);
+  if (result.error) console.log(`Failed to fetch the model list: ${result.error}`);
   if (result.presetReason === "oauth")
-    console.log("（Claude 用账号登录、没有 API key，列不出完整列表，以下是常用选项，也可以手填）");
+    console.log("(Claude is signed in with an account, no API key, so the full list cannot be shown; below are common options, you can also type one by hand)");
   else if (result.presetReason === "cloud")
     console.log(
-      "（Claude 走 Bedrock / Vertex 等云平台，列不出完整列表，以下是常用选项，也可以手填）",
+      "(Claude runs on Bedrock / Vertex or another cloud platform, so the full list cannot be shown; below are common options, you can also type one by hand)",
     );
   else if (result.source === "preset")
-    console.log("（运行时没有列模型的命令，以下是常用选项，也可以手填）");
+    console.log("(There is no command to list models at runtime; below are common options, you can also type one by hand)");
   for (const model of result.models) {
     console.log(
       `${model.id}${model.label ? `  ${model.label}` : ""}${

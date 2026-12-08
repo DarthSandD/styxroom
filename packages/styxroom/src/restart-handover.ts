@@ -117,7 +117,7 @@ export async function waitForIdle(
     if (busy && busy.length === 0) return [];
     const key = busy ? busy.join("、") : "";
     if (busy && key !== last) {
-      log(`[styx] 等待 ${key} 手上的任务做完…（Ctrl+C 取消，不会重启）`);
+      log(`[styx] Waiting for ${key} to finish its tasks… (Ctrl+C to cancel, will not restart)`);
       last = key;
     }
     if (now() >= deadline) return busy ?? ["（未知）"];
@@ -133,10 +133,10 @@ export async function askBusyChoice(busy: string[], reason: string): Promise<Bus
   try {
     console.log(`[styx] ${reason}。`);
     console.log(
-      `[styx] 有 ${busy.length} 个本机 Agent 正在干活：${busy.join("、")}。现在重启会中断它们手上的任务。`,
+      `[styx] ${busy.length} local Agent(s) working: ${busy.join(", ")}. Restarting now would interrupt their tasks.`,
     );
     const answer = (
-      await rl.question("[styx] 回车 = 等它们做完再重启；f = 立即重启（中断任务）；n = 取消：")
+      await rl.question("[styx] Enter = wait for them to finish then restart; f = restart now (interrupts tasks); n = cancel: ")
     )
       .trim()
       .toLowerCase();

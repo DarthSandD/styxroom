@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/styx-logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/styx-logo-light.svg">
-    <img src="docs/assets/styx-logo-light.svg" width="96" height="96" alt="StyxRoom 蜂巢标识">
+    <img src="docs/assets/styx-logo-light.svg" width="96" height="96" alt="StyxRoom 标识">
   </picture>
 </p>
 

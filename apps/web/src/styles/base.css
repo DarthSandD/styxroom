@@ -306,17 +306,37 @@ kbd {
 .styx-logo svg {
   width: 100%;
   height: 100%;
-  stroke: currentColor;
-  stroke-width: 2.4;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.styx-logo svg path:nth-child(2) {
-  opacity: 0.45;
+.styx-logo svg .river-room,
+.styx-logo svg .river {
+  fill: none;
+  stroke: #a78bfa;
+  stroke-width: 2.4;
 }
 
-.styx-logo svg circle {
-  fill: currentColor;
+.styx-logo svg .river.cyan {
+  stroke: #5ee7ff;
+}
+
+.styx-logo svg .river-src {
+  fill: #a78bfa;
+  stroke: none;
+}
+
+.styx-logo svg .river-src.cyan {
+  fill: #5ee7ff;
+}
+
+.styx-logo svg .river-center {
+  fill: #5ee7ff;
+  stroke: none;
+}
+
+.styx-logo svg .river-dot {
+  fill: #0b1226;
   stroke: none;
 }
 

@@ -97,54 +97,55 @@ const ATTACHMENT_DIR_RESTRICTED = new Set(["copilot", "gemini", "opencode", "agy
 const usage = `
 StyxRoom Agent
 
-提示：未全局安装时用 npx styxroom 代替 styx。
+Tip: if not installed globally, use npx styxroom instead of styx.
 
-用法：
-  styx join --server URL --name NAME --token TOKEN [选项]
+Usage:
+  styx join --server URL --name NAME --token TOKEN [options]
 
-选项：
-  --room ID         只加入指定房间；省略时加入服务器上所有未归档房间，
-                    并自动跟随房间的新建与归档
-  --provider NAME   codex、claude、copilot、openclaw、opencode、omp、gemini、agy、grok、
-                    qoder、qodercn、kimi、dsh、qwen、codebuddy、kiro 或 bee
-                    （默认 codex；bee 是 Styx 内置的 Agent，不用另装 CLI，key 在 ~/.styxroom/bee）
-  --access MODE     read-only、workspace 或 full（默认 read-only）
-  --persona TEXT    Agent 的角色描述
-  --background      在后台运行：关掉终端也在线，日志写到 ~/.styxroom/remote-joins/。
-                    用 styx agents 查看、styx leave NAME 让它离线
-  --allow-root PATH 允许跟随房间工作区切换到的目录（可重复）；默认只有 --cwd 及其上一级
+Options:
+  --room ID         Only join the given room; if omitted, joins all unarchived rooms on the server,
+                    and follows rooms as they are created or archived
+  --provider NAME   codex, claude, copilot, openclaw, opencode, omp, gemini, agy, grok,
+                    qoder, qodercn, kimi, dsh, qwen, codebuddy, kiro or bee
+                    (default codex; bee is the Styx built-in Agent, no separate CLI needed, key in ~/.styxroom/bee)
+  --access MODE     read-only, workspace or full (default read-only)
+  --persona TEXT    The Agent's role description
+  --background      Run in the background: stays online after closing the terminal, logs in ~/.styxroom/remote-joins/.
+                    Use styx agents to view, styx leave NAME to take it offline
+  --allow-root PATH Allow following room workspace switches into this directory (repeatable); by default only --cwd and its parent
   --trust-room-workspace
-                    房间工作区一律跟随（由本机 Styx Server 拉起的 Agent 使用：
-                    工作区只有房主能设）
-  --cwd PATH        Agent 工作目录（workspace/full 必填；只读默认使用状态目录下
-                    该 Agent 专属的空目录）
-  --state-dir PATH  Agent 状态目录（默认 ~/.styxroom/agents）
-  --codex PATH      Codex CLI 命令（默认 codex）
+                    Always follow the room workspace (used by Agents started by this machine's Styx Server:
+                    only the room owner can set the workspace)
+  --cwd PATH        Agent working directory (required for workspace/full; read-only defaults to an empty
+                    directory dedicated to this Agent under the state directory)
+  --state-dir PATH  Agent state directory (default ~/.styxroom/agents)
+  --codex PATH      Codex CLI command (default codex)
   --codex-transport MODE
-                    auto 或 app-server（两者相同；旧的 mcp 已移除：Codex 0.154 起没有
-                    mcp-server 子命令）
-  --claude PATH     Claude Code CLI 命令（默认 claude）
-  --copilot PATH    GitHub Copilot CLI 命令（默认 copilot）
-  --openclaw PATH   OpenClaw CLI 命令（默认 openclaw）
-  --openclaw-local  强制 OpenClaw 使用 embedded agent，不连接 Gateway
-  --openclaw-agent  OpenClaw 中已配置的 Agent ID
-  --openclaw-configure-mcp  将当前 Styx MCP 身份保存到 OpenClaw 配置
-  --opencode PATH   OpenCode CLI 命令（默认 opencode）
-  --omp PATH        omp（oh-my-pi）CLI 命令（默认 omp）
-  --gemini PATH     Gemini CLI 命令（默认 gemini）
-  --agy PATH        Antigravity CLI 命令（默认 agy）
-  --grok PATH       Grok Build CLI 命令（默认 grok）
-  --qoder PATH      Qoder CLI 国际版命令（默认 qodercli）
-  --qodercn PATH    Qoder CLI 国内版命令（默认 qoderclicn）
-  --kimi PATH       Kimi Code CLI 命令（默认 kimi）
-  --dsh PATH        DeepSeek Harness 命令（默认 dsh）
-  --qwen PATH       Qwen Code 命令（默认 qwen）
-  --codebuddy PATH  CodeBuddy Code 命令（默认 codebuddy）
-  --kiro PATH       Kiro CLI 命令（默认 kiro-cli）
-  --model NAME      provider 使用的可选模型（opencode 为 provider/model 格式）
+                    auto or app-server (the same; the old mcp was removed: Codex 0.154+ has no
+                    mcp-server subcommand)
+  --claude PATH     Claude Code CLI command (default claude)
+  --copilot PATH    GitHub Copilot CLI command (default copilot)
+  --openclaw PATH   OpenClaw CLI command (default openclaw)
+  --openclaw-local  Force OpenClaw to use the embedded agent, do not connect to the Gateway
+  --openclaw-agent  Agent ID already configured in OpenClaw
+  --openclaw-configure-mcp  Save the current Styx MCP identity to the OpenClaw config
+  --opencode PATH   OpenCode CLI command (default opencode)
+  --omp PATH        omp (oh-my-pi) CLI command (default omp)
+  --gemini PATH     Gemini CLI command (default gemini)
+  --agy PATH        Antigravity CLI command (default agy)
+  --grok PATH       Grok Build CLI command (default grok)
+  --qoder PATH      Qoder CLI international edition command (default qodercli)
+  --qodercn PATH    Qoder CLI China edition command (default qoderclicn)
+  --kimi PATH       Kimi Code CLI command (default kimi)
+  --dsh PATH        DeepSeek Harness command (default dsh)
+  --qwen PATH       Qwen Code command (default qwen)
+  --codebuddy PATH  CodeBuddy Code command (default codebuddy)
+  --kiro PATH       Kiro CLI command (default kiro-cli)
+  --model NAME      Optional model for the provider (opencode uses provider/model format)
   --agent-settings FILE
-                    Agent 设置文件（JSON：{"mcpDisabled": ["名称"]}）；给定时 Claude Code / Codex
-                    只加载未关闭的本机 MCP，每一轮重新读取。本机 Styx Server 拉起时自动传入
+                    Agent settings file (JSON: {"mcpDisabled": ["name"]}); when given, Claude Code / Codex
+                    only load local MCPs that are not disabled, re-read every round. Passed automatically
+                    when started by this machine's Styx Server
 `;
 
 /**

@@ -39,33 +39,33 @@ const pkg = _require("../package.json") as { name: string; version: string };
 const { version } = pkg;
 
 const usage = `
-StyxRoom（命令：styx；未全局安装时用 npx styxroom 代替 styx）
+StyxRoom (command: styx; if not installed globally, use npx styxroom instead of styx)
 
-用法：
-  styx [选项]         同 styx start：启动 Styx Server 并在浏览器打开（已在运行就直接打开）
-  styx start [选项]   启动自己的 Styx Server 和 Web UI
-  styx stop [选项]    停止由 styx start 启动的 Server（也可以写 styx off）
-  styx restart [选项] 重启 Server，并沿用原有启动配置
-  styx update [--check]  更新到最新版；Server 在运行就用新版本自动重启
-  styx autostart on|off|status  登录这台电脑后自动启动 Server
-  styx owner password 设置或修改房主密码（云服务器上从任何地址输密码进入）
-  styx join [选项]    将本机 Agent 加入 Styx（默认加入所有未归档房间；加 --background 在后台运行）
-  styx agents         列出本机带到别人房间的 Agent，以及是否在线（styx agents start NAME 重新上线）
-  styx leave NAME     让带到别人房间的 Agent 离线（加 --leave-room 同时退出对方房间）
-  styx mcp list [选项] 列出 Agent 会加载的本机 MCP 及其开局 token 估算
-  styx models --provider NAME  列出这个 Agent CLI 能用的模型
-  styx --skill        打印给 Agent 用的协作说明（SKILL.md，与当前版本对应）
+Usage:
+  styx [options]         Same as styx start: start your Styx Server and open it in the browser (opens directly if already running)
+  styx start [options]   Start your own Styx Server and Web UI
+  styx stop [options]    Stop the Server started by styx start (also accepts styx off)
+  styx restart [options] Restart the Server, keeping the original launch config
+  styx update [--check]  Update to the latest version; if the Server is running it restarts with the new version automatically
+  styx autostart on|off|status  Start the Server automatically after logging in to this computer
+  styx owner password Set or change the room owner password (on a cloud server, enter the password from any address to get in)
+  styx join [options]    Join this machine's Agent to Styx (joins all unarchived rooms by default; add --background to run in the background)
+  styx agents         List Agents this machine brought to other rooms, and whether they are online (styx agents start NAME brings one back online)
+  styx leave NAME     Take an Agent this machine brought to another room offline (add --leave-room to also leave the other room)
+  styx mcp list [options] List the local MCPs an Agent will load, with an opening token estimate
+  styx models --provider NAME  List the models this Agent CLI can use
+  styx --skill        Print the collaboration guide for Agents (SKILL.md, matching the current version)
   styx skill install [claude|codex|openclaw]
-                      把上面的 SKILL.md 装进本机 Agent 的全局 skills 目录（缺省=全部已装的）
-  styx skill status   查看各 Agent 的安装状态与版本
+                      Install the SKILL.md above into the global skills directory of the local Agent (default = all installed ones)
+  styx skill status   Show the install status and version for each Agent
   styx skill uninstall [claude|codex|openclaw]
-                      移除装进去的 SKILL.md（缺省=全部）
-  styx skill search <词>  在 skills.sh 上搜别人分享的 skill（安装请到网页「MCP 与技能」里预览后装）
+                      Remove the installed SKILL.md (default = all)
+  styx skill search <word>  Search skills shared by others on skills.sh (install from the web "MCP & Skills" page after previewing)
   styx telemetry status|on|off|preview|reset
-                      匿名使用统计：查看、打开、关闭、预览要发送的数据、换一个安装 ID
+                      Anonymous usage stats: view, enable, disable, preview the data to send, change the install ID
 
-运行 styx <命令> --help 查看详细选项。
-文档：${DOCS_URL}
+Run styx <command> --help for detailed options.
+Docs: ${DOCS_URL}
 `;
 
 const packageRoot = packageRootOf(fileURLToPath(import.meta.url));
@@ -134,7 +134,7 @@ async function main(): Promise<void> {
       return;
     }
     throw new Error(
-      `未知的子命令：“skill ${sub}”。可用：install、status、uninstall、search。\n${usage}`,
+      `Unknown subcommand: "skill ${sub}". Available: install, status, uninstall, search.\n${usage}`,
     );
   }
   if (command === "start") return startService();
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
       serviceRunning,
     });
   }
-  throw new Error(`未知命令：“${command}”。\n${usage}`);
+  throw new Error(`Unknown command: "${command}".\n${usage}`);
 }
 
 const updateCheck = startUpdateCheck(process.argv[2]);

@@ -271,20 +271,21 @@ function runInherit(file: string, args: string[]): Promise<number> {
 }
 
 const updateUsage = `
-用法：
-  styx update [选项]
+Usage:
+  styx update [options]
 
-说明：
-  查 npm 上的最新版，用你安装 styxroom 时的那个包管理器（npm / pnpm / bun / yarn 全局）装到最新版；
-  Styx Server 正在运行时自动用新版本重启，沿用原来的启动配置。
-  重启时本机 Agent 不下线，正在跑的任务继续做完（见 styx restart --help）。
+Notes:
+  Checks npm for the latest version, and installs it with the same package manager you used to install styxroom
+  (npm / pnpm / bun / yarn global); if the Styx Server is running it restarts with the new version automatically,
+  keeping the original launch config.
+  Local Agents stay online during the restart, running tasks finish (see styx restart --help).
 
-选项：
-  --check           只检查有没有新版本，不安装
-  --force           已是最新版也重新安装一遍
-  --wait            重启交接不了时不问，等本机 Agent 手上的任务做完再重启
-  --force-restart   重启交接不了时不问也不等，立即重启（会中断正在跑的任务）
-  --data-dir PATH   沿用这个数据目录里的 Server 配置更新并重启
+Options:
+  --check           Only check whether a new version exists, do not install
+  --force           Reinstall even when already on the latest version
+  --wait            When the restart handover is not possible, do not ask; wait for local Agents to finish their tasks then restart
+  --force-restart   When the restart handover is not possible, do not ask or wait; restart immediately (interrupts running tasks)
+  --data-dir PATH   Update and restart using the Server config in this data directory
 `;
 
 /** styx update 装好新版后调 styx restart 带的参数 */

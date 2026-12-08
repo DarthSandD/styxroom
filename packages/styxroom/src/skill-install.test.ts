@@ -247,7 +247,7 @@ describe("skill commands", () => {
     agentHome(home, "claude");
     expect(() =>
       skillInstallCommand(["claude", "--force"], { version: "1.2.3", skillText: SKILL_TEXT, home }),
-    ).toThrow(/多余的参数：“--force”/);
+    ).toThrow(/Extra argument: "--force"/);
   });
 });
 

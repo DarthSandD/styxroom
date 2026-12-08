@@ -15,13 +15,13 @@ async function runCli(...args: string[]): Promise<string> {
 // 每个用例都要冷启动 node + tsx，Windows 上单次要 3–4 秒
 describe("service CLI", { timeout: 60_000 }, () => {
   it("lists restart in the top-level help", async () => {
-    await expect(runCli("--help")).resolves.toContain("styx restart [选项]");
+    await expect(runCli("--help")).resolves.toContain("styx restart [options]");
   });
 
   it("starts the server when run bare or with only options, and accepts off for stop", async () => {
     // npx styxroom / npx styxroom --port 9000：走 start（这里带 -h 只看它进了 start 的说明）
     await expect(runCli("--port", "9000", "-h")).resolves.toContain("--no-open");
-    await expect(runCli("--help")).resolves.toContain("styx [选项]");
+    await expect(runCli("--help")).resolves.toContain("styx [options]");
     await expect(runCli("off", "--help")).resolves.toContain("--data-dir");
   });
 
@@ -31,7 +31,7 @@ describe("service CLI", { timeout: 60_000 }, () => {
 
   it("documents restart configuration reuse and overrides", async () => {
     const output = await runCli("restart", "--help");
-    expect(output).toContain("默认沿用上次启动时的 host、port 和 public-url");
+    expect(output).toContain("By default keeps the previous host, port and public-url");
     expect(output).toContain("--foreground");
   });
 
@@ -45,6 +45,6 @@ describe("service CLI", { timeout: 60_000 }, () => {
 
   it("documents the all-rooms default for join", async () => {
     const output = await runCli("join", "--help");
-    expect(output).toContain("省略时加入服务器上所有未归档房间");
+    expect(output).toContain("if omitted, joins all unarchived rooms on the server");
   });
 });

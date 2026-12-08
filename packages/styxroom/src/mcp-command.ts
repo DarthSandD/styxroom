@@ -16,25 +16,25 @@ import {
 } from "./mcp-servers.js";
 
 const usage = `
-用法：
+Usage:
   styx mcp list --provider claude|codex [--cwd PATH] [--agent-settings FILE] [--measure] [--json]
-  styx mcp check [--timeout 秒] < server.json
+  styx mcp check [--timeout seconds] < server.json
   styx mcp signin --provider claude|codex|opencode|omp|copilot|bee --name NAME
   styx mcp status --provider bee
 
-list：列出该 Agent CLI 在这台电脑上会加载的 MCP，以及按 Agent 设置文件是否启用。
---measure 会逐个连上 MCP 读取工具列表，估算它在每个会话开局占用的 token（仅 Claude Code）。
+list: Lists the MCPs this Agent CLI will load on this computer, and whether they are enabled per the Agent settings file.
+--measure connects to each MCP in turn and reads its tool list, estimating the tokens it takes at the start of each session (Claude Code only).
 
-check：从标准输入读一个 MCP 的配置（{"transport":"stdio|http|sse","config":{command,args,env,url,headers}}），
-连上去读一遍工具列表，输出一行 JSON：{"measurement":{ok,tools,tokens} | {ok:false,error,problem}}。
-配置走标准输入，里面的密钥不会出现在命令行和进程列表里。stdio 会真的运行那条命令（第一次可能要下载）。
+check: Reads one MCP config from standard input ({"transport":"stdio|http|sse","config":{command,args,env,url,headers}}),
+connects and reads its tool list once, outputs one JSON line: {"measurement":{ok,tools,tokens} | {ok:false,error,problem}}.
+Config comes from standard input, so secrets never appear on the command line or in the process list. stdio really runs the command (it may download on first run).
 
-signin：要在浏览器里登录的远程 MCP，问这个 CLI 自己登录了没有（Claude Code、Codex、opencode 能问，
-内置的 Bee 看它数据目录里的 mcp-auth.json；omp、Copilot 只能在它们自己的界面里看，回 unknown）。输出一行 JSON：{"signIn":{state,reason?}}，
-state 是 ok / needed / failed / unknown。只读状态，不会打开浏览器，也不会登录。
+signin: For remote MCPs that need browser sign-in, asks whether this CLI is signed in (Claude Code, Codex, opencode can answer;
+the built-in Bee reads mcp-auth.json in its data directory; omp and Copilot can only be checked in their own UI, returns unknown). Outputs one JSON line: {"signIn":{state,reason?}},
+state is ok / needed / failed / unknown. Read-only status, does not open a browser or sign in.
 
-status：内置的 Bee 的 mcp.json 里每个服务连不连得上，和 Bee 每一轮连 MCP 用的是同一套代码（stdio 会真的启动一次）。
-输出一行 JSON：{"status":{servers:[{name,state,tools,error?}],errors:[...]}}，查不成时 {"error":"原因"}。
+status: Whether each service in the built-in Bee's mcp.json is reachable, using the same code Bee uses to connect to MCPs each round (stdio really starts it once).
+Outputs one JSON line: {"status":{servers:[{name,state,tools,error?}],errors:[...]}}, or {"error":"reason"} when it cannot check.
 `;
 
 const SIGN_IN_PROVIDERS: SignInProvider[] = [

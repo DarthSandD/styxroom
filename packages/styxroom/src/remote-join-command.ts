@@ -27,49 +27,49 @@ import {
 } from "./remote-joins.js";
 
 export const agentsUsage = `
-用法：
-  styx agents [--json]          列出本机带到别人房间的 Agent（服务器、房间、名字、运行时、进程、是否在线）
-  styx agents start NAME|ID     重新上线（后台运行，沿用当初的参数）
-  styx agents restore           把后台运行、不是手动停的都重新上线（登录这台电脑后自动运行）
+Usage:
+  styx agents [--json]          List Agents this machine brought to other rooms (server, room, name, runtime, process, online or not)
+  styx agents start NAME|ID     Bring back online (runs in the background, reuses the original arguments)
+  styx agents restore           Bring back online all that run in the background and were not stopped manually (runs automatically after logging in to this computer)
   styx agents autostart on|off|status
-                                电脑重启后自动重新上线：后台运行时默认开启，off 关掉
-  styx agents forget NAME|ID    从清单里删掉（不在线的才能删；在线的先 styx leave）
-  styx leave NAME|ID            让它离线（进程退出，清单里保留，之后可以 styx agents start）
+                                Bring back online automatically after the computer restarts: on by default when running in the background, off turns it off
+  styx agents forget NAME|ID    Remove from the list (only when offline; take it offline first with styx leave)
+  styx leave NAME|ID            Take it offline (process exits, stays in the list, can bring back with styx agents start)
   styx leave NAME|ID --leave-room
-                                离线并退出对方的房间（访客带入的 Agent），从清单里删掉
+                                Take offline and leave the other room (an Agent brought in as a guest), removes it from the list
   styx leave --all [--leave-room]
-                                全部离线
+                                Take all offline
 `;
 
 const STATUS_LABEL: Record<RemoteJoinView["status"], string> = {
-  online: "在线",
-  connecting: "连接中",
-  stopped: "已离线",
+  online: "online",
+  connecting: "connecting",
+  stopped: "offline",
 };
 
 export function formatJoins(joins: RemoteJoinView[]): string {
   if (joins.length === 0) {
-    return "本机还没有带到别人房间的 Agent。用 styx join --server … --background 带一个进去。";
+    return "This machine has not brought any Agent to another room yet. Bring one in with styx join --server … --background.";
   }
   const lines = joins.map((join) => {
-    const room = join.roomId ? `#${join.roomId}` : "所有房间";
+    const room = join.roomId ? `#${join.roomId}` : "all rooms";
     const where = `${join.server} ${room}`;
     const process = join.pid
-      ? `进程 ${join.pid}${join.background ? "（后台）" : "（前台终端）"}`
+      ? `process ${join.pid}${join.background ? " (background)" : " (foreground terminal)"}`
       : "";
     return [
       `${STATUS_LABEL[join.status]}  ${join.name}（${join.runtime}）  ${where}`,
-      `    id ${join.id}${process ? `  ${process}` : ""}${join.logFile ? `  日志 ${join.logFile}` : ""}`,
-      ...(join.status === "stopped" && join.lastError ? [`    上次退出：${join.lastError}`] : []),
+      `    id ${join.id}${process ? `  ${process}` : ""}${join.logFile ? `  log ${join.logFile}` : ""}`,
+      ...(join.status === "stopped" && join.lastError ? [`    last exit: ${join.lastError}`] : []),
     ].join("\n");
   });
   return lines.join("\n");
 }
 
 function requireRecord(dir: string, query: string | undefined): RemoteJoinRecord {
-  if (!query) throw new Error(`缺少 Agent 名字或 id。${agentsUsage}`);
+  if (!query) throw new Error(`Missing Agent name or id. ${agentsUsage}`);
   const record = findRecord(dir, query);
-  if (!record) throw new Error(`清单里没有 ${query}。用 styx agents 查看。`);
+  if (!record) throw new Error(`No ${query} in the list. Use styx agents to view.`);
   return record;
 }
 

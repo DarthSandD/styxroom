@@ -12,7 +12,6 @@
   ],
   "bin": {
     "styxroom": "dist/cli.js",
-    "styxroom": "dist/cli.js",
     "styx": "dist/cli.js",
     "styx-agent": "dist/cli.js",
     "styx-echo-agent": "dist/echo.js"

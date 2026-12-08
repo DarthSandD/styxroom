@@ -66,7 +66,7 @@ describe("waitForIdle", () => {
     expect(still).toEqual([]);
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain("a、b");
-    expect(lines[1]).toContain("等待 a 手上");
+    expect(lines[1]).toContain("Waiting for a to finish");
   });
 
   it("gives up after the timeout and returns who is still busy", async () => {

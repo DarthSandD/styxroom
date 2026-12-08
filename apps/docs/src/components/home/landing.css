@@ -28,7 +28,7 @@
   --hl-ok: #4cc38a;
   --hl-warn: #ffc46b;
   --hl-btn-bg: #eef1f6;
-  --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66Zm0 0v32' fill='none' stroke='%23ffffff' stroke-opacity='.05'/%3E%3C/svg%3E");
+  --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
   --hl-btn-text: #0a0c11;
   --hl-mono: var(--sl-font-mono);
   --hl-display:
@@ -76,7 +76,7 @@
   --hl-ok: #1f8a5b;
   --hl-warn: #925600;
   --hl-btn-bg: #0b0f17;
-  --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66Zm0 0v32' fill='none' stroke='%230b0f17' stroke-opacity='.06'/%3E%3C/svg%3E");
+  --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%230b0f17' fill-opacity='.07'/%3E%3C/svg%3E");
   --hl-btn-text: #ffffff;
   --sl-color-bg-nav: rgb(247 248 251 / 0.78);
   --sl-color-gray-5: #e3e6ec;
@@ -296,7 +296,7 @@
   pointer-events: none;
 }
 
-/* 背景细格：蜂巢味的六边形点阵，极淡 */
+/* 背景细格：极淡的圆点点阵 */
 .hl-hero::before {
   content: "";
   position: absolute;
@@ -884,13 +884,13 @@
   transition: color 0.3s ease calc(var(--i) * var(--step, 20ms));
 }
 
-/* 背景蜂巢：极淡的六边形网格，几格按各自节奏亮起又暗下 */
+/* 背景河流：极淡的圆点网格，几格按各自节奏亮起又暗下 */
 .hl-styx {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background-image: var(--hl-styx-grid);
-  background-size: 56px 98px;
+  background-size: 56px 56px;
   background-position: center;
   mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 80%);
   -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 80%);
@@ -902,9 +902,9 @@
   left: var(--x);
   top: var(--y);
   width: var(--s);
-  height: calc(var(--s) * 1.15);
+  height: var(--s);
   background: var(--hl-c1);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  border-radius: 50%;
   opacity: 0;
   animation: hl-glow var(--dur) ease-in-out var(--delay) infinite;
 }
@@ -931,7 +931,7 @@
   scroll-margin-top: var(--sl-nav-height);
 }
 
-/* 段落眉题：一个渐变的小六边形加段落名，取自 StyxRoom 的蜂巢标识 */
+/* 段落眉题：一个渐变的小圆点加段落名，取自 StyxRoom 的河流标识 */
 .hl-kicker {
   display: flex;
   gap: 0.55rem;
@@ -947,7 +947,7 @@
   width: 0.85rem;
   height: 0.85rem;
   background: var(--hl-grad);
-  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  border-radius: 50%;
 }
 
 .hl-h2 {
@@ -1425,7 +1425,7 @@ html .hl .cm.cm.cm {
   align-content: start;
 }
 
-/* 流程节点做成六边形：外层是边框色，::before 盖一层底色留出 1.5px 的边 */
+/* 流程节点做成圆形：外层是边框色，::before 盖一层底色留出 1.5px 的边 */
 .hl-stage-dot {
   position: relative;
   isolation: isolate;
@@ -1434,7 +1434,7 @@ html .hl .cm.cm.cm {
   width: 2.5rem;
   height: 2.5rem;
   background: var(--hl-line-strong);
-  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  border-radius: 50%;
   color: var(--hl-dim);
   font: 500 0.72rem/1 var(--hl-mono);
   transition:
