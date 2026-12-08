@@ -248,17 +248,8 @@ const renamedPaths = []; // [oldRel, newRel]
 const contentChanged = []; // rel
 let skippedBinary = 0;
 
-function tokenCount(s, mode) {
-  // rough measure for the summary: how many upstream tokens remain
-  const rx = mode === "router"
-    ? /9router|9-router|nine.?router/gi
-    : /superhive|\bhive\b/gi;
-  return (s.match(rx) || []).length;
-}
-
 for (const rel of files) {
   const abs = join(REPO, rel);
-  const base = basename(rel);
 
   // Path rename from code-mode rules, per segment. This runs for every file,
   // including a license under an upstream-named directory (packages/superhive).
@@ -324,7 +315,7 @@ if (APPLY) {
     }
   })(REPO);
   for (const d of emptyUpstreamDirs.sort((a, b) => b.length - a.length)) {
-    try { rmdirSync(d); } catch {}
+    try { rmdirSync(d); } catch { /* already gone */ }
   }
 }
 
