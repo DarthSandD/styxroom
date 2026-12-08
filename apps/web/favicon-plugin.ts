@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 export function styxFavicon(): Plugin {
-  const moduleId = "\0hive-favicon";
+  const moduleId = "\0styx-favicon";
   let source: string;
   return {
     name: "styx-favicon",
