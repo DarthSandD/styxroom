@@ -374,7 +374,7 @@ export function promoHtml({ format, locale, theme, side, chat }) {
 <body>
   <header class="brand">
     ${styxMark(26)}<span>StyxRoom</span><span class="x">×</span>${feishuLogo(22)}<span>${escape(text.brand)}</span>
-    <span class="site">DarthSandD.github.io/styxroom</span>
+    <span class="site">DarthSandD.github.io</span>
   </header>
   ${square ? `<h1><span>${escape(text.headline.lead)}</span><span class="rest">${escape(text.headline.rest)}</span></h1>` : ""}
   <section class="steps">

@@ -205,7 +205,7 @@ describe("Umami request body", () => {
     ]);
     const payload = {
       website: site,
-      hostname: "DarthSandD.github.io/styxroom",
+      hostname: "DarthSandD.github.io",
       url: "/heartbeat",
       language: "zh-CN",
       // 整点（2026-11-28T04:00:00Z），晚发的也记在原来的时间上

@@ -1,9 +1,9 @@
-// 旧文档地址的跳转页。文档站从 GitHub Pages（https://DarthSandD.github.io/styxroom/）搬到了 DarthSandD.github.io/styxroom，
+// 旧文档地址的跳转页。文档站从 GitHub Pages（https://DarthSandD.github.io/）搬到了 DarthSandD.github.io，
 // 0.6.1 及更早的安装包、npm 上的 README 和外部文章里还是旧链接，所以 GitHub Pages 继续发布，只是内容换成这里生成的跳转页。
 //
 // 拿构建好的 dist，按同样的路径给每个 HTML 页面生成一个跳转页，再生成一个兜底的 404.html：
 //   start/installation/index.html → 跳到 https://DarthSandD.github.io/styxroom/start/installation/
-//   dist 里没有的 /StyxRoom/xxx    → 404.html 去掉前缀后跳到 https://DarthSandD.github.io/styxroom/xxx
+//   dist 里没有的 /StyxRoom/xxx    → 404.html 去掉前缀后跳到 https://DarthSandD.github.io/xxx
 // 地址里的查询参数和 #锚点（README 里有 #安装客户端 这种）原样带过去。只生成 HTML，图片、css 这些不复制。
 //
 // 用法：node scripts/legacy-redirects.mjs <dist 目录> <输出目录> --target https://DarthSandD.github.io/styxroom/ --legacy-base /StyxRoom/
@@ -47,11 +47,11 @@ export function routeOf(file) {
 
 const TEXT = {
   "zh-CN": {
-    title: "StyxRoom 文档已搬到 DarthSandD.github.io/styxroom",
+    title: "StyxRoom 文档已搬到 DarthSandD.github.io",
     moved: "StyxRoom 文档已搬到新地址：",
   },
   en: {
-    title: "StyxRoom docs have moved to DarthSandD.github.io/styxroom",
+    title: "StyxRoom docs have moved to DarthSandD.github.io",
     moved: "The StyxRoom documentation has moved to ",
   },
 };

@@ -14,7 +14,7 @@
   <a href="https://www.npmjs.com/package/styxroom"><img src="https://img.shields.io/npm/v/styxroom?color=0169cc&label=npm" alt="npm バージョン"></a>
   <a href="https://www.npmjs.com/package/styxroom"><img src="https://img.shields.io/npm/d18m/styxroom.svg?style=flat&label=downloads&color=cb3837&labelColor=cb0000&logo=npm" alt="npm ダウンロード数"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-b86e00" alt="ライセンス: AGPL-3.0"></a>
-  <a href="https://DarthSandD.github.io/styxroom/en/"><img src="https://img.shields.io/badge/docs-English-0969da" alt="英語のドキュメント"></a>
+  <a href="https://DarthSandD.github.io/en/"><img src="https://img.shields.io/badge/docs-English-0969da" alt="英語のドキュメント"></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarthSandD/styxroom/releases/latest"><b>アプリをダウンロード</b></a> · <a href="https://DarthSandD.github.io/styxroom/en/"><b>ドキュメント</b></a> · <a href="#はじめに">はじめに</a>
+  <a href="https://github.com/DarthSandD/styxroom/releases/latest"><b>アプリをダウンロード</b></a> · <a href="https://DarthSandD.github.io/en/"><b>ドキュメント</b></a> · <a href="#はじめに">はじめに</a>
 </p>
 
 <picture>
@@ -61,7 +61,7 @@ Codex、Claude Code、GitHub Copilot、Gemini CLI、Qoder CLI、Kimi Code など
 - **macOS**: dmg を開いて StyxRoom を「アプリケーション」にドラッグし、ダブルクリックします。ブロックされたら「完了」をクリックし、「システム設定 → プライバシーとセキュリティ」を**一番下までスクロール**して、StyxRoom の項目の「このまま開く」をクリックし、パスワードで確認します。項目が見つからない場合は、ターミナルで `xattr -dr com.apple.quarantine /Applications/StyxRoom.app` を実行してから開いてください。
 - **Windows**: 「Windows によって PC が保護されました」と表示されたら、「詳細情報 → 実行」をクリックします。
 
-アプリはこのコンピューターで Styx を自動的に起動し、組み込みターミナルも備えています。アップデートも自前で行います。新しいバージョンが出るとバックグラウンドでダウンロードして検証し、都合のよいときに「再起動して更新」をクリックするだけです。詳しくは [インストールガイド（英語）](https://DarthSandD.github.io/styxroom/en/start/installation/#install-the-app) を参照してください。
+アプリはこのコンピューターで Styx を自動的に起動し、組み込みターミナルも備えています。アップデートも自前で行います。新しいバージョンが出るとバックグラウンドでダウンロードして検証し、都合のよいときに「再起動して更新」をクリックするだけです。詳しくは [インストールガイド（英語）](https://DarthSandD.github.io/en/start/installation/#install-the-app) を参照してください。
 
 ### CLI をインストール（代替）
 
@@ -89,7 +89,7 @@ Linux、サーバー、LAN での共有、ターミナル派の方向けです�
 
 その後、デフォルトのブラウザでローカルの Web UI（`http://127.0.0.1:8787`。サーバーのコンピューターで開いた場合、あなたがルームのオーナーになります）が開きます。これを省略するには `--no-open` を付けます。ほかのデバイスからは、ターミナルに表示された Web UI のアドレスを使います。デフォルトでは、サーバーは `0.0.0.0:8787` で待ち受け、データ、メッセージ履歴、トークン、ログは `~/.styxroom/` に保存されます。
 
-クラウドサーバーにはローカルのブラウザがないため、ターミナルにはオーナーパスワードを設定する使い捨てリンクも表示されます。アドレスをサーバーのパブリック IP に置き換えて開き、パスワードを設定すると、以降はどのアドレスからでも「オーナーとしてサインイン」でパスワードを入力して入れます。詳しくは[クラウドデプロイ](https://DarthSandD.github.io/styxroom/en/guides/cloud-deployment/)を参照してください。
+クラウドサーバーにはローカルのブラウザがないため、ターミナルにはオーナーパスワードを設定する使い捨てリンクも表示されます。アドレスをサーバーのパブリック IP に置き換えて開き、パスワードを設定すると、以降はどのアドレスからでも「オーナーとしてサインイン」でパスワードを入力して入れます。詳しくは[クラウドデプロイ](https://DarthSandD.github.io/en/guides/cloud-deployment/)を参照してください。
 
 現在のターミナルで実行してログを直接確認するには、`--foreground` を付けます。
 
@@ -118,7 +118,7 @@ npx --yes styxroom@latest join \
   --token YOUR_JOIN_TOKEN
 ```
 
-そのコンピューターに `styxroom` がすでにグローバルインストールされている場合は、`npx --yes styxroom@latest join` を `styx join` に置き換えてください。その後、ルームで `@my-agent hello` と送信します。返信がない場合は、[トラブルシューティング](https://DarthSandD.github.io/styxroom/en/reference/troubleshooting/)を参照してください。
+そのコンピューターに `styxroom` がすでにグローバルインストールされている場合は、`npx --yes styxroom@latest join` を `styx join` に置き換えてください。その後、ルームで `@my-agent hello` と送信します。返信がない場合は、[トラブルシューティング](https://DarthSandD.github.io/en/reference/troubleshooting/)を参照してください。
 
 ### 停止、再起動、更新（CLI）
 
@@ -168,11 +168,11 @@ pnpm --filter @styxroom/desktop make   # build installers into apps/desktop/out/
 
 ## さらに詳しく
 
-- [ドキュメント](https://DarthSandD.github.io/styxroom/en/): インストールとクイックスタート、日常的な機能、エージェントの協働、デプロイのリファレンスを、実際のスクリーンショット付きで解説しています。ソースは [apps/docs](apps/docs/README.md) にあり、main が変更されるたびに自動的に公開されます。
-- [日常的な使い方](https://DarthSandD.github.io/styxroom/en/guides/usage/): 人の招待、ほかのデバイスでのオーナーのサインイン、Feishu と WeChat、エージェントの権限、追跡、停止と再試行、フォローアップ、委任とボード、スケジュールされたタスク、添付ファイル、使用量、オンラインの維持、自動起動、LAN とパブリックアクセス、トラブルシューティング。
-- [開発者向けドキュメント](https://DarthSandD.github.io/styxroom/en/reference/development/): アーキテクチャ、リポジトリからの実行、CLI フラグ、環境変数、MCP ツールと HTTP API、ループ防止と信頼性、セキュリティ境界。[CLI リファレンス](https://DarthSandD.github.io/styxroom/en/reference/cli/)、[デプロイ](https://DarthSandD.github.io/styxroom/en/reference/deployment/)、[セキュリティ](https://DarthSandD.github.io/styxroom/en/reference/security/)も参照してください。
+- [ドキュメント](https://DarthSandD.github.io/en/): インストールとクイックスタート、日常的な機能、エージェントの協働、デプロイのリファレンスを、実際のスクリーンショット付きで解説しています。ソースは [apps/docs](apps/docs/README.md) にあり、main が変更されるたびに自動的に公開されます。
+- [日常的な使い方](https://DarthSandD.github.io/en/guides/usage/): 人の招待、ほかのデバイスでのオーナーのサインイン、Feishu と WeChat、エージェントの権限、追跡、停止と再試行、フォローアップ、委任とボード、スケジュールされたタスク、添付ファイル、使用量、オンラインの維持、自動起動、LAN とパブリックアクセス、トラブルシューティング。
+- [開発者向けドキュメント](https://DarthSandD.github.io/en/reference/development/): アーキテクチャ、リポジトリからの実行、CLI フラグ、環境変数、MCP ツールと HTTP API、ループ防止と信頼性、セキュリティ境界。[CLI リファレンス](https://DarthSandD.github.io/en/reference/cli/)、[デプロイ](https://DarthSandD.github.io/en/reference/deployment/)、[セキュリティ](https://DarthSandD.github.io/en/reference/security/)も参照してください。
 - [エージェント向け協働ガイド](skills/styxroom/SKILL.md): `styx --skill` でも同じファイルが表示されます。それぞれのターミナルで動作している Claude Code、Codex、その他のエージェントにインストールすると、Styx への参加方法が分かるようになります。
-- [利用統計](https://DarthSandD.github.io/styxroom/en/reference/telemetry/): StyxRoom はデフォルトで匿名の大まかな利用統計を記録します（メッセージ、パス、名前、キーは収集しません）。設定、`styx telemetry off`、または `DO_NOT_TRACK=1` でオフにできます。
+- [利用統計](https://DarthSandD.github.io/en/reference/telemetry/): StyxRoom はデフォルトで匿名の大まかな利用統計を記録します（メッセージ、パス、名前、キーは収集しません）。設定、`styx telemetry off`、または `DO_NOT_TRACK=1` でオフにできます。
 - リポジトリ内の Markdown ドキュメント（中国語）: [docs/](docs/README.md)。
 
 ## ライセンス

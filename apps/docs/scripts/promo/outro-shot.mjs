@@ -4,7 +4,7 @@ import { DOCS_VIEWPORT } from "./docs-shots.mjs";
 
 export const LINKS = {
   github: "github.com/DarthSandD/styxroom",
-  docs: "DarthSandD.github.io/styxroom",
+  docs: "DarthSandD.github.io",
 };
 
 export async function outroShot(d, docs) {

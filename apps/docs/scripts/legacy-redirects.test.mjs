@@ -12,7 +12,7 @@ import {
   routeOf,
 } from "./legacy-redirects.mjs";
 
-const TARGET = "https://DarthSandD.github.io/styxroom/";
+const TARGET = "https://darthsandd.github.io/styxroom/";
 const LEGACY_BASE = "/StyxRoom/";
 
 /** 在假的 location 上跑页面里的内联脚本，返回它跳去的地址 */
@@ -65,7 +65,7 @@ test("dist paths map to site routes", () => {
 });
 
 test("a redirect page carries meta refresh and canonical, no noindex, and keeps query and anchor", () => {
-  const target = "https://DarthSandD.github.io/styxroom/start/installation/";
+  const target = "https://darthsandd.github.io/styxroom/start/installation/";
   const html = redirectPage(target);
   assert.equal(attribute(html, /<html lang="([^"]+)"/), "zh-CN");
   assert.equal(attribute(html, /<meta http-equiv="refresh" content="0; url=([^"]+)"/), target);
@@ -86,7 +86,7 @@ test("a redirect page carries meta refresh and canonical, no noindex, and keeps 
   );
   assert.equal(runRedirect(html), target);
   assert.equal(
-    attribute(redirectPage("https://DarthSandD.github.io/styxroom/en/", "en"), /<html lang="([^"]+)"/),
+    attribute(redirectPage("https://darthsandd.github.io/styxroom/en/", "en"), /<html lang="([^"]+)"/),
     "en",
   );
 });
@@ -96,21 +96,21 @@ test("the 404 page strips the old prefix and sends any path to the new domain", 
   assert.equal(attribute(html, /<meta name="robots" content="([^"]+)"/), "noindex");
   assert.equal(
     runRedirect(html, { pathname: "/StyxRoom/guides/remote-access/", hash: "#step" }),
-    "https://DarthSandD.github.io/styxroom/guides/remote-access/#step",
+    "https://darthsandd.github.io/styxroom/guides/remote-access/#step",
   );
   assert.equal(
     runRedirect(html, { pathname: "/StyxRoom/en/gone/page", search: "?q=1" }),
-    "https://DarthSandD.github.io/styxroom/en/gone/page?q=1",
+    "https://darthsandd.github.io/styxroom/en/gone/page?q=1",
   );
   assert.equal(runRedirect(html, { pathname: "/StyxRoom/" }), TARGET);
-  assert.equal(runRedirect(html, { pathname: "/styxroom/en/" }), "https://DarthSandD.github.io/styxroom/en/");
-  assert.equal(runRedirect(html, { pathname: "/StyxRoom//x" }), "https://DarthSandD.github.io/styxroom/x");
+  assert.equal(runRedirect(html, { pathname: "/styxroom/en/" }), "https://darthsandd.github.io/styxroom/en/");
+  assert.equal(runRedirect(html, { pathname: "/StyxRoom//x" }), "https://darthsandd.github.io/styxroom/x");
   // 不在旧前缀下的路径一律去首页，不把任意路径拼过去
   assert.equal(runRedirect(html, { pathname: "/elsewhere/" }), TARGET);
   // 没有脚本时只在 noscript 里回首页，开着脚本时不和 location.replace 抢
   assert.match(
     html,
-    /<noscript><meta http-equiv="refresh" content="0; url=https:\/\/styxroom\.dev\/"><\/noscript>/,
+    /<noscript><meta http-equiv="refresh" content="0; url=https:\/\/darthsandd\.github\.io\/styxroom\/"><\/noscript>/,
   );
 });
 
@@ -139,16 +139,16 @@ test("every HTML page in dist gets a redirect at the same path; assets are not c
     "start/installation/index.html",
   ]);
   assert.deepEqual(Object.fromEntries(pages.map(({ file, target }) => [file, target])), {
-    "en/guides/usage/index.html": "https://DarthSandD.github.io/styxroom/en/guides/usage/",
-    "en/index.html": "https://DarthSandD.github.io/styxroom/en/",
-    "index.html": "https://DarthSandD.github.io/styxroom/",
-    "start/installation/index.html": "https://DarthSandD.github.io/styxroom/start/installation/",
+    "en/guides/usage/index.html": "https://darthsandd.github.io/styxroom/en/guides/usage/",
+    "en/index.html": "https://darthsandd.github.io/styxroom/en/",
+    "index.html": "https://darthsandd.github.io/styxroom/",
+    "start/installation/index.html": "https://darthsandd.github.io/styxroom/start/installation/",
   });
   const english = readFileSync(join(out, "en/guides/usage/index.html"), "utf8");
   assert.equal(attribute(english, /<html lang="([^"]+)"/), "en");
   assert.equal(
     attribute(english, /<link rel="canonical" href="([^"]+)"/),
-    "https://DarthSandD.github.io/styxroom/en/guides/usage/",
+    "https://darthsandd.github.io/styxroom/en/guides/usage/",
   );
   // dist 自己的 404 被兜底页替换
   assert.match(readFileSync(join(out, "404.html"), "utf8"), /location\.pathname/);
@@ -160,11 +160,11 @@ test("refuses unsafe inputs", (t) => {
   writeFiles(dist, ["index.html"]);
   const options = { dist, out: join(root, "out"), target: TARGET, legacyBase: LEGACY_BASE };
   assert.throws(
-    () => buildLegacyRedirects({ ...options, target: "https://DarthSandD.github.io/styxroom/" }),
+    () => buildLegacyRedirects({ ...options, target: "http://insecure.example.com/" }),
     /https/,
   );
   assert.throws(
-    () => buildLegacyRedirects({ ...options, target: "https://DarthSandD.github.io/styxroom/docs" }),
+    () => buildLegacyRedirects({ ...options, target: "https://darthsandd.github.io/styxroom/docs" }),
     /ending with/,
   );
   assert.throws(() => buildLegacyRedirects({ ...options, legacyBase: "StyxRoom" }), /legacy-base/);
@@ -183,7 +183,7 @@ test("refuses unsafe inputs", (t) => {
 
 test("escapes attribute and script contexts", () => {
   assert.equal(escapeHtml(`a&"<>`), "a&amp;&quot;&lt;&gt;");
-  const html = redirectPage('https://DarthSandD.github.io/styxroom/x"</script><b>/');
+  const html = redirectPage('https://darthsandd.github.io/styxroom/x"</script><b>/');
   assert.doesNotMatch(html, /<\/script><b>/);
-  assert.doesNotMatch(html, /href="https:\/\/styxroom\.dev\/x"</);
+  assert.doesNotMatch(html, /href="https:\/\/darthsandd\.github\.io\/styxroom\/x"</);
 });

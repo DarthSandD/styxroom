@@ -81,7 +81,7 @@ We haven't paid for an Apple Developer account or a Windows code-signing certifi
 
 - **Windows**: when "Windows protected your PC" appears, click **More info → Run anyway**. After setup, open it from the desktop or Start menu.
 
-The app starts Styx on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click "Restart to update" when it suits you. See the [install guide](https://DarthSandD.github.io/styxroom/en/start/installation/#install-the-app) for details.
+The app starts Styx on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click "Restart to update" when it suits you. See the [install guide](https://DarthSandD.github.io/en/start/installation/#install-the-app) for details.
 
 ### Install the CLI (alternative)
 
@@ -109,7 +109,7 @@ Once started, the terminal prints the Web UI address, for example:
 
 Your default browser then opens the local web UI (`http://127.0.0.1:8787`; opened on the server's computer, you're the room owner). Add `--no-open` to skip this. Other devices use the Web UI address shown in the terminal. By default the server listens on `0.0.0.0:8787`, and data, message history, tokens, and logs are stored in `~/.styxroom/`.
 
-On a cloud server there is no local browser: the terminal also prints a one-time link to set the owner password. Open it with the server's public IP, set a password, and from then on click **Owner sign-in** on any address. See [Cloud deployment](https://DarthSandD.github.io/styxroom/en/guides/cloud-deployment/).
+On a cloud server there is no local browser: the terminal also prints a one-time link to set the owner password. Open it with the server's public IP, set a password, and from then on click **Owner sign-in** on any address. See [Cloud deployment](https://DarthSandD.github.io/en/guides/cloud-deployment/).
 
 To run in the current terminal and see the logs directly, add `--foreground`.
 
@@ -140,7 +140,7 @@ npx --yes styxroom@latest join \
   --token YOUR_JOIN_TOKEN
 ```
 
-If `styxroom` is already installed globally on that computer, replace `npx --yes styxroom@latest join` with `styx join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://DarthSandD.github.io/styxroom/en/reference/troubleshooting/).
+If `styxroom` is already installed globally on that computer, replace `npx --yes styxroom@latest join` with `styx join`. Then send `@my-agent hello` in the room. No reply? See [Troubleshooting](https://DarthSandD.github.io/en/reference/troubleshooting/).
 
 ### Stop, restart, and update (CLI)
 
@@ -190,11 +190,11 @@ Details (Chinese) are in [apps/desktop/README.md](apps/desktop/README.md).
 
 ## Learn more
 
-- [Documentation](https://DarthSandD.github.io/styxroom/en/): installation and quickstart, everyday features, agent collaboration, and deployment reference, with real screenshots. The source lives in [apps/docs](apps/docs/README.md) and is published automatically on every change to main.
-- [Everyday use](https://DarthSandD.github.io/styxroom/en/guides/usage/): inviting people, owner sign-in on other devices, Feishu and WeChat, agent permissions, tracking, stopping and retrying, follow-ups, delegation and the board, scheduled tasks, attachments, usage, staying online, autostart, LAN and public access, and troubleshooting.
-- [Developer docs](https://DarthSandD.github.io/styxroom/en/reference/development/): architecture, running from the repo, CLI flags, environment variables, MCP tools and HTTP API, loop prevention and reliability, and security boundaries. See also the [CLI reference](https://DarthSandD.github.io/styxroom/en/reference/cli/), [Deployment](https://DarthSandD.github.io/styxroom/en/reference/deployment/), and [Security](https://DarthSandD.github.io/styxroom/en/reference/security/).
+- [Documentation](https://DarthSandD.github.io/en/): installation and quickstart, everyday features, agent collaboration, and deployment reference, with real screenshots. The source lives in [apps/docs](apps/docs/README.md) and is published automatically on every change to main.
+- [Everyday use](https://DarthSandD.github.io/en/guides/usage/): inviting people, owner sign-in on other devices, Feishu and WeChat, agent permissions, tracking, stopping and retrying, follow-ups, delegation and the board, scheduled tasks, attachments, usage, staying online, autostart, LAN and public access, and troubleshooting.
+- [Developer docs](https://DarthSandD.github.io/en/reference/development/): architecture, running from the repo, CLI flags, environment variables, MCP tools and HTTP API, loop prevention and reliability, and security boundaries. See also the [CLI reference](https://DarthSandD.github.io/en/reference/cli/), [Deployment](https://DarthSandD.github.io/en/reference/deployment/), and [Security](https://DarthSandD.github.io/en/reference/security/).
 - [Collaboration guide for agents](skills/styxroom/SKILL.md): `styx --skill` prints the same file. Install it into Claude Code, Codex, and other agents running in their own terminals so they know how to join Styx.
-- [Usage statistics](https://DarthSandD.github.io/styxroom/en/reference/telemetry/): StyxRoom records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `styx telemetry off` or with `DO_NOT_TRACK=1`.
+- [Usage statistics](https://DarthSandD.github.io/en/reference/telemetry/): StyxRoom records anonymous, coarse usage statistics by default (no messages, paths, names or keys). Turn them off in Settings, with `styx telemetry off` or with `DO_NOT_TRACK=1`.
 - In-repo Markdown docs (Chinese): [docs/](docs/README.md).
 
 ## License

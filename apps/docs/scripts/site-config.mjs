@@ -34,18 +34,19 @@ export function getSiteConfig(environment = process.env) {
 export const docsAnalytics = {
   src: "https://60.205.92.58/script.js",
   websiteId: "063d307e-dcb0-4efd-8855-2408b39f75e9",
-  domain: "DarthSandD.github.io/styxroom",
+  domain: "DarthSandD.github.io",
 };
 
 /**
- * 只有正式站（https://DarthSandD.github.io/styxroom）的页面带统计脚本：本机预览、没配地址的构建、别人部署的副本都不带，
+ * 只有正式站（https://DarthSandD.github.io）的页面带统计脚本：本机预览、没配地址的构建、别人部署的副本都不带，
  * 不往我们的统计里灌数据。脚本自己再按 data-domains 核对一遍当前域名（Cloudflare 的预览地址也不记）。
  */
 export function analyticsFor(site) {
   const url = new URL(site);
-  return url.protocol === "https:" && url.hostname === docsAnalytics.domain
-    ? docsAnalytics
-    : undefined;
+  // docsAnalytics.domain may include a project subpath (DarthSandD.github.io/styxroom);
+  // the hostname of a URL is compared here, the path is part of the deployed site.
+  const host = docsAnalytics.domain.split("/")[0].toLowerCase();
+  return url.protocol === "https:" && url.hostname.toLowerCase() === host ? docsAnalytics : undefined;
 }
 
 export function withBase(pathname, base) {

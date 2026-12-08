@@ -41,7 +41,7 @@ pnpm --filter @styxroom/docs build:deploy
 
 普通 `build` 没有设置域名时只生成不可索引预览，防止测试站误入搜索结果。正式构建会拒绝未配置 HTTPS 地址或设置了 `DOCS_NOINDEX=true` 的发布。
 
-官方站 `https://DarthSandD.github.io/styxroom` 的页面带一段自部署 Umami 的访问统计脚本（见[使用统计](/reference/telemetry/#文档站的访问统计)）。你自己部署的副本和本机预览都不带：脚本按构建时的 `DOCS_SITE_URL` 判断，只认这一个地址，不用额外关。要给自己的副本做统计，自行加上你的统计脚本。
+官方站 `https://DarthSandD.github.io` 的页面带一段自部署 Umami 的访问统计脚本（见[使用统计](/reference/telemetry/#文档站的访问统计)）。你自己部署的副本和本机预览都不带：脚本按构建时的 `DOCS_SITE_URL` 判断，只认这一个地址，不用额外关。要给自己的副本做统计，自行加上你的统计脚本。
 
 ## 页面路径与 404
 

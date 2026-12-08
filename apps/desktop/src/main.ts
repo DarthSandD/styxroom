@@ -150,7 +150,7 @@ import {
 import { bundledRuntime, bundledRuntimeEnv } from "./bundled-node.js";
 
 const CLI_FLAG = "--styxroom-cli";
-const DOCS_URL = "https://DarthSandD.github.io/styxroom/";
+const DOCS_URL = "https://DarthSandD.github.io/";
 const ISSUES_URL = "https://github.com/DarthSandD/styxroom/issues";
 const RELEASES_URL = `https://github.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/`;
 /** 启动后等一会儿再查新版，不和本机 Styx 启动、网页加载抢 */

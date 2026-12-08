@@ -271,8 +271,8 @@
       id: "38190",
       from: "Cloudflare <noreply@notify.cloudflare.com>",
       forged: "",
-      subject: "DarthSandD.github.io/styxroom 的 SSL 证书已续期",
-      snippet: "\n\nYour SSL/TLS certificate for DarthSandD.github.io/styxroom has been renewed and is now active.",
+      subject: "DarthSandD.github.io 的 SSL 证书已续期",
+      snippet: "\n\nYour SSL/TLS certificate for DarthSandD.github.io has been renewed and is now active.",
     };
     push(
       {

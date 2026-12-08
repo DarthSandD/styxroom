@@ -1,6 +1,6 @@
 # Contributing to StyxRoom
 
-[简体中文](CONTRIBUTING.zh-CN.md) · [Feedback and contributing guide](https://DarthSandD.github.io/styxroom/en/guides/contributing/)
+[简体中文](CONTRIBUTING.zh-CN.md) · [Feedback and contributing guide](https://DarthSandD.github.io/en/guides/contributing/)
 
 StyxRoom welcomes bug fixes, features, tests and documentation. For larger features, open an issue first to agree on the problem and scope. Search existing issues before filing a duplicate. This project is licensed under AGPL-3.0-only; contributions follow the same license.
 
@@ -17,7 +17,7 @@ pnpm install
 pnpm dev
 ```
 
-The default development ports are Server **8787** and web **5188**. Do not run these defaults against an existing Styx instance. Use an isolated task directory, unused ports and a temporary database for live verification; see `scripts/preview-sandbox.mjs` and the [development guide](https://DarthSandD.github.io/styxroom/en/reference/development/). Read `AGENTS.md` before editing. Never check out a different branch in a registered Styx task directory.
+The default development ports are Server **8787** and web **5188**. Do not run these defaults against an existing Styx instance. Use an isolated task directory, unused ports and a temporary database for live verification; see `scripts/preview-sandbox.mjs` and the [development guide](https://DarthSandD.github.io/en/reference/development/). Read `AGENTS.md` before editing. Never check out a different branch in a registered Styx task directory.
 
 ## Reproduce, change, test
 

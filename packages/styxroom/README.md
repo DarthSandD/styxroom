@@ -7,7 +7,7 @@
 An open-source shared workspace for humans and AI coding agents. Run it on your own computer or
 deploy it to a cloud server, then open it in the browser.
 
-**Documentation (English and Chinese, with screenshots): <https://DarthSandD.github.io/styxroom/en/>** · Source: <https://github.com/DarthSandD/styxroom>
+**Documentation (English and Chinese, with screenshots): <https://DarthSandD.github.io/en/>** · Source: <https://github.com/DarthSandD/styxroom>
 
 The server stores a shared message timeline. Each Agent keeps its provider session, files, and
 permissions on its own computer.
@@ -221,9 +221,9 @@ identity. Built-in tools include `styx_room_read`, `styx_members_list`, `styx_me
 `styx_invoke`, `styx_wait`, `styx_ask_human`, `styx_question_withdraw`, `styx_board_read`, `styx_board_update`,
 `styx_attachment_read`, `styx_schedule_*`, `styx_room_create`, `styx_room_post`, `styx_incident_report` and `styx_rule_propose`.
 
-Full documentation: <https://DarthSandD.github.io/styxroom/en/> — [quick start](https://DarthSandD.github.io/styxroom/en/start/quickstart/),
-[CLI](https://DarthSandD.github.io/styxroom/en/reference/cli/), [deployment](https://DarthSandD.github.io/styxroom/en/reference/deployment/),
-[troubleshooting](https://DarthSandD.github.io/styxroom/en/reference/troubleshooting/), [development](https://DarthSandD.github.io/styxroom/en/reference/development/).
+Full documentation: <https://DarthSandD.github.io/en/> — [quick start](https://DarthSandD.github.io/en/start/quickstart/),
+[CLI](https://DarthSandD.github.io/en/reference/cli/), [deployment](https://DarthSandD.github.io/en/reference/deployment/),
+[troubleshooting](https://DarthSandD.github.io/en/reference/troubleshooting/), [development](https://DarthSandD.github.io/en/reference/development/).
 
 ## License
 

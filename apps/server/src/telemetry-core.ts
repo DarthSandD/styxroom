@@ -45,11 +45,11 @@ export const DEFAULT_TELEMETRY_ENDPOINT = "https://60.205.92.58";
 /** Umami 里 StyxRoom 这个站点的 websiteId；环境变量 STYXROOM_TELEMETRY_SITE 可以换 */
 export const DEFAULT_TELEMETRY_SITE = "b2d13ec6-3fa6-47bf-9cbd-7317357517fc";
 /** 每条事件在 Umami 里记的域名：只是个标签，不对应真实网站 */
-export const TELEMETRY_HOSTNAME = "DarthSandD.github.io/styxroom";
+export const TELEMETRY_HOSTNAME = "DarthSandD.github.io";
 /** 本地队列最多留多少条，超出丢最旧的；每天一次把它们放进一个请求发完（Umami 的 /api/batch 一次最多收 500 条） */
 export const QUEUE_LIMIT = 200;
 /** 「使用统计」文档 */
-export const TELEMETRY_DOCS_URL = "https://DarthSandD.github.io/styxroom/reference/telemetry/";
+export const TELEMETRY_DOCS_URL = "https://DarthSandD.github.io/reference/telemetry/";
 
 /* ---------- 白名单 ---------- */
 
