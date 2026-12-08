@@ -67,7 +67,7 @@ jobs:
         working-directory: packages/styxroom
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: npm stage publish --access public
 
       - name: 创建 GitHub Release
         if: github.event_name == 'push'
