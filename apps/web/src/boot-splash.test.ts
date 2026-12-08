@@ -99,7 +99,7 @@ describe("index.html 首屏占位", () => {
     expect(splash.querySelector('[role="status"]')?.getAttribute("aria-live")).toBe("polite");
     expect(splash.querySelector("[autofocus]")).toBeNull();
     expect(splash.querySelector('[data-loading-title] [lang="en"]')?.textContent).toBe(
-      "Opening the styx",
+      "Opening StyxRoom",
     );
     expect(splash.querySelector("[data-loading-help] a")).toBeTruthy();
     expect(html).toContain("bs-help 0s 4s forwards");
