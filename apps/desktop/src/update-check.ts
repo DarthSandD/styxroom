@@ -15,7 +15,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-export const RELEASE_REPO = { owner: "wangrongding", name: "StyxRoom" } as const;
+export const RELEASE_REPO = { owner: "DarthSandD", name: "styxroom" } as const;
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/latest`;
 /** 网页上的 Release：被 API 限流时从这里查，不占 API 的匿名限额 */
 const RELEASES_PAGE = `https://github.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases`;
