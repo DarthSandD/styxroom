@@ -1,3 +1,5 @@
+![StyxRoom hero poster](docs/assets/styxroom-hero.webp)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/styx-logo-dark.svg">
@@ -10,12 +12,12 @@
 
 <p align="center">Bring you, your teammates, and AI coding agents into one room. Open source, running on your own computer or server.</p>
 
-> **StyxRoom is a Darren Labs fork of [StyxRoom](https://github.com/DarthSandD/styxroom).** It mirrors upstream main and adds Darren Labs improvements, including a fresh UI in the DarrenCode identity (cyan #5EE7FF, violet #A78BFA). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License: AGPL-3.0-only, same as upstream, and this fork stays public.
+> **StyxRoom is a Darren Labs fork of [SuperHive](https://github.com/wangrongding/SuperHive)** (upstream 0.9.0). It tracks upstream main and adds a fresh UI in the DarrenCode identity (cyan `#5EE7FF`, violet `#A78BFA`). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License is AGPL-3.0-only, same as upstream, and this fork stays public.
 
 <p align="center">
-  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/styxroom-0.8.1-0ea5c6" alt="StyxRoom version"></a>
+  <img src="https://img.shields.io/badge/styxroom-0.1.0-0ea5c6" alt="StyxRoom version 0.1.0">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-4c1d95" alt="License: AGPL-3.0"></a>
-  <a href="https://github.com/DarthSandD/styxroom"><img src="https://img.shields.io/badge/fork-of%20StyxRoom-5ee7ff" alt="Fork of StyxRoom"></a>
+  <a href="https://github.com/wangrongding/SuperHive"><img src="https://img.shields.io/badge/fork-of%20SuperHive-5ee7ff" alt="Fork of SuperHive"></a>
 </p>
 
 <p align="center">
@@ -26,9 +28,11 @@
   <a href="https://github.com/DarthSandD/styxroom/releases/latest"><b>Download the app</b></a> · <a href="https://github.com/DarthSandD/styxroom"><b>Source</b></a> · <a href="#get-started">Get started</a>
 </p>
 
+> **Status: 0.1.0.** No release is published yet; the download link above goes live with the first release. Until then, run it from source below.
+
 ## Mirror
 
-StyxRoom tracks upstream StyxRoom. The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
+StyxRoom tracks upstream SuperHive. The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
 
 ```bash
 git fetch upstream
@@ -64,10 +68,10 @@ Either way, the built-in **Bee** agent works right away: pick a model provider a
 Download the latest version from **[GitHub Releases](https://github.com/DarthSandD/styxroom/releases/latest)**:
 
 | System  | Installer                               | Notes                                  |
-| ------- | --------------------------------------- | -------------------------------------- |
+| ------- | --------------------------------------- | ---------------------------------------- |
 | macOS   | `StyxRoom-<version>-arm64.dmg`         | Apple silicon only (M1, M2, M3, M4, …) |
 | Windows | `StyxRoom-<version>-win-x64-Setup.exe` | 64-bit Windows (x64)                   |
-| Linux   | Not available yet                       | Use "Install the CLI" below            |
+| Linux   | Not available yet                       | Use "Install the CLI" below              |
 
 We haven't paid for an Apple Developer account or a Windows code-signing certificate, so the installers are unsigned. Your system blocks the first launch, and you have to allow it once:
 
@@ -81,7 +85,7 @@ We haven't paid for an Apple Developer account or a Windows code-signing certifi
 
 - **Windows**: when "Windows protected your PC" appears, click **More info → Run anyway**. After setup, open it from the desktop or Start menu.
 
-The app starts Styx on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click "Restart to update" when it suits you. See the [install guide](https://DarthSandD.github.io/en/start/installation/#install-the-app) for details.
+The app starts Styx on this computer automatically and has a built-in terminal that opens in the room's workspace folder. It updates itself: when a new version is out, it downloads and verifies it in the background and you click **Restart to update** when it suits you. See the [install guide](https://DarthSandD.github.io/en/start/installation/#install-the-app) for details.
 
 ### Install the CLI (alternative)
 
@@ -201,4 +205,14 @@ Details (Chinese) are in [apps/desktop/README.md](apps/desktop/README.md).
 
 AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer StyxRoom or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations or contact the author for a commercial license.
 
+StyxRoom is a fork of [SuperHive](https://github.com/wangrongding/SuperHive) (AGPL-3.0-only). Upstream SuperHive work belongs to its authors; the Darren Labs changes are the new identity and the DarrenCode integration.
+
 The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (`@earendil-works/pi-coding-agent`, MIT): Styx ships its prebuilt bundle, together with its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) under `dist/vendor/pi` of the `styxroom` package.
+
+---
+
+<p align="center">
+  <a href="https://github.com/DarthSandD/styxroom/issues">Issues</a> •
+  <a href="https://github.com/DarthSandD/styxroom">Source</a> •
+  <a href="https://darrenlabs.pages.dev/">Darren Labs</a>
+</p>
