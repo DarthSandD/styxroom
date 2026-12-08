@@ -19,7 +19,7 @@ import { SKILL_ID_PATTERN, SKILL_SOURCE_PATTERN } from "./skill-market.js";
 export const LIMITS = {
   /**
    * 单个 Agent 每分钟最多发言条数，防止失控刷屏。服务端代发的子任务回执不算这个 Agent 发言。
-   * 转交链本身不再限深度、不限总条数：hive_invoke 派活 → 回执 → 再派活是正常推进，多少轮都不拦；
+   * 转交链本身不再限深度、不限总条数：styx_invoke 派活 → 回执 → 再派活是正常推进，多少轮都不拦；
    * 真正的死循环由下面的「来回检测」和每分钟条数兜住（rd #6608）。
    */
   maxAgentRepliesPerMinute: 12,
@@ -27,7 +27,7 @@ export const LIMITS = {
    * 来回检测：同一对 Agent 不经人、互相 @ 的连续消息条数（沿回复链往上数，两边交替发言）达到这个数，
    * 下一次唤醒就暂停等人确认。8 条＝各说 4 次：一问一答、review 一来一回改两轮都在 8 条以内，
    * 再往下仍没人插话、也没有附件或白板更新这类实际产出，基本是在客套或绕圈子。
-   * 派活（hive_invoke）、子任务回执、定时触发不算互相 @，遇到就断开计数；人点「继续」按追加的轮数放宽。
+   * 派活（styx_invoke）、子任务回执、定时触发不算互相 @，遇到就断开计数；人点「继续」按追加的轮数放宽。
    */
   maxAgentPingPongMessages: 8,
   /** 防止误粘巨型文件；展示折叠和模型上下文预算与此保护上限分开。单位为 UTF-16 code units。 */
@@ -38,7 +38,7 @@ export const LIMITS = {
    * 自上一条人类消息以来，房间内 Agent 发言触发其他 Agent 的最多轮数；人一发言即清零。
    * 这是费用刹车，不是防循环：环路由来回检测、每分钟条数、同一对每天次数兜住，
    * 所以放得比较宽，一次委派几个 Agent、来回 review 两轮的协作不用人中途点「继续」。
-   * 服务端代发的子任务回执、进度消息不计入；hive_invoke 的派活消息和被委派方对派活的最终答复
+   * 服务端代发的子任务回执、进度消息不计入；styx_invoke 的派活消息和被委派方对派活的最终答复
    * （不再 @ 别人时）也不计入，委派链来回多少轮都不占这份额度。
    */
   maxConsecutiveAgentTurns: 50,
@@ -52,12 +52,12 @@ export const LIMITS = {
   maxTodoTitleLength: 200,
   maxTodoNoteLength: 5000,
   maxTodosPerRoom: 1000,
-  /** hive_ask_human 的选项数上限（字母 A 起依次分配）与每项长度 */
+  /** styx_ask_human 的选项数上限（字母 A 起依次分配）与每项长度 */
   maxQuestionOptions: 10,
   maxQuestionOptionLength: 64,
   /** 点选回答里「其它」输入的长度上限 */
   maxQuestionOtherLength: 2000,
-  /** hive_question_withdraw 收回提问时写的原因（显示在提问卡片上） */
+  /** styx_question_withdraw 收回提问时写的原因（显示在提问卡片上） */
   maxQuestionWithdrawReasonLength: 200,
   /** 邀请与续期的最长时长（分钟），超过请选「永久」 */
   maxInviteMinutes: 365 * 24 * 60,
@@ -135,8 +135,8 @@ export const agentWorkspaceSchema = z.object({
 export type AgentWorkspace = z.infer<typeof agentWorkspaceSchema>;
 
 /**
- * Agent 的 Hive 工具（hive_* MCP）连不上：Agent 读不到附件、看不到白板，回复只能靠 Bridge 代发。
- * Bridge 从运行时的启动信息里看到 hive MCP 失败时上报，连上后清除。
+ * Agent 的 Styx 工具（styx_* MCP）连不上：Agent 读不到附件、看不到白板，回复只能靠 Bridge 代发。
+ * Bridge 从运行时的启动信息里看到 styx MCP 失败时上报，连上后清除。
  */
 export const agentHiveToolsSchema = z.object({
   status: z.literal("unavailable"),
@@ -196,11 +196,11 @@ export const participantSchema = z.object({
   outdated: z.boolean().optional(),
   /** 在线的 Agent 在本房间实际的工作目录（旧版 Bridge 不上报） */
   workspace: agentWorkspaceSchema.optional(),
-  /** 在线的 Agent 的 Hive 工具连不上（连得上、旧版 Bridge 不上报时没有） */
-  hiveTools: agentHiveToolsSchema.optional(),
+  /** 在线的 Agent 的 Styx 工具连不上（连得上、旧版 Bridge 不上报时没有） */
+  styxTools: agentHiveToolsSchema.optional(),
   /** 在线的 Agent 最近一轮结束时的上下文和缓存（从用量算；Runtime 不报时没有） */
   context: agentContextStatusSchema.optional(),
-  /** Agent 在这个房间最近一轮实际用的模型（从用量账本取，Hive 重启后也在） */
+  /** Agent 在这个房间最近一轮实际用的模型（从用量账本取，Styx 重启后也在） */
   lastModel: agentLastModelSchema.optional(),
   /**
    * Agent 显示用的头像图标：设置里选的，或「自动」按模型认出的厂商（不是运行时自家的模型时）。
@@ -222,8 +222,8 @@ export const messageViaSchema = z.object({
   passive: z.boolean().optional(),
   /**
    * 飞书群里别的机器人（智能体）发的。和 passive 一起出现时只同步进房间、不派活（默认如此，哪怕它 @ 了
-   * Hive 的机器人、回复了它的消息，免得两个机器人互相 @ 来回刷）；没有 passive 的是它在接房间里某个 Agent 的话
-   * （那个 Agent 不久前在群里真 @ 过它，它回复或 @ 了 Hive 的机器人）：正文开头 @ 那个 Agent 唤醒它，
+   * Styx 的机器人、回复了它的消息，免得两个机器人互相 @ 来回刷）；没有 passive 的是它在接房间里某个 Agent 的话
+   * （那个 Agent 不久前在群里真 @ 过它，它回复或 @ 了 Styx 的机器人）：正文开头 @ 那个 Agent 唤醒它，
    * 同一个群里每个机器人连续接话有次数上限，不算人在场
    */
   bot: z.boolean().optional(),
@@ -308,7 +308,7 @@ export const questionAnswerSchema = z.object({
   selected: z.array(z.string().regex(/^[A-Z]$/)).max(LIMITS.maxQuestionOptions),
   other: z.string().max(LIMITS.maxQuestionOtherLength).optional(),
 });
-/** 提问的 Agent 用 hive_question_withdraw 收回了这条提问：不再等回答，卡片显示「已收回：原因」 */
+/** 提问的 Agent 用 styx_question_withdraw 收回了这条提问：不再等回答，卡片显示「已收回：原因」 */
 export const questionWithdrawalSchema = z.object({
   reason: z.string().min(1).max(LIMITS.maxQuestionWithdrawReasonLength),
   at: z.string().datetime(),
@@ -373,11 +373,11 @@ export const chatMessageSchema = z.object({
   /**
    * topic：话题分隔（有人开启了新话题，或房主清空了房间）。
    * Agent 遇到它会丢弃之前的 Provider 会话，只把分隔之后的消息当作上下文。
-   * delegation：Agent 经 hive_invoke 委派子任务时发出的消息；只是中间动作，不算这一轮的回复。
+   * delegation：Agent 经 styx_invoke 委派子任务时发出的消息；只是中间动作，不算这一轮的回复。
    * receipt：子任务结束后服务端代被委派方发给委派方的结果回执。
-   * question：Agent 经 hive_ask_human 向人提的问题；人回复它即可把答案交回并唤醒提问的 Agent。
+   * question：Agent 经 styx_ask_human 向人提的问题；人回复它即可把答案交回并唤醒提问的 Agent。
    * schedule：定时任务到点后服务端代发起人发出的触发消息；不算人在场，不重置 Agent 连续轮数。
-   * progress：Agent 执行中途发给人看的进度（hive_message_send progress=true）；不算这一轮的回复，不唤醒其他 Agent。
+   * progress：Agent 执行中途发给人看的进度（styx_message_send progress=true）；不算这一轮的回复，不唤醒其他 Agent。
    * notice：服务端发的房间提示（例如自动设了主 Agent），以相关成员名义发出；不唤醒任何人，网页显示成一行系统提示。
    * mail：邮箱连接器收到新邮件后，服务端代房主在提醒房间发出的「📬 新邮件」提醒；正文来自外部发件人，
    * 不唤醒任何 Agent、不算人在场、不推到 IM（邮箱自己会推一条带房间名的提醒），但算未读。
@@ -436,13 +436,13 @@ export const participantJoinEventSchema = z.object({
 
 /**
  * Bridge 在 participant.join 里声明的能力：
- * - settings：认 agent.settings（网页上给 hive join 接进来的 Agent 改模型、思考强度，下一轮生效）
+ * - settings：认 agent.settings（网页上给 styx join 接进来的 Agent 改模型、思考强度，下一轮生效）
  * - models：认 agent.models.request（按需列出它那台电脑上能用的模型，回 agent.models）
  */
 export const AGENT_FEATURES = { settings: "settings", models: "models" } as const;
 
 /**
- * 网页上给「用 hive join 接进来的房主自己的 Agent」设的模型和思考强度（Server 按 Agent 名字存）。
+ * 网页上给「用 styx join 接进来的房主自己的 Agent」设的模型和思考强度（Server 按 Agent 名字存）。
  * null 表示没在网页上设过，用它启动命令里的 --model、CLI 自己的配置
  */
 export const remoteAgentSettingsSchema = z.object({
@@ -545,7 +545,7 @@ export const invocationStatusSchema = z.enum([
   "cancelling",
   "cancelled",
   /**
-   * Agent 经 hive_ask_human 提了问题、在等人回答：不计入卡住超时，轮次结束后也保持此状态；
+   * Agent 经 styx_ask_human 提了问题、在等人回答：不计入卡住超时，轮次结束后也保持此状态；
    * 人回复问题消息后转为 completed，并以回答消息重新唤醒该 Agent。
    */
   "waiting_human",
@@ -635,7 +635,7 @@ export const usageBucketsSchema = z.object({
 });
 export const agentUsageSchema = usageBucketsSchema.extend({
   model: z.string().max(120).optional(),
-  /** 这一轮的思考强度：Hive 传给运行时的，或运行时报出的会话当前值（ACP）；都不知道（沿用 CLI 配置）时不填 */
+  /** 这一轮的思考强度：Styx 传给运行时的，或运行时报出的会话当前值（ACP）；都不知道（沿用 CLI 配置）时不填 */
   effort: z.string().max(32).optional(),
   /** 这一轮里 Claude Code 自动压缩了上下文（一轮里可能不止一次） */
   compactions: z.array(contextCompactionSchema).max(20).optional(),
@@ -787,8 +787,8 @@ export const invocationSchema = z.object({
   requesterName: z.string(),
   requesterType: participantTypeSchema,
   /**
-   * 这件活实际替谁做（这个房间里的成员）：人直接派的是那个人；hive_room_post 替房主从别的房间转来的是房主，
-   * 发起方虽然记成 Agent，房主在等结果；hive_invoke 委派下去的子任务、Agent 执行中接着 @ 的活沿用上游的。
+   * 这件活实际替谁做（这个房间里的成员）：人直接派的是那个人；styx_room_post 替房主从别的房间转来的是房主，
+   * 发起方虽然记成 Agent，房主在等结果；styx_invoke 委派下去的子任务、Agent 执行中接着 @ 的活沿用上游的。
    * 网页据此判断「等你回答」该提醒谁，不用自己猜。没有人发起的 Agent 对话没有这一项；老服务端也没有，网页退回看发起方
    */
   onBehalfOf: z.object({ id: z.string().uuid(), name: z.string() }).optional(),
@@ -798,8 +798,8 @@ export const invocationSchema = z.object({
    */
   parentInvocationId: z.string().uuid().optional(),
   /**
-   * 经 hive_invoke 委派的子任务：结束后服务端自动把结果回执给委派方。
-   * pending=待回执；delivered=已发出回执消息；consumed=委派方已用 hive_wait 拿到结果；
+   * 经 styx_invoke 委派的子任务：结束后服务端自动把结果回执给委派方。
+   * pending=待回执；delivered=已发出回执消息；consumed=委派方已用 styx_wait 拿到结果；
    * failed=回执无法投递（例如链条已到深度上限）。
    */
   continuation: z.enum(["pending", "delivered", "consumed", "failed"]).optional(),
@@ -823,7 +823,7 @@ export const invocationSchema = z.object({
   usage: agentUsageSchema.optional(),
   replyMessageId: z.string().uuid().optional(),
   /**
-   * 等人回答时 Agent 用 hive_ask_human 发的那条提问：网页「等你回答」的入口据此直接跳过去，
+   * 等人回答时 Agent 用 styx_ask_human 发的那条提问：网页「等你回答」的入口据此直接跳过去，
    * 提问没载入也能按 seq 补拉。只在发提问时写入，老服务端或旧数据没有，网页退回按父消息找。
    */
   questionMessageId: z.string().uuid().optional(),
@@ -977,7 +977,7 @@ export const DEFAULT_ROOM_RETENTION: RoomRetention = { days: 30, scope: "all" };
 export const RETENTION_GRACE_DAYS = 7;
 /**
  * 不管保留多久，每个房间最近这么多条都留着（不管开没开过新话题）：Agent 下一轮的上下文
- * （hive_room_read 一页 100 条，Bridge 换新会话时的交接摘要也从最近这一段里挑）不会被删空
+ * （styx_room_read 一页 100 条，Bridge 换新会话时的交接摘要也从最近这一段里挑）不会被删空
  */
 export const RETENTION_KEEP_RECENT = 100;
 /** 手动删除「N 天前的消息」能填的范围 */
@@ -1061,7 +1061,7 @@ export const dataUsageSchema = z.object({
     freeBytes: z.number().int().nonnegative(),
     /**
      * 老库还没整理成能把空间还给磁盘的格式（启动时库太大、磁盘不够或上次整理失败就不自动整理）：
-     * 房主手动点「整理数据库」。整理期间 Hive 暂停响应
+     * 房主手动点「整理数据库」。整理期间 Styx 暂停响应
      */
     compact: z
       .object({
@@ -1071,7 +1071,7 @@ export const dataUsageSchema = z.object({
         requiredBytes: z.number().int().nonnegative(),
         /** 数据库所在磁盘现在空余多少；读不到就没有 */
         availableBytes: z.number().int().nonnegative().optional(),
-        /** 上次整理失败的时间和原因；interrupted 是整理到一半 Hive 被关掉了（没有原因） */
+        /** 上次整理失败的时间和原因；interrupted 是整理到一半 Styx 被关掉了（没有原因） */
         error: z
           .object({
             at: z.string().datetime(),
@@ -1102,7 +1102,7 @@ export const dataUsageSchema = z.object({
 export type DataUsage = z.infer<typeof dataUsageSchema>;
 
 /**
- * 定时任务（hive_schedule_create 创建）。到点后服务端代发起人发一条触发消息 @ 执行的 Agent，
+ * 定时任务（styx_schedule_create 创建）。到点后服务端代发起人发一条触发消息 @ 执行的 Agent，
  * 之后的执行状态以 invocationId 对应的调用为准。
  * scheduled 待执行 / paused 已暂停（到点不发、周期不往前走，恢复后接着算）/ firing 正在发出 /
  * fired 已发出 / missed 已错过 / cancelled 已取消 / failed 无法发出
@@ -1190,10 +1190,10 @@ export const agentSessionEventSchema = z.object({
   cwd: z.string().min(1).max(4096),
 });
 
-/** Agent 的 Hive 工具（MCP）这一轮连上了没有：Bridge 从运行时的启动信息里得知，状态变了才发 */
+/** Agent 的 Styx 工具（MCP）这一轮连上了没有：Bridge 从运行时的启动信息里得知，状态变了才发 */
 export const agentToolsEventSchema = z.object({
   type: z.literal("agent.tools"),
-  hive: z.enum(["connected", "unavailable"]),
+  styx: z.enum(["connected", "unavailable"]),
   detail: z.string().trim().max(500).optional(),
 });
 
@@ -1211,7 +1211,7 @@ export const invocationReportEventSchema = z.object({
   /** 本轮真实用量；同一轮合并处理多条消息时只随其中一条上报，避免重复计费 */
   usage: agentUsageSchema.optional(),
   replyMessageId: z.string().uuid().optional(),
-  /** Agent 本轮已读到的公共消息 seq，Hive MCP 据此只附带之后的新消息 */
+  /** Agent 本轮已读到的公共消息 seq，Styx MCP 据此只附带之后的新消息 */
   contextSeq: z.number().int().nonnegative().optional(),
   /**
    * 收到停止，但这一轮还在处理同轮其它没停的消息、不会马上停下（status 为 running）：
@@ -1401,7 +1401,7 @@ export const agentMentionedEventSchema = z.object({
   /** 这条提及落在 Agent 的哪一道会话（见 Invocation.laneKey）；没有时按 main */
   laneKey: z.string().min(1).max(64).optional(),
 });
-/** 本机 Hive Server 请它拉起的 Agent 自行退出（Windows 上没有可用的结束信号，信号一律是强制结束） */
+/** 本机 Styx Server 请它拉起的 Agent 自行退出（Windows 上没有可用的结束信号，信号一律是强制结束） */
 export const agentShutdownEventSchema = z.object({
   type: z.literal("agent.shutdown"),
 });
@@ -1515,7 +1515,7 @@ export const roomSummarySchema = z.object({
 
 /**
  * 彻底删除已归档的房间（本机房主接口）：要输入房间的显示名称确认，操作人记进删除日志。
- * 只删 Hive 里的记录和附件；工作区目录、仓库和任务线里的代码都不动
+ * 只删 Styx 里的记录和附件；工作区目录、仓库和任务线里的代码都不动
  */
 export const roomDeleteRequestSchema = z.object({
   username: z.string().trim().min(1).max(64),
@@ -1949,7 +1949,7 @@ export const imConnectionSchema = z.object({
   channel: imChannelSchema,
   /** 消息以这个房间成员的身份发进房间（扫码的房主本人） */
   ownerName: z.string(),
-  /** 机器人或账号的显示名，如「SuperHive 助手」 */
+  /** 机器人或账号的显示名，如「StyxRoom 助手」 */
   label: z.string(),
   status: imConnectionStatusSchema,
   detail: z.string().optional(),
@@ -2131,9 +2131,9 @@ export const accessResponseSchema = z.discriminatedUnion("role", [
   }),
 ]);
 
-/* ---------- 本机 Agent（Hive Server 所在电脑上的房主，或房主登录的其他设备） ---------- */
+/* ---------- 本机 Agent（Styx Server 所在电脑上的房主，或房主登录的其他设备） ---------- */
 
-/** 可以由本机一键启动的 Provider；bee 是内置的（随 Hive 带上，不用另装 CLI） */
+/** 可以由本机一键启动的 Provider；bee 是内置的（随 Styx 带上，不用另装 CLI） */
 export const localAgentProviderSchema = z.enum([
   "codex",
   "claude",
@@ -2285,14 +2285,14 @@ export const updateLocalAgentSettingsRequestSchema = z
 export const mcpProblemSchema = z.enum(["auth", "unreachable", "failed"]);
 export type McpProblem = z.infer<typeof mcpProblemSchema>;
 
-/** Agent CLI 在本机会加载的一个 MCP（hive 自己不在其中，始终加载） */
+/** Agent CLI 在本机会加载的一个 MCP（styx 自己不在其中，始终加载） */
 export const localMcpServerSchema = z.object({
   name: z.string(),
   /** user：全局；local：只对这个项目；project：项目 .mcp.json；plugin：插件自带 */
   scope: z.enum(["user", "local", "project", "plugin"]),
   transport: z.enum(["stdio", "http", "sse"]),
   enabled: z.boolean(),
-  /** false：插件提供或 CLI 自己已关闭，不能在 Hive 里开关 */
+  /** false：插件提供或 CLI 自己已关闭，不能在 Styx 里开关 */
   configurable: z.boolean(),
   disabledByCli: z.boolean().optional(),
   measurement: z
@@ -2378,7 +2378,7 @@ export const localAgentModelsResponseSchema = z.object({
 });
 
 /**
- * 用 hive join 接进来的房主自己的 Agent（不归这台 Server 的本机 Agent 管）在网页上的设置：
+ * 用 styx join 接进来的房主自己的 Agent（不归这台 Server 的本机 Agent 管）在网页上的设置：
  * 模型、思考强度由 Server 存、推给它的 Bridge，下一轮起生效；Bridge 重连、重启后加入时再推一次。
  */
 export const remoteAgentStateSchema = z.object({
@@ -2391,12 +2391,12 @@ export const remoteAgentStateSchema = z.object({
    * false：Bridge 是旧版，要先在它所在的电脑上更新
    */
   supported: z.boolean().nullable(),
-  /** 在线 Bridge 的 superhive 版本 */
+  /** 在线 Bridge 的 styxroom 版本 */
   version: z.string().optional(),
   settings: remoteAgentSettingsSchema,
 });
 
-/** 网页改 hive join 接进来的 Agent 的设置：只带要改的；null 或空串表示恢复成它启动命令里的 */
+/** 网页改 styx join 接进来的 Agent 的设置：只带要改的；null 或空串表示恢复成它启动命令里的 */
 export const updateRemoteAgentSettingsRequestSchema = z
   .object({
     model: z.string().trim().max(200).nullable().optional(),
@@ -2414,7 +2414,7 @@ export const localAgentMcpResponseSchema = z.object({
 
 /**
  * 能不能在网页上管理 Server 所在电脑：
- * - local：页面就开在这台电脑上，下发进程房主凭证（X-Hive-Owner），全部功能可用；
+ * - local：页面就开在这台电脑上，下发进程房主凭证（X-Styx-Owner），全部功能可用；
  * - device：房主凭房主凭据（房主密码、接入令牌、本机扫码、飞书卡片）在其他设备上登录，
  *   凭自己的设备令牌（Authorization）使用，不下发进程凭证。和本机同等：启动 Agent、改设置、
  *   运行时配置都直接可用，不用另外申请；只有要在那台电脑屏幕上弹窗口的（开终端、在访达中显示）只限 local。
@@ -2470,10 +2470,10 @@ export const localProviderInfoSchema = z.object({
   error: z.string().optional(),
   /**
    * 只有 Claude Code 会带：本机 Agent 继承的环境里有这个变量（ANTHROPIC_API_KEY），运行时配置里又没自己填 key，
-   * Hive 拉起的 Claude Code（非交互模式）会按它计费，不走订阅
+   * Styx 拉起的 Claude Code（非交互模式）会按它计费，不走订阅
    */
   apiKeyEnv: z.string().optional(),
-  /** 装了，但版本低于 Hive 能接的最低版本（AGENT_CLI_MIN_VERSIONS）：installed 照样为 true，先升级才能选 */
+  /** 装了，但版本低于 Styx 能接的最低版本（AGENT_CLI_MIN_VERSIONS）：installed 照样为 true，先升级才能选 */
   tooOld: z.object({ required: z.string(), current: z.string() }).optional(),
 });
 
@@ -2488,7 +2488,7 @@ export const localDirectoryListingSchema = z.object({
   /** 子目录过多时只返回前若干条 */
   truncated: z.boolean(),
   defaults: z.object({
-    /** 启动 Hive 服务时所在的目录 */
+    /** 启动 Styx 服务时所在的目录 */
     launch: z.string(),
     home: z.string(),
   }),
@@ -2677,8 +2677,8 @@ export const runtimeProfileSchema = z.object({
   apiKey: z.string().nullable(),
   /** 地址和 key 跟 CLI 现在的配置一致 */
   active: z.boolean(),
-  /** 从哪来：hive=在这里添加，current=切换前自动存下的原配置，cc-switch=从 cc-switch 导入 */
-  source: z.enum(["hive", "current", "cc-switch"]),
+  /** 从哪来：styx=在这里添加，current=切换前自动存下的原配置，cc-switch=从 cc-switch 导入 */
+  source: z.enum(["styx", "current", "cc-switch"]),
   /** Codex：切到这套时用的 [model_providers.<id>] */
   providerId: z.string().optional(),
   updatedAt: z.string(),
@@ -2790,7 +2790,7 @@ export const runtimeMcpServerSchema = z.object({
 });
 /**
  * 「检查连接」的结果（内置的 Bee）：connected 连上了，tools 是工具数；needs-auth 要在浏览器里登录
- * （Bee 下一轮会在房间里发登录链接）；failed 连不上，error 是原因；disabled 停用了；reserved 名字是 hive，Bee 不加载。
+ * （Bee 下一轮会在房间里发登录链接）；failed 连不上，error 是原因；disabled 停用了；reserved 名字是 styx，Bee 不加载。
  * errors 是配置文件里运行时认不了的写法，原文照抄
  */
 export const runtimeMcpStatusSchema = z.object({
@@ -2883,15 +2883,15 @@ export type RuntimeConfig = z.infer<typeof runtimeConfigSchema>;
 /**
  * 全局 skills（只限本机房主）：按运行时列出它会读取的全局 skills 目录里的 SKILL.md，
  * 按各运行时原生的开关启停（Claude Code 的 skillOverrides、Codex 的 [[skills.config]]…），
- * 删除是把目录挪进同级的 .superhive-skill-backups/，可以手动还原。
+ * 删除是把目录挪进同级的 .styxroom-skill-backups/，可以手动还原。
  */
-export const runtimeSkillSourceSchema = z.enum(["user", "shared", "plugin", "system", "superhive"]);
+export const runtimeSkillSourceSchema = z.enum(["user", "shared", "plugin", "system", "styxroom"]);
 export const runtimeSkillSchema = z.object({
   /** 在这个运行时里唯一：<目录来源>/<目录名> */
   id: z.string(),
   name: z.string(),
   description: z.string(),
-  /** user：运行时自己的目录；shared：几个运行时共用的目录；plugin：插件带的；system：CLI 自带；superhive：Hive 装的 */
+  /** user：运行时自己的目录；shared：几个运行时共用的目录；plugin：插件带的；system：CLI 自带；styxroom：Styx 装的 */
   source: runtimeSkillSourceSchema,
   plugin: z.string().optional(),
   /** skill 目录（家目录写成 ~） */
@@ -2945,7 +2945,7 @@ export const verifyRuntimeMcpRequestSchema = z.object({
 export type VerifyRuntimeMcpRequest = z.infer<typeof verifyRuntimeMcpRequestSchema>;
 export const verifyRuntimeMcpResultSchema = z.object({
   health: mcpHealthSchema,
-  /** 要在浏览器里登录的远程 MCP：Hive 自己连是 401，再去问装了它的每个 CLI 登录了没有 */
+  /** 要在浏览器里登录的远程 MCP：Styx 自己连是 401，再去问装了它的每个 CLI 登录了没有 */
   signIn: mcpSignInSchema.optional(),
 });
 export type VerifyRuntimeMcpResult = z.infer<typeof verifyRuntimeMcpResultSchema>;
@@ -3064,7 +3064,7 @@ export const mcpCatalogEntrySchema = z.object({
   /** 装之前要知道的：需要 Node / uv、要先开 Figma 桌面版等 */
   requires: localizedTextSchema.optional(),
   /**
-   * browser：要在浏览器里登录账号（OAuth）。Hive 只写配置，登录在各 CLI 里由人完成、token 由 CLI 自己存，
+   * browser：要在浏览器里登录账号（OAuth）。Styx 只写配置，登录在各 CLI 里由人完成、token 由 CLI 自己存，
    * 装完再问各 CLI 登录了没有（见 mcp-signin.ts）。不写就是不用登录（或者用上面 params 里的密钥）
    */
   signIn: z.literal("browser").optional(),
@@ -3330,7 +3330,7 @@ export function stripUnsafeCharacters(value: string): string {
 }
 
 /**
- * 房间「产物」：房间里随消息发出、没撤回的附件（人上传的、Agent 用 hive-attachments 发的）。
+ * 房间「产物」：房间里随消息发出、没撤回的附件（人上传的、Agent 用 styx-attachments 发的）。
  * 同一个人发的同名文件（不分大小写）算同一个产物的不同版本，列表只显示最新版，旧版本放在 versions 里。
  */
 

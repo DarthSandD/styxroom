@@ -2,14 +2,14 @@
  * 打包版冒烟（只在 macOS）：打开时不读写系统钥匙串，换成新版后登录状态还在。
  *
  * 打包版开了 Cookie 加密 fuse；主进程加了 use-mock-keychain（见 src/keychain.ts），Chromium 用固定密钥加密 cookie，
- * 不去钥匙串读「SuperHive Safe Storage」，也就不会弹授权框。这里这样验证：
+ * 不去钥匙串读「StyxRoom Safe Storage」，也就不会弹授权框。这里这样验证：
  * 1. 全新数据目录打开，过登录页进房间，写一个 cookie，退出；
  * 2. Cookies 库里这条 cookie 能用假钥匙串的固定密钥解开——说明 Chromium 没用钥匙串里的密钥；
  * 3. 把它换成用别的密钥加密的值，模拟旧版（用钥匙串密钥）写下的 cookie；
  * 4. 同一个数据目录再打开：不用重新登录、localStorage 原样，解不开的旧 cookie 被丢掉，应用照常工作。
  *
- *   SUPERHIVE_DESKTOP_APP=out/SuperHive-darwin-arm64/SuperHive.app/Contents/MacOS/SuperHive \
- *     pnpm --filter @superhive/desktop exec playwright test test/keychain.smoke.ts
+ *   STYXROOM_DESKTOP_APP=out/StyxRoom-darwin-arm64/StyxRoom.app/Contents/MacOS/StyxRoom \
+ *     pnpm --filter @styxroom/desktop exec playwright test test/keychain.smoke.ts
  */
 import { chromium, expect, test, type Browser, type Page } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -20,13 +20,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { desktopDir, enterRoom, serverAlive } from "./flows.js";
 
-const executable = process.env.SUPERHIVE_DESKTOP_APP;
+const executable = process.env.STYXROOM_DESKTOP_APP;
 test.skip(
   !executable || process.platform !== "darwin",
-  "macOS only; set SUPERHIVE_DESKTOP_APP to a packaged SuperHive executable",
+  "macOS only; set STYXROOM_DESKTOP_APP to a packaged StyxRoom executable",
 );
 
-const COOKIE = "superhive-keychain-smoke";
+const COOKIE = "styxroom-keychain-smoke";
 /** Chromium 在 Mac 上的 cookie 加密：AES-128-CBC，密钥由钥匙串里的密码经 PBKDF2 推出；假钥匙串的密码是固定的 */
 const IV = Buffer.alloc(16, " ");
 const keyFor = (password: string) => pbkdf2Sync(password, "saltysalt", 1003, 16, "sha1");
@@ -62,8 +62,8 @@ async function launch(): Promise<Running> {
       cwd: launchCwd,
       env: {
         ...inherited,
-        SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-        SUPERHIVE_DESKTOP_PORT: String(port),
+        STYXROOM_DESKTOP_DATA_DIR: dataDir,
+        STYXROOM_DESKTOP_PORT: String(port),
         HIVE_NO_OPEN: "1",
       },
       stdio: "ignore",
@@ -119,8 +119,8 @@ const storage = (page: Page) =>
   });
 
 test.beforeAll(() => {
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-keychain-"));
-  launchCwd = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-cwd-"));
+  dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-keychain-"));
+  launchCwd = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-cwd-"));
 });
 
 test.afterAll(() => {
@@ -137,7 +137,7 @@ test("packaged app on macOS: no system keychain, login survives an upgrade", asy
     COOKIE,
   );
   const before = await storage(first.page);
-  expect(before["superhive.username"]).toBe("keychain-smoke");
+  expect(before["styxroom.username"]).toBe("keychain-smoke");
   await quit(first);
 
   // cookie 是用假钥匙串的固定密钥加密的：Chromium 没去系统钥匙串取密钥

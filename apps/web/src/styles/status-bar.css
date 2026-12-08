@@ -128,7 +128,7 @@
   color: var(--warning);
 }
 
-/* 桌面端没等到开发版、用自己的数据另起了一个：Hive 后面跟一句「桌面端自带」（整项是 warning 色） */
+/* 桌面端没等到开发版、用自己的数据另起了一个：Styx 后面跟一句「桌面端自带」（整项是 warning 色） */
 .status-connection-own::before {
   content: "·";
   margin-right: 5px;

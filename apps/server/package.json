@@ -1,5 +1,5 @@
 {
-  "name": "@superhive/server",
+  "name": "@styxroom/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
     "@fastify/websocket": "^11.2.0",
     "@larksuiteoapi/node-sdk": "1.76.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@superhive/protocol": "workspace:*",
+    "@styxroom/protocol": "workspace:*",
     "@wechatbot/wechatbot": "2.2.0",
     "better-sqlite3": "^12.2.0",
     "fastify": "^5.4.0",

@@ -35,7 +35,7 @@ import {
   todoHandoffSchema,
   mailNoticeSchema,
   messageQuoteSchema,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import Database from "better-sqlite3";
@@ -72,7 +72,7 @@ import {
   type ScheduleStatus,
   type WhiteboardEntry,
   type WhiteboardSlot,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 type ParticipantRow = {
   id: string;
@@ -383,7 +383,7 @@ export const TERMINAL_INVOCATION_STATUSES: readonly InvocationStatus[] = [
   "cancelled",
 ];
 
-export class HiveError extends Error {
+export class StyxError extends Error {
   /** 给人看的结构化文案（见 protocol 的 server-text.ts）；message 是它的中文 */
   readonly text: ServerText | undefined;
   constructor(
@@ -391,7 +391,7 @@ export class HiveError extends Error {
     message: string | ServerText,
   ) {
     super(typeof message === "string" ? message : zhText(message));
-    this.name = "HiveError";
+    this.name = "StyxError";
     this.text = typeof message === "string" ? undefined : message;
   }
 }
@@ -455,7 +455,7 @@ export type CreateMessageInput = {
 };
 
 /**
- * hive_room_post 替房主转到别的房间的派活：转发时那边的调用源头是 Agent，靠这条记录在那个房间也算房主本人发起。
+ * styx_room_post 替房主转到别的房间的派活：转发时那边的调用源头是 Agent，靠这条记录在那个房间也算房主本人发起。
  * 只记在服务端，不进协议。owner 是目标房间里的同一个人（每个房间各有成员 ID），source 是转出的房间、触发消息、调用
  */
 export type RoomRelay = {
@@ -793,7 +793,7 @@ function parseRetention(value: string | null | undefined): StoredRetention {
   }
 }
 
-/** 启动时自动整理（VACUUM）的上限：再大就可能超过 hive start 等 Server 就绪的 15 秒，留给房主手动点 */
+/** 启动时自动整理（VACUUM）的上限：再大就可能超过 styx start 等 Server 就绪的 15 秒，留给房主手动点 */
 export const STARTUP_COMPACT_MAX_BYTES = 300 * 1024 * 1024;
 /** 整理要把整个库写一份新的（还有 -wal）：空余磁盘至少是库的这么多倍才整理 */
 export const COMPACT_SPACE_FACTOR = 2.5;
@@ -842,7 +842,7 @@ const singleRoomSelect = `
   FROM rooms r
 `;
 
-export class HiveDatabase {
+export class StyxDatabase {
   private readonly db: Database.Database;
 
   /** 启动时把老库切到增量回收用了多久（只有第一次）；新库、已经切过的、这次没整理的为 undefined */
@@ -1066,7 +1066,7 @@ export class HiveDatabase {
         deleted_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS room_deletions_room ON room_deletions(room_id, deleted_at);
-      -- 替房主转来的派活（见 RoomRelay）：hive_room_post 从房主本人发起的任务里转到 room_id 的那条消息
+      -- 替房主转来的派活（见 RoomRelay）：styx_room_post 从房主本人发起的任务里转到 room_id 的那条消息
       -- （以及由这种任务登记的定时任务到点发出的消息），链条以它为根时在这个房间也算 owner_id 本人发起；
       -- source_* 记下是从哪个房间、哪条触发消息、哪一轮调用转来的
       CREATE TABLE IF NOT EXISTS room_relays (
@@ -1290,7 +1290,7 @@ export class HiveDatabase {
       this.db.exec("ALTER TABLE rooms ADD COLUMN allowance_after_seq INTEGER NOT NULL DEFAULT 0");
     }
     if (!participantColumns.some((column) => column.name === "inbox_seq")) {
-      // Hive MCP 未读游标；NULL 表示该 Agent 还没建立过游标
+      // Styx MCP 未读游标；NULL 表示该 Agent 还没建立过游标
       this.db.exec("ALTER TABLE participants ADD COLUMN inbox_seq INTEGER");
     }
     if (!participantColumns.some((column) => column.name === "last_active_at")) {
@@ -1387,7 +1387,7 @@ export class HiveDatabase {
   private compactFailure: CompactError | undefined;
 
   /**
-   * 整理数据库（VACUUM）并切到增量回收：整个过程同步、锁住库，期间 Hive 不响应。
+   * 整理数据库（VACUUM）并切到增量回收：整个过程同步、锁住库，期间 Styx 不响应。
    * 开始前先记一笔「开始了」，做到一半进程被结束（启动太久被关掉、断电），下次启动看到它就不再自动整理。
    * 失败时把时间和原因记在库里（之后启动不再自动重试）并抛出；成功清掉这些记录
    */
@@ -1563,7 +1563,7 @@ export class HiveDatabase {
     const changed = this.db
       .prepare("UPDATE rooms SET retention = ? WHERE id = ?")
       .run(retention ? JSON.stringify(retention) : null, roomId).changes;
-    if (!changed) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+    if (!changed) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
   }
 
   /**
@@ -1702,7 +1702,7 @@ export class HiveDatabase {
     workspace?: string | undefined;
   }): RoomSummary {
     const existing = this.db.prepare("SELECT id FROM rooms WHERE id = ?").get(input.id);
-    if (existing) throw new HiveError("ROOM_EXISTS", serverText("error.room.exists"));
+    if (existing) throw new StyxError("ROOM_EXISTS", serverText("error.room.exists"));
     this.db
       .prepare(
         "INSERT INTO rooms(id, name, created_at, created_by, workspace) VALUES(?, ?, ?, ?, ?)",
@@ -1725,7 +1725,7 @@ export class HiveDatabase {
     const room = this.getRoom(id);
     if (room) return { room, created: false };
     if (this.roomWasDeleted(id))
-      throw new HiveError("ROOM_DELETED", serverText("error.room.deleted", { room: id }));
+      throw new StyxError("ROOM_DELETED", serverText("error.room.deleted", { room: id }));
     return { room: this.createRoom({ id, createdBy }), created: true };
   }
 
@@ -1867,9 +1867,9 @@ export class HiveDatabase {
     },
   ): RoomSummary {
     const room = this.getRoom(id);
-    if (!room) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+    if (!room) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     if (patch.archived === true && id === "general") {
-      throw new HiveError("ROOM_PROTECTED", serverText("error.room.defaultProtected"));
+      throw new StyxError("ROOM_PROTECTED", serverText("error.room.defaultProtected"));
     }
     if (patch.name !== undefined) {
       this.db.prepare("UPDATE rooms SET name = ? WHERE id = ?").run(patch.name, id);
@@ -1923,7 +1923,7 @@ export class HiveDatabase {
     const now = new Date().toISOString();
     if (existing) {
       if (existing.type !== input.type) {
-        throw new HiveError("USERNAME_TAKEN", serverText("error.name.otherType"));
+        throw new StyxError("USERNAME_TAKEN", serverText("error.name.otherType"));
       }
       // 重连只算在线，不算活跃：last_active_at 不动
       this.db
@@ -1954,7 +1954,7 @@ export class HiveDatabase {
     return this.getParticipant(id)!;
   }
 
-  /** Hive MCP 未读游标：未建立过时返回 undefined */
+  /** Styx MCP 未读游标：未建立过时返回 undefined */
   getInboxCursor(participantId: string): number | undefined {
     const row = this.db
       .prepare("SELECT inbox_seq FROM participants WHERE id = ?")
@@ -1989,7 +1989,7 @@ export class HiveDatabase {
       .run(status, now, status, now, id);
     const participant = this.getParticipant(id);
     if (!participant)
-      throw new HiveError("PARTICIPANT_NOT_FOUND", serverText("error.member.notFound"));
+      throw new StyxError("PARTICIPANT_NOT_FOUND", serverText("error.member.notFound"));
     return participant;
   }
 
@@ -2080,7 +2080,7 @@ export class HiveDatabase {
         const current = this.listWhiteboard(roomId);
         const protectedCount = current.filter((entry) => entry.archiveProtected).length;
         if (protectedCount)
-          throw new HiveError(
+          throw new StyxError(
             "WHITEBOARD_PROTECTED",
             serverText("error.room.whiteboardProtected", { count: protectedCount }),
           );
@@ -2091,7 +2091,7 @@ export class HiveDatabase {
             new Set(options.entries.map((entry) => entry.id)).size !== current.length ||
             options.entries.some((entry) => currentVersions.get(entry.id) !== entry.updatedAt))
         )
-          throw new HiveError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
+          throw new StyxError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
         if (current.length)
           archivedEntries = this.changeWhiteboardArchive(
             roomId,
@@ -2192,10 +2192,10 @@ export class HiveDatabase {
   deleteMessage(actor: Participant, messageId: string): ChatMessage {
     const message = this.getMessage(messageId);
     if (!message || message.roomId !== actor.roomId) {
-      throw new HiveError("MESSAGE_NOT_FOUND", serverText("error.message.notInRoom"));
+      throw new StyxError("MESSAGE_NOT_FOUND", serverText("error.message.notInRoom"));
     }
     if (message.senderId !== actor.id) {
-      throw new HiveError("FORBIDDEN", serverText("error.message.recallSenderOnly"));
+      throw new StyxError("FORBIDDEN", serverText("error.message.recallSenderOnly"));
     }
     if (message.deletedAt) return message;
     const deletedAt = new Date().toISOString();
@@ -2220,12 +2220,12 @@ export class HiveDatabase {
     if (sender.type === "agent" && input.parentMessageId) {
       parent = this.getMessage(input.parentMessageId);
       if (!parent || parent.roomId !== sender.roomId) {
-        throw new HiveError("PARENT_NOT_FOUND", serverText("error.message.parentMissing"));
+        throw new StyxError("PARENT_NOT_FOUND", serverText("error.message.parentMissing"));
       }
-      // hive_room_post 替房主转来的派活以接活 Agent 同名成员的身份发出（每个房间各是一个成员、各有会话），
+      // styx_room_post 替房主转来的派活以接活 Agent 同名成员的身份发出（每个房间各是一个成员、各有会话），
       // 接活的就是这条消息的发送者本人：它的回复要能挂上去，否则活干完了话发不出来
       if (parent.senderId === sender.id && parent.text?.key !== "roomPost.forwarded") {
-        throw new HiveError("SELF_RESPONSE", serverText("error.message.selfResponse"));
+        throw new StyxError("SELF_RESPONSE", serverText("error.message.selfResponse"));
       }
     }
 
@@ -2242,14 +2242,14 @@ export class HiveDatabase {
         )
         .get(sender.id, since) as { count: number };
       if (recentCount.count >= LIMITS.maxAgentRepliesPerMinute) {
-        throw new HiveError("RATE_LIMIT", serverText("error.message.rateLimit"));
+        throw new StyxError("RATE_LIMIT", serverText("error.message.rateLimit"));
       }
     }
 
     const content = stripUnsafeCharacters(input.content).trim();
     const attachments = input.attachments?.length ? input.attachments : undefined;
     if (!content && !attachments) {
-      throw new HiveError("EMPTY_MESSAGE", serverText("error.message.empty"));
+      throw new StyxError("EMPTY_MESSAGE", serverText("error.message.empty"));
     }
     const quoted = input.quotedMessageId ? this.getMessage(input.quotedMessageId) : undefined;
     const quote: ChatMessage["quote"] =
@@ -2406,7 +2406,7 @@ export class HiveDatabase {
       this.db
         .prepare(
           // 进度消息只是给人看的，不唤醒任何 Agent；子任务回执由服务端代发，是已放行的委派的收尾。都不占连续轮数。
-          // hive_invoke 的派活、被委派方对派活不再 @ 别人的答复也不占：委派链是有人（上游调用）在等结果的正常推进，
+          // styx_invoke 的派活、被委派方对派活不再 @ 别人的答复也不占：委派链是有人（上游调用）在等结果的正常推进，
           // 来回多少轮都不该被这个费用刹车拦下（rd #6608）；答复里又 @ 了别人的照常计数
           `SELECT COUNT(*) AS count FROM messages m
            WHERE m.room_id = ? AND m.sender_type = 'agent' AND m.seq > ?
@@ -2439,7 +2439,7 @@ export class HiveDatabase {
     const room = this.db
       .prepare("SELECT agent_turn_allowance, allowance_after_seq FROM rooms WHERE id = ?")
       .get(roomId) as { agent_turn_allowance: number; allowance_after_seq: number } | undefined;
-    if (!room) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+    if (!room) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     const current = room.allowance_after_seq === lastHumanSeq ? room.agent_turn_allowance : 0;
     const next = current + turns;
     this.db
@@ -2808,7 +2808,7 @@ export class HiveDatabase {
   }
 
   /**
-   * 原子地把回执状态从 pending 推进到 next；返回 false 表示已被别处处理（例如 hive_wait 已取走结果），
+   * 原子地把回执状态从 pending 推进到 next；返回 false 表示已被别处处理（例如 styx_wait 已取走结果），
    * 用来保证同一个子任务的结果只回执一次。
    */
   claimContinuation(id: string, next: Exclude<InvocationContinuation, "pending">): boolean {
@@ -2960,7 +2960,7 @@ export class HiveDatabase {
 
   /**
    * 委派链上和这一轮算「同一件活」的上游（不含自身）：子任务回执、回复唤醒的那一轮接着上游往下做。
-   * 别的 Agent 用 hive_invoke 派给这个 Agent 的是一件新活，链到这里为止：这一轮本身是委派就没有上游，
+   * 别的 Agent 用 styx_invoke 派给这个 Agent 的是一件新活，链到这里为止：这一轮本身是委派就没有上游，
    * 往上走到这个 Agent 自己接的委派就停在那一轮，更早的是它之前的另一件活
    */
   workAncestors(id: string): Invocation[] {
@@ -3094,7 +3094,7 @@ export class HiveDatabase {
       .run(...values, id);
     const invocation = this.getInvocation(id);
     if (!invocation)
-      throw new HiveError("INVOCATION_NOT_FOUND", serverText("error.invocation.notFound"));
+      throw new StyxError("INVOCATION_NOT_FOUND", serverText("error.invocation.notFound"));
     return invocation;
   }
 
@@ -3619,7 +3619,7 @@ export class HiveDatabase {
     const { sets, values } = this.schedulePatchSql(patch);
     this.db.prepare(`UPDATE schedules SET ${sets} WHERE id = ?`).run(...values, id);
     const schedule = this.getSchedule(id);
-    if (!schedule) throw new HiveError("SCHEDULE_NOT_FOUND", serverText("error.schedule.missing"));
+    if (!schedule) throw new StyxError("SCHEDULE_NOT_FOUND", serverText("error.schedule.missing"));
     return schedule;
   }
 
@@ -3679,7 +3679,7 @@ export class HiveDatabase {
     const row = this.db
       .prepare("SELECT data FROM room_todos WHERE room_id = ? AND id = ?")
       .get(roomId, id) as { data: string } | undefined;
-    if (!row) throw new HiveError("TODO_NOT_FOUND", serverText("error.todo.notFound"));
+    if (!row) throw new StyxError("TODO_NOT_FOUND", serverText("error.todo.notFound"));
     return JSON.parse(row.data) as Todo;
   }
 
@@ -3687,7 +3687,7 @@ export class HiveDatabase {
     if (!id) return undefined;
     const assignee = this.getParticipant(id);
     if (!assignee || assignee.roomId !== roomId)
-      throw new HiveError("TODO_ASSIGNEE_INVALID", serverText("error.todo.assignee"));
+      throw new StyxError("TODO_ASSIGNEE_INVALID", serverText("error.todo.assignee"));
     return assignee;
   }
 
@@ -3696,11 +3696,11 @@ export class HiveDatabase {
       .prepare("SELECT COUNT(*) AS count FROM room_todos WHERE room_id = ?")
       .get(creator.roomId) as { count: number };
     if (count.count >= LIMITS.maxTodosPerRoom)
-      throw new HiveError("TODO_LIMIT", serverText("error.todo.limit"));
+      throw new StyxError("TODO_LIMIT", serverText("error.todo.limit"));
     const assignee = this.todoAssignee(creator.roomId, input.assigneeId);
     const source = input.sourceMessageId ? this.getMessage(input.sourceMessageId) : undefined;
     if (input.sourceMessageId && (!source || source.roomId !== creator.roomId || source.deletedAt))
-      throw new HiveError("MESSAGE_NOT_FOUND", serverText("error.message.unreadable"));
+      throw new StyxError("MESSAGE_NOT_FOUND", serverText("error.message.unreadable"));
     const now = new Date().toISOString();
     const todo: Todo = {
       ...input,
@@ -3728,7 +3728,7 @@ export class HiveDatabase {
     return this.db.transaction(() => {
       const current = this.getTodo(roomId, id);
       if (current.completed)
-        throw new HiveError("TODO_COMPLETED", serverText("error.todo.completed"));
+        throw new StyxError("TODO_COMPLETED", serverText("error.todo.completed"));
       const items = this.listTodos(roomId).filter((item) => !item.completed);
       const index = items.findIndex((item) => item.id === id);
       const next = index + (direction === "up" ? -1 : 1);
@@ -3822,17 +3822,17 @@ export class HiveDatabase {
   ): WhiteboardEntry[] {
     return this.db.transaction(() => {
       if (!entries.length || new Set(entries.map((entry) => entry.id)).size !== entries.length)
-        throw new HiveError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
+        throw new StyxError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
       const rows = entries.map((entry) => {
         const row = this.db
           .prepare("SELECT * FROM whiteboard_entries WHERE room_id = ? AND id = ?")
           .get(roomId, entry.id) as WhiteboardRow | undefined;
         if (!row)
-          throw new HiveError("WHITEBOARD_NOT_FOUND", serverText("error.whiteboard.notFound"));
+          throw new StyxError("WHITEBOARD_NOT_FOUND", serverText("error.whiteboard.notFound"));
         if (row.updated_at !== entry.updatedAt || Boolean(row.archived_at) === archive)
-          throw new HiveError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
+          throw new StyxError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
         if (archive && this.whiteboardProtected(row))
-          throw new HiveError("WHITEBOARD_PROTECTED", serverText("error.whiteboard.protected"));
+          throw new StyxError("WHITEBOARD_PROTECTED", serverText("error.whiteboard.protected"));
         if (!archive && row.slot === "in_progress" && row.claim_repo && row.claim_branch)
           this.assertBranchClaimAvailable(row.claim_repo, row.claim_branch, row.id);
         return row;
@@ -3863,7 +3863,7 @@ export class HiveDatabase {
       )
       .get(repo, branch, entryId ?? null, entryId ?? null) as WhiteboardRow | undefined;
     if (claimed) {
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_CLAIM_CONFLICT",
         serverText("error.worktree.claim", {
           branch,
@@ -3888,7 +3888,7 @@ export class HiveDatabase {
       existingRow.claim_repo &&
       existingRow.author_id !== author.id
     ) {
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_CLAIM_CONFLICT",
         serverText("error.worktree.claim", {
           branch: existingRow.claim_branch ?? "",
@@ -3980,9 +3980,9 @@ export class HiveDatabase {
       .prepare("SELECT * FROM whiteboard_entries WHERE room_id = ? AND id = ?")
       .get(roomId, entryId) as WhiteboardRow | undefined;
     if (row && updatedAt && (row.updated_at !== updatedAt || !row.archived_at))
-      throw new HiveError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
+      throw new StyxError("WHITEBOARD_CONFLICT", serverText("error.whiteboard.conflict"));
     if (row && this.whiteboardProtected(row))
-      throw new HiveError("WHITEBOARD_PROTECTED", serverText("error.whiteboard.protected"));
+      throw new StyxError("WHITEBOARD_PROTECTED", serverText("error.whiteboard.protected"));
     return (
       this.db
         .prepare("DELETE FROM whiteboard_entries WHERE room_id = ? AND id = ?")
@@ -4116,7 +4116,7 @@ export class HiveDatabase {
       .prepare("SELECT id FROM local_agents WHERE name_key = ?")
       .get(input.name.toLocaleLowerCase());
     if (existing)
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_AGENT_NAME_TAKEN",
         serverText("error.localAgent.nameExists", { name: input.name }),
       );
@@ -4231,12 +4231,12 @@ export class HiveDatabase {
       const row = this.db.prepare("SELECT * FROM local_agents WHERE id = ?").get(id) as
         LocalAgentRow | undefined;
       if (!row)
-        throw new HiveError("LOCAL_AGENT_NOT_FOUND", serverText("error.localAgent.notFound"));
+        throw new StyxError("LOCAL_AGENT_NOT_FOUND", serverText("error.localAgent.notFound"));
       const previous = row.name;
       const oldKey = previous.toLocaleLowerCase();
       const key = name.toLocaleLowerCase();
       if (this.localAgentNameTaken(name, oldKey))
-        throw new HiveError(
+        throw new StyxError(
           "LOCAL_AGENT_NAME_TAKEN",
           serverText("error.localAgent.renameTaken", { name }),
         );

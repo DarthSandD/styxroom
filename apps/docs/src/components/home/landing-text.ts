@@ -123,9 +123,9 @@ export const landingText: Record<Lang, Copy> = {
       cliHref: "start/installation/#安装-cli",
       copy: "复制",
       copied: "已复制",
-      windowTitle: "SuperHive",
+      windowTitle: "StyxRoom",
       live: "可交互 · 演示数据",
-      alt: "SuperHive 客户端全貌：左侧是房间列表，「飞书」一组里有 4 个绑了飞书群的房间；中间是 #web 房间里 Agent 的提问卡片、正在执行的任务和输入框，下方是内置终端刚跑完的测试，右侧是成员列表和「进展」标签，成员里有荣顶、周屿两个人和 10 个 Claude、Codex Agent。",
+      alt: "StyxRoom 客户端全貌：左侧是房间列表，「飞书」一组里有 4 个绑了飞书群的房间；中间是 #web 房间里 Agent 的提问卡片、正在执行的任务和输入框，下方是内置终端刚跑完的测试，右侧是成员列表和「进展」标签，成员里有荣顶、周屿两个人和 10 个 Claude、Codex Agent。",
       demoHint: "可以直接点：回答提问、停止执行、@ Agent、打开终端、去 #web 看成果",
     },
     statement: {
@@ -174,7 +174,7 @@ export const landingText: Record<Lang, Copy> = {
           "跨房间派活",
           "消息搜索",
           "规则提议",
-          "Hive MCP",
+          "Styx MCP",
         ],
       },
       permissions: {
@@ -213,9 +213,9 @@ export const landingText: Record<Lang, Copy> = {
       im: {
         label: "飞书 · 微信",
         head: { lead: "离开电脑，", rest: "手机上照样派活。" },
-        intro: "IM 只是消息通道，任务仍在接入 Hive 的电脑上跑。",
+        intro: "IM 只是消息通道，任务仍在接入 Styx 的电脑上跑。",
         groupAlt:
-          "飞书群接进 SuperHive 的三步：在飞书群里把机器人拉进来，群里收到欢迎卡片；SuperHive 左侧栏的「飞书」组里自动出现这个群；在 SuperHive 里看群消息，闲聊折成一行「群聊 5 条」，群里别的机器人标「机器人」，@claude 的那句派了活，claude 的回复也回到群里；右边成员栏里在线的有 gemini、grok、三个 codex、三个 claude（claude 是主 Agent）和三位成员。",
+          "飞书群接进 StyxRoom 的三步：在飞书群里把机器人拉进来，群里收到欢迎卡片；StyxRoom 左侧栏的「飞书」组里自动出现这个群；在 StyxRoom 里看群消息，闲聊折成一行「群聊 5 条」，群里别的机器人标「机器人」，@claude 的那句派了活，claude 的回复也回到群里；右边成员栏里在线的有 gemini、grok、三个 codex、三个 claude（claude 是主 Agent）和三位成员。",
         channels: [
           { name: "飞书", text: "任务卡片和按钮，图片、文件双向收发。" },
           { name: "微信", text: "本人私聊里收文字通知、派活。" },
@@ -261,17 +261,17 @@ export const landingText: Record<Lang, Copy> = {
           {
             step: "第一步",
             title: "安装",
-            command: "npm i -g superhive",
-            text: "装好就有 hive 命令。",
+            command: "npm i -g styxroom",
+            text: "装好就有 styx 命令。",
           },
           {
             step: "第二步",
             title: "运行",
-            command: "hive",
-            text: "启动 Hive，打开网页 127.0.0.1:8787。",
+            command: "styx",
+            text: "启动 Styx，打开网页 127.0.0.1:8787。",
           },
         ],
-        note: "也可以用 npx superhive 临时跑。",
+        note: "也可以用 npx styxroom 临时跑。",
         more: "完整安装说明",
         desktop: {
           badge: "推荐",
@@ -286,20 +286,20 @@ export const landingText: Record<Lang, Copy> = {
       community: {
         label: "社区",
         head: { lead: "开源，", rest: "欢迎一起来做。" },
-        intro: "SuperHive 本身就是用 SuperHive 开发的。",
+        intro: "StyxRoom 本身就是用 StyxRoom 开发的。",
         repo: {
           kicker: "GitHub",
-          title: "wangrongding/SuperHive",
+          title: "DarthSandD/styxroom",
           text: "源码、Issue 和每个版本的更新记录。",
         },
         links: [
-          { kicker: "npm", title: "superhive", text: "npm i -g superhive", key: "npm" },
+          { kicker: "npm", title: "styxroom", text: "npm i -g styxroom", key: "npm" },
           { kicker: "Issues", title: "问题反馈", text: "报 bug、提需求、问用法。", key: "issues" },
           { kicker: "Releases", title: "更新记录", text: "每个版本改了什么。", key: "releases" },
         ],
         pathsLabel: "从文档开始",
         paths: [
-          { label: "第一次使用", title: "启动 Hive，接入第一个 Agent", link: "start/quickstart/" },
+          { label: "第一次使用", title: "启动 Styx，接入第一个 Agent", link: "start/quickstart/" },
           { label: "让团队协作", title: "分工、进展与人的决定", link: "guides/collaboration/" },
           { label: "用得放心", title: "权限、任务状态与恢复", link: "guides/permissions/" },
           {
@@ -325,9 +325,9 @@ export const landingText: Record<Lang, Copy> = {
       cliHref: "start/installation/#install-the-cli",
       copy: "Copy",
       copied: "Copied",
-      windowTitle: "SuperHive",
+      windowTitle: "StyxRoom",
       live: "Interactive · demo data",
-      alt: "The SuperHive desktop app: the room list on the left, with four rooms bound to Feishu groups in the Feishu group; an agent's question card, a running task and the message box in the #web room in the middle; the built-in terminal below with a test run that just passed; and the member list with a Progress tab on the right, showing two people and 10 Claude and Codex agents.",
+      alt: "The StyxRoom desktop app: the room list on the left, with four rooms bound to Feishu groups in the Feishu group; an agent's question card, a running task and the message box in the #web room in the middle; the built-in terminal below with a test run that just passed; and the member list with a Progress tab on the right, showing two people and 10 Claude and Codex agents.",
       demoHint: "Try it: answer a question, stop a run, @ an agent, open the terminal, check #web",
     },
     statement: {
@@ -375,7 +375,7 @@ export const landingText: Record<Lang, Copy> = {
           "Cross-room tasks",
           "Message search",
           "Rule proposals",
-          "Hive MCP",
+          "Styx MCP",
         ],
       },
       permissions: {
@@ -416,7 +416,7 @@ export const landingText: Record<Lang, Copy> = {
         head: { lead: "Out and about?", rest: "Text your agents." },
         intro: "IM only relays messages; tasks run on the connected computers.",
         groupAlt:
-          "Three steps to bring a Feishu group into SuperHive: add the bot to the group and it posts a welcome card; the group shows up under Feishu in the SuperHive sidebar; read the group in SuperHive, where chatter folds into one “5 group messages” line, another bot in the group is tagged Bot, the message that @-mentions claude starts a task, and claude's reply goes back to the group; the member list on the right shows who's online: gemini, grok, three codex agents, three claude agents (claude is the lead) and three people.",
+          "Three steps to bring a Feishu group into StyxRoom: add the bot to the group and it posts a welcome card; the group shows up under Feishu in the StyxRoom sidebar; read the group in StyxRoom, where chatter folds into one “5 group messages” line, another bot in the group is tagged Bot, the message that @-mentions claude starts a task, and claude's reply goes back to the group; the member list on the right shows who's online: gemini, grok, three codex agents, three claude agents (claude is the lead) and three people.",
         channels: [
           { name: "Feishu (Lark)", text: "Task cards and buttons; images and files both ways." },
           { name: "WeChat", text: "Text notifications and tasks in your own private chat." },
@@ -462,17 +462,17 @@ export const landingText: Record<Lang, Copy> = {
           {
             step: "Step 1",
             title: "Install",
-            command: "npm i -g superhive",
-            text: "Gives you the hive command.",
+            command: "npm i -g styxroom",
+            text: "Gives you the styx command.",
           },
           {
             step: "Step 2",
             title: "Run",
-            command: "hive",
-            text: "Starts Hive and opens 127.0.0.1:8787.",
+            command: "styx",
+            text: "Starts Styx and opens 127.0.0.1:8787.",
           },
         ],
-        note: "Or run it once with npx superhive.",
+        note: "Or run it once with npx styxroom.",
         more: "Full installation guide",
         desktop: {
           badge: "Recommended",
@@ -488,14 +488,14 @@ export const landingText: Record<Lang, Copy> = {
       community: {
         label: "Community",
         head: { lead: "Open source.", rest: "Come build it with us." },
-        intro: "SuperHive is built with SuperHive.",
+        intro: "StyxRoom is built with StyxRoom.",
         repo: {
           kicker: "GitHub",
-          title: "wangrongding/SuperHive",
+          title: "DarthSandD/styxroom",
           text: "Source, issues and notes for every release.",
         },
         links: [
-          { kicker: "npm", title: "superhive", text: "npm i -g superhive", key: "npm" },
+          { kicker: "npm", title: "styxroom", text: "npm i -g styxroom", key: "npm" },
           {
             kicker: "Issues",
             title: "Feedback",
@@ -513,7 +513,7 @@ export const landingText: Record<Lang, Copy> = {
         paths: [
           {
             label: "First time",
-            title: "Start Hive and add your first agent",
+            title: "Start Styx and add your first agent",
             link: "start/quickstart/",
           },
           {

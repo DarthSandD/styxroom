@@ -17,8 +17,8 @@
     ...(publicUrl ? { publicUrl } : {}),
   };
   const listeners = new Set();
-  const program = "C:\\Users\\rd\\AppData\\Local\\SuperHive\\app-0.5.0\\SuperHive.exe";
-  window.superhiveDesktop = Object.freeze({
+  const program = "C:\\Users\\rd\\AppData\\Local\\StyxRoom\\app-0.5.0\\StyxRoom.exe";
+  window.styxroomDesktop = Object.freeze({
     version: 1,
     platform: "win32",
     terminal: {

@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { ChatMessage, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, ServerEvent } from "@styxroom/protocol";
 import WebSocket from "ws";
 import { buildApp } from "./app.js";
 import type { RoomGuess } from "./im/im-auto-route.js";
@@ -147,7 +147,7 @@ class FakeFeishu {
       externalId: item.externalId,
       chatId: item.chatId,
       operatorId: "owner-open-id",
-      value: { hive: "1", ...value },
+      value: { styx: "1", ...value },
     });
   }
 }
@@ -208,7 +208,7 @@ describe("飞书私聊免切房间", () => {
       ...(options.local
         ? {
             localAgents: {
-              cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+              cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
               serverUrl: "http://127.0.0.1:8787",
               probe: async () => ({ installed: false, version: null }),
             },
@@ -226,7 +226,7 @@ describe("飞书私聊免切房间", () => {
       const response = await fetch(`http://127.0.0.1:${port}${url}`, {
         method,
         headers: {
-          "x-hive-owner": ownerToken,
+          "x-styx-owner": ownerToken,
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -290,7 +290,7 @@ describe("飞书私聊免切房间", () => {
     const sentText = (text: string) =>
       until(() => fake.sent.find((item) => item.text.includes(text)));
     /**
-     * 房间里的 Agent 在跑 rd 从网页派的活时向 rd 提问（hive_ask_human）：返回提问那条和推到私聊的提问卡片。
+     * 房间里的 Agent 在跑 rd 从网页派的活时向 rd 提问（styx_ask_human）：返回提问那条和推到私聊的提问卡片。
      * 网页派活不经过飞书，不会让这个会话粘住哪个房间
      */
     let asked = 0;
@@ -320,14 +320,14 @@ describe("飞书私聊免切房间", () => {
           requestInit: {
             headers: {
               Authorization: "Bearer test-token",
-              "X-Hive-Room": roomId,
-              "X-Hive-Agent-Name": agentName,
+              "X-Styx-Room": roomId,
+              "X-Styx-Agent-Name": agentName,
             },
           },
         }) as unknown as Transport,
       );
       await client.callTool({
-        name: "hive_ask_human",
+        name: "styx_ask_human",
         arguments: { question, options: ["测试环境", "正式环境"] },
       });
       const message = (
@@ -448,7 +448,7 @@ describe("飞书私聊免切房间", () => {
     fake.emit({ text: "再检查一遍", replyToExternalId: push.externalId });
     await posted("proj", "@rd-omp 再检查一遍");
 
-    // 在这条推送开出的话题里接着说：回复的是话题里 Hive 不认得的一条，按话题最开始那条
+    // 在这条推送开出的话题里接着说：回复的是话题里 Styx 不认得的一条，按话题最开始那条
     fake.emit({
       text: "话题里接着问",
       replyToExternalId: "someone-else",

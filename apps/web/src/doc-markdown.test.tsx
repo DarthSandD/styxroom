@@ -176,7 +176,7 @@ describe("附件预览里的 .md", () => {
           size: SAMPLE.length,
           sha256: "0".repeat(64),
         }}
-        base="http://hive"
+        base="http://styx"
         token="t"
         onClose={vi.fn()}
       />,

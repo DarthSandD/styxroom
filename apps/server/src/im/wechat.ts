@@ -1,6 +1,6 @@
 import { ApiError, WeChatBot, type Credentials, type IncomingMessage } from "@wechatbot/wechatbot";
 import type { ImConfig } from "./im-store.js";
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { imLocaleOf, imText } from "./im-texts.js";
 import {
   ImTextError,
@@ -100,7 +100,7 @@ function guardQrLogin(bot: WeChatBot, signal: AbortSignal): void {
 }
 
 function newBot(kv: ImKeyValue): WeChatBot {
-  return new WeChatBot({ storage: storageOf(kv), logLevel: "silent", botAgent: "SuperHive/0.1" });
+  return new WeChatBot({ storage: storageOf(kv), logLevel: "silent", botAgent: "StyxRoom/0.1" });
 }
 
 function messageId(message: IncomingMessage): string | undefined {

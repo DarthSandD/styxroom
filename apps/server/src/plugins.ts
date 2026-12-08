@@ -21,13 +21,13 @@ import {
   type PluginManifest,
   type PluginMcpProvider,
   type PluginSummary,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { z } from "zod";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 /**
  * 插件原型（docs/research/plugin-system.md 第一阶段）：
- * - 插件放在数据目录的 plugins/<id>/ 下，根上是 superhive-plugin.json；Server 不执行插件里的任何代码；
+ * - 插件放在数据目录的 plugins/<id>/ 下，根上是 styxroom-plugin.json；Server 不执行插件里的任何代码；
  * - 清单申请的权限要房主在本机批准，批准记在 plugins/.grants.json，撤销即刻生效；
  * - 网页面板经一次性前缀的地址加载，响应头带 CSP sandbox（无同源、不能联网），
  *   和宿主之间只能 postMessage，宿主按批准的权限回答。
@@ -205,11 +205,11 @@ export class PluginRegistry {
         result.push({ id: entry.name, dir, problem: `清单 id ${parsed.data.id} 和目录名不一致` });
         continue;
       }
-      if (!satisfiesEngine(this.hostVersion, parsed.data.engines.superhive)) {
+      if (!satisfiesEngine(this.hostVersion, parsed.data.engines.styxroom)) {
         result.push({
           id: entry.name,
           dir,
-          problem: `要求 SuperHive ${parsed.data.engines.superhive}，当前是 ${this.hostVersion}`,
+          problem: `要求 StyxRoom ${parsed.data.engines.styxroom}，当前是 ${this.hostVersion}`,
         });
         continue;
       }

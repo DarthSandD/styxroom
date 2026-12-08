@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { createRef, useState, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RoomDeletePreview, RoomSummary } from "@superhive/protocol";
+import type { RoomDeletePreview, RoomSummary } from "@styxroom/protocol";
 import { RoomDialog } from "./room-dialog";
 import { AUTO_LEAD } from "./lead-agent";
 import type { LocalAgentsState } from "./local-agents";

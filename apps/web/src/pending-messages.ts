@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { ChatMessage, UploadedAttachment } from "@superhive/protocol";
+import type { ChatMessage, UploadedAttachment } from "@styxroom/protocol";
 
 /** 交给 Server 这么久还没确认，就标「还没送达」、给重试 */
 export const PENDING_UNSENT_MS = 8_000;

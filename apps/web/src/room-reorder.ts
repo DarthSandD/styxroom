@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
  * 旧版存在本机的手动顺序。现在置顶区的顺序存在服务端（换设备也一样），不置顶的按活跃度排，
  * 两套规则不能并存，所以这个值不再读取，启动时清掉。
  */
-export const storedRoomOrderKey = "superhive.room-order";
+export const storedRoomOrderKey = "styxroom.room-order";
 
 /** 房间最近的活跃时间：最近一条消息的时间，还没有消息的用创建时间 */
 export function roomActivity(room: { lastActivityAt?: string; createdAt: string }): number {

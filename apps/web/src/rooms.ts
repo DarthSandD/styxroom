@@ -1,4 +1,4 @@
-import type { RoomSummary } from "@superhive/protocol";
+import type { RoomSummary } from "@styxroom/protocol";
 import { storedRoomKey } from "./app-storage";
 
 export const roomIdPattern = /^[A-Za-z0-9_-]{1,64}$/;

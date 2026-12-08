@@ -6,7 +6,7 @@ import {
   type LocalAgentMcpResponse,
   type LocalAgentModelsResponse,
   type LocalMcpServer,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { LogViewer, localAgentStatusLabels, type LocalAgentsState } from "./local-agents";
 import { RestartNowButton, agentUpdateNotes } from "./local-agent-updates";
@@ -97,10 +97,10 @@ export function McpChecklist({
     <>
       {!data && !failed && <p className="agent-mcp-hint">{t("正在读取 MCP 列表…")}</p>}
       {data && !data.supported && (
-        <p className="agent-mcp-hint">{t("这个 Agent 类型暂不支持在 Hive 里开关 MCP。")}</p>
+        <p className="agent-mcp-hint">{t("这个 Agent 类型暂不支持在 Styx 里开关 MCP。")}</p>
       )}
       {data?.supported && data.servers.length === 0 && (
-        <p className="agent-mcp-hint">{t("这台电脑上没有配置额外的 MCP，只加载 hive。")}</p>
+        <p className="agent-mcp-hint">{t("这台电脑上没有配置额外的 MCP，只加载 styx。")}</p>
       )}
       {data?.supported && data.servers.length > 0 && (
         <ul className="agent-mcp-list" aria-label={t("本机 MCP")}>
@@ -172,7 +172,7 @@ export function CurrentModelNote({
   lastModel: AgentLastModel | undefined;
   selected: string;
   models: LocalAgentModelsResponse | undefined;
-  /** 不指定时用的是启动命令里的（hive join 接进来的 Agent），不是运行时默认 */
+  /** 不指定时用的是启动命令里的（styx join 接进来的 Agent），不是运行时默认 */
   launched?: boolean;
 }) {
   const named = (id: string) => {
@@ -494,7 +494,7 @@ export function AgentSettingsDialog({
             </p>
             <p>
               {t(
-                "重启、停止这个 Agent，修改它的名字、权限、模型和加载哪些本机 MCP。每个 MCP 的工具说明会在每个会话开局整段发给模型，体积大的会明显增加新会话和缓存过期时的费用。hive 始终加载。",
+                "重启、停止这个 Agent，修改它的名字、权限、模型和加载哪些本机 MCP。每个 MCP 的工具说明会在每个会话开局整段发给模型，体积大的会明显增加新会话和缓存过期时的费用。styx 始终加载。",
               )}
             </p>
           </div>

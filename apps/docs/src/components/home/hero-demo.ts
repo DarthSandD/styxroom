@@ -86,7 +86,7 @@ export function mountDemo(host: HTMLElement, lang: Lang): HTMLElement {
   const member = (id: string) => t.memberList.find((item) => item.id === id)!;
   const me = t.memberList[0];
   const groups = t.feishu.rooms;
-  /** 飞书群里的人：群同步进来的访客，不是 Hive 成员，不在线 */
+  /** 飞书群里的人：群同步进来的访客，不是 Styx 成员，不在线 */
   const groupPerson = (name: string): DemoMember => ({
     id: name,
     name,
@@ -96,7 +96,7 @@ export function mountDemo(host: HTMLElement, lang: Lang): HTMLElement {
   });
   const roomInfo = (id: RoomId) =>
     t.rooms.find((item) => item.id === id) ?? groups.find((item) => item.id === id)!;
-  /** 房间的成员：在线的是 Hive 成员；飞书房间里群消息出现过的人是访客，排在「离线」下面 */
+  /** 房间的成员：在线的是 Styx 成员；飞书房间里群消息出现过的人是访客，排在「离线」下面 */
   const people = (id: RoomId) => {
     const online = roomInfo(id).members.map(member);
     const group = groups.find((item) => item.id === id);
@@ -142,7 +142,7 @@ export function mountDemo(host: HTMLElement, lang: Lang): HTMLElement {
     <div class="hd" role="region" aria-label="${esc(t.label)}">
       <div class="hd-app">
         <aside class="hd-side">
-          <div class="hd-brand">${HIVE}<b>SuperHive</b><i class="hd-online"></i></div>
+          <div class="hd-brand">${HIVE}<b>StyxRoom</b><i class="hd-online"></i></div>
           <nav class="hd-nav">
             <span>${icon("plus")}${esc(t.newRoom)}</span>
             <span>${icon("search")}${esc(t.search)}</span>
@@ -676,7 +676,7 @@ export function mountDemo(host: HTMLElement, lang: Lang): HTMLElement {
   // 窗口标题栏（在演示外面，页面里那条）跟着当前房间走
   const windowTitle = host.closest("[data-hl-window]")?.querySelector(".hl-window-title");
   const setTitle = () => {
-    if (windowTitle) windowTitle.textContent = `SuperHive · #${roomInfo(room).name}`;
+    if (windowTitle) windowTitle.textContent = `StyxRoom · #${roomInfo(room).name}`;
   };
 
   // ---------- 侧栏「飞书」组：能折叠，折起来只留当前打开的那一间，藏起来的有未读就在组头标个数 ----------
@@ -1140,7 +1140,7 @@ export function mountDemo(host: HTMLElement, lang: Lang): HTMLElement {
     );
     const link = Object.assign(document.createElement("a"), {
       href: url,
-      download: `superhive-${room}.md`,
+      download: `styxroom-${room}.md`,
     });
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);

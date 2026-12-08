@@ -1,6 +1,6 @@
 /** 改名前的本地存储前缀，只用于下面的一次性迁移 */
-const LEGACY_PREFIX = "ai-hive.";
-const PREFIX = "superhive.";
+const LEGACY_PREFIX = "ai-styx.";
+const PREFIX = "styxroom.";
 
 /** 把改名前存在浏览器里的设置、草稿、登录票搬到新前缀下；新键已有值时不覆盖 */
 export function migrateLegacyStorage(storage: Storage): void {

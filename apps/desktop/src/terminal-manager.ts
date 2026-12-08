@@ -87,7 +87,7 @@ function clampDimension(value: unknown, fallback: number, max: number): number {
   return Math.min(max, Math.max(2, Math.floor(value)));
 }
 
-/** 终端环境变量：去掉 Electron 和 Hive 内部变量，补上终端相关的 */
+/** 终端环境变量：去掉 Electron 和 Styx 内部变量，补上终端相关的 */
 export function terminalEnv(base: NodeJS.ProcessEnv): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(base)) {
@@ -97,7 +97,7 @@ export function terminalEnv(base: NodeJS.ProcessEnv): Record<string, string> {
   }
   env.TERM = "xterm-256color";
   env.COLORTERM = "truecolor";
-  env.TERM_PROGRAM = "SuperHive";
+  env.TERM_PROGRAM = "StyxRoom";
   // 从访达 / Dock 启动的程序没有 LANG，zsh 里中文会显示成乱码
   if (process.platform !== "win32" && !env.LANG && !env.LC_ALL) env.LANG = "en_US.UTF-8";
   return env;

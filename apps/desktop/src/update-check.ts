@@ -15,7 +15,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-export const RELEASE_REPO = { owner: "wangrongding", name: "SuperHive" } as const;
+export const RELEASE_REPO = { owner: "wangrongding", name: "StyxRoom" } as const;
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/latest`;
 /** 网页上的 Release：被 API 限流时从这里查，不占 API 的匿名限额 */
 const RELEASES_PAGE = `https://github.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases`;
@@ -121,8 +121,8 @@ function isSha256(input: unknown): input is string {
 
 /** 本平台认的安装包文件名；没有对应安装包的平台（Intel Mac、Linux、Windows ARM）返回 undefined */
 export function assetPattern(platform: string, arch: string): RegExp | undefined {
-  if (platform === "darwin" && arch === "arm64") return /^SuperHive-[^/\\]+-arm64\.dmg$/i;
-  if (platform === "win32" && arch === "x64") return /^SuperHive-[^/\\]+-win-x64-Setup\.exe$/i;
+  if (platform === "darwin" && arch === "arm64") return /^StyxRoom-[^/\\]+-arm64\.dmg$/i;
+  if (platform === "win32" && arch === "x64") return /^StyxRoom-[^/\\]+-win-x64-Setup\.exe$/i;
   return undefined;
 }
 
@@ -140,8 +140,8 @@ export function pickAsset(
 
 /**
  * 应用内更新要下载的东西：
- * - Mac：Release 里的 `SuperHive-darwin-arm64-<版本>.zip`（Forge maker-zip 的产物），必须带 GitHub 的 sha256；
- * - Windows：Squirrel 的 `RELEASES` 和 `SuperHive-<版本>-full.nupkg`（两个在同一个 Release 下载目录）。
+ * - Mac：Release 里的 `StyxRoom-darwin-arm64-<版本>.zip`（Forge maker-zip 的产物），必须带 GitHub 的 sha256；
+ * - Windows：Squirrel 的 `RELEASES` 和 `StyxRoom-<版本>-full.nupkg`（两个在同一个 Release 下载目录）。
  *   桌面端自己下载（按底栏代理、能取消、有进度），核对 RELEASES 里的 sha1 和 GitHub 的 sha256 后交给 Squirrel 装。
  */
 export type InstallPackage =
@@ -159,8 +159,8 @@ export type InstallPackage =
       sha256?: string;
     };
 
-export const macZipName = (version: string) => `SuperHive-darwin-arm64-${version}.zip`;
-export const nupkgName = (version: string) => `SuperHive-${version}-full.nupkg`;
+export const macZipName = (version: string) => `StyxRoom-darwin-arm64-${version}.zip`;
+export const nupkgName = (version: string) => `StyxRoom-${version}-full.nupkg`;
 
 const DOWNLOAD_DIR = new RegExp(
   `^https://github\\.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/download/[^/?#%]+$`,
@@ -649,7 +649,7 @@ export class UpdateChecker {
   }
 
   private userAgent(): string {
-    return this.options.userAgent ?? `SuperHive-Desktop/${this.options.currentVersion}`;
+    return this.options.userAgent ?? `StyxRoom-Desktop/${this.options.currentVersion}`;
   }
 
   private timeout(): AbortSignal {

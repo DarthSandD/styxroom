@@ -8,7 +8,7 @@ import type {
   LocalAgentModelsResponse,
   LocalProviderInfo,
   RuntimeConfig,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { LocalAgentsState, RuntimeConfigResult } from "./local-agents";
 import { BeeSetup, beeCredentialsReady, beeReady, type BeeSetupApi } from "./bee-setup";
 import { AgentSetupDialog } from "./agent-setup-dialog";
@@ -47,7 +47,7 @@ function piConfig({
     provider: "bee",
     credentials: {
       provider: "bee",
-      files: ["~/.superhive/bee/auth.json", "~/.superhive/bee/models.json"],
+      files: ["~/.styxroom/bee/auth.json", "~/.styxroom/bee/models.json"],
       configured: Boolean(provider),
       ...(provider ? { providerId: provider } : { note: "还没选服务商" }),
       effect: "nextTurn",

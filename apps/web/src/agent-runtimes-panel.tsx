@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import type { AgentCliTool, RuntimeCredentialProvider } from "@superhive/protocol";
+import type { AgentCliTool, RuntimeCredentialProvider } from "@styxroom/protocol";
 import { t } from "./i18n";
 import type { LocalAgentsState } from "./local-agents";
 import { AgentClisGroup } from "./agent-clis";
@@ -81,7 +81,7 @@ export function AgentRuntimesPanel({
         <h3>{t("Agent 运行时")}</h3>
         <p>
           {t(
-            "这台电脑上 Claude Code、Codex 等 CLI 自己的设置，对用它们的所有 Agent 和终端里的 CLI 都生效。只有在运行 Hive Server 的这台电脑上打开网页时才能看到。",
+            "这台电脑上 Claude Code、Codex 等 CLI 自己的设置，对用它们的所有 Agent 和终端里的 CLI 都生效。只有在运行 Styx Server 的这台电脑上打开网页时才能看到。",
           )}
         </p>
       </div>

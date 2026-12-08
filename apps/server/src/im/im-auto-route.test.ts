@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { keywordGuess, parseDirective, type RouteRoom } from "./im-auto-route.js";
 
 const ROOMS: RouteRoom[] = [
-  { id: "build", name: "build", agents: ["rd-claude", "rd-claude2"], workspace: "/code/ai-hive" },
+  { id: "build", name: "build", agents: ["rd-claude", "rd-claude2"], workspace: "/code/ai-styx" },
   { id: "zwork", name: "zwork", agents: ["rd-codex"], workspace: "/code/zwork-backend" },
   { id: "docs", name: "文档站", agents: ["rd-kimi", "rd-claude"] },
-  { id: "dev-ops", name: "SuperHive 运维", agents: ["rd-omp"], lastActivityAt: 10 },
+  { id: "dev-ops", name: "StyxRoom 运维", agents: ["rd-omp"], lastActivityAt: 10 },
   { id: "design", name: "设计", agents: ["rd-omp"], lastActivityAt: 20 },
 ];
 
@@ -24,7 +24,7 @@ describe("开头写明去处", () => {
     expect(parseDirective("#文档 首页改版", ROOMS, "build")).toMatchObject({ roomId: "docs" });
     expect(parseDirective("＃zw 看下", ROOMS, "build")).toMatchObject({ roomId: "zwork" });
     // 带空格的房间名写全了按整个名字
-    expect(parseDirective("#SuperHive 运维 重启一下", ROOMS, "build")).toEqual({
+    expect(parseDirective("#StyxRoom 运维 重启一下", ROOMS, "build")).toEqual({
       kind: "room",
       roomId: "dev-ops",
       content: "重启一下",

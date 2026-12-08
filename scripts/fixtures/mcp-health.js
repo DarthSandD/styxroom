@@ -188,7 +188,7 @@
     unreachable: bad("unreachable", "找不到这个地址（ENOTFOUND）"),
     failed: bad("failed", "Connection closed：npm ERR! 404 Not Found - chrome-devtools-mcp@1.14.0"),
   };
-  // 要在浏览器登录的：Hive 自己连是 401，登录状态以各 CLI 说的为准
+  // 要在浏览器登录的：Styx 自己连是 401，登录状态以各 CLI 说的为准
   const signInScenes = {
     signin: signIn({
       claude: "ok",

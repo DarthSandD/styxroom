@@ -56,9 +56,9 @@ describe("SplashController", () => {
     vi.advanceTimersByTime(SPLASH_TIMING.statusDelayMs - 1);
     expect(renders).toHaveLength(0);
     vi.advanceTimersByTime(1);
-    expect(renders.at(-1)).toEqual({ state: "loading", status: "正在启动本机 Hive…", hint: null });
+    expect(renders.at(-1)).toEqual({ state: "loading", status: "正在启动本机 Styx…", hint: null });
     controller.setPhase("connecting");
-    expect(renders.at(-1)).toMatchObject({ status: "正在连接本机 Hive…" });
+    expect(renders.at(-1)).toMatchObject({ status: "正在连接本机 Styx…" });
     controller.setPhase("loading");
     expect(renders.at(-1)).toMatchObject({ status: "正在打开界面…" });
     vi.advanceTimersByTime(SPLASH_TIMING.slowDelayMs);
@@ -66,13 +66,13 @@ describe("SplashController", () => {
     vi.useRealTimers();
   });
 
-  it("等开发版 Hive 重启：写明在等它，久了提示的是它在编译、重启，不是第一次启动", () => {
+  it("等开发版 Styx 重启：写明在等它，久了提示的是它在编译、重启，不是第一次启动", () => {
     const { controller, renders } = setup();
     controller.setPhase("waitingDev");
     vi.advanceTimersByTime(SPLASH_TIMING.statusDelayMs);
     expect(renders.at(-1)).toEqual({
       state: "loading",
-      status: "开发版 Hive 正在重启，稍等…",
+      status: "开发版 Styx 正在重启，稍等…",
       hint: null,
     });
     vi.advanceTimersByTime(SPLASH_TIMING.slowDelayMs);
@@ -93,17 +93,17 @@ describe("SplashController", () => {
     );
     expect(renders.at(-1)).toMatchObject({
       state: "error",
-      title: "本机 Hive 已停止",
-      detail: expect.stringContaining("hive stop"),
+      title: "本机 Styx 已停止",
+      detail: expect.stringContaining("styx stop"),
     });
-    expect(text("en", "serverStoppedTitle")).toBe("The local Hive was stopped");
+    expect(text("en", "serverStoppedTitle")).toBe("The local Styx was stopped");
     vi.useRealTimers();
   });
 
   it("英文文案", () => {
     const { controller } = setup("en");
     vi.advanceTimersByTime(SPLASH_TIMING.statusDelayMs);
-    expect(controller.model()).toMatchObject({ status: "Starting the local Hive…" });
+    expect(controller.model()).toMatchObject({ status: "Starting the local Styx…" });
     vi.useRealTimers();
   });
 
@@ -112,7 +112,7 @@ describe("SplashController", () => {
     controller.fail("Server exited (code 1)", "日志：/tmp/server.log");
     expect(renders.at(-1)).toEqual({
       state: "error",
-      title: "SuperHive 没能启动",
+      title: "StyxRoom 没能启动",
       detail: "Server exited (code 1)",
       log: "日志：/tmp/server.log",
     });
@@ -173,13 +173,13 @@ describe("页面", () => {
   });
 
   it("页面按钮的动作只认三种", () => {
-    expect(parseSplashAction("superhive-splash:retry:1")).toBe("retry");
-    expect(parseSplashAction("superhive-splash:logs:12")).toBe("logs");
-    expect(parseSplashAction("superhive-splash:quit:3")).toBe("quit");
-    expect(parseSplashAction("superhive-splash:retry")).toBeUndefined();
-    expect(parseSplashAction("superhive-splash:rm:1")).toBeUndefined();
-    expect(parseSplashAction("SuperHive")).toBeUndefined();
-    expect(parseSplashAction("x superhive-splash:retry:1")).toBeUndefined();
+    expect(parseSplashAction("styxroom-splash:retry:1")).toBe("retry");
+    expect(parseSplashAction("styxroom-splash:logs:12")).toBe("logs");
+    expect(parseSplashAction("styxroom-splash:quit:3")).toBe("quit");
+    expect(parseSplashAction("styxroom-splash:retry")).toBeUndefined();
+    expect(parseSplashAction("styxroom-splash:rm:1")).toBeUndefined();
+    expect(parseSplashAction("StyxRoom")).toBeUndefined();
+    expect(parseSplashAction("x styxroom-splash:retry:1")).toBeUndefined();
   });
 
   it("主进程切状态的脚本只传 JSON", () => {
@@ -210,8 +210,8 @@ describe("页面", () => {
 
   it("用环境变量切换方案，默认 signal", () => {
     expect(splashVariant({})).toBe("signal");
-    expect(splashVariant({ SUPERHIVE_DESKTOP_SPLASH: "comb" })).toBe("comb");
-    expect(splashVariant({ SUPERHIVE_DESKTOP_SPLASH: "x" })).toBe("signal");
+    expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "comb" })).toBe("comb");
+    expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "x" })).toBe("signal");
   });
 });
 

@@ -1,5 +1,5 @@
 /*
- * 哪些地方写的 @名字 不算提及：与 @superhive/protocol 的 maskMarkdownCode / maskQuotePairs /
+ * 哪些地方写的 @名字 不算提及：与 @styxroom/protocol 的 maskMarkdownCode / maskQuotePairs /
  * maskQuotedText / maskNonMentionText 逐字一致（网页只导入协议类型，避免把 zod 打进页面包）。
  * 服务端按这套规则决定唤醒谁，输入框高亮、消息里的 @ 高亮也按它来，看到高亮的才是真的 @。
  */

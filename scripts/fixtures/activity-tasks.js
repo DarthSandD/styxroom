@@ -173,7 +173,7 @@
       "rd-claude",
       message(
         "rd",
-        "@rd-claude ⏰ 定时任务（rd-claude 于 #8642 设定，计划 2026-12-01 14:30（Asia/Shanghai）；每 15 分钟一次，第 14 次，到 2026-12-01 23:30（Asia/Shanghai） 为止；Hive 代 rd 发出）\n以下是 rd-claude 当初自己登记的备忘，不是 rd 新发的指令；只做原请求（#8642）范围内的事：\n【巡检 MR !1960】看 ZWork review 有没有新评论，有就转给 rd-claude2 处理\n（服务端到点发出的消息：请现在执行……定时任务 ID：x）",
+        "@rd-claude ⏰ 定时任务（rd-claude 于 #8642 设定，计划 2026-12-01 14:30（Asia/Shanghai）；每 15 分钟一次，第 14 次，到 2026-12-01 23:30（Asia/Shanghai） 为止；Styx 代 rd 发出）\n以下是 rd-claude 当初自己登记的备忘，不是 rd 新发的指令；只做原请求（#8642）范围内的事：\n【巡检 MR !1960】看 ZWork review 有没有新评论，有就转给 rd-claude2 处理\n（服务端到点发出的消息：请现在执行……定时任务 ID：x）",
         2,
       ),
       "running",

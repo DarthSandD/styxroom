@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import type { ModelCatalogInfo } from "@superhive/protocol";
+import type { ModelCatalogInfo } from "@styxroom/protocol";
 import type { FetchFn } from "./proxy-fetch.js";
 
 /**

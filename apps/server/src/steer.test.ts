@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { autoSteerKey } from "./local-agents.js";
 import { Peer } from "./test-peer.js";
@@ -114,8 +114,8 @@ describe("steering a queued message into the running turn", () => {
     const { app, queueSecond } = await room();
     // 打开 helper 的自动引导（按名字存）
     (
-      app as unknown as { hiveDatabase: { setSetting: (key: string, value: string) => void } }
-    ).hiveDatabase.setSetting(autoSteerKey("helper"), "1");
+      app as unknown as { styxDatabase: { setSetting: (key: string, value: string) => void } }
+    ).styxDatabase.setSetting(autoSteerKey("helper"), "1");
     const { mentioned } = await queueSecond("@helper 自动插进去");
     expect(mentioned.steer).toBe(true);
   });

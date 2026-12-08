@@ -2,12 +2,12 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSy
 import path from "node:path";
 
 /**
- * 启动锁：`hive start` 和桌面端起 Server 前都先拿 <数据目录>/start.lock，一份数据目录同一时间只有一方在起 Server。
- * 两边恰好同时启动（开机自启的桌面端 + 终端里的 hive start）时，以前都看到没有 server.json、端口也空，各起一个，
- * 用的是同一个 hive.sqlite；现在后到的一方等前一个起好，再按 server.json 连上它。
+ * 启动锁：`styx start` 和桌面端起 Server 前都先拿 <数据目录>/start.lock，一份数据目录同一时间只有一方在起 Server。
+ * 两边恰好同时启动（开机自启的桌面端 + 终端里的 styx start）时，以前都看到没有 server.json、端口也空，各起一个，
+ * 用的是同一个 styx.sqlite；现在后到的一方等前一个起好，再按 server.json 连上它。
  *
  * 用 O_EXCL 创建，里面写 pid 和时间；写锁的进程不在了、或者超过 STALE_MS 还没放开（卡死、断电留下的），算失效，接管。
- * packages/superhive/src/start-lock.ts 和 apps/desktop/src/start-lock.ts 两份一模一样（两个包互不依赖），
+ * packages/styxroom/src/start-lock.ts 和 apps/desktop/src/start-lock.ts 两份一模一样（两个包互不依赖），
  * 改了要一起改，apps/desktop 的测试会核对两份一致。
  */
 export const START_LOCK_FILE = "start.lock";
@@ -142,7 +142,7 @@ export async function acquireStartLock(options: {
     }
     if (now() >= deadline)
       throw new Error(
-        `Another program${current?.by ? ` (${current.by}, pid ${current.pid})` : ""} has been starting the Hive Server for ${options.dataDir} for too long. Try again in a moment.`,
+        `Another program${current?.by ? ` (${current.by}, pid ${current.pid})` : ""} has been starting the Styx Server for ${options.dataDir} for too long. Try again in a moment.`,
       );
     await sleep(options.pollMs ?? 250);
   }

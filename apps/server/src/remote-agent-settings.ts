@@ -4,10 +4,10 @@ import {
   remoteAgentSettingsSchema,
   type LocalAgentModelsResponse,
   type RemoteAgentSettings,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 /**
- * 用房主凭据 hive join 接进来的 Agent（不归这台 Server 的本机 Agent 管）在网页上改的模型、思考强度。
+ * 用房主凭据 styx join 接进来的 Agent（不归这台 Server 的本机 Agent 管）在网页上改的模型、思考强度。
  *
  * 存在 Server 上、按 Agent 名字（不分大小写，各房间共用一份，和本机 Agent 的设置一样跟着名字走），
  * 不存在 Bridge 那边：Bridge 每次加入房间时 Server 推一份 agent.settings，网页上改了再推给它在线的连接；

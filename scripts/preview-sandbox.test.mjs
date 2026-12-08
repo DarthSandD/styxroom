@@ -23,7 +23,7 @@ function seed(dir) {
   fs.writeFileSync(path.join(dir, "attachments", "ab", "file.png"), "png");
   fs.writeFileSync(path.join(dir, "im-secret.key"), "key");
   fs.mkdirSync(path.join(dir, "agent-settings"));
-  const db = new Database(path.join(dir, "hive.sqlite"));
+  const db = new Database(path.join(dir, "styx.sqlite"));
   db.pragma("journal_mode = WAL");
   db.exec(`
     CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
@@ -73,7 +73,7 @@ const snapshot = (dir) =>
   );
 
 test("沙箱副本剔除密钥与外部连接，保留业务数据，原数据文件不变", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-sandbox-data-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-sandbox-data-"));
   try {
     const source = path.join(root, "data");
     const target = path.join(root, "sandbox");
@@ -87,7 +87,7 @@ test("沙箱副本剔除密钥与外部连接，保留业务数据，原数据�
     assert.deepEqual(snapshot(source), before);
     live.close();
 
-    assert.deepEqual(fs.readdirSync(target).sort(), ["attachments", "hive.sqlite"]);
+    assert.deepEqual(fs.readdirSync(target).sort(), ["attachments", "styx.sqlite"]);
     assert.equal(fs.readFileSync(path.join(target, "attachments/ab/file.png"), "utf8"), "png");
     const db = new Database(copied.database, { readonly: true });
     try {
@@ -131,7 +131,7 @@ test("沙箱副本剔除密钥与外部连接，保留业务数据，原数据�
 });
 
 test("沙箱数据目录不能就是原数据目录", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-sandbox-data-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-sandbox-data-"));
   try {
     seed(root).close();
     assert.throws(() => prepareSandboxData({ from: root, dir: root }), /不能和原数据目录相同/);
@@ -200,12 +200,12 @@ test("截图参数：多主题加后缀、预置动作、首次引导跳过", as
     /hidden \/ system \/ overlay \/ classic/,
   );
   assert.deepEqual(initialStorage({ user: "rd", theme: "dark", room: "build" }), {
-    "superhive.username": "rd",
-    "superhive.theme": "dark",
-    "superhive.onboarding": "done",
-    "superhive.notify-prompt-dismissed": "true",
-    "superhive.reduce-motion": "true",
-    "superhive.room": "build",
+    "styxroom.username": "rd",
+    "styxroom.theme": "dark",
+    "styxroom.onboarding": "done",
+    "styxroom.notify-prompt-dismissed": "true",
+    "styxroom.reduce-motion": "true",
+    "styxroom.room": "build",
   });
   assert.match(compareHtml(["/tmp/a.png", "/tmp/b.png"], ["改前", "<改后>"]), /&lt;改后&gt;/);
 });

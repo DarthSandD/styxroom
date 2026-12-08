@@ -1,8 +1,8 @@
 /**
- * 带到别人房间的 Agent 清单：本机每个 `hive join --server <别人的 Hive>` 进程在 ~/.superhive/remote-joins/
- * 里各记一份（<id>.json），CLI（hive agents / hive leave）和本机 Server（/api/local/remote-joins）读同一份。
+ * 带到别人房间的 Agent 清单：本机每个 `styx join --server <别人的 Styx>` 进程在 ~/.styxroom/remote-joins/
+ * 里各记一份（<id>.json），CLI（styx agents / styx leave）和本机 Server（/api/local/remote-joins）读同一份。
  *
- * 与 packages/superhive/src/remote-joins.ts 相同（两个包分别发布，各带一份；remote-joins.test.ts 校验两份一致）。
+ * 与 packages/styxroom/src/remote-joins.ts 相同（两个包分别发布，各带一份；remote-joins.test.ts 校验两份一致）。
  * 只用 Node 内置模块和同目录的 background-process.ts，不依赖各包自己的其他代码。
  *
  * - <id>.json：记录（0600）。join 进程每 15 秒刷新一次 updatedAt 当心跳，连上 / 断开某个房间时写 rooms
@@ -10,7 +10,7 @@
  * - <id>.log：后台运行时的日志
  * - <id>.stop：请 join 进程正常离线退出（各平台通用，Windows 上没有 SIGTERM 可用）
  *
- * 登录这台电脑后，后台运行的、不是人手动停的那些会自动重新上线（shouldRestore，hive agents restore）。
+ * 登录这台电脑后，后台运行的、不是人手动停的那些会自动重新上线（shouldRestore，styx agents restore）。
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -30,7 +30,7 @@ import path from "node:path";
 import { spawnBackground } from "./background-process.js";
 
 /**
- * 怎么停的：user 人停的（hive leave、网页上点离线、终端里按 Ctrl+C），system 系统让它退出的（关机、注销、kill），
+ * 怎么停的：user 人停的（styx leave、网页上点离线、终端里按 Ctrl+C），system 系统让它退出的（关机、注销、kill），
  * error 出错退出，gone 已经进不了房间（归档、删除、到期或被移除）
  */
 export type RemoteJoinStopReason = "user" | "system" | "error" | "gone";
@@ -64,7 +64,7 @@ export type RemoteJoinRecord = {
   lastError: string | null;
 };
 
-/** 给界面和 hive agents 看的视图（与 @superhive/protocol 的 RemoteJoin 同构） */
+/** 给界面和 styx agents 看的视图（与 @styxroom/protocol 的 RemoteJoin 同构） */
 export type RemoteJoinView = {
   id: string;
   server: string;
@@ -90,10 +90,10 @@ export const HEARTBEAT_MS = 15_000;
 /** 超过这么久没心跳，就算进程号还在（可能被系统复用了）也当它已经停了 */
 export const STALE_MS = 60_000;
 
-/** 清单目录：默认 ~/.superhive/remote-joins；HIVE_REMOTE_JOINS_DIR 可改（测试、临时环境） */
+/** 清单目录：默认 ~/.styxroom/remote-joins；HIVE_REMOTE_JOINS_DIR 可改（测试、临时环境） */
 export function remoteJoinsDir(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
   const override = env.HIVE_REMOTE_JOINS_DIR?.trim();
-  return override ? path.resolve(override) : path.join(home, ".superhive", "remote-joins");
+  return override ? path.resolve(override) : path.join(home, ".styxroom", "remote-joins");
 }
 
 export function normalizeServer(server: string): string {
@@ -383,7 +383,7 @@ export async function leaveRemoteRoom(
     return {
       left: false,
       error:
-        "对方 Hive 版本较旧，不支持 Agent 自己退出房间；已离线，需要的话请房主在成员列表里移除",
+        "对方 Styx 版本较旧，不支持 Agent 自己退出房间；已离线，需要的话请房主在成员列表里移除",
     };
   }
   let message = `HTTP ${response.status}`;
@@ -421,7 +421,7 @@ export async function launchInBackground(
   const logFd = openSync(logFile, "a", 0o600);
   let launched: ReturnType<typeof spawnBackground>;
   try {
-    writeFileSync(logFd, `\n[hive] ${new Date().toISOString()} 后台启动\n`);
+    writeFileSync(logFd, `\n[styx] ${new Date().toISOString()} 后台启动\n`);
     launched = spawnBackground(input.command, input.args, {
       cwd: existsSync(input.cwd) ? input.cwd : homedir(),
       env: {
@@ -453,10 +453,10 @@ export async function restartRemoteJoin(
   if (recordRunning(record)) throw new Error(`${record.name} 已经在运行（进程 ${record.pid}）`);
   const token = readToken(dir, id);
   if (!record.launch || !token)
-    throw new Error("没有记下启动参数，请重新运行当初的 hive join 命令");
+    throw new Error("没有记下启动参数，请重新运行当初的 styx join 命令");
   const script = record.launch.args.find((arg) => /\.(c|m)?[jt]s$/.test(arg));
   if (script && path.isAbsolute(script) && !existsSync(script)) {
-    throw new Error(`当初运行的 superhive 已经不在了（${script}），请重新运行 hive join 命令`);
+    throw new Error(`当初运行的 styxroom 已经不在了（${script}），请重新运行 styx join 命令`);
   }
   return launchInBackground(dir, {
     id,

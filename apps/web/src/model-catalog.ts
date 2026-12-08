@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { modelCatalogResponseSchema, type ModelCatalogInfo } from "@superhive/protocol";
+import { modelCatalogResponseSchema, type ModelCatalogInfo } from "@styxroom/protocol";
 
 /**
  * models.dev 资料库在网页这边的缓存：按模型名向 Server 查（GET /api/model-catalog），查过的记住，

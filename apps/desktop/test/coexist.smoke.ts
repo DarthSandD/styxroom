@@ -1,8 +1,8 @@
 /**
  * CLI 和桌面端一起用同一份数据（rd #8909）：
- * - 桌面端起的 Hive 被终端里的 hive restart 换掉：窗口不盖出错页，网页自己连回新的 Server；
- * - 被 hive stop 停掉、没有新的接上：盖「本机 Hive 已停止」，点重试重新起；
- * - 桌面端和 hive start 同时启动：只起一个 Server，两边用的是同一个。
+ * - 桌面端起的 Styx 被终端里的 styx restart 换掉：窗口不盖出错页，网页自己连回新的 Server；
+ * - 被 styx stop 停掉、没有新的接上：盖「本机 Styx 已停止」，点重试重新起；
+ * - 桌面端和 styx start 同时启动：只起一个 Server，两边用的是同一个。
  * 顺带截「已停止」的浅色、深色画面（screenshots/ 在 gitignore 里）。
  */
 import {
@@ -19,7 +19,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { desktopDir, enterRoom, serverAlive, shotDir } from "./flows.js";
 
-const cli = path.join(desktopDir, ".stage/app/superhive/dist/cli.js");
+const cli = path.join(desktopDir, ".stage/app/styxroom/dist/cli.js");
 const run = promisify(execFile);
 
 type Health = { status?: string; instanceId?: string; pid?: number };
@@ -41,8 +41,8 @@ async function launch(
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
       LANG: "zh_CN.UTF-8",
     } as Record<string, string>,
@@ -70,8 +70,8 @@ function splashPage(app: ElectronApplication): Page | undefined {
 
 const cliEnv = { ...process.env, HIVE_NO_OPEN: "1", HIVE_LOCAL_AGENTS: "0" };
 
-test("hive restart replaces the app's Hive: the window reconnects; hive stop shows it was stopped", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-coexist-"));
+test("styx restart replaces the app's Styx: the window reconnects; styx stop shows it was stopped", async () => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-coexist-"));
   const port = 18_600 + Math.floor(Math.random() * 90);
   const app = await launch(dataDir, port);
   try {
@@ -82,7 +82,7 @@ test("hive restart replaces the app's Hive: the window reconnects; hive stop sho
     const before = await health(port);
     expect(before?.status).toBe("ok");
 
-    // 终端里 hive restart：停掉桌面端起的 Server，用同一份数据和端口再起一个
+    // 终端里 styx restart：停掉桌面端起的 Server，用同一份数据和端口再起一个
     await run(process.execPath, [cli, "restart", "--data-dir", dataDir], { env: cliEnv });
     const after = await health(port);
     expect(after?.status).toBe("ok");
@@ -96,15 +96,15 @@ test("hive restart replaces the app's Hive: the window reconnects; hive stop sho
     expect(new URL(page.url()).origin).toBe(`http://127.0.0.1:${port}`);
     await expect(page.locator("header.chat-header")).toBeVisible();
 
-    // hive stop：没有新的接上，过一会儿盖「本机 Hive 已停止」
+    // styx stop：没有新的接上，过一会儿盖「本机 Styx 已停止」
     await run(process.execPath, [cli, "stop", "--data-dir", dataDir], { env: cliEnv });
     let stopped: Page | undefined;
     await expect.poll(() => (stopped = splashPage(app)), { timeout: 40_000 }).toBeTruthy();
     await expect(stopped!.locator("body")).toHaveAttribute("data-state", "error", {
       timeout: 40_000,
     });
-    await expect(stopped!.locator("#error-title")).toHaveText("本机 Hive 已停止");
-    await expect(stopped!.locator("#error-detail")).toContainText("hive stop");
+    await expect(stopped!.locator("#error-title")).toHaveText("本机 Styx 已停止");
+    await expect(stopped!.locator("#error-detail")).toContainText("styx stop");
     await stopped!.screenshot({ path: path.join(shotDir, "coexist-stopped.png") });
     // 窗口缩到最窄
     await app.evaluate(({ BrowserWindow }) => {
@@ -122,7 +122,7 @@ test("hive restart replaces the app's Hive: the window reconnects; hive stop sho
     const state = JSON.parse(readFileSync(path.join(dataDir, "server.json"), "utf8")) as {
       launcher?: string;
     };
-    expect(state.launcher).toMatch(/SuperHive Desktop/);
+    expect(state.launcher).toMatch(/StyxRoom Desktop/);
   } finally {
     await app.close();
     rmSync(dataDir, { recursive: true, force: true });
@@ -130,7 +130,7 @@ test("hive restart replaces the app's Hive: the window reconnects; hive stop sho
 });
 
 test("the stopped screen in the dark theme", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-coexist-"));
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-coexist-"));
   const port = 18_700 + Math.floor(Math.random() * 90);
   const app = await launch(dataDir, port, "dark");
   try {
@@ -138,7 +138,7 @@ test("the stopped screen in the dark theme", async () => {
     await expect.poll(async () => (await health(port))?.status, { timeout: 30_000 }).toBe("ok");
     // 网页切到深色：顶栏外观同步给主进程，加载画面跟着用深色
     await enterRoom(page);
-    await page.evaluate(() => localStorage.setItem("superhive.theme", "dark"));
+    await page.evaluate(() => localStorage.setItem("styxroom.theme", "dark"));
     await page.reload();
     await expect(page.locator("header.chat-header")).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(500);
@@ -158,8 +158,8 @@ test("the stopped screen in the dark theme", async () => {
   }
 });
 
-test("starting the app and hive start at the same moment brings up a single Hive", async () => {
-  const dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-coexist-"));
+test("starting the app and styx start at the same moment brings up a single Styx", async () => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-coexist-"));
   const port = 18_800 + Math.floor(Math.random() * 90);
   const cliStart = run(
     process.execPath,

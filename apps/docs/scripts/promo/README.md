@@ -1,12 +1,12 @@
-# SuperHive 宣传片脚本
+# StyxRoom 宣传片脚本
 
 一条命令录屏并合成宣传片。画面全部是真实界面加演示数据：文档站首页和两张协作流转图，以及演示 Server 上的网页。
 
 ```sh
-pnpm --filter @superhive/docs promo                     # 构建、录屏、合成全部（约 10 分钟）
-pnpm --filter @superhive/docs promo --no-build          # 跳过构建，直接用现有的 apps/web/dist 和 apps/docs/dist
-pnpm --filter @superhive/docs promo --skip-record       # 只按分镜重新合成，改了字幕或剪辑点时用（约 2 分钟）
-pnpm --filter @superhive/docs promo --only delegate,im  # 只重录这几个镜头，再合成
+pnpm --filter @styxroom/docs promo                     # 构建、录屏、合成全部（约 10 分钟）
+pnpm --filter @styxroom/docs promo --no-build          # 跳过构建，直接用现有的 apps/web/dist 和 apps/docs/dist
+pnpm --filter @styxroom/docs promo --skip-record       # 只按分镜重新合成，改了字幕或剪辑点时用（约 2 分钟）
+pnpm --filter @styxroom/docs promo --only delegate,im  # 只重录这几个镜头，再合成
 ```
 
 依赖：本机装好 Chrome（或用 `CHROME_PATH` 指定）和 `ffmpeg`。不需要新增 npm 依赖。
@@ -17,11 +17,11 @@ pnpm --filter @superhive/docs promo --only delegate,im  # 只重录这几个镜�
 
 | 文件                               | 说明                                     |
 | ---------------------------------- | ---------------------------------------- |
-| `superhive-promo.mp4`              | 主版，1920×1080，60fps，无音轨           |
-| `superhive-promo-silent-audio.mp4` | 主版，带一条静音音轨，配乐时直接替换音轨 |
-| `superhive-promo-share.mp4`        | 主版的压缩版（30fps），聊天里发附件用    |
-| `superhive-promo-30s.mp4`          | 约 30 秒的精简版，用于社交平台           |
-| `superhive-promo-30s-vertical.mp4` | 精简版的 9:16 竖版，1080×1920            |
+| `styxroom-promo.mp4`              | 主版，1920×1080，60fps，无音轨           |
+| `styxroom-promo-silent-audio.mp4` | 主版，带一条静音音轨，配乐时直接替换音轨 |
+| `styxroom-promo-share.mp4`        | 主版的压缩版（30fps），聊天里发附件用    |
+| `styxroom-promo-30s.mp4`          | 约 30 秒的精简版，用于社交平台           |
+| `styxroom-promo-30s-vertical.mp4` | 精简版的 9:16 竖版，1080×1920            |
 | `storyboard.md`                    | 分镜表：每个镜头在成片里的起止时间和字幕 |
 | `frames/`                          | 主版每个镜头中间的一帧                   |
 | `clips/`                           | 原始录屏帧，`--skip-record` 时会复用     |

@@ -29,11 +29,11 @@ function event(
 }
 
 describe("isTrustedSender", () => {
-  it("accepts the top frame of our window on the local Hive origin", () => {
+  it("accepts the top frame of our window on the local Styx origin", () => {
     expect(isTrustedSender(event(), { origin, webContentsIds: ids })).toBe(true);
   });
 
-  it("rejects other origins, including the LAN address of the same Hive", () => {
+  it("rejects other origins, including the LAN address of the same Styx", () => {
     for (const url of [
       "https://example.com/",
       "http://192.168.1.20:8787/",
@@ -54,7 +54,7 @@ describe("isTrustedSender", () => {
     );
   });
 
-  it("rejects everything before the Hive origin is known", () => {
+  it("rejects everything before the Styx origin is known", () => {
     expect(isTrustedSender(event(), { origin: undefined, webContentsIds: ids })).toBe(false);
   });
 });
@@ -77,7 +77,7 @@ describe("origin helpers", () => {
 });
 
 describe("originAnswer", () => {
-  it("只把本机 Hive 地址告诉主窗口的顶层框架", () => {
+  it("只把本机 Styx 地址告诉主窗口的顶层框架", () => {
     expect(originAnswer(event(), { origin, webContentsIds: ids })).toBe(origin);
     expect(originAnswer(event({ parent: {} }), { origin, webContentsIds: ids })).toBeNull();
     expect(originAnswer(event({ id: 9 }), { origin, webContentsIds: ids })).toBeNull();
@@ -87,7 +87,7 @@ describe("originAnswer", () => {
     expect(
       originAnswer(event({ url: "http://192.168.1.5:8787/" }), { origin, webContentsIds: ids }),
     ).toBeNull();
-    // 本机 Hive 还没起好（加载动画阶段）时谁都拿不到
+    // 本机 Styx 还没起好（加载动画阶段）时谁都拿不到
     expect(originAnswer(event(), { origin: undefined, webContentsIds: ids })).toBeNull();
   });
 });

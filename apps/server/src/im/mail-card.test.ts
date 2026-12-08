@@ -1,4 +1,4 @@
-import type { MailNotice, MailNoticeItem } from "@superhive/protocol";
+import type { MailNotice, MailNoticeItem } from "@styxroom/protocol";
 import { describe, expect, it } from "vitest";
 import { renderFeishuCard } from "./feishu-card.js";
 import { inertMarkdown, mailNoticeRich, mailNoticeText } from "./mail-card.js";
@@ -22,7 +22,7 @@ const forged: MailNoticeItem = {
 
 const one = (mail: MailNoticeItem): MailNotice => ({ mailbox: "rd@example.com", mails: [mail] });
 const json = (value: unknown) => JSON.stringify(value);
-const URL = "https://hive.example.test/#build";
+const URL = "https://styx.example.test/#build";
 
 describe("新邮件推到飞书：邮件卡片", () => {
   it("单封：发件人、灰色地址、主题、摘要，底部按钮「在网页看全文」；不带写给 Agent 的那句", () => {
@@ -45,7 +45,7 @@ describe("新邮件推到飞书：邮件卡片", () => {
     expect(card).toContain("**安全提醒：有新设备登录了你的 Google 账号**");
     expect(card).toContain("你的 Google 账号刚刚在一台新的 Mac 设备上登录");
     expect(card).toContain("在网页看全文");
-    expect(card).not.toContain("hive_mail_read");
+    expect(card).not.toContain("styx_mail_read");
     expect(card).not.toContain("4821");
   });
 
@@ -161,7 +161,7 @@ describe("新邮件推到微信：文字", () => {
     ]);
     expect(text).toContain('＜at user_id="all">＜/at> 速看');
     expect(text).not.toContain("<at");
-    expect(text).not.toContain("hive_mail_read");
+    expect(text).not.toContain("styx_mail_read");
   });
 
   it("多封：一封一行，伪造的行首 ⚠️，多出来的写「还有 N 封」", () => {

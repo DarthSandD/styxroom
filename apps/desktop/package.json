@@ -1,10 +1,10 @@
 {
-  "name": "@superhive/desktop",
-  "productName": "SuperHive",
+  "name": "@styxroom/desktop",
+  "productName": "StyxRoom",
   "version": "0.1.0",
   "private": true,
-  "description": "SuperHive desktop app: runs the local Hive and opens it in its own window, with a built-in terminal.",
-  "author": "SuperHive",
+  "description": "StyxRoom desktop app: runs the local Styx and opens it in its own window, with a built-in terminal.",
+  "author": "StyxRoom",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": ".stage/app/main.cjs",
@@ -40,7 +40,7 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   },
-  "superhiveDesktop": {
+  "styxroomDesktop": {
     "dependencyOverrides": {
       "better-sqlite3": "13.2.0"
     },

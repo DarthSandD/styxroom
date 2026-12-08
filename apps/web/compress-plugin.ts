@@ -71,11 +71,11 @@ export async function precompressDir(dir: string): Promise<{ files: number; writ
 }
 
 /** 构建结束后给产物目录预压缩（只在 vite build 时跑，开发服务器不用） */
-export function hivePrecompress(): Plugin {
+export function styxPrecompress(): Plugin {
   let outDir: string;
   let logger: Logger;
   return {
-    name: "hive-precompress",
+    name: "styx-precompress",
     apply: "build",
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);

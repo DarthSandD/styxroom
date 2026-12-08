@@ -14,7 +14,7 @@ import {
 const dirs: string[] = [];
 const instances: Telemetry[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-telemetry-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-telemetry-"));
   dirs.push(dir);
   return dir;
 }
@@ -23,7 +23,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const endpoint = { SUPERHIVE_TELEMETRY_URL: "https://stats.example.com" };
+const endpoint = { STYXROOM_TELEMETRY_URL: "https://stats.example.com" };
 const batchUrl = "https://stats.example.com/api/batch";
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
@@ -107,7 +107,7 @@ describe("Telemetry", () => {
       type: "event",
       payload: {
         website: "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-        hostname: "superhive.dev",
+        hostname: "DarthSandD.github.io/styxroom",
         url: "/feature_first_used",
         name: "feature_first_used",
         timestamp: Date.UTC(2026, 10, 28, 4) / 1000,
@@ -147,10 +147,10 @@ describe("Telemetry", () => {
     expect(sent(fetch).url).toBe(batchUrl);
   });
 
-  it("does not fall back to the built-in endpoint when SUPERHIVE_TELEMETRY_URL is wrong", async () => {
+  it("does not fall back to the built-in endpoint when STYXROOM_TELEMETRY_URL is wrong", async () => {
     const log = vi.fn();
     const { telemetry, fetch, speak } = make({
-      env: { SUPERHIVE_TELEMETRY_URL: "stats.example.com" },
+      env: { STYXROOM_TELEMETRY_URL: "stats.example.com" },
       log,
     });
     telemetry.start();
@@ -161,14 +161,14 @@ describe("Telemetry", () => {
     expect(telemetry.status()).toMatchObject({ endpoint: false, queued: 1 });
   });
 
-  it("uses the website ID from SUPERHIVE_TELEMETRY_SITE", () => {
+  it("uses the website ID from STYXROOM_TELEMETRY_SITE", () => {
     const site = "0f8c2a4e-1b3d-4e5f-8a9b-0c1d2e3f4a5b";
-    const { telemetry } = make({ env: { SUPERHIVE_TELEMETRY_SITE: site } });
+    const { telemetry } = make({ env: { STYXROOM_TELEMETRY_SITE: site } });
     telemetry.feature("room_create");
     expect(telemetry.preview()![0]!.payload.website).toBe(site);
   });
 
-  it("posts Umami's batch format with a SuperHive User-Agent and empties the queue", async () => {
+  it("posts Umami's batch format with a StyxRoom User-Agent and empties the queue", async () => {
     const log = vi.fn();
     const { telemetry, fetch, speak } = make({ env: endpoint, log });
     telemetry.feature("invite_member");
@@ -179,7 +179,7 @@ describe("Telemetry", () => {
     expect(url).toBe(batchUrl);
     // 不带 UA（Node 默认是 node）Umami 会当机器人丢掉；括号里是 Umami 认得的系统写法
     expect(headers["user-agent"]).toMatch(
-      /^SuperHive\/0\.4\.9 \((Macintosh|Windows NT 10\.0|Linux|other); (x64|arm64|other)\)$/,
+      /^StyxRoom\/0\.4\.9 \((Macintosh|Windows NT 10\.0|Linux|other); (x64|arm64|other)\)$/,
     );
     expect(headers["content-type"]).toBe("application/json");
     // 心跳一条 pageview（没有 name）加一条同名自定义事件，其余是自定义事件，最后一条 identify
@@ -435,7 +435,7 @@ describe("Telemetry", () => {
 
   it("records nothing and creates no files when blocked by the environment", async () => {
     for (const env of [
-      { SUPERHIVE_TELEMETRY: "0", ...endpoint },
+      { STYXROOM_TELEMETRY: "0", ...endpoint },
       { DO_NOT_TRACK: "1", ...endpoint },
       { CI: "true", ...endpoint },
       { NODE_ENV: "test", ...endpoint },
@@ -471,7 +471,7 @@ describe("Telemetry", () => {
     expect(telemetry.setEnabled(true)).toMatchObject({ active: true, noticePending: false });
   });
 
-  it("picks up `hive telemetry off` from the CLI without a restart", () => {
+  it("picks up `styx telemetry off` from the CLI without a restart", () => {
     const dir = tempDir();
     const { telemetry } = make({ dir });
     expect(telemetry.active()).toBe(true);

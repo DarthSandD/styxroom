@@ -1,15 +1,15 @@
 /** 桌面端原生界面（菜单、对话框、启动页）的中英文案；网页里的文案在 apps/web 的 i18n 里 */
 const texts = {
-  splashStarting: { zh: "正在启动本机 Hive…", en: "Starting the local Hive…" },
-  splashConnecting: { zh: "正在连接本机 Hive…", en: "Connecting to the local Hive…" },
-  splashLoading: { zh: "正在打开界面…", en: "Opening SuperHive…" },
+  splashStarting: { zh: "正在启动本机 Styx…", en: "Starting the local Styx…" },
+  splashConnecting: { zh: "正在连接本机 Styx…", en: "Connecting to the local Styx…" },
+  splashLoading: { zh: "正在打开界面…", en: "Opening StyxRoom…" },
   splashWaitingDev: {
-    zh: "开发版 Hive 正在重启，稍等…",
-    en: "The development Hive is restarting, one moment…",
+    zh: "开发版 Styx 正在重启，稍等…",
+    en: "The development Styx is restarting, one moment…",
   },
   splashWaitingDevSlow: {
-    zh: "pnpm dev 在编译、重启；60 秒内没起来就改用桌面端自带的 Hive",
-    en: "pnpm dev is building and restarting it. If it isn't up within 60 seconds, SuperHive uses its built-in Hive",
+    zh: "pnpm dev 在编译、重启；60 秒内没起来就改用桌面端自带的 Styx",
+    en: "pnpm dev is building and restarting it. If it isn't up within 60 seconds, StyxRoom uses its built-in Styx",
   },
   splashSlow: {
     zh: "比平时慢一些，第一次启动要准备数据，请稍等",
@@ -17,13 +17,13 @@ const texts = {
   },
   splashLog: { zh: "日志：{log}", en: "Log: {log}" },
   serverStopped: {
-    zh: "本机 Hive 已停止运行（退出码 {code}）。",
-    en: "The local Hive stopped running (exit code {code}).",
+    zh: "本机 Styx 已停止运行（退出码 {code}）。",
+    en: "The local Styx stopped running (exit code {code}).",
   },
-  serverStoppedTitle: { zh: "本机 Hive 已停止", en: "The local Hive was stopped" },
+  serverStoppedTitle: { zh: "本机 Styx 已停止", en: "The local Styx was stopped" },
   serverStoppedByOther: {
-    zh: "被别的程序停掉了（比如终端里运行了 hive stop），没有新的接上。",
-    en: "Another program stopped it (for example, hive stop in a terminal), and nothing took over.",
+    zh: "被别的程序停掉了（比如终端里运行了 styx stop），没有新的接上。",
+    en: "Another program stopped it (for example, styx stop in a terminal), and nothing took over.",
   },
   serverGone: {
     zh: "它意外退出了，没有新的接上。",
@@ -33,7 +33,7 @@ const texts = {
     zh: "界面没能加载：{reason}",
     en: "Couldn't load the app: {reason}",
   },
-  startFailedTitle: { zh: "SuperHive 没能启动", en: "SuperHive couldn't start" },
+  startFailedTitle: { zh: "StyxRoom 没能启动", en: "StyxRoom couldn't start" },
   retry: { zh: "重试", en: "Retry" },
   close: { zh: "关闭", en: "Close" },
   quit: { zh: "退出", en: "Quit" },
@@ -74,8 +74,8 @@ const texts = {
   cancel: { zh: "取消", en: "Cancel" },
   remoteFailed: { zh: "连不上 {host}", en: "Couldn't reach {host}" },
   remoteFailedDetail: {
-    zh: "对方的 Hive 可能没开，或者不在同一个网络。",
-    en: "Their Hive may be off or on a different network.",
+    zh: "对方的 Styx 可能没开，或者不在同一个网络。",
+    en: "Their Styx may be off or on a different network.",
   },
   toggleTerminalMaximized: { zh: "最大化 / 还原终端", en: "Maximize / Restore Terminal" },
   toggleTerminalPosition: {
@@ -85,18 +85,18 @@ const texts = {
   checkForUpdates: { zh: "检查新版本…", en: "Check for Updates…" },
   updateAvailableTitle: {
     zh: "有新版本 {version}",
-    en: "SuperHive {version} is available",
+    en: "StyxRoom {version} is available",
   },
   updateAvailableDetail: {
-    zh: "你现在用的是 {current}。下载安装包后，Mac 上把新的 SuperHive 拖进「应用程序」替换旧的；Windows 上直接运行安装包覆盖安装（会先关掉正在运行的 SuperHive），房间、消息和设置都会保留。",
-    en: "You're on {current}. On macOS, drag the new SuperHive into Applications to replace the old one; on Windows, run the installer over the current install (it closes SuperHive first). Your rooms, messages and settings are kept.",
+    zh: "你现在用的是 {current}。下载安装包后，Mac 上把新的 StyxRoom 拖进「应用程序」替换旧的；Windows 上直接运行安装包覆盖安装（会先关掉正在运行的 StyxRoom），房间、消息和设置都会保留。",
+    en: "You're on {current}. On macOS, drag the new StyxRoom into Applications to replace the old one; on Windows, run the installer over the current install (it closes StyxRoom first). Your rooms, messages and settings are kept.",
   },
   updateAvailableInstallDetail: {
     zh: "你现在用的是 {current}。可以在后台下载并更新，下载好后点「重启以更新」，也可以等下次退出时自动换上新版本。房间、消息和设置都会保留。",
-    en: "You're on {current}. SuperHive can download the update in the background. When it's ready, restart to update, or it's applied the next time you quit. Your rooms, messages and settings are kept.",
+    en: "You're on {current}. StyxRoom can download the update in the background. When it's ready, restart to update, or it's applied the next time you quit. Your rooms, messages and settings are kept.",
   },
   updateInstall: { zh: "下载并更新", en: "Download and Update" },
-  updateReadyTitle: { zh: "新版本 {version} 已下载好", en: "SuperHive {version} is ready" },
+  updateReadyTitle: { zh: "新版本 {version} 已下载好", en: "StyxRoom {version} is ready" },
   updateReadyDetail: {
     zh: "重启后就是新版本；现在不重启的话，下次退出时自动更新。",
     en: "Restart to use the new version. If you don't restart now, it's applied the next time you quit.",
@@ -105,7 +105,7 @@ const texts = {
   updateBusyTitle: { zh: "有 Agent 正在执行任务", en: "Agents are running tasks" },
   updateBusyDetail: {
     zh: "{agents} 正在执行任务，现在重启会中断它们。可以等它们做完再自动重启，最多等 30 分钟。",
-    en: "Running tasks: {agents}. Restarting now interrupts them. SuperHive can restart once they finish, waiting up to 30 minutes.",
+    en: "Running tasks: {agents}. Restarting now interrupts them. StyxRoom can restart once they finish, waiting up to 30 minutes.",
   },
   updateWaitRestart: {
     zh: "等任务做完再重启（推荐）",
@@ -118,7 +118,7 @@ const texts = {
   updateWaitingTitle: { zh: "正在等 Agent 做完再重启", en: "Waiting for agents to finish" },
   updateWaitingDetail: {
     zh: "{agents} 还在执行任务，做完后自动重启。",
-    en: "Still running tasks: {agents}. SuperHive restarts when they finish.",
+    en: "Still running tasks: {agents}. StyxRoom restarts when they finish.",
   },
   updateKeepWaiting: { zh: "继续等", en: "Keep Waiting" },
   updateStopWaiting: { zh: "取消等待", en: "Stop Waiting" },
@@ -136,8 +136,8 @@ const texts = {
   updateLater: { zh: "以后再说", en: "Later" },
   updateNone: { zh: "已经是最新版本", en: "You're up to date" },
   updateNoneDetail: {
-    zh: "SuperHive {current} 是目前最新的正式版。",
-    en: "SuperHive {current} is the latest release.",
+    zh: "StyxRoom {current} 是目前最新的正式版。",
+    en: "StyxRoom {current} is the latest release.",
   },
   updateFailed: { zh: "没能检查新版本", en: "Couldn't check for updates" },
   updateFailedDetail: {
@@ -155,8 +155,8 @@ const texts = {
   updateOpenReleases: { zh: "打开发布页", en: "Open Releases" },
   ok: { zh: "好", en: "OK" },
   connectedExisting: {
-    zh: "已连上本机正在运行的 Hive（{origin}）。退出桌面端不会停止它。",
-    en: "Connected to the Hive already running on this computer ({origin}). Quitting the app won't stop it.",
+    zh: "已连上本机正在运行的 Styx（{origin}）。退出桌面端不会停止它。",
+    en: "Connected to the Styx already running on this computer ({origin}). Quitting the app won't stop it.",
   },
 } satisfies Record<string, { zh: string; en: string }>;
 

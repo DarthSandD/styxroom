@@ -153,7 +153,7 @@ describe("rename-retry", () => {
       const script = `
         import fs from "node:fs";
         import fsp, { rename } from "node:fs/promises";
-        const key = Symbol.for("superhive.renameRetry");
+        const key = Symbol.for("styxroom.renameRetry");
         await rename(${JSON.stringify(path.join(dir, "from.txt"))}, ${JSON.stringify(path.join(dir, "to.txt"))});
         console.log(JSON.stringify([fs.promises.rename[key], fsp.rename[key], rename[key]]));
       `;

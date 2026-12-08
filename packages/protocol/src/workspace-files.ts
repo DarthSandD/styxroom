@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * 房间工作区的只读浏览：文件树、文件预览、git 变更与 diff、最近提交、Hive worktree 相对 base 的改动。
+ * 房间工作区的只读浏览：文件树、文件预览、git 变更与 diff、最近提交、Styx worktree 相对 base 的改动。
  *
  * 路径一律是相对工作区（或所选 worktree）根目录的 POSIX 路径；接口不返回本机绝对路径。
  * 疑似密钥文件（.env、*.pem、id_rsa 等）只列出、不带内容，房主带 reveal 再取才给。

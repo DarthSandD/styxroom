@@ -14,7 +14,7 @@ import type {
   SkillInstallPreview,
   SkillInstallResult,
   SkillSearchItem,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Button, IconButton } from "./button";
 import { t } from "./i18n";
 import type { LocalAgentsState } from "./local-agents";
@@ -63,7 +63,7 @@ function SkillIcon({ name, id, large }: { name: string; id: string; large?: bool
   );
 }
 
-/** 1234 → 1.2K（和 hive skill search 一样） */
+/** 1234 → 1.2K（和 styx skill search 一样） */
 export function installsLabel(count: number) {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
@@ -249,7 +249,7 @@ export function SkillStore({ api }: { api: SkillStoreApi }) {
       )}
       <p className="runtime-store-foot">
         {t(
-          "搜索结果来自 skills.sh，内容由各仓库作者维护，Hive 没有审核过。装之前先看看 SKILL.md 和里面的脚本。",
+          "搜索结果来自 skills.sh，内容由各仓库作者维护，Styx 没有审核过。装之前先看看 SKILL.md 和里面的脚本。",
         )}
       </p>
       {open && (

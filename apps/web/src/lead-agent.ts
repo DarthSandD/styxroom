@@ -1,4 +1,4 @@
-import type { Participant, RoomSummary } from "@superhive/protocol";
+import type { Participant, RoomSummary } from "@styxroom/protocol";
 
 /** 房间设置里「主 Agent」下拉的「自动」项；成员名不能含 *，不会和名字撞 */
 export const AUTO_LEAD = "*auto";

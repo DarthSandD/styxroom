@@ -1,7 +1,7 @@
 /**
  * 带到别人房间的 Agent（设置 → 这台电脑 → 带到别处的 Agent）：列出、带进去、离线、重新上线、移除。
- * 清单和 CLI 的 hive agents / hive leave 是同一份（~/.superhive/remote-joins，见 remote-joins.ts）。
- * 带进去由本机 CLI 的 `hive join … --background` 完成，Server 只负责拉起它并读清单。
+ * 清单和 CLI 的 styx agents / styx leave 是同一份（~/.styxroom/remote-joins，见 remote-joins.ts）。
+ * 带进去由本机 CLI 的 `styx join … --background` 完成，Server 只负责拉起它并读清单。
  */
 import { execFile } from "node:child_process";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -12,7 +12,7 @@ import {
   type RemoteJoinListResponse,
   type RemoteJoinRemoveResponse,
   type RemoteJoinResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { errorText } from "./texts.js";
 import {
   forgetRemoteJoin,
@@ -46,14 +46,14 @@ const defaultRunJoinCli: RunJoinCli = (command, args, env) =>
       { env, timeout: 75_000, maxBuffer: 1024 * 1024, windowsHide: true },
       (error, _stdout, stderr) => {
         if (!error) return resolve({ ok: true });
-        // CLI 的错误以「[hive] 」开头写在标准错误里；取最后几行给人看
+        // CLI 的错误以「[styx] 」开头写在标准错误里；取最后几行给人看
         const text = String(stderr || error.message)
           .trim()
           .split(/\r?\n/)
           .filter(Boolean)
           .slice(-6)
           .join("\n")
-          .replace(/^\[hive\]\s*/, "");
+          .replace(/^\[styx\]\s*/, "");
         resolve({ ok: false, message: text || error.message });
       },
     );

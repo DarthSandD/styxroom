@@ -1,4 +1,4 @@
-import { isGroupChatter, type ChatMessage } from "@superhive/protocol";
+import { isGroupChatter, type ChatMessage } from "@styxroom/protocol";
 import type { TimelineEntry } from "./timeline";
 
 /**

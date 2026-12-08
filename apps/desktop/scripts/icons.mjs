@@ -30,7 +30,7 @@ if (process.platform !== "darwin") {
   process.exit(0);
 }
 
-const work = path.join(os.tmpdir(), `superhive-icons-${process.pid}`);
+const work = path.join(os.tmpdir(), `styxroom-icons-${process.pid}`);
 const iconset = path.join(work, "icon.iconset");
 mkdirSync(iconset, { recursive: true });
 const resize = (size, file) =>

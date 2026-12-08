@@ -16,13 +16,13 @@ describe("网页静态文件", () => {
   });
 
   async function serve(files: Record<string, string | Buffer>) {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-web-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-web-"));
     const write = (name: string, content: string | Buffer) => {
       mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
       writeFileSync(path.join(dir, name), content);
     };
     // 没有 index.html 时 Server 不托管网页
-    for (const [name, content] of Object.entries({ "index.html": "<p>hive</p>", ...files })) {
+    for (const [name, content] of Object.entries({ "index.html": "<p>styx</p>", ...files })) {
       write(name, content);
     }
     const app = await buildApp({ databasePath: ":memory:", token: "test-token", staticDir: dir });
@@ -71,7 +71,7 @@ describe("网页静态文件", () => {
   });
 
   it("按 Accept-Encoding 发构建时压好的 br / gzip，不带就发原文件", async () => {
-    const script = "console.log('hive');".repeat(200);
+    const script = "console.log('styx');".repeat(200);
     const { app } = await serve(withCompressed("assets/main-abc123.js", script));
     const get = (acceptEncoding?: string) =>
       app.inject({
@@ -119,7 +119,7 @@ describe("网页静态文件", () => {
   });
 
   it("assets 下带哈希的文件缓存一年，index.html 等不带哈希的每次再验证", async () => {
-    const html = `<!doctype html><title>Hive</title>${"<p>x</p>".repeat(200)}`;
+    const html = `<!doctype html><title>Styx</title>${"<p>x</p>".repeat(200)}`;
     const { app } = await serve({
       ...withCompressed("index.html", html),
       ...withCompressed("assets/main-abc123.css", "body{color:red}".repeat(200)),
@@ -161,19 +161,19 @@ describe("网页静态文件", () => {
   });
 
   it("压缩过的 index.html 照样带内容安全策略等响应头", async () => {
-    const html = `<!doctype html><title>Hive</title>${"<p>x</p>".repeat(200)}`;
+    const html = `<!doctype html><title>Styx</title>${"<p>x</p>".repeat(200)}`;
     const { app } = await serve(withCompressed("index.html", html));
     for (const acceptEncoding of ["br", "gzip", ""]) {
       const response = await app.inject({
         method: "GET",
         url: "/",
-        headers: { "accept-encoding": acceptEncoding, host: "hive.example:8787" },
+        headers: { "accept-encoding": acceptEncoding, host: "styx.example:8787" },
       });
       expect(response.statusCode).toBe(200);
       expect(response.headers["content-type"]).toBe("text/html; charset=utf-8");
       expect(response.headers["content-security-policy"]).toContain("script-src 'self'");
       expect(response.headers["content-security-policy"]).toContain(
-        "connect-src 'self' ws://hive.example:8787 wss://hive.example:8787",
+        "connect-src 'self' ws://styx.example:8787 wss://styx.example:8787",
       );
       expect(response.headers["x-content-type-options"]).toBe("nosniff");
       expect(response.headers["referrer-policy"]).toBe("no-referrer");
@@ -213,7 +213,7 @@ describe("网页静态文件", () => {
   });
 
   it("接口、上传、附件下载不压缩也不带长缓存", async () => {
-    const { app } = await serve(withCompressed("index.html", "<p>hive</p>".repeat(200)));
+    const { app } = await serve(withCompressed("index.html", "<p>styx</p>".repeat(200)));
     const headers = { authorization: "Bearer test-token", "accept-encoding": "gzip, br" };
     const rooms = await app.inject({ method: "GET", url: "/api/rooms", headers });
     expect(rooms.statusCode).toBe(200);
@@ -222,7 +222,7 @@ describe("网页静态文件", () => {
     expect(rooms.headers.vary).not.toContain("Accept-Encoding");
     expect(rooms.json()).toHaveProperty("rooms");
 
-    const boundary = "----hive-test";
+    const boundary = "----styx-test";
     const upload = await app.inject({
       method: "POST",
       url: "/api/rooms/general/attachments",

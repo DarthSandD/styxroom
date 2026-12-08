@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import type { ChildHandle, SpawnAgent } from "./local-agents.js";
 import { Peer } from "./test-peer.js";
@@ -32,7 +32,7 @@ describe("open an agent's session in a terminal", () => {
         opened.push(command);
       }),
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         spawn,
         probe: async () => ({ installed: true, version: "2.0.0" }),
@@ -41,7 +41,7 @@ describe("open an agent's session in a terminal", () => {
     await app.listen({ host: "127.0.0.1", port: 0 });
     cleanup.push(() => app.close());
     const { ownerToken } = (await app.inject({ method: "GET", url: "/api/local/session" })).json();
-    const owner = { "x-hive-owner": ownerToken as string };
+    const owner = { "x-styx-owner": ownerToken as string };
     const created = await app.inject({
       method: "POST",
       url: "/api/local/agents",

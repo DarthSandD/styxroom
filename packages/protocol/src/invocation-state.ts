@@ -1,7 +1,7 @@
 import type { Invocation } from "./index.js";
 
 /**
- * 「为什么是这个状态」：网页的调用详情和 hive_invoke / hive_wait 共用同一套判断，
+ * 「为什么是这个状态」：网页的调用详情和 styx_invoke / styx_wait 共用同一套判断，
  * 只返回结构化的原因和参数，文案由各端自己出（网页要多语言，MCP 给 Agent 看中文）。
  */
 
@@ -147,7 +147,7 @@ function duration(value: number): string {
   return minutes < 60 ? `${minutes} 分钟` : `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟`;
 }
 
-/** 给 Agent 看的一句话（hive_invoke / hive_wait 的返回里用） */
+/** 给 Agent 看的一句话（styx_invoke / styx_wait 的返回里用） */
 export function formatInvocationStateForAgent(state: InvocationState, agentName: string): string {
   switch (state.code) {
     case "queued_offline":

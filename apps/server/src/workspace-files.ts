@@ -13,8 +13,8 @@ import type {
   WorkspaceStatus,
   WorkspaceTree,
   WorkspaceTreeEntry,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { gitOperationName, slowOps } from "./slow-ops.js";
 import { decodeDiff, decodeText, diffTexts, type TextEncodingLabel } from "./workspace-text.js";
 
@@ -72,7 +72,7 @@ export function isSensitivePath(relative: string): boolean {
 }
 
 function fail(code: string, message: string): never {
-  throw new HiveError(code, message);
+  throw new StyxError(code, message);
 }
 
 /** 校验相对路径，返回规范化后的 POSIX 形式（"" 是根目录） */
@@ -186,7 +186,7 @@ function spawnReadOnlyGit(
     let bytes = 0;
     let stderr = "";
     let settled = false;
-    const finish = (error?: HiveError) => {
+    const finish = (error?: StyxError) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -196,12 +196,12 @@ function spawnReadOnlyGit(
       }
     };
     const timer = setTimeout(
-      () => finish(new HiveError("WORKSPACE_GIT_TIMEOUT", "Git took too long")),
+      () => finish(new StyxError("WORKSPACE_GIT_TIMEOUT", "Git took too long")),
       options.timeoutMs ?? WORKSPACE_LIMITS.gitTimeoutMs,
     );
     child.stdout.on("data", (chunk: Buffer) => {
       bytes += chunk.length;
-      if (bytes > maxBytes) return finish(new HiveError("WORKSPACE_TOO_LARGE", "Output too large"));
+      if (bytes > maxBytes) return finish(new StyxError("WORKSPACE_TOO_LARGE", "Output too large"));
       chunks.push(chunk);
     });
     child.stderr.setEncoding("utf8");
@@ -632,7 +632,7 @@ export class WorkspaceView {
           { maxBytes: WORKSPACE_LIMITS.diffBytes },
         );
       } catch (error) {
-        if (error instanceof HiveError && error.code === "WORKSPACE_TOO_LARGE") continue;
+        if (error instanceof StyxError && error.code === "WORKSPACE_TOO_LARGE") continue;
         throw error;
       }
       if (output.code !== 0)
@@ -701,7 +701,7 @@ export class WorkspaceView {
         after === undefined ? this.worktreeBytes(relative) : this.blobBytes(after, relative),
       ]);
     } catch (error) {
-      if (error instanceof HiveError && error.code === "WORKSPACE_TOO_LARGE")
+      if (error instanceof StyxError && error.code === "WORKSPACE_TOO_LARGE")
         return { tooLarge: true };
       throw error;
     }
@@ -998,7 +998,7 @@ export class WorkspaceView {
       ]);
       return { files: output.split("\0").filter(Boolean), truncated: false };
     } catch (error) {
-      if (error instanceof HiveError && error.code === "WORKSPACE_TOO_LARGE")
+      if (error instanceof StyxError && error.code === "WORKSPACE_TOO_LARGE")
         return { files: [], truncated: true };
       throw error;
     }

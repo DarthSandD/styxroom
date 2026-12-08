@@ -14,7 +14,7 @@ import {
   normalizeSkillSearch,
   skillInstallPreviewSchema,
   skillInstallResultSchema,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
 import type { SpawnAgent } from "./local-agents.js";
@@ -342,7 +342,7 @@ describe("skill download", () => {
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-skill-market-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-skill-market-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -376,7 +376,7 @@ async function start(credentials: RuntimeCredentialStore, fetchImpl: FetchLike) 
   const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
     ownerToken: string;
   };
-  const owner = { "x-hive-owner": session.ownerToken };
+  const owner = { "x-styx-owner": session.ownerToken };
   const post = (url: string, payload: Record<string, unknown>) =>
     app.inject({ method: "POST", url: `/api/local/skill-market/${url}`, headers: owner, payload });
   return { app, owner, post };
@@ -413,7 +413,7 @@ describe("skill market routes", () => {
         preview.targets.map((target) => [target.provider, target.path, target.exists]),
       ).toEqual([
         // 内置的 Bee 恒为已装，排第一
-        ["bee", "~/.superhive/bee/skills/pdf", false],
+        ["bee", "~/.styxroom/bee/skills/pdf", false],
         ["claude", "~/.claude/skills/pdf", false],
         ["codex", "~/.codex/skills/pdf", false],
         ["opencode", "~/.config/opencode/skills/pdf", false],

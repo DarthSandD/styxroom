@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AgentCodeVersion } from "@superhive/protocol";
-import { HiveDatabase } from "./database.js";
+import type { AgentCodeVersion } from "@styxroom/protocol";
+import { StyxDatabase } from "./database.js";
 import {
   AUTO_RESTART_COOLDOWN_MS,
   LocalAgentSupervisor,
@@ -28,7 +28,7 @@ class FakeChild implements ChildHandle {
   }
 }
 
-const cli = { command: "/usr/bin/node", args: ["/repo/packages/superhive/src/cli.ts"] };
+const cli = { command: "/usr/bin/node", args: ["/repo/packages/styxroom/src/cli.ts"] };
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 const v1: AgentCodeVersion = { package: "0.3.1", commit: "a".repeat(40), fingerprint: "old.tree" };
@@ -39,7 +39,7 @@ const v2: AgentCodeVersion = { package: "0.3.1", commit: "b".repeat(40), fingerp
  * 定时器只记下不触发（测试直接调 checkUpdates），时间手动推进。
  */
 function setup(extra: Partial<LocalAgentSupervisorOptions> = {}) {
-  const database = new HiveDatabase(":memory:");
+  const database = new StyxDatabase(":memory:");
   const children: FakeChild[] = [];
   const spawn = vi.fn<SpawnAgent>(() => {
     const child = new FakeChild(2000 + children.length);
@@ -266,16 +266,16 @@ describe("local agent auto-update", () => {
 });
 
 describe("current code version on the desktop app", () => {
-  it("reads the server's own superhive when the agent command has no cli entry", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "hive-desktop-version-"));
+  it("reads the server's own styxroom when the agent command has no cli entry", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "styx-desktop-version-"));
     try {
       writeFileSync(path.join(root, "package.json"), '{ "version": "0.7.0" }');
-      const database = new HiveDatabase(":memory:");
+      const database = new StyxDatabase(":memory:");
       const supervisor = new LocalAgentSupervisor({
         database,
         cli: {
-          command: "/Applications/SuperHive.app/Contents/MacOS/SuperHive",
-          args: ["--superhive-cli"],
+          command: "/Applications/StyxRoom.app/Contents/MacOS/StyxRoom",
+          args: ["--styxroom-cli"],
           packageRoot: root,
         },
         serverUrl: "http://127.0.0.1:8787",
@@ -296,7 +296,7 @@ describe("current code version on the desktop app", () => {
 
 describe("busyAgentNames", () => {
   it("counts queued, running, cancelling and unfinished waiting_human invocations across rooms", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const statuses = {
       "Busy-A": "running",
       "busy-b": "queued",
@@ -360,7 +360,7 @@ describe("local agent auto-update over the app", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
       const created = (
         await app.inject({
           method: "POST",

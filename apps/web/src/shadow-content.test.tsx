@@ -78,7 +78,7 @@ describe("ShadowContent", () => {
     // render 返回时（首帧绘制前）内容与样式同时存在：不会出现无样式的一帧
     const shadow = host.shadowRoot!;
     expect(shadow.querySelector(".inside")).not.toBeNull();
-    const css = shadow.querySelector("style[data-hive-shadow-styles]")?.textContent ?? "";
+    const css = shadow.querySelector("style[data-styx-shadow-styles]")?.textContent ?? "";
     expect(css).toContain(".inside { color: red; }");
     expect(css).toContain(".from-link { color: blue; }");
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe("ShadowContent", () => {
     await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
     await act(async () => resolveCss(".fetched { color: green; }"));
     await waitFor(() => expect(host.shadowRoot!.querySelector(".inside")).not.toBeNull());
-    expect(host.shadowRoot!.querySelector("style[data-hive-shadow-styles]")?.textContent).toContain(
+    expect(host.shadowRoot!.querySelector("style[data-styx-shadow-styles]")?.textContent).toContain(
       ".fetched { color: green; }",
     );
     host.remove();

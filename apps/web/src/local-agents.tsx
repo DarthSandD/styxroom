@@ -81,7 +81,7 @@ import type {
   WorktreeDiscardPreview,
   WorktreeStatus,
   AgentAvatar,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { McpChecklist } from "./agent-settings-dialog";
 import { agentBatchNames } from "./agent-name";
@@ -95,8 +95,8 @@ import { Disclosure } from "./disclosure";
 import { keepFlagsWhole } from "./agent-clis";
 
 /**
- * 管理 Hive Server 所在电脑（本机 Agent、目录、保持在线…）：
- * - 页面就开在这台电脑上（local）：服务端下发进程房主凭证（X-Hive-Owner），全部可用；
+ * 管理 Styx Server 所在电脑（本机 Agent、目录、保持在线…）：
+ * - 页面就开在这台电脑上（local）：服务端下发进程房主凭证（X-Styx-Owner），全部可用；
  * - 房主凭房主凭据（房主密码、接入令牌、本机扫码、飞书卡片）在其他设备上登录（device）：凭设备令牌
  *   （Authorization）使用，和本机一样能启动、停止、改设置，不用申请或批准；只有会在 Server 所在电脑屏幕上
  *   弹窗口的（开终端、在访达中显示）限本机。
@@ -201,7 +201,7 @@ export type LocalAgentsState = {
   currentVersion: AgentCodeVersion | undefined;
   create(request: CreateLocalAgentRequest): Promise<LocalAgent>;
   /**
-   * 把本机 Agent 带进别人的房间：Server 在后台跑 `hive join`，清单在设置 →「这台电脑」里。
+   * 把本机 Agent 带进别人的房间：Server 在后台跑 `styx join`，清单在设置 →「这台电脑」里。
    * 接口由 remote-join-win 提供；旧版 Server 没有时抛 404 的 LocalApiError。
    */
   joinRemote(request: RemoteJoinRequest): Promise<{ id: string; status: string }>;
@@ -251,7 +251,7 @@ export type LocalAgentsState = {
   ): Promise<RoomPruneResult>;
   /** 数据目录里数据库、附件、日志各多大 */
   dataUsage(): Promise<DataUsage>;
-  /** 老库手动整理（期间 Hive 暂停响应几秒），返回整理后的用量 */
+  /** 老库手动整理（期间 Styx 暂停响应几秒），返回整理后的用量 */
   compactDatabase(): Promise<DataUsage>;
   /** Agent 会加载的本机 MCP；measure 时逐个连上估算开局 token */
   mcpServers(id: string, measure?: boolean): Promise<LocalAgentMcpResponse>;
@@ -279,7 +279,7 @@ export type LocalAgentsState = {
   rename(id: string, name: string): Promise<LocalAgent>;
   /** 这个 Agent 的运行时能用的模型；refresh 时让 Server 重新拉 */
   models(id: string, refresh?: boolean): Promise<LocalAgentModelsResponse>;
-  /** 房主自己用 hive join 接进来的 Agent：网页上设的模型、思考强度，它在不在线、Bridge 认不认 */
+  /** 房主自己用 styx join 接进来的 Agent：网页上设的模型、思考强度，它在不在线、Bridge 认不认 */
   remoteAgent(roomId: string, name: string): Promise<RemoteAgentState>;
   /** 改它的模型、思考强度：Server 存下、推给它的 Bridge，下一轮起生效 */
   updateRemoteAgent(
@@ -583,7 +583,7 @@ export function useLocalAgents(
         : resolved.owner?.ownerToken;
       setSession(resolved);
     } catch {
-      setSession({ enabled: false, reason: t("无法连接 Hive Server") });
+      setSession({ enabled: false, reason: t("无法连接 Styx Server") });
     }
   }, [base, deviceToken]);
   useEffect(() => {
@@ -601,7 +601,7 @@ export function useLocalAgents(
         headers: {
           ...(credentialMode === "device" && deviceRef.current
             ? { Authorization: `Bearer ${deviceRef.current}` }
-            : { "X-Hive-Owner": tokenRef.current ?? "" }),
+            : { "X-Styx-Owner": tokenRef.current ?? "" }),
           ...(init.body ? { "Content-Type": "application/json" } : {}),
           ...extra,
         },
@@ -1813,7 +1813,7 @@ export function useLocalAgents(
 
 /**
  * 工作目录选择器：浏览器拿不到真实路径，所以由本机 Server 列目录。
- * 默认停在启动 Hive 的目录，可往上走、点进子目录，也可以直接手输（支持 ~）。
+ * 默认停在启动 Styx 的目录，可往上走、点进子目录，也可以直接手输（支持 ~）。
  */
 /** 家目录开头的路径显示成 ~/...，避免长路径把选择器挤爆 */
 function shortenPath(target: string, home: string): string {
@@ -1863,7 +1863,7 @@ export function DirectoryPicker({
         {listing && (
           <>
             <Button size="sm" variant="ghost" onClick={() => browse(listing.defaults.launch)}>
-              {t("Hive 目录")}
+              {t("Styx 目录")}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => browse(listing.defaults.home)}>
               {t("家目录")}
@@ -1914,7 +1914,7 @@ export function providerInfo(
 }
 
 /**
- * 版本比 Hive 要求的还旧（装了、能跑，但接不进来）怎么说：启动表单和设置里的卡片用这一句。
+ * 版本比 Styx 要求的还旧（装了、能跑，但接不进来）怎么说：启动表单和设置里的卡片用这一句。
  * 版本号只留数字部分（「kiro-cli 3.0.1」写成 3.0.1）
  */
 export function cliTooOldText(name: string, tooOld: { required: string; current: string }): string {
@@ -1938,10 +1938,10 @@ export function builtinBeeProblem(info: LocalProviderInfo | undefined): string |
   if (info?.provider !== "bee" || info.installed) return undefined;
   return info.nodeGap
     ? t(
-        "内置的 Bee 需要 Node {0}，跑 Agent 的是 Node {1}。升级 Node 后重启 Hive，或改用桌面版（自带新版 Node）。",
+        "内置的 Bee 需要 Node {0}，跑 Agent 的是 Node {1}。升级 Node 后重启 Styx，或改用桌面版（自带新版 Node）。",
         { 0: info.nodeGap.required, 1: info.nodeGap.current },
       )
-    : t("这个 Hive 安装包里缺少内置的 Bee，重新安装 Hive 即可。");
+    : t("这个 Styx 安装包里缺少内置的 Bee，重新安装 Styx 即可。");
 }
 
 export const localAgentStatusLabels: Record<LocalAgent["status"], string> = localized(() => ({
@@ -2055,7 +2055,7 @@ export function LocalLaunch({
     }
     if (!nameEditedRef.current) setName(defaultName);
   }, [defaultName, provider]);
-  // 默认用启动 Hive 服务的目录，省掉大多数情况下的输入
+  // 默认用启动 Styx 服务的目录，省掉大多数情况下的输入
   const { directories } = local;
   useEffect(() => {
     if (access === "read-only") return;
@@ -2265,7 +2265,7 @@ export function LocalLaunch({
                   <Input
                     value={cwd}
                     onChange={(event) => setCwd(event.target.value)}
-                    placeholder={t("默认使用启动 Hive 的目录，也可输入 ~/project")}
+                    placeholder={t("默认使用启动 Styx 的目录，也可输入 ~/project")}
                     required
                     aria-label={t("工作目录")}
                   />

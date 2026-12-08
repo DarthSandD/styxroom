@@ -12,24 +12,24 @@ type ForgeConfig = { makers: Maker[]; packagerConfig: { extendInfo?: Record<stri
 
 function loadForgeConfig(): ForgeConfig {
   const stage = mkdtempSync(path.join(desktopDir, ".forge-config-test-"));
-  const previous = process.env.SUPERHIVE_DESKTOP_DIR;
+  const previous = process.env.STYXROOM_DESKTOP_DIR;
   try {
     copyFileSync(path.join(desktopDir, "forge.config.cjs"), path.join(stage, "forge.config.cjs"));
     copyFileSync(
       path.join(desktopDir, "scripts/prune-natives.cjs"),
       path.join(stage, "prune-natives.cjs"),
     );
-    process.env.SUPERHIVE_DESKTOP_DIR = desktopDir;
+    process.env.STYXROOM_DESKTOP_DIR = desktopDir;
     return createRequire(import.meta.url)(path.join(stage, "forge.config.cjs")) as ForgeConfig;
   } finally {
-    if (previous === undefined) delete process.env.SUPERHIVE_DESKTOP_DIR;
-    else process.env.SUPERHIVE_DESKTOP_DIR = previous;
+    if (previous === undefined) delete process.env.STYXROOM_DESKTOP_DIR;
+    else process.env.STYXROOM_DESKTOP_DIR = previous;
     rmSync(stage, { recursive: true, force: true });
   }
 }
 
 describe("forge config", () => {
-  it("Mac 主程序声明 LSUIElement：--superhive-cli 子进程不在 Dock 上冒图标（issue #24）", () => {
+  it("Mac 主程序声明 LSUIElement：--styxroom-cli 子进程不在 Dock 上冒图标（issue #24）", () => {
     // 正常打开时主进程再 app.dock.show()；去掉这项，Server 每起一个 CLI 子进程 Dock 都会闪一下
     expect(loadForgeConfig().packagerConfig.extendInfo).toMatchObject({ LSUIElement: true });
     expect(readFileSync(path.join(desktopDir, "src/main.ts"), "utf8")).toMatch(
@@ -47,11 +47,11 @@ describe("forge config", () => {
     expect(typeof squirrel?.config).toBe("function");
     const config = await (squirrel!.config as (arch: string) => unknown)("x64");
     expect(config).toEqual({
-      name: "SuperHive",
-      setupExe: `SuperHive-${version}-win-x64-Setup.exe`,
+      name: "StyxRoom",
+      setupExe: `StyxRoom-${version}-win-x64-Setup.exe`,
     });
     expect(await (squirrel!.config as (arch: string) => unknown)("arm64")).toMatchObject({
-      setupExe: `SuperHive-${version}-win-arm64-Setup.exe`,
+      setupExe: `StyxRoom-${version}-win-arm64-Setup.exe`,
     });
   });
 });

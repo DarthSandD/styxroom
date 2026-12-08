@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmAction } from "./confirm-dialog";
 import { createPortal } from "react-dom";
-import type { Invite, Participant } from "@superhive/protocol";
+import type { Invite, Participant } from "@styxroom/protocol";
 import {
   DURATION_PRESETS,
   createGuestAgent,
@@ -844,7 +844,7 @@ export function GuestAgentDialog({
               })()}
               <strong>
                 {t(
-                  "在你自己的电脑上运行。它在后台运行，关掉终端也在线；之后运行 npx superhive agents 查看、npx superhive leave 名字 让它离线（装了 hive 就把 npx superhive 换成 hive）。",
+                  "在你自己的电脑上运行。它在后台运行，关掉终端也在线；之后运行 npx styxroom agents 查看、npx styxroom leave 名字 让它离线（装了 styx 就把 npx styxroom 换成 styx）。",
                 )}
               </strong>
               <code>{command}</code>

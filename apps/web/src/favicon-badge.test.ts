@@ -14,15 +14,15 @@ describe("favicon badge", () => {
     expect(faviconHref(undefined)).toBe("/favicon.svg");
     const svg = badgedFaviconSvg("attention");
     expect(svg).toContain('fill="#e5484d"');
-    expect(svg).toContain("hive-badge-ring");
+    expect(svg).toContain("styx-badge-ring");
     expect(svg.trim().endsWith("</svg>")).toBe(true);
     expect(faviconHref("running")).toMatch(/^data:image\/svg\+xml/);
   });
 
   it("标题前缀只数需要你处理的，重复设置不会叠加", () => {
-    expect(badgedTitle("SuperHive", 2)).toBe("(2) SuperHive");
-    expect(badgedTitle("(2) SuperHive", 3)).toBe("(3) SuperHive");
-    expect(badgedTitle("(3) SuperHive", 0)).toBe("SuperHive");
-    expect(badgedTitle("SuperHive", 120)).toBe("(99+) SuperHive");
+    expect(badgedTitle("StyxRoom", 2)).toBe("(2) StyxRoom");
+    expect(badgedTitle("(2) StyxRoom", 3)).toBe("(3) StyxRoom");
+    expect(badgedTitle("(3) StyxRoom", 0)).toBe("StyxRoom");
+    expect(badgedTitle("StyxRoom", 120)).toBe("(99+) StyxRoom");
   });
 });

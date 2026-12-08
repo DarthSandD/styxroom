@@ -8,7 +8,7 @@
 
 OAR（`@botiverse/oar` 0.129.1，`contracts/failure.d.ts`、`observe/failure-advice.js`）一共 14 类：auth、quota、rate_limited、billing、model_unavailable、input_too_large、model_refused、invalid_request、overloaded、provider、runtime_exited、limit_reached、output_schema、unknown。每类附一条处理建议，写成 `{retry: no|now|later, userAction}`。
 
-我们的分类在 `packages/superhive/src/failure.ts`，protocol 里同步了一份取值（`failure-kind.ts`），两边是否一致由测试核对：
+我们的分类在 `packages/styxroom/src/failure.ts`，protocol 里同步了一份取值（`failure-kind.ts`），两边是否一致由测试核对：
 
 | 我们的分类                                           | 对应 OAR                        | 处理办法（`failurePolicy`）                                     |
 | ---------------------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
@@ -102,7 +102,7 @@ OAR（`@botiverse/oar` 0.129.1，`contracts/failure.d.ts`、`observe/failure-adv
 
 ## 4. 改了什么
 
-- `packages/superhive/src/failure.ts`（新增）：分类定义、处理办法表、`classifyFailure`，以及三个运行时适配：
+- `packages/styxroom/src/failure.ts`（新增）：分类定义、处理办法表、`classifyFailure`，以及三个运行时适配：
   - `classifyClaude`：读错误类别、`api_error_status`、`terminal_reason`；
   - `classifyCodex`：读 `codexErrorInfo` 的具名值、带状态码的传输错误，`other` 时解析服务商的 JSON 错误体；
   - `classifyAcp`：Gemini 的 `error.code` 就是 HTTP 状态码，opencode 用 `data.errorName`，另外解析 Google 和 OpenAI 的错误体。
@@ -147,7 +147,7 @@ OAR（`@botiverse/oar` 0.129.1，`contracts/failure.d.ts`、`observe/failure-adv
 - `bridge-behavior.test.ts`：新增 6 种不重试分类的用例，检查不自动重试、提示键正确、点「继续」接着原会话；另外检查等待、心跳、最终失败时都带着 `failure`。
 - `claude-client.test.ts`、`acp-responder.test.ts`、`codex-app-server-client.test.ts`：key 无效改为 `auth`，拒答改为 `refused`，`model` 改名为 `model_unavailable`。
 - Server：`incidents.test.ts` 检查按失败原因分单、归属判断、旧版 Bridge 兼容；`incidents.integration.test.ts` 检查真实 Server 落库、推送 `failure` 和按原因分单。
-- 结果：protocol 75、superhive 566、server 563、web 521，全部通过；全仓 lint 通过。
+- 结果：protocol 75、styxroom 566、server 563、web 521，全部通过；全仓 lint 通过。
 
 ## 7. 后续可以做
 

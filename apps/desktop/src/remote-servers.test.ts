@@ -20,7 +20,7 @@ describe("normalizeRemoteUrl", () => {
       origin: "http://192.168.1.8:8787",
       url: "http://192.168.1.8:8787/#kx001?invite=hvi_abc",
     });
-    expect(normalizeRemoteUrl("https://hive.example.com")?.origin).toBe("https://hive.example.com");
+    expect(normalizeRemoteUrl("https://styx.example.com")?.origin).toBe("https://styx.example.com");
   });
 
   it("拒绝别的协议和带账号密码的地址", () => {
@@ -32,20 +32,20 @@ describe("normalizeRemoteUrl", () => {
 });
 
 describe("parseDeepLink", () => {
-  it("superhive://join 打开邀请链接", () => {
+  it("styxroom://join 打开邀请链接", () => {
     const invite = "http://10.0.0.2:8787/#kx001?invite=hvi_abc";
-    expect(parseDeepLink(`superhive://join?url=${encodeURIComponent(invite)}`)).toEqual({
+    expect(parseDeepLink(`styxroom://join?url=${encodeURIComponent(invite)}`)).toEqual({
       kind: "open",
       origin: "http://10.0.0.2:8787",
       url: invite,
     });
-    expect(parseDeepLink("superhive://join?url=file%3A%2F%2F%2Fetc")).toBeUndefined();
+    expect(parseDeepLink("styxroom://join?url=file%3A%2F%2F%2Fetc")).toBeUndefined();
   });
 
-  it("superhive://agent-join 带上服务器、房间、名字和令牌", () => {
+  it("styxroom://agent-join 带上服务器、房间、名字和令牌", () => {
     expect(
       parseDeepLink(
-        "superhive://agent-join?server=http%3A%2F%2F10.0.0.2%3A8787&room=kx001&name=caibao-claude&token=hvs_abcdefgh123",
+        "styxroom://agent-join?server=http%3A%2F%2F10.0.0.2%3A8787&room=kx001&name=caibao-claude&token=hvs_abcdefgh123",
       ),
     ).toEqual({
       kind: "agent-join",
@@ -59,21 +59,21 @@ describe("parseDeepLink", () => {
   it("参数可疑时什么都不做", () => {
     expect(
       parseDeepLink(
-        "superhive://agent-join?server=http%3A%2F%2Fa&room=..%2F&name=x&token=hvs_12345678",
+        "styxroom://agent-join?server=http%3A%2F%2Fa&room=..%2F&name=x&token=hvs_12345678",
       ),
     ).toBeUndefined();
     expect(
-      parseDeepLink("superhive://agent-join?server=http%3A%2F%2Fa&room=r&name=x&token=a%20b"),
+      parseDeepLink("styxroom://agent-join?server=http%3A%2F%2Fa&room=r&name=x&token=a%20b"),
     ).toBeUndefined();
-    expect(parseDeepLink("superhive://format-disk")).toBeUndefined();
+    expect(parseDeepLink("styxroom://format-disk")).toBeUndefined();
     expect(parseDeepLink("https://example.com")).toBeUndefined();
   });
 
   it("从命令行参数里找出深链接", () => {
-    expect(deepLinkFromArgv(["SuperHive.exe", "--flag", "superhive://join?url=x"])).toBe(
-      "superhive://join?url=x",
+    expect(deepLinkFromArgv(["StyxRoom.exe", "--flag", "styxroom://join?url=x"])).toBe(
+      "styxroom://join?url=x",
     );
-    expect(deepLinkFromArgv(["SuperHive.exe"])).toBeUndefined();
+    expect(deepLinkFromArgv(["StyxRoom.exe"])).toBeUndefined();
   });
 });
 
@@ -121,7 +121,7 @@ describe("服务器列表", () => {
     expect(loadRemoteServers(path.join(dir, "missing.json"))).toEqual([]);
   });
 
-  it("上次汇报的房间和 Hive 名字跟着服务器存下来，重新打开不丢；存得不对的条目丢掉房间", () => {
+  it("上次汇报的房间和 Styx 名字跟着服务器存下来，重新打开不丢；存得不对的条目丢掉房间", () => {
     const rooms = [
       {
         id: "r1",
@@ -141,7 +141,7 @@ describe("服务器列表", () => {
     list = applyRoomsReport(
       list,
       "http://a:8787",
-      { name: "小明的 Hive", rooms },
+      { name: "小明的 Styx", rooms },
       new Date("2026-12-02T00:00:00Z"),
     );
     // 再打开一次：地址、时间更新，房间和名字留着
@@ -152,7 +152,7 @@ describe("服务器列表", () => {
     );
     expect(list[0]).toMatchObject({
       url: "http://a:8787/#r1",
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       rooms,
       reportedAt: "2026-12-02T00:00:00.000Z",
     });
@@ -195,7 +195,7 @@ describe("服务器列表", () => {
   });
 
   it("窗口标题带上对方的地址", () => {
-    expect(remoteWindowTitle("http://10.0.0.2:8787")).toBe("SuperHive — 10.0.0.2:8787");
+    expect(remoteWindowTitle("http://10.0.0.2:8787")).toBe("StyxRoom — 10.0.0.2:8787");
     expect(remoteWindowTitle("http://10.0.0.2:8787", "# kx001")).toBe("# kx001 — 10.0.0.2:8787");
   });
 });
@@ -212,7 +212,7 @@ describe("describeRoomLink", () => {
   });
 
   it("房间名可疑时不显示", () => {
-    const target = normalizeRemoteUrl("https://hive.example.com/#<script>")!;
+    const target = normalizeRemoteUrl("https://styx.example.com/#<script>")!;
     expect(describeRoomLink(target)).toMatchObject({ roomId: undefined, hasInvite: false });
   });
 });

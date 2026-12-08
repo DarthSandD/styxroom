@@ -13,7 +13,7 @@ import {
   type Invocation,
   type MessagesResponse,
   type MetaResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { attentionKind, attentionTarget, unloadedQuestion } from "./attention";
 import { localizeServerPayload } from "./server-text";
 import type { ProgressTarget } from "./progress";

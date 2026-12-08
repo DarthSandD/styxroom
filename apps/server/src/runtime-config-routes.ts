@@ -31,10 +31,10 @@ import {
   openMcpSignInRequestSchema,
   type McpHealth,
   type McpSignIn,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { z } from "zod";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import type { LocalAgentSupervisor } from "./local-agents.js";
 import { invalid, RuntimeConfigStore } from "./runtime-config.js";
 import {
@@ -59,7 +59,7 @@ import {
 import { RUNTIME_LABELS, RuntimeSkillStore } from "./runtime-skills.js";
 import { SkillInstallPlans, SkillMarket } from "./skill-market.js";
 
-import { errorText, hiveErrorBody } from "./texts.js";
+import { errorText, styxErrorBody } from "./texts.js";
 import { openTerminal } from "./open-terminal.js";
 
 /**
@@ -141,8 +141,8 @@ export function registerRuntimeConfigRoutes(
   });
 
   const fail = (reply: FastifyReply, error: unknown) => {
-    if (error instanceof HiveError && ERROR_STATUS[error.code]) {
-      return reply.code(ERROR_STATUS[error.code]!).send(hiveErrorBody(error));
+    if (error instanceof StyxError && ERROR_STATUS[error.code]) {
+      return reply.code(ERROR_STATUS[error.code]!).send(styxErrorBody(error));
     }
     throw error;
   };
@@ -212,7 +212,7 @@ export function registerRuntimeConfigRoutes(
   );
 
   /**
-   * 选模型用的列表（「接入」里的模型下拉）：和 Agent 设置同一套 `hive models` 和 10 分钟缓存，按这个运行时的
+   * 选模型用的列表（「接入」里的模型下拉）：和 Agent 设置同一套 `styx models` 和 10 分钟缓存，按这个运行时的
    * 全局配置拉；?refresh=1 重新拉。拉不到不报错，返回原因，网页上照样能手填
    */
   app.get<{ Params: { provider: string }; Querystring: { refresh?: string } }>(
@@ -737,7 +737,7 @@ export function registerRuntimeConfigRoutes(
         } catch (error) {
           // 只回报错误码和文案，不带原始异常（里面可能有路径以外的内容）
           const text =
-            error instanceof HiveError && error.text
+            error instanceof StyxError && error.text
               ? error.text
               : serverText("error.runtimeCredentials.writeFailed", {
                   file: file ?? target,
@@ -748,7 +748,7 @@ export function registerRuntimeConfigRoutes(
               runtimeInstall: {
                 provider: target,
                 recipe: entry.id,
-                code: (error as HiveError).code,
+                code: (error as StyxError).code,
               },
             },
             "runtime install target failed",
@@ -810,7 +810,7 @@ export function registerRuntimeConfigRoutes(
       audit(request, "verify", found.provider, [`mcp:${name}`]);
       const measurement = await supervisor.checkMcp(found.launch);
       const result = toHealth(measurement, now());
-      // 要在浏览器里登录的：token 在各 CLI 自己那里，Hive 自己连是 401，再去问装了它的每个 CLI
+      // 要在浏览器里登录的：token 在各 CLI 自己那里，Styx 自己连是 401，再去问装了它的每个 CLI
       const signIn = needsBrowserSignIn(found.launch, result)
         ? await signInStatus(ok.store, ok.skills, name)
         : undefined;
@@ -1033,7 +1033,7 @@ export function registerRuntimeConfigRoutes(
           results.push({ provider: target, status: "installed", path: file });
         } catch (error) {
           const text =
-            error instanceof HiveError && error.text
+            error instanceof StyxError && error.text
               ? error.text
               : serverText("error.runtimeSkills.moveFailed", {
                   path: before.path,
@@ -1090,8 +1090,8 @@ function* fingerprintsOf(
 }
 
 /**
- * 这个 MCP 要不要去问各 CLI 的登录状态：远程的、配置里没写请求头（不是靠密钥）、Hive 自己连上去是 401。
- * 这样的服务要在浏览器里登录（OAuth），token 在 CLI 自己那里，Hive 永远是 401，要问 CLI 才知道
+ * 这个 MCP 要不要去问各 CLI 的登录状态：远程的、配置里没写请求头（不是靠密钥）、Styx 自己连上去是 401。
+ * 这样的服务要在浏览器里登录（OAuth），token 在 CLI 自己那里，Styx 永远是 401，要问 CLI 才知道
  */
 export function needsBrowserSignIn(
   launch: { transport: string; config: Record<string, unknown> },
@@ -1165,7 +1165,7 @@ export function runtimeOverview(
       const found = health.get(row.name, fingerprintsOf(store, row.name, row.entries));
       if (!found) continue;
       row.health = found.health;
-      // 登录状态只列现在还装着、启用的 CLI：在 Hive 外删了、停用了的不再算「需要登录」
+      // 登录状态只列现在还装着、启用的 CLI：在 Styx 外删了、停用了的不再算「需要登录」
       const enabled = new Set(
         row.entries.filter((entry) => entry.enabled).map((entry) => entry.provider),
       );

@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RuntimeOverview, RuntimeSkill, RuntimeSkills } from "@superhive/protocol";
+import type { RuntimeOverview, RuntimeSkill, RuntimeSkills } from "@styxroom/protocol";
 import type { RuntimeSkillsResult } from "./local-agents";
 import { SkillsSection } from "./runtime-skills-panel";
 import { RuntimeOverviewBlock } from "./runtime-overview";
@@ -36,13 +36,13 @@ function skills(list: RuntimeSkill[]): RuntimeSkillsResult {
 const initial = [
   skill({}),
   skill({
-    id: "user/superhive",
-    name: "superhive",
-    source: "superhive",
+    id: "user/styxroom",
+    name: "styxroom",
+    source: "styxroom",
     canToggle: false,
     canDelete: false,
     canSync: false,
-    note: "Hive 自带的 superhive skill，只能查看",
+    note: "Styx 自带的 styxroom skill，只能查看",
   }),
   skill({
     id: "agents/lark",
@@ -63,23 +63,23 @@ function api() {
     toggleRuntimeSkill: vi.fn(async () => skills([skill({ enabled: false }), ...initial.slice(1)])),
     deleteRuntimeSkill: vi.fn(async () => ({
       ...skills(initial.slice(0, 2)),
-      backup: "~/.agents/.superhive-skill-backups/lark-1",
+      backup: "~/.agents/.styxroom-skill-backups/lark-1",
     })),
   };
 }
 
 describe("SkillsSection", () => {
-  it("lists skills, keeps superhive read-only, views SKILL.md and toggles", async () => {
+  it("lists skills, keeps styxroom read-only, views SKILL.md and toggles", async () => {
     const client = api();
     render(<SkillsSection api={client} provider="claude" />);
     await screen.findByText("pdf");
     expect(screen.getByText(/启停写在 ~\/\.claude\/settings\.json/).textContent).toContain(
       "终端里的 Claude Code 也一起变",
     );
-    const superhive = screen.getByText("superhive").closest("li")!;
-    expect(within(superhive).getByText("Hive 自带")).toBeTruthy();
-    expect(within(superhive).queryByText("停用")).toBeNull();
-    expect(within(superhive).queryByText("删除")).toBeNull();
+    const styxroom = screen.getByText("styxroom").closest("li")!;
+    expect(within(styxroom).getByText("Styx 自带")).toBeTruthy();
+    expect(within(styxroom).queryByText("停用")).toBeNull();
+    expect(within(styxroom).queryByText("删除")).toBeNull();
 
     const pdf = screen.getByText("pdf").closest("li")!;
     fireEvent.click(within(pdf).getByText("查看"));
@@ -107,7 +107,7 @@ describe("SkillsSection", () => {
       fireEvent.click(dialog.querySelector<HTMLButtonElement>("button:last-child")!);
     });
     expect(client.deleteRuntimeSkill).toHaveBeenCalledWith("claude", "agents/lark");
-    expect(await screen.findByText(/备份在 ~\/\.agents\/\.superhive-skill-backups/)).toBeTruthy();
+    expect(await screen.findByText(/备份在 ~\/\.agents\/\.styxroom-skill-backups/)).toBeTruthy();
     expect(screen.queryByText("lark")).toBeNull();
   });
 });
@@ -231,7 +231,7 @@ describe("RuntimeOverviewBlock", () => {
     await screen.findByText("docs");
     fireEvent.click(screen.getByRole("tab", { name: "技能（2）" }));
     expect(cell("在 Claude Code 里启用 figma:figma-use").disabled).toBe(true);
-    // 插件、Hive 自带的不能复制到别的 CLI
+    // 插件、Styx 自带的不能复制到别的 CLI
     expect(cell("在 Codex 里启用 figma:figma-use").disabled).toBe(true);
     fireEvent.click(cell("在 Codex 里启用 pdf"));
     await waitFor(() =>

@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { HiveDatabase } from "../database.js";
+import { StyxDatabase } from "../database.js";
 import { ImStore } from "./im-store.js";
 import { SecretBox } from "./secret-box.js";
 
 describe("已发出的调用提醒卡片", () => {
-  const databases: HiveDatabase[] = [];
+  const databases: StyxDatabase[] = [];
   afterEach(() => {
     for (const database of databases.splice(0)) database.close();
   });
 
   it("按调用 ID 前缀精确找到这条调用的卡片：不串到 ID 相同开头的别的调用、别的连接，不看没发出的", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     databases.push(database);
     const store = new ImStore(database.connection(), SecretBox.open(undefined));
     const connection = (channel: "feishu" | "wechat") =>

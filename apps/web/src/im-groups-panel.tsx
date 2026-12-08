@@ -4,7 +4,7 @@ import type {
   ImGroupLevel,
   ImGroupMemberPolicy,
   ImGroupsResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { Button } from "./button";
 import { FeishuLogo } from "./feishu-logo";

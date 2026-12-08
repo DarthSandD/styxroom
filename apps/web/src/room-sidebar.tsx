@@ -1,6 +1,6 @@
 import { t } from "./i18n";
 import { PanelResizer, type ResizablePanel } from "./panel-resizer";
-import { DragDotsGlyph, HiveLogo, Icon, PinGlyph, ThemeSwitcher, type IconName } from "./app-icons";
+import { DragDotsGlyph, StyxLogo, Icon, PinGlyph, ThemeSwitcher, type IconName } from "./app-icons";
 import {
   AttentionFilterChip,
   AttentionRoomGroup,
@@ -28,7 +28,7 @@ import {
   type SetStateAction,
   type ReactNode,
 } from "react";
-import type { RoomSummary } from "@superhive/protocol";
+import type { RoomSummary } from "@styxroom/protocol";
 import type { ActivityView } from "./activity";
 import type { TaskCounts } from "./activity-tasks";
 import type { IncidentAttentionItem } from "./incidents-panel";
@@ -39,7 +39,7 @@ import { shortcutOf } from "./shortcuts";
 import { Button, IconButton } from "./button";
 import { DesktopUpdateEntry } from "./desktop-update";
 import { desktopBridge } from "./desktop-bridge";
-import { SUPERHIVE_REPOSITORY } from "./feedback";
+import { STYXROOM_REPOSITORY } from "./feedback";
 import { returnFocus } from "./focus-return";
 import { openJoinDialog } from "./join-remote";
 import { RemoteServerList, type RemoteServerListProps } from "./remote-servers-list";
@@ -57,7 +57,7 @@ import {
 import { Pressable } from "./pressable";
 
 /** 浏览器里「下载客户端」指向的地方：GitHub Releases 最新版（有 Windows 安装包和 macOS dmg） */
-export const DESKTOP_DOWNLOAD_URL = "https://github.com/wangrongding/SuperHive/releases/latest";
+export const DESKTOP_DOWNLOAD_URL = "https://github.com/DarthSandD/styxroom/releases/latest";
 
 /** 分组的右键菜单（和「⋯」）要用到的：组在置顶顺序里的写法、组里的房间、折叠没有和折叠开关 */
 export type RoomGroupMenuTarget = {
@@ -260,13 +260,13 @@ export function RoomSidebar({
       <PanelResizer panel="rooms" width={panelWidths.rooms} onResize={resizePanel} />
       <div className="sidebar-header">
         <div className="brand">
-          <HiveLogo compact />
+          <StyxLogo compact />
           <strong>StyxRoom</strong>
         </div>
         <Tooltip
           content={
             connectionState === "online"
-              ? t("Hive 已在线")
+              ? t("Styx 已在线")
               : connectionState === "connecting"
                 ? t("正在连接")
                 : t("连接已中断")
@@ -276,7 +276,7 @@ export function RoomSidebar({
             <span aria-hidden="true" />
             <span className="connection-label">
               {connectionState === "online"
-                ? t("Hive 已在线")
+                ? t("Styx 已在线")
                 : connectionState === "connecting"
                   ? t("正在连接")
                   : t("连接已中断")}
@@ -512,7 +512,7 @@ export function RoomSidebar({
             <a
               role="menuitem"
               className="user-menu-external"
-              href={SUPERHIVE_REPOSITORY}
+              href={STYXROOM_REPOSITORY}
               target="_blank"
               rel="noreferrer"
               onClick={() => {

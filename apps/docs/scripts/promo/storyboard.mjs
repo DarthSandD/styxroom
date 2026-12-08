@@ -8,7 +8,7 @@ export const MAIN = [
     clip: "hero",
     from: 0.3,
     to: 6.3,
-    captions: [{ chapter: "SuperHive", text: "把人和 Agent，带进<b>同一间工作室</b>", at: 1.0 }],
+    captions: [{ chapter: "StyxRoom", text: "把人和 Agent，带进<b>同一间工作室</b>", at: 1.0 }],
   },
   {
     clip: "solo",
@@ -141,7 +141,7 @@ export const SHORT = [
     clip: "hero",
     from: 0.3,
     to: 4.2,
-    captions: [{ chapter: "SuperHive", text: "把人和 Agent，带进<b>同一间工作室</b>", at: 0.8 }],
+    captions: [{ chapter: "StyxRoom", text: "把人和 Agent，带进<b>同一间工作室</b>", at: 0.8 }],
   },
   {
     clip: "solo",

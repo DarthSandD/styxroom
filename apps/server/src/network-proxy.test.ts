@@ -110,12 +110,12 @@ describe("system proxy parsing", () => {
   });
 });
 
-const hiveHosts = ["127.0.0.1"];
+const styxHosts = ["127.0.0.1"];
 const clash: SystemProxy = parseScutilProxy(SCUTIL_CLASH);
 
 describe("planProxyEnv", () => {
   it("follows the system proxy when the environment has none", () => {
-    const plan = planProxyEnv({ settings: { mode: "system" }, env: {}, system: clash, hiveHosts });
+    const plan = planProxyEnv({ settings: { mode: "system" }, env: {}, system: clash, styxHosts });
     expect(plan.source).toBe("system");
     expect(plan.patch.set).toMatchObject({
       HTTPS_PROXY: "http://127.0.0.1:7890",
@@ -135,7 +135,7 @@ describe("planProxyEnv", () => {
       settings: { mode: "system" },
       env: { https_proxy: "http://10.0.0.1:3128", NO_PROXY: "corp.example.com" },
       system: clash,
-      hiveHosts: ["192.168.1.5"],
+      styxHosts: ["192.168.1.5"],
     });
     expect(plan.source).toBe("env");
     expect(plan.url).toBe("http://10.0.0.1:3128");
@@ -151,7 +151,7 @@ describe("planProxyEnv", () => {
       settings: { mode: "system" },
       env: {},
       system: parseScutilProxy(SCUTIL_OFF),
-      hiveHosts,
+      styxHosts,
     });
     expect(plan).toEqual({ source: "none", patch: { set: {}, unset: [] } });
   });
@@ -161,7 +161,7 @@ describe("planProxyEnv", () => {
       settings: { mode: "manual", url: "http://127.0.0.1:7890", noProxy: "example.com" },
       env: { HTTPS_PROXY: "http://old:1", ALL_PROXY: "socks5://old:2" },
       system: undefined,
-      hiveHosts,
+      styxHosts,
     });
     expect(http.patch.unset).toContain("ALL_PROXY");
     expect(http.patch.set).not.toHaveProperty("ALL_PROXY");
@@ -171,7 +171,7 @@ describe("planProxyEnv", () => {
       settings: { mode: "manual", url: "socks5://127.0.0.1:7891" },
       env: {},
       system: undefined,
-      hiveHosts,
+      styxHosts,
     });
     expect(socks.patch.set).toMatchObject({
       HTTPS_PROXY: "socks5://127.0.0.1:7891",
@@ -186,7 +186,7 @@ describe("planProxyEnv", () => {
       settings: { mode: "none" },
       env: { HTTPS_PROXY: "http://x:1" },
       system: clash,
-      hiveHosts,
+      styxHosts,
     });
     expect(plan.source).toBe("none");
     expect(plan.patch.set).toEqual({});

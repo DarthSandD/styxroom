@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { AgentCliTool, Invocation } from "@superhive/protocol";
+import type { AgentCliTool, Invocation } from "@styxroom/protocol";
 import type { FeedbackTarget } from "./feedback";
 import type { LocalAgentsState } from "./local-agents";
 

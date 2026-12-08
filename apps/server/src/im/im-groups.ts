@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ChatMessage, ImGroupLevel } from "@superhive/protocol";
+import type { ChatMessage, ImGroupLevel } from "@styxroom/protocol";
 import type { ImRich } from "./types.js";
 
 /**
@@ -60,7 +60,7 @@ export function stripSecretUrls(text: string): string {
 }
 
 /**
- * Hive 自己签发的房主凭据（owner-devices.ts）：飞书登录票 hoi_<载荷>.<签名>、配对登录票 hop_、房主设备令牌 hod_。
+ * Styx 自己签发的房主凭据（owner-devices.ts）：飞书登录票 hoi_<载荷>.<签名>、配对登录票 hop_、房主设备令牌 hod_。
  * 前后不能紧挨着 base64url 字符，免得把更长的一串截一半
  */
 const HIVE_OWNER_TOKEN =
@@ -68,8 +68,8 @@ const HIVE_OWNER_TOKEN =
 const HIVE_OWNER_TOKEN_ONLY = new RegExp(`^(?:${HIVE_OWNER_TOKEN.source})$`);
 
 /**
- * 是不是 Hive 签发的房主凭据。飞书票再看载荷是不是「连接.签发时间.到期时间.随机数」；
- * 签名不按本机密钥校验：别的 Hive（另一台电脑、换过密钥的）签的票一样能以房主身份登录那边，同样要去掉
+ * 是不是 Styx 签发的房主凭据。飞书票再看载荷是不是「连接.签发时间.到期时间.随机数」；
+ * 签名不按本机密钥校验：别的 Styx（另一台电脑、换过密钥的）签的票一样能以房主身份登录那边，同样要去掉
  */
 export function isHiveOwnerToken(value: string): boolean {
   if (!HIVE_OWNER_TOKEN_ONLY.test(value)) return false;
@@ -79,7 +79,7 @@ export function isHiveOwnerToken(value: string): boolean {
 }
 
 /**
- * 进房间的文字里去掉 Hive 签发的房主登录票，不管是谁发的（人单条转发 Hive 发的文字、贴登录链接来排查）：
+ * 进房间的文字里去掉 Styx 签发的房主登录票，不管是谁发的（人单条转发 Styx 发的文字、贴登录链接来排查）：
  * 进了房间 Agent 和访客都看得到、都能拿去以房主身份登录，排查看网址的其余部分就够了。
  * 网址参数里的整个参数去掉，别处单独出现的换成「hoi_***」；别的应用的 token / ticket 参数不动
  */

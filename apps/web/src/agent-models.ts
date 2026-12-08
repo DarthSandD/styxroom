@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { LocalAgent, LocalAgentModelsResponse, Participant } from "@superhive/protocol";
+import type { LocalAgent, LocalAgentModelsResponse, Participant } from "@styxroom/protocol";
 
 /** 每种运行时能选的模型（服务端按运行时缓存）：用来把模型 id 换成名称、找出运行时自己的默认模型 */
 export type RuntimeModelLists = ReadonlyMap<string, LocalAgentModelsResponse>;
@@ -62,7 +62,7 @@ export function modelDisplayName(id: string, list?: LocalAgentModelsResponse): s
 }
 
 /**
- * 成员在用的模型：这个房间上一轮实际用的（运行时报的，Hive 重启后也在）；没回复过就用本机 Agent 设置里选的；
+ * 成员在用的模型：这个房间上一轮实际用的（运行时报的，Styx 重启后也在）；没回复过就用本机 Agent 设置里选的；
  * 设置是「运行时默认」就用运行时列出的默认模型；都不知道返回 undefined
  */
 export function memberModel(

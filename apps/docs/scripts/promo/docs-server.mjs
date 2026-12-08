@@ -19,7 +19,7 @@ const TYPES = {
 
 export async function serveDocs(dist) {
   if (!fs.existsSync(path.join(dist, "index.html")))
-    throw new Error(`没有文档站构建产物：${dist}（先 pnpm --filter @superhive/docs build）`);
+    throw new Error(`没有文档站构建产物：${dist}（先 pnpm --filter @styxroom/docs build）`);
   const server = http.createServer((request, response) => {
     let file = path.join(dist, decodeURIComponent(new URL(request.url, "http://x").pathname));
     if (!file.startsWith(dist)) {

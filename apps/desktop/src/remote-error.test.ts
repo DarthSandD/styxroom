@@ -11,7 +11,7 @@ describe("remoteErrorHtml", () => {
 
   it("写明连不上哪台、原因，给「重试」「关闭」两个按钮", () => {
     expect(html).toContain("<h1>连不上 192.168.1.8:8787</h1>");
-    expect(html).toContain("对方的 Hive 可能没开，或者不在同一个网络。");
+    expect(html).toContain("对方的 Styx 可能没开，或者不在同一个网络。");
     expect(html).toContain("net::ERR_CONNECTION_REFUSED (-102)");
     expect(html).toMatch(/<button class="primary" data-action="retry">重试<\/button>/);
     expect(html).toMatch(/<button data-action="close">关闭<\/button>/);
@@ -58,17 +58,17 @@ describe("remoteErrorHtml", () => {
 
 describe("parseRemoteErrorAction", () => {
   it("按钮经标题传回动作，带序号（连点两次算两次）", () => {
-    expect(parseRemoteErrorAction("superhive-remote-error:retry:1")).toBe("retry");
-    expect(parseRemoteErrorAction("superhive-remote-error:close:12")).toBe("close");
+    expect(parseRemoteErrorAction("styxroom-remote-error:retry:1")).toBe("retry");
+    expect(parseRemoteErrorAction("styxroom-remote-error:close:12")).toBe("close");
   });
 
   it("别的标题都不算：对方页面自己的标题、启动页的动作、拼错的", () => {
     for (const title of [
-      "SuperHive",
-      "superhive-splash:retry:1",
-      "superhive-remote-error:quit:1",
-      "superhive-remote-error:retry",
-      "x superhive-remote-error:retry:1",
+      "StyxRoom",
+      "styxroom-splash:retry:1",
+      "styxroom-remote-error:quit:1",
+      "styxroom-remote-error:retry",
+      "x styxroom-remote-error:retry:1",
     ]) {
       expect(parseRemoteErrorAction(title)).toBeUndefined();
     }

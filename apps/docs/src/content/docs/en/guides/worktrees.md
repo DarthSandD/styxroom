@@ -11,7 +11,7 @@ Read-only reviews or small changes with no parallel conflicts don't necessarily 
 
 ## Check eligibility and scope before creating one
 
-The Hive-managed tools require that:
+The Styx-managed tools require that:
 
 - The task was started by the room owner, and the agent is hosted by the local Server and configured with write access.
 - The room workspace is a local, non-bare Git repository.
@@ -27,7 +27,7 @@ The example below only illustrates the tool parameters; it doesn't create a bran
 }
 ```
 
-The agent calls `hive_worktree_create` to create or reuse a task line. The default path is `<repo parent dir>/<repo dir name>-wt/<agent>-<slug>`, and the default branch is `feat/<agent>-<slug>`.
+The agent calls `styx_worktree_create` to create or reuse a task line. The default path is `<repo parent dir>/<repo dir name>-wt/<agent>-<slug>`, and the default branch is `feat/<agent>-<slug>`.
 
 By default it's based on **the current commit of the local default branch**: it prefers the branch that local `origin/HEAD` points to, falling back to `main` or `master`. This is not the latest remote commit; creation doesn't fetch, pull, move the main checkout, install dependencies, or run Git hooks. If you need a different base, pass `base` explicitly and check the commit returned.
 
@@ -37,7 +37,7 @@ A `slug` identifies a development task line, not a chat message. Follow-up reque
 
 An existing managed directory is reused after its identity is verified. Don't change the branch or base for the same slug, and don't automatically take over a same-named task line from another room as the current task. Registrations left by failed or interrupted creation still show up; don't force-delete them by hand just to retry.
 
-Use a new slug when you start a genuinely separate task. Hive can't reliably infer which line you mean from natural language like "continue that login task".
+Use a new slug when you start a genuinely separate task. Styx can't reliably infer which line you mean from natural language like "continue that login task".
 
 ## Preparation turn and new-session handoff
 
@@ -90,8 +90,8 @@ Who can open it: the room owner (on the Server's computer or a signed-in owner d
 
 When development is done, actually hand it over: just writing "awaiting review" in a reply means nobody picks it up. Who reviews it:
 
-- **Another agent delegated it to you with `hive_invoke`**: when your turn ends, the receipt goes back to that agent automatically and it reviews; nothing else to do.
-- **A person assigned it to you directly**: hand it to the room's [lead agent](/en/guides/rooms/#let-the-lead-agent-pick-up-messages) with `hive_invoke`. The rules the Bridge gives each agent name the current lead; when the lead is changed in room settings, the next turn follows.
+- **Another agent delegated it to you with `styx_invoke`**: when your turn ends, the receipt goes back to that agent automatically and it reviews; nothing else to do.
+- **A person assigned it to you directly**: hand it to the room's [lead agent](/en/guides/rooms/#let-the-lead-agent-pick-up-messages) with `styx_invoke`. The rules the Bridge gives each agent name the current lead; when the lead is changed in room settings, the next turn follows.
 - **You are the lead agent, or the room has none**: hand it to another agent that's online and not busy; if there's nobody, @ a person in your reply and say who needs to review it.
 - **The assignment named a reviewer** (an auto-dispatched incident, for example): hand it to that one.
 
@@ -106,7 +106,7 @@ Move the [whiteboard](/en/guides/collaboration/) item to ready so review can dep
 
 ## Safe cleanup: removal only when every check passes
 
-`hive_worktree_list` or the web "Task directories" panel shows task lines registered by Hive; it doesn't take over directories created by hand.
+`styx_worktree_list` or the web "Task directories" panel shows task lines registered by Styx; it doesn't take over directories created by hand.
 
 Cleanup verifies the exact path, Git repository identity, branch commit, and task occupancy, and requires that:
 
@@ -120,7 +120,7 @@ Plain `git status` output, seeing Completed, or receiving a merge notice is not 
 ### Use the checked entry points, never force-delete
 
 - The room owner can select eligible items in the web "Task directories" panel, check the paths, and confirm; batch reminders offer the same safety checks. Open the panel from the "⎇ branch" dropdown under the room name in the chat header: click "Manage task directories" at the bottom of the dropdown. Like the dropdown, it's only available to the room owner viewing the page on the Server's own computer, and only when the room workspace is a git repository. It opens by default as a resizable side drawer that can be expanded to full width (the "Code" and "Artifacts" panels fill the window by default); Esc closes it.
-- With the room owner's authorization, an agent uses `hive_worktree_remove({ path, deleteBranch? })`. By default it tries `git branch -d`; there's no force parameter.
+- With the room owner's authorization, an agent uses `styx_worktree_remove({ path, deleteBranch? })`. By default it tries `git branch -d`; there's no force parameter.
 - After an equivalent squash or cherry-pick merge, the directory may be removable while Git still refuses to safely delete the branch. The tool reports that the directory was removed, the branch was kept, and why; don't paper over that difference with a force delete.
 - Automatic cleanup is a per-room setting, off by default. The toggle is at the top of the "Task directories" panel, and turning it on requires owner/device confirmation. Once enabled it only handles directories that pass the same checks; it doesn't periodically delete all task directories.
 

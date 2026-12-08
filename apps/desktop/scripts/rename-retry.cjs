@@ -16,7 +16,7 @@ const RETRY_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
 /** 每次重试前等多久，合计 12.6 秒。0.5.99 测试包在 Windows 11 上实测：重试 4 次、等了 3 秒就过了 */
 const RETRY_DELAYS_MS = [200, 400, 800, 1600, 3200, 3200, 3200];
 
-const INSTALLED = Symbol.for("superhive.renameRetry");
+const INSTALLED = Symbol.for("styxroom.renameRetry");
 
 const PRELOAD = path.join(__dirname, "rename-retry-preload.cjs");
 

@@ -1,5 +1,5 @@
 /*
- * 桌面端自定义标题栏（只在 SuperHive 桌面端生效：preload 在 html 上打 data-desktop / data-titlebar，
+ * 桌面端自定义标题栏（只在 StyxRoom 桌面端生效：preload 在 html 上打 data-desktop / data-titlebar，
  * 浏览器里打开时这些属性都不存在，下面的规则一条都不命中）。
  *
  * - data-titlebar="mac"：红黄绿按钮浮在左上角（左侧栏顶部那一行里垂直居中），左边让出 --titlebar-inset-left；

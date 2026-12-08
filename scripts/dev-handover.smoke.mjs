@@ -1,6 +1,6 @@
 // Opt-in isolated smoke test: a local Agent keeps running its task across dev Server restarts.
 // Copies this checkout into a temp dir, runs pnpm dev there on free ports with its own database and HOME,
-// and drives a real `hive join` (echo provider that waits HIVE_ECHO_DELAY_MS before replying).
+// and drives a real `styx join` (echo provider that waits HIVE_ECHO_DELAY_MS before replying).
 // Never touches the active checkout, port 8787 or real Agents.
 import assert from "node:assert/strict";
 import console from "node:console";
@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { startProcess } from "./dev-supervisor.mjs";
 
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-handover-smoke-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-handover-smoke-"));
 const TASK_MS = 25_000;
 const TOKEN = randomUUID();
 let dev;
@@ -36,15 +36,15 @@ function dependencies(pkg) {
   const destination = path.join(root, pkg, "node_modules");
   fs.mkdirSync(destination, { recursive: true });
   for (const name of fs.readdirSync(source)) {
-    if (name === "@superhive") continue;
+    if (name === "@styxroom") continue;
     fs.symlinkSync(path.join(source, name), path.join(destination, name));
   }
-  fs.mkdirSync(path.join(destination, "@superhive"), { recursive: true });
-  for (const target of ["protocol", "superhive"])
-    if (fs.existsSync(path.join(source, "@superhive", target)))
+  fs.mkdirSync(path.join(destination, "@styxroom"), { recursive: true });
+  for (const target of ["protocol", "styxroom"])
+    if (fs.existsSync(path.join(source, "@styxroom", target)))
       fs.symlinkSync(
         path.join(root, "packages", target),
-        path.join(destination, "@superhive", target),
+        path.join(destination, "@styxroom", target),
         "dir",
       );
 }
@@ -59,7 +59,7 @@ async function freePort() {
 
 function readStatus() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(root, ".superhive-dev/status.json"), "utf8"));
+    return JSON.parse(fs.readFileSync(path.join(root, ".styxroom-dev/status.json"), "utf8"));
   } catch {
     return undefined;
   }
@@ -97,12 +97,12 @@ function startDev(label) {
       HIVE_DATABASE: path.join(root, "data/test.sqlite"),
       HIVE_TOKEN: TOKEN,
       HIVE_WORKTREE_DEPS: "0",
-      // 本机 Agent 用 echo 替身：真实的 hive join，只是回复前先等一阵，模拟跑到一半的任务
+      // 本机 Agent 用 echo 替身：真实的 styx join，只是回复前先等一阵，模拟跑到一半的任务
       HIVE_LOCAL_AGENT_CLI: JSON.stringify([
         process.execPath,
         "--import",
         pathToFileURL(require.resolve("tsx")).href,
-        path.join(root, "packages/superhive/src/echo.ts"),
+        path.join(root, "packages/styxroom/src/echo.ts"),
       ]),
       HIVE_ECHO_DELAY_MS: String(TASK_MS),
       VITE_HIVE_SERVER: base,
@@ -123,7 +123,7 @@ async function api(method, url, body, owner) {
     method,
     headers: {
       ...(body ? { "content-type": "application/json" } : {}),
-      ...(owner ? { "x-hive-owner": owner } : {}),
+      ...(owner ? { "x-styx-owner": owner } : {}),
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
@@ -240,7 +240,7 @@ try {
   ])
     copy(file);
   fs.symlinkSync(path.join(checkout, "node_modules"), path.join(root, "node_modules"), "dir");
-  for (const pkg of ["packages/protocol", "packages/superhive", "apps/server", "apps/web"]) {
+  for (const pkg of ["packages/protocol", "packages/styxroom", "apps/server", "apps/web"]) {
     for (const file of ["package.json", "tsconfig.json", "src"]) copy(`${pkg}/${file}`);
     dependencies(pkg);
   }

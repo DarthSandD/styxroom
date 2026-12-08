@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { Mailbox } from "@superhive/protocol";
+import type { Mailbox } from "@styxroom/protocol";
 import { ConnectorsDialog, connectorIssueCount } from "./connectors-dialog";
 import { TimeFormatContext } from "./message-time";
 import { hoverTooltip } from "./test-hover";
@@ -16,7 +16,7 @@ function mockServer(handler: (route: Route) => { status?: number; body: unknown 
     vi.fn(async (url: string, init: RequestInit = {}) => {
       const route = {
         method: init.method ?? "GET",
-        url: url.replace("http://hive", ""),
+        url: url.replace("http://styx", ""),
         ...(init.body ? { body: JSON.parse(String(init.body)) } : {}),
       };
       calls.push(route);
@@ -44,7 +44,7 @@ const qq: Mailbox = {
 function renderDialog(onClose: () => void = () => undefined) {
   return render(
     <ConnectorsDialog
-      base="http://hive"
+      base="http://styx"
       adminToken="t"
       roomId="build"
       ownerName="rd"
@@ -448,7 +448,7 @@ describe("连接器", () => {
       render(
         <TimeFormatContext.Provider value="12h">
           <ConnectorsDialog
-            base="http://hive"
+            base="http://styx"
             adminToken="t"
             roomId="build"
             ownerName="rd"

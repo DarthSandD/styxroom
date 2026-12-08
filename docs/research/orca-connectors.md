@@ -1,4 +1,4 @@
-# Orca 连接器（Connectors）调研：实现、交互，以及对 SuperHive 的借鉴
+# Orca 连接器（Connectors）调研：实现、交互，以及对 StyxRoom 的借鉴
 
 > 2026-11-28，rd-claude2，回应 rd #7336。只读调研：没运行 Orca、没装任何东西、没动真实 CLI 配置、8787 和 rd 的 Windows。
 
@@ -22,7 +22,7 @@
 ## 1. 固定版本与方法
 
 - Orca：`stablyai/orca` **v1.4.280**（2026-11-27 发布），commit **`16dc39cfb7ba5b16c88eef510a6141e223ece0be`**。浅克隆到临时目录读 TypeScript 源码。下文 Orca 路径相对仓库根，行号对应这个 commit；`R/` 是 `src/renderer/src/components/` 的缩写。
-- SuperHive：对照 main **`2cccc50`**。重点是 3b7ef0f（MCP 精选清单和安装向导）、2796d87（卡片商店和安装抽屉）、7547658（技能商店），以及已有的 IM 连接（`apps/server/src/im/`）。
+- StyxRoom：对照 main **`2cccc50`**。重点是 3b7ef0f（MCP 精选清单和安装向导）、2796d87（卡片商店和安装抽屉）、7547658（技能商店），以及已有的 IM 连接（`apps/server/src/im/`）。
 - 上一份报告 `docs/research/orca-borrow.md` 固定的是 1.4.274。本文只对 1.4.280 下结论。
 - connector 云服务端不开源。`cloud/README.md:31-34` 写明 "The hosted service is run by Orca and is not in this repository"，仓库里只有 wire contract（`cloud/packages/connector-contract`）。所以云端行为只能从契约和客户端反推，凡是推断都标「推断」。
 - 截图：仓库里没有连接器设置页的截图。附图 `bots.poster.jpg` 来自 Orca README（`docs/assets/readme-features/`），能看到 Bot 页右上角的「Connectors」tab 和右侧的「Needs you」。没有在本机运行 Orca 自己截图：它的登录和连接都要 Orca 账号与云端，临时 HOME 下也看不到真实流程，性价比低。
@@ -92,7 +92,7 @@
   - Codex：起 app-server，轮询 `mcpServerStatus/list`，最多 30 秒（`bot-tools-host.ts:207-269`）。
   - Orca 自己持有 OAuth 的工具，直接从凭据库读状态。
   - 同一个检查有多个请求方时只跑一次（`bot-tool-health-checks.ts:1-30`）。
-- Orca **不自己调 `tools/list` 数工具**，只判断有没有问题。这点我们反而更细：`hive mcp list --measure` 会数工具、估 token。
+- Orca **不自己调 `tools/list` 数工具**，只判断有没有问题。这点我们反而更细：`styx mcp list --measure` 会数工具、估 token。
 - Composio：key 状态 `none | ok | rejected | unreadable`，连接状态 `active | pending | expired | failed`。每 30 分钟巡检一次，过期就在 Bot 聊天里放一张 Reconnect 卡（`composio-upkeep.ts:6`、`:30-34`）。
 - 云连接状态：`signed-out | needs-sign-in | unreachable | refused | ok`（`src/shared/bots/connector-cloud-status.ts:5-11`）。
 
@@ -143,31 +143,31 @@
 - **Try it**：完成页放一段模拟对话，教用户怎么问 Bot，每句旁边有复制按钮。没有「发一条真实测试消息」的按钮。
 - 主机级「MCP servers」页（还没发布）：按来源分「Yours / From plugins / In your agents」三组。「In your agents」那组提供「Move to Orca」，搬进来时会留一份备份。添加弹窗可以**粘贴 URL、启动命令或一整段配置**，自动识别出多条 server，一次加完。改动后弹 toast「Applies to new sessions」，并给出「Restart N sessions」。
 
-## 4. 和 SuperHive 现在这版对比
+## 4. 和 StyxRoom 现在这版对比
 
 我们对应 Orca 连接器的有两块：**MCP 快速安装**（3b7ef0f 和 2796d87，「MCP 与技能」大面板）和 **IM 连接**（飞书、微信，`apps/server/src/im/`）。
 
 ### 4.1 工具类：MCP
 
-| 项                    | Orca 1.4.280                                                                       | SuperHive 2cccc50                                                                                                      | 谁更好                                                            |
+| 项                    | Orca 1.4.280                                                                       | StyxRoom 2cccc50                                                                                                      | 谁更好                                                            |
 | --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | 目录来源              | 写死约 20 个厂商远程 MCP，加运行时拉的 Composio 目录                               | 写死 12 个配方，版本固定（`apps/server/src/mcp-catalog.ts`），清单带版本号 `2026.11.27`                                | 平手：它偏 SaaS，我们偏开发工具                                   |
 | stdio / npx 配方      | 目录里没有，只能自定义                                                             | 有：chrome-devtools、playwright 等，npm 版本写死                                                                       | **我们**                                                          |
 | 远程 MCP OAuth        | 有：PKCE、动态注册、自动刷新，`lost` 时提示重新登录                                | **没有**，第一阶段明确不收需要 OAuth 的服务（`mcp-catalog.ts:11`）                                                     | **Orca**，这是最大差距                                            |
-| 装到哪                | 按 Bot 或按主机，启动时注入，不碰 owner 的 CLI 配置                                | 写进各 CLI 自己的全局配置；在 Hive 外改了也以文件为准                                                                  | 各有道理：我们和 CLI 原生行为一致，人在终端里直接跑 claude 也能用 |
+| 装到哪                | 按 Bot 或按主机，启动时注入，不碰 owner 的 CLI 配置                                | 写进各 CLI 自己的全局配置；在 Styx 外改了也以文件为准                                                                  | 各有道理：我们和 CLI 原生行为一致，人在终端里直接跑 claude 也能用 |
 | 一次装进多个 CLI      | 不存在这个概念（注入当次会话）                                                     | 有：一次写进 Claude、Codex、opencode、omp、Copilot，用不了的说明原因                                                   | **我们**                                                          |
 | 安装安全              | 只接受目录条目或用户粘贴的内容                                                     | 只接受配方 ID 和参数；预览后冻结计划，参数和目标文件都核对 HMAC 与哈希，10 分钟过期（`runtime-install.ts:25`、`:186`） | **我们**更严                                                      |
 | 密钥存放              | 系统钥匙串加密，经 relay 注入，Agent 看不到；明文 header 拒绝启动                  | 写进 CLI 配置的 env 或请求头，**明文**（CLI 原生方式），文件权限私有                                                   | **Orca**                                                          |
-| 装完验证              | 跑 `claude mcp list` 或 Codex `mcpServerStatus/list`，得到已连接 / 需要登录 / 失败 | 结果写「已写配置，未验证连接」；要另外点测量（`hive mcp list --measure`，`local-routes.ts:1215`）                      | **Orca**（自动）；我们的测量更细（工具数、token）                 |
+| 装完验证              | 跑 `claude mcp list` 或 Codex `mcpServerStatus/list`，得到已连接 / 需要登录 / 失败 | 结果写「已写配置，未验证连接」；要另外点测量（`styx mcp list --measure`，`local-routes.ts:1215`）                      | **Orca**（自动）；我们的测量更细（工具数、token）                 |
 | 状态展示              | 没问题不显示；有问题进 Needs you，带角标                                           | 统一管理表显示开关和来源，没有「需要处理」的汇总                                                                       | **Orca**                                                          |
 | 按 Agent / 工作区开关 | 按 Agent 关、按工作区开、stdio 共享一个进程（主机级，未发布）                      | Claude、Codex 可以按 Agent 勾选加载哪些 MCP（`local-agents.ts:206`）                                                   | 接近，我们已经发布                                                |
 | 手动添加              | 一个框，粘 URL、命令或整段配置，自动识别多条                                       | 有手动添加表单                                                                                                         | Orca 稍顺手                                                       |
-| Agent 主动请人装      | `--offer` 在聊天里放卡片                                                           | 没有（Agent 只能用 hive_ask_human 打字说明）                                                                           | **Orca**                                                          |
+| Agent 主动请人装      | `--offer` 在聊天里放卡片                                                           | 没有（Agent 只能用 styx_ask_human 打字说明）                                                                           | **Orca**                                                          |
 | 目录巡检              | 每周跑 smoke 脚本检查 app 还活着                                                   | 只在测试里检查字段格式                                                                                                 | **Orca**                                                          |
 
 ### 4.2 渠道类：IM
 
-| 项         | Orca（Slack、Linear、GitHub）                          | SuperHive（飞书、微信）                                            | 谁更好                    |
+| 项         | Orca（Slack、Linear、GitHub）                          | StyxRoom（飞书、微信）                                            | 谁更好                    |
 | ---------- | ------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------- |
 | 链路       | 必须经 Orca 闭源云：长轮询加 wake socket               | 飞书官方 SDK 长连接，本机不需要公网，**不依赖第三方云**            | **我们**（自托管）        |
 | 接入       | Slack 要粘 config token、建 app、等管理员批准，共 7 步 | 扫码一次，飞书 SDK 引导建应用或选已有应用                          | **我们**更省事            |
@@ -184,11 +184,11 @@
 
 | #   | 借鉴什么                            | 改什么（一句话）                                                                                                                                                                                                                                                                                                          | 约                       |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 1   | **装完自动验证 + 有问题才显示状态** | 安装成功后自动对目标 CLI 跑一次现有的 `hive mcp list --measure`，抽屉里把「未验证」换成「能用 · N 个工具」「需要登录」「连不上」「起不来」；统一管理表平时不显示状态，出了问题才显示                                                                                                                                      | 2～3 天                  |
+| 1   | **装完自动验证 + 有问题才显示状态** | 安装成功后自动对目标 CLI 跑一次现有的 `styx mcp list --measure`，抽屉里把「未验证」换成「能用 · N 个工具」「需要登录」「连不上」「起不来」；统一管理表平时不显示状态，出了问题才显示                                                                                                                                      | 2～3 天                  |
 | 2   | **远程 MCP OAuth**                  | 清单加 `signIn: "browser"`，补上 Notion、Linear、Sentry、Atlassian 这类。第一步不自持 token：Claude 和 Codex 都支持远程 MCP 自己登录，我们写好配置后，像 Orca 的「remote」那样引导人在目标 CLI 里登录，再用 #1 读回「需要登录 / 已登录」。第二步再考虑由 Server 持有 token（PKCE 加动态注册，复用 IM 已有的 `SecretBox`） | 第一步 3 天，第二步 5 天 |
 | 3   | **「需要你处理」汇总**              | #1 的问题状态、IM 的「登录已失效」，在状态栏「MCP · 技能」入口和 IM 入口上加计数角标，点了直接跳到出问题的那一行                                                                                                                                                                                                          | 1～2 天                  |
 | 4   | **清单每周巡检**                    | 加一个定时 CI：远程条目探测 URL 能不能连上，npm 和 PyPI 包核对版本存在。失败就开 issue，免得清单悄悄坏掉                                                                                                                                                                                                                  | 1 天                     |
-| 5   | **Agent 在聊天里请人装 MCP**        | 加 `hive mcp offer <配方 id>`。房间里渲染成一张卡（配方名、一句话说明、「安装」按钮），点了打开现成的安装抽屉并预选好这个配方；不在本机页面的人只看到一行文字                                                                                                                                                             | 2～3 天                  |
+| 5   | **Agent 在聊天里请人装 MCP**        | 加 `styx mcp offer <配方 id>`。房间里渲染成一张卡（配方名、一句话说明、「安装」按钮），点了打开现成的安装抽屉并预选好这个配方；不在本机页面的人只看到一行文字                                                                                                                                                             | 2～3 天                  |
 | 6   | **IM「谁能找 Agent」名单**          | 飞书群里除了扫码人，再允许 owner 加几个人。名单外的人 @ 时私下回一句「请找房主开通」，owner 在网页上一键批准                                                                                                                                                                                                              | 3～4 天                  |
 | 7   | 粘贴即识别                          | 手动添加改成一个输入框：粘 URL、`npx …` 或 Claude / Codex 的 JSON / TOML 片段都能解析，自动识别多条，勾选后一次加完                                                                                                                                                                                                       | 1～2 天                  |
 | 8   | IM 连好后的「怎么用」               | 连接成功页加两三句示例（「在群里 @机器人 说……」），每句可复制                                                                                                                                                                                                                                                             | 0.5 天                   |
@@ -206,4 +206,4 @@
 
 - Orca 结论来自 v1.4.280 源码静态阅读。重点行号（`mcp-servers-feature.ts:1-7` 的开关、`bot-tool-relay-sign-in-answer.ts` 的 -32001、`bot-mcp-apps.ts` 的每周检查注释、`BotConnectorRow.tsx:137` 的「只在需要时显示状态」、`COMPOSIO_FIRST_LOOK = 6`）都逐条打开核过。云端行为只依据 `cloud/packages/connector-contract` 和客户端代码。
 - 没有运行 Orca，界面文案来自 `src/renderer/src/i18n/locales/en.json` 和组件代码，不代表真机像素。
-- SuperHive 一侧按 main `2cccc50` 的 `git show` 结果。
+- StyxRoom 一侧按 main `2cccc50` 的 `git show` 结果。

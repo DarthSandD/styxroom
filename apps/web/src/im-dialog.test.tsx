@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ImConnection } from "@superhive/protocol";
+import type { ImConnection } from "@styxroom/protocol";
 import { ImDialog } from "./im-dialog";
 import { getLocalePreference, setLocalePreference } from "./i18n";
 import { TimeFormatContext } from "./message-time";
@@ -17,7 +17,7 @@ function mockServer(handler: (route: Route) => unknown) {
     vi.fn(async (url: string, init: RequestInit = {}) => {
       const route = {
         method: init.method ?? "GET",
-        url: url.replace("http://hive", ""),
+        url: url.replace("http://styx", ""),
         ...(init.body ? { body: JSON.parse(String(init.body)) } : {}),
       };
       calls.push(route);
@@ -69,7 +69,7 @@ const wechat: ImConnection = {
 function renderDialog(rooms = [{ id: "build", name: "build" }]) {
   return render(
     <ImDialog
-      base="http://hive"
+      base="http://styx"
       adminToken="t"
       roomId="build"
       ownerName="rd"
@@ -128,7 +128,7 @@ describe("我的 IM 连接", () => {
     const onClose = vi.fn();
     render(
       <ImDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="build"
         ownerName="rd"
@@ -333,7 +333,7 @@ describe("我的 IM 连接", () => {
     Element.prototype.scrollIntoView = scroll;
     render(
       <ImDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="build"
         ownerName="rd"
@@ -431,7 +431,7 @@ describe("我的 IM 连接", () => {
     Element.prototype.scrollIntoView = scroll;
     render(
       <ImDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="build"
         ownerName="rd"
@@ -472,7 +472,7 @@ describe("我的 IM 连接", () => {
     Element.prototype.scrollIntoView = vi.fn();
     render(
       <ImDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="build"
         ownerName="rd"
@@ -595,7 +595,7 @@ describe("我的 IM 连接", () => {
       render(
         <TimeFormatContext.Provider value="24h">
           <ImDialog
-            base="http://hive"
+            base="http://styx"
             adminToken="t"
             roomId="build"
             ownerName="rd"

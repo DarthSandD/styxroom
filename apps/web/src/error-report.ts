@@ -1,4 +1,4 @@
-import { isViteDevNoise, type ClientErrorReport } from "@superhive/protocol";
+import { isViteDevNoise, type ClientErrorReport } from "@styxroom/protocol";
 import { isStaleChunkError, reloadForStaleChunk } from "./stale-chunk";
 
 /** 同一个报错在这么长时间内只报一次：渲染循环里反复抛的错不刷屏 */
@@ -78,7 +78,7 @@ export function installErrorReporter(options: {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${options.token}`,
-          ...(roomId ? { "X-Hive-Room": roomId } : {}),
+          ...(roomId ? { "X-Styx-Room": roomId } : {}),
         },
         body: JSON.stringify(report),
       }).catch(() => undefined);
@@ -88,7 +88,7 @@ export function installErrorReporter(options: {
     if (ignorableError(report.message, report.stack)) return;
     if (options.dev && isDevNoise(report)) {
       console.debug(
-        "[hive] dev-server hot update noise, not reported as an incident:",
+        "[styx] dev-server hot update noise, not reported as an incident:",
         report.message,
       );
       return;

@@ -15,7 +15,7 @@ const IGNORED = new Set([
   "coverage",
   "data",
   "logs",
-  ".superhive-dev",
+  ".styxroom-dev",
 ]);
 
 /** 扫描期间目录、文件可能正被别的程序删掉重建（打包、切分支）：读不到就当它不在，不算监听失败 */

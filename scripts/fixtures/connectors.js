@@ -39,7 +39,7 @@
       }),
       base("22222222-2222-4222-8222-222222222222", {
         channel: "gmail",
-        address: "rongding.superhive.product.long-address@gmail.com",
+        address: "rongding.styxroom.product.long-address@gmail.com",
         roomId: "general",
         roomName: "general",
         allRooms: true,

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * 匿名使用统计：网页看到的开关状态、改开关、网页自己上报的几种事件。
- * 事件和字段的白名单在 Server 的 telemetry-core.ts（和 superhive 包里那份逐字相同），这里只是网页能报的子集。
+ * 事件和字段的白名单在 Server 的 telemetry-core.ts（和 styxroom 包里那份逐字相同），这里只是网页能报的子集。
  */
 
 /** 为什么一律不报：环境变量关了、DO_NOT_TRACK、CI、沙箱、测试 */
@@ -11,12 +11,12 @@ export const telemetryBlockerSchema = z.enum(["env", "do_not_track", "ci", "sand
 export const telemetryStatusSchema = z.object({
   /** 真的在记录：用户没关，也没被上面几种情况挡住 */
   active: z.boolean(),
-  /** 用户在设置或 hive telemetry 里的选择；没选过时是默认的开 */
+  /** 用户在设置或 styx telemetry 里的选择；没选过时是默认的开 */
   enabled: z.boolean(),
   blocker: telemetryBlockerSchema.optional(),
   /** 随机安装 ID（被挡住、还没生成时没有） */
   installId: z.string().optional(),
-  /** 有上报地址（npm、桌面版用内置的；源码运行要显式设 SUPERHIVE_TELEMETRY_URL）；没有时只在本机记录，一条都不发 */
+  /** 有上报地址（npm、桌面版用内置的；源码运行要显式设 STYXROOM_TELEMETRY_URL）；没有时只在本机记录，一条都不发 */
   endpoint: z.boolean(),
   /** 本地队列里等着发的条数 */
   queued: z.number().int().min(0),

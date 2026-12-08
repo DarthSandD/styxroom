@@ -34,7 +34,7 @@ function canAnimate(): boolean {
   return typeof IntersectionObserver !== "undefined" && !prefersReducedMotion();
 }
 
-/** still：SuperHive「外观」里开了减少动态效果 */
+/** still：StyxRoom「外观」里开了减少动态效果 */
 export function LoginShowcase({ still = false }: { still?: boolean }) {
   useLocale();
   const rootRef = useRef<HTMLDivElement>(null);

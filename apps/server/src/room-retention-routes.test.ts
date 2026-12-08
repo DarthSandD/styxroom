@@ -1,14 +1,14 @@
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RETENTION_KEEP_RECENT, type ServerEvent } from "@superhive/protocol";
+import { RETENTION_KEEP_RECENT, type ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import type { AttachmentStore } from "./attachment-store.js";
-import type { HiveDatabase } from "./database.js";
+import type { StyxDatabase } from "./database.js";
 import type { RoomRetentionService } from "./room-retention.js";
 import { Peer } from "./test-peer.js";
 
 const DAY = 24 * 60 * 60_000;
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 
 describe("消息保留的接口", () => {
   const cleanups: Array<() => Promise<void> | void> = [];
@@ -36,8 +36,8 @@ describe("消息保留的接口", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const owner = { "x-styx-owner": session.ownerToken };
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     const retention = (app as unknown as { roomRetention: RoomRetentionService }).roomRetention;
     const attachments = (app as unknown as { attachmentStore: AttachmentStore }).attachmentStore;
     const peer = await Peer.connect(`ws://127.0.0.1:${port}/ws`);
@@ -83,7 +83,7 @@ describe("消息保留的接口", () => {
     };
     expect(session.enabled).toBe(false);
     expect(session.owner).toMatchObject({ mode: "local", ownerToken: expect.any(String) });
-    const owner = { "x-hive-owner": session.owner!.ownerToken! };
+    const owner = { "x-styx-owner": session.owner!.ownerToken! };
     const call = (method: "GET" | "PUT" | "POST", url: string, payload?: object) =>
       app.inject({ method, url, headers: owner, ...(payload ? { payload } : {}) });
 

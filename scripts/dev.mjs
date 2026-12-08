@@ -21,7 +21,7 @@ const ignored = new Set([
   "coverage",
   "data",
   "logs",
-  ".superhive-dev",
+  ".styxroom-dev",
 ]);
 let stopping = false;
 let child;
@@ -59,7 +59,7 @@ function revision() {
 }
 
 function recordFailure(retryMs) {
-  const statusPath = path.join(root, ".superhive-dev/status.json");
+  const statusPath = path.join(root, ".styxroom-dev/status.json");
   let generation = 0;
   try {
     const previous = JSON.parse(fs.readFileSync(statusPath, "utf8")).generation;

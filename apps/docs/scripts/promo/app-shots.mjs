@@ -3,14 +3,14 @@
 export const APP_VIEWPORT = { width: 1440, height: 810, scale: 1920 / 1440 };
 
 export const appStorage = (owner) => ({
-  "superhive.username": owner,
-  "superhive.theme": "dark",
-  "superhive.onboarding": "done",
-  "superhive.notify-prompt-dismissed": "true",
-  "superhive.reduce-motion": "false",
-  "superhive.room": "web",
+  "styxroom.username": owner,
+  "styxroom.theme": "dark",
+  "styxroom.onboarding": "done",
+  "styxroom.notify-prompt-dismissed": "true",
+  "styxroom.reduce-motion": "false",
+  "styxroom.room": "web",
   // 每个镜头都从中文界面开始（「中英文切换」镜头会切到英文）
-  "superhive.locale": "zh-CN",
+  "styxroom.locale": "zh-CN",
 });
 
 /** 页面文字里的演示 HOME 换成 ~；之后新渲染的也换 */

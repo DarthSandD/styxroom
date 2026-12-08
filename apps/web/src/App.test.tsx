@@ -14,7 +14,7 @@ import type {
   Schedule,
   ServerEvent,
   WhiteboardEntry,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { App } from "./App";
 import { LONG_PRESS_MS } from "./long-press";
 import { resetHardwareKeyboardForTest } from "./touch-input";
@@ -275,14 +275,14 @@ describe("App mention autocomplete", () => {
         }
         if (url.includes("/api/meta")) {
           return jsonResponse({
-            name: "SuperHive",
+            name: "StyxRoom",
             roomId: "general",
             httpUrl: "http://10.0.0.8:8787",
             wsUrl: "ws://10.0.0.8:8787/ws",
             mcpUrl: "http://10.0.0.8:8787/mcp",
             joinToken: "test-token",
             agentCommand:
-              "npx --yes superhive@latest join --server http://10.0.0.8:8787 --name my-agent --token test-token",
+              "npx --yes styxroom@latest join --server http://10.0.0.8:8787 --name my-agent --token test-token",
           });
         }
         if (url.includes("/invites")) {
@@ -304,7 +304,7 @@ describe("App mention autocomplete", () => {
         if (url.includes("/api/local/")) {
           if (!localApi.enabled) return jsonResponse({ error: "not found" }, 404);
           const method = init?.method ?? "GET";
-          const owner = new Headers(init?.headers).get("X-Hive-Owner");
+          const owner = new Headers(init?.headers).get("X-Styx-Owner");
           localApi.requests.push({
             url,
             method,
@@ -327,7 +327,7 @@ describe("App mention autocomplete", () => {
               : jsonResponse({ removed: { messages: 0, invocations: 0, whiteboard: 0 } });
           if (url.includes("/api/local/directories")) {
             const target = new URL(url).searchParams.get("path");
-            const launch = "/Users/alice/hive";
+            const launch = "/Users/alice/styx";
             const current = target ?? launch;
             return jsonResponse({
               path: current,
@@ -561,7 +561,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("connects through the reachable dev server instead of an advertised stale LAN address", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -594,7 +594,7 @@ describe("App mention autocomplete", () => {
         commands: [{ name: "roll", description: "掷骰子", panel: "main" }],
       },
     ];
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -683,7 +683,7 @@ describe("App mention autocomplete", () => {
   it("shows actual room loading phases, retries a missing snapshot and removes the loader once messages arrive", async () => {
     vi.useFakeTimers();
     try {
-      localStorage.setItem("superhive.username", "Alice");
+      localStorage.setItem("styxroom.username", "Alice");
       render(<App />);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(0);
@@ -734,14 +734,14 @@ describe("App mention autocomplete", () => {
   });
 
   it("focuses the composer once when the page opens", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(document.activeElement?.tagName).toBe("TEXTAREA"));
   });
 
   it("keeps members ordered by last activity across snapshots and presence updates", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -839,8 +839,8 @@ describe("App mention autocomplete", () => {
 
   it("distinguishes stopped local, removed local and remote agents and prefills recovery", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     localApi.agents = [localAgent({ name: "stopped", status: "stopped" })];
     localApi.removedAgents = [
@@ -920,8 +920,8 @@ describe("App mention autocomplete", () => {
 
   it("hides a removed member without dropping its historical sender or recovery menu", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     localApi.removedAgents = [{ name: "removed", provider: "claude", cwd: null }];
     render(<App />);
@@ -986,10 +986,10 @@ describe("App mention autocomplete", () => {
     expect(document.querySelector("#side-panel-members")?.textContent).toContain("removed");
   });
 
-  it("opens the model settings of a hive join agent from its gear and the context menu", async () => {
+  it("opens the model settings of a styx join agent from its gear and the context menu", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     localApi.agents = [localAgent({ name: "local-one", status: "running" })];
     render(<App />);
@@ -1028,10 +1028,10 @@ describe("App mention autocomplete", () => {
     // 本机 Agent 的齿轮照旧打开设置；访客带进来的没有齿轮
     expect(await within(panel).findByRole("button", { name: "local-one 的设置" })).toBeTruthy();
     expect(within(panel).queryByRole("button", { name: "bob-codex 的设置" })).toBeNull();
-    // hive join 接进来的：齿轮打开它的设置（模型、思考强度由 Server 推给它的 Bridge）
+    // styx join 接进来的：齿轮打开它的设置（模型、思考强度由 Server 推给它的 Bridge）
     await user.click(within(panel).getByRole("button", { name: "glm 的设置" }));
     let dialog = await screen.findByRole("dialog", { name: "glm 的设置" });
-    expect(await within(dialog).findByText(/在线 · Oh My Pi · 用 hive join 接入/)).toBeTruthy();
+    expect(await within(dialog).findByText(/在线 · Oh My Pi · 用 styx join 接入/)).toBeTruthy();
     const picker = await within(dialog).findByRole("combobox", { name: "模型" });
     await waitFor(() => expect(picker.textContent).toContain("按启动命令"));
     await user.click(picker);
@@ -1058,7 +1058,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("does not show host recovery buttons on a remote or unavailable host", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1083,8 +1083,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("removes expired worktree notices without dismissing a newer batch", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     const firstId = "00000000-0000-4000-8000-000000000091";
     const secondId = "00000000-0000-4000-8000-000000000092";
@@ -1155,8 +1155,8 @@ describe("App mention autocomplete", () => {
 
   it("previews the draft as Markdown, colors its syntax while editing, and expands the composer", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const { container } = render(<App />);
     const composer = screen.getByLabelText<HTMLTextAreaElement>("消息");
     fireEvent.change(composer, { target: { value: "# 计划\n- **先**跑测试" } });
@@ -1184,7 +1184,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("keeps the mention option chosen with the keyboard in view", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1223,7 +1223,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("recalls own sent messages with the arrow keys without touching a draft in progress", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1261,7 +1261,7 @@ describe("App mention autocomplete", () => {
     expect(composer.value).toBe("第二条 @Bob");
     fireEvent.select(composer);
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(localStorage.getItem("superhive.draft.alice.general")).toBeNull();
+    expect(localStorage.getItem("styxroom.draft.alice.general")).toBeNull();
     fireEvent.keyDown(composer, { key: "ArrowUp" });
     expect(composer.value).toBe("第一条");
     fireEvent.keyDown(composer, { key: "ArrowDown" });
@@ -1285,7 +1285,7 @@ describe("App mention autocomplete", () => {
     expect(screen.queryByRole("status", { name: "开启浏览器通知" })).toBeNull();
     // 第一次用的房主会看到上手引导，这里先跳过
     await user.click(await screen.findByRole("button", { name: "跳过，以后再说" }));
-    expect(localStorage.getItem("superhive.onboarding")).toBe("done");
+    expect(localStorage.getItem("styxroom.onboarding")).toBe("done");
 
     const socket = FakeWebSocket.instances[0]!;
     act(() => socket.open());
@@ -1325,7 +1325,7 @@ describe("App mention autocomplete", () => {
     );
     await user.click(within(themeSwitcher).getByRole("radio", { name: "浅色" }));
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("superhive.theme")).toBe("light");
+    expect(localStorage.getItem("styxroom.theme")).toBe("light");
     await user.keyboard("{Escape}");
 
     const membersPanel = screen.getByLabelText("成员列表");
@@ -1399,12 +1399,12 @@ describe("App mention autocomplete", () => {
     ).toBe("true");
     fireEvent.change(composer, { target: { value: "保留这份草稿" } });
     await waitFor(() =>
-      expect(localStorage.getItem("superhive.draft.alice.general")).toBe("保留这份草稿"),
+      expect(localStorage.getItem("styxroom.draft.alice.general")).toBe("保留这份草稿"),
     );
     await user.click(within(settingsDialog).getByRole("radio", { name: /^Enter 发送/ }));
-    expect(localStorage.getItem("superhive.send-shortcut")).toBe("enter");
+    expect(localStorage.getItem("styxroom.send-shortcut")).toBe("enter");
     await user.click(within(settingsDialog).getByRole("radio", { name: "24 小时" }));
-    expect(localStorage.getItem("superhive.time-format")).toBe("24h");
+    expect(localStorage.getItem("styxroom.time-format")).toBe("24h");
 
     await user.click(within(settingsDialog).getByRole("tab", { name: /^通知/ }));
     expect(
@@ -1414,13 +1414,13 @@ describe("App mention autocomplete", () => {
     ).toBe("true");
     expect(within(settingsDialog).queryByRole("button", { name: "立即授权" })).toBeNull();
     await user.click(within(settingsDialog).getByRole("radio", { name: /^关闭通知/ }));
-    expect(localStorage.getItem("superhive.notify-messages")).toBe("off");
+    expect(localStorage.getItem("styxroom.notify-messages")).toBe("off");
     await user.click(within(settingsDialog).getByRole("radio", { name: /^@ 我时通知/ }));
-    await waitFor(() => expect(localStorage.getItem("superhive.notify-messages")).toBe("mentions"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.notify-messages")).toBe("mentions"));
     await user.click(within(settingsDialog).getByRole("switch", { name: /^新消息提示音/ }));
-    expect(localStorage.getItem("superhive.notification-sound")).toBe("true");
+    expect(localStorage.getItem("styxroom.notification-sound")).toBe("true");
     await user.click(within(settingsDialog).getByRole("switch", { name: /^Agent 上下线/ }));
-    expect(localStorage.getItem("superhive.notify-agent-presence")).toBe("true");
+    expect(localStorage.getItem("styxroom.notify-agent-presence")).toBe("true");
 
     await user.click(within(settingsDialog).getByRole("tab", { name: /^外观/ }));
     await user.click(within(settingsDialog).getByRole("radio", { name: "深色" }));
@@ -1431,7 +1431,7 @@ describe("App mention autocomplete", () => {
     expect(document.documentElement.dataset.threadWidth).toBe("wide");
     await user.click(within(settingsDialog).getByRole("radio", { name: "铺满" }));
     expect(document.documentElement.dataset.threadWidth).toBe("full");
-    expect(localStorage.getItem("superhive.thread-width")).toBe("full");
+    expect(localStorage.getItem("styxroom.thread-width")).toBe("full");
     await user.click(within(settingsDialog).getByRole("radio", { name: "大" }));
     expect(document.documentElement.dataset.messageSize).toBe("large");
     await user.click(within(settingsDialog).getByRole("switch", { name: /^减少动态效果/ }));
@@ -1483,7 +1483,7 @@ describe("App mention autocomplete", () => {
     const reopenedSettings = screen.getByRole("dialog", { name: "偏好设置" });
     await user.click(within(reopenedSettings).getByRole("tab", { name: /^通知/ }));
     await user.click(within(reopenedSettings).getByRole("radio", { name: /^当前房间任意消息/ }));
-    await waitFor(() => expect(localStorage.getItem("superhive.notify-messages")).toBe("all"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.notify-messages")).toBe("all"));
     await user.keyboard("{Escape}");
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
@@ -1511,7 +1511,7 @@ describe("App mention autocomplete", () => {
 
     const agentDialogTrigger = screen.getByRole("button", { name: "接入 Agent" });
     await user.click(agentDialogTrigger);
-    const agentDialog = screen.getByRole("dialog", { name: "把 Agent 接入 Hive" });
+    const agentDialog = screen.getByRole("dialog", { name: "把 Agent 接入 Styx" });
     expect(agentDialog).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "关闭" }));
     // 不替人默认选一个：选之前「下一步」不能点
@@ -1544,7 +1544,7 @@ describe("App mention autocomplete", () => {
     expect(screen.queryByRole("button", { name: "完成" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "复制命令" }));
     expect(screen.getByRole("button", { name: "完成" })).toBeTruthy();
-    expect(await navigator.clipboard.readText()).toContain("npx --yes superhive@latest join");
+    expect(await navigator.clipboard.readText()).toContain("npx --yes styxroom@latest join");
     expect(await navigator.clipboard.readText()).toContain("--name Alice-claude");
     expect(await navigator.clipboard.readText()).toContain("--access full --cwd .");
     expect(screen.getByRole("button", { name: "已复制到剪贴板" })).toBeTruthy();
@@ -1655,10 +1655,10 @@ describe("App mention autocomplete", () => {
 
   it("restores the saved username after refresh and only clears it on explicit logout", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "SavedUser");
+    localStorage.setItem("styxroom.username", "SavedUser");
     render(<App />);
 
-    expect(screen.queryByText("进入 SuperHive")).toBeNull();
+    expect(screen.queryByText("进入 StyxRoom")).toBeNull();
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
     act(() => socket.open());
@@ -1674,14 +1674,14 @@ describe("App mention autocomplete", () => {
         message: "This username is already online in the room.",
       }),
     );
-    expect(localStorage.getItem("superhive.username")).toBe("SavedUser");
+    expect(localStorage.getItem("styxroom.username")).toBe("SavedUser");
     expect(screen.getByText(/已被同名 Agent 或其他身份占用/)).toBeTruthy();
     expect(FakeWebSocket.instances).toHaveLength(1);
 
     await user.click(screen.getByRole("button", { name: "用户菜单" }));
     await user.click(screen.getByRole("menuitem", { name: /退出/ }));
-    expect(localStorage.getItem("superhive.username")).toBeNull();
-    expect(screen.getByText("进入 SuperHive")).toBeTruthy();
+    expect(localStorage.getItem("styxroom.username")).toBeNull();
+    expect(screen.getByText("进入 StyxRoom")).toBeTruthy();
   });
 
   it("focuses the username field and explains invalid names inline before joining", async () => {
@@ -1706,7 +1706,7 @@ describe("App mention autocomplete", () => {
     await user.clear(input);
     await user.type(input, "荣顶{Enter}");
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
-    expect(localStorage.getItem("superhive.username")).toBe("荣顶");
+    expect(localStorage.getItem("styxroom.username")).toBe("荣顶");
   });
 
   it("lets the join button be pressed again when the login page stays up", () => {
@@ -1744,8 +1744,8 @@ describe("App mention autocomplete", () => {
   it("本机房主从顶栏「⎇ 分支」下拉打开「任务目录」面板；房间设置里不再放任务目录清单", async () => {
     const user = userEvent.setup();
     localApi.enabled = true;
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1801,7 +1801,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("shows the workspace's git branch under the room name and keeps it updated", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1836,7 +1836,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("marks the room's lead agent and says plain messages go to it", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1875,7 +1875,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("opens right-click menus on rooms and members with common actions", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -1931,7 +1931,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("opens the room and member menus on touch: long-press a row, or tap its ⋯ button", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     // jsdom 没有 PointerEvent：用 MouseEvent 补一个带 pointerId / pointerType 的
     class TestPointerEvent extends MouseEvent {
       pointerId: number;
@@ -1998,8 +1998,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("先显示自己发的消息：确认后原地换成正式消息，久等不到可重试，被拒可放回输入框", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.send-shortcut", "enter");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.send-shortcut", "enter");
     resetHardwareKeyboardForTest();
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -2140,8 +2140,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("on finger-only devices Enter adds a new line and the button sends; a hardware keyboard restores the setting", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.send-shortcut", "enter");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.send-shortcut", "enter");
     // 前面的测试按过 ⌘/Ctrl 组合键，会被当成接着实体键盘
     resetHardwareKeyboardForTest();
     const original = window.matchMedia;
@@ -2197,7 +2197,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("opens the same member menu from a sender's avatar or name in the conversation", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2276,9 +2276,9 @@ describe("App mention autocomplete", () => {
   });
 
   it("syncs read positions through the server: migrates local ones and follows other devices", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     // 升级前这台设备只在本地记着 frontend 读到 4，Server 上只有 2
-    localStorage.setItem("superhive.read-seq.frontend", "4");
+    localStorage.setItem("styxroom.read-seq.frontend", "4");
     crossRoom.readState = { rooms: { frontend: 2 } };
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -2321,7 +2321,7 @@ describe("App mention autocomplete", () => {
     // 另一台设备上读了：Server 推过来，未读点马上消失，本地缓存也跟上
     act(() => socket.serverEvent({ type: "read-state.changed", rooms: { frontend: 6 } }));
     expect(screen.queryByLabelText("# frontend 有未读消息")).toBeNull();
-    expect(localStorage.getItem("superhive.read-seq.frontend")).toBe("6");
+    expect(localStorage.getItem("styxroom.read-seq.frontend")).toBe("6");
     // 别的设备推来的不再写回
     expect(crossRoom.readStateWrites).toHaveLength(1);
 
@@ -2384,7 +2384,7 @@ describe("App mention autocomplete", () => {
 
   it("switches rooms, shows unread dots, and creates rooms from the sidebar", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
 
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -2427,7 +2427,7 @@ describe("App mention autocomplete", () => {
       type: "participant.join",
       roomId: "frontend",
     });
-    expect(localStorage.getItem("superhive.room")).toBe("frontend");
+    expect(localStorage.getItem("styxroom.room")).toBe("frontend");
     expect(window.location.hash).toBe("#frontend");
 
     const frontendSelf = { ...self, roomId: "frontend" };
@@ -2454,7 +2454,7 @@ describe("App mention autocomplete", () => {
         latestSeq: 5,
       }),
     );
-    await waitFor(() => expect(localStorage.getItem("superhive.read-seq.frontend")).toBe("5"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.read-seq.frontend")).toBe("5"));
     expect(screen.queryByLabelText("# frontend 有未读消息")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "接入 Agent" }));
@@ -2496,14 +2496,14 @@ describe("App mention autocomplete", () => {
       type: "participant.join",
       roomId: "design",
     });
-    expect(localStorage.getItem("superhive.room")).toBe("design");
+    expect(localStorage.getItem("styxroom.room")).toBe("design");
     expect(window.location.hash).toBe("#design");
   });
 
   it("lets a user recall their own message and renders tombstones for everyone", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2682,7 +2682,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("purges recalled traces from state and ignores any later steps", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2776,8 +2776,8 @@ describe("App mention autocomplete", () => {
 
   it("collapses earlier topics, starts a new topic, and follows a cleared room", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2852,8 +2852,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("drops pruned old messages and shows the notice where they were", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2927,8 +2927,8 @@ describe("App mention autocomplete", () => {
 
   it("loads earlier messages above without moving the viewport to the very top", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -2997,8 +2997,8 @@ describe("App mention autocomplete", () => {
 
   it("pages earlier messages in from the server when scrolling up, without losing the reading position", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -3135,8 +3135,8 @@ describe("App mention autocomplete", () => {
 
   it("jumps from search to an old message in the same room and keeps paging up from there", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -3203,8 +3203,8 @@ describe("App mention autocomplete", () => {
 
   it("opens an old message listed by the member filter (no keyword) by loading it first", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -3258,8 +3258,8 @@ describe("App mention autocomplete", () => {
 
   it("compact receipt links expand their result while long human messages stay open", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -3321,8 +3321,8 @@ describe("App mention autocomplete", () => {
 
   it("opens room artifacts from the chat header and jumps back to an older message", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -3436,8 +3436,8 @@ describe("App mention autocomplete", () => {
 
   it("本机房主在预览里能用本机应用打开、在文件夹中显示附件；不在 Server 那台电脑上时没有这两个按钮", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     Object.assign(URL, { createObjectURL: () => "blob:doc", revokeObjectURL: () => {} });
     const self = participant("00000000-0000-4000-8000-000000000001", "Alice", "human");
     const agent = participant("00000000-0000-4000-8000-000000000002", "rd-codex", "agent");
@@ -3512,10 +3512,10 @@ describe("App mention autocomplete", () => {
 
   it("docks a file preview into the right sidebar so the chat stays usable, and offers newer versions", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     // 成员栏原本收起：停靠预览时露出来，关掉预览又收回去
-    localStorage.setItem("superhive.members-collapsed", "true");
+    localStorage.setItem("styxroom.members-collapsed", "true");
     Object.assign(URL, { createObjectURL: () => "blob:doc", revokeObjectURL: () => {} });
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -3602,13 +3602,13 @@ describe("App mention autocomplete", () => {
     await user.click(within(sidebar).getByRole("button", { name: "关闭侧栏预览" }));
     expect(workspace.classList.contains("preview-docked")).toBe(false);
     expect(workspace.classList.contains("members-collapsed")).toBe(true);
-    expect(localStorage.getItem("superhive.members-collapsed")).toBe("true");
+    expect(localStorage.getItem("styxroom.members-collapsed")).toBe("true");
   });
 
   it("右侧栏按房间记住：A 停靠预览、B 切到进展，来回切换各自恢复；别的房间的新文件不挤掉；刷新后也恢复", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     Object.assign(URL, { createObjectURL: () => "blob:doc", revokeObjectURL: () => {} });
     // 切回房间会恢复对话的滚动位置；jsdom 没有 scrollTo
     Object.defineProperty(HTMLElement.prototype, "scrollTo", {
@@ -3714,7 +3714,7 @@ describe("App mention autocomplete", () => {
     expect(workspace.classList.contains("preview-docked")).toBe(true);
     expect(await within(sidebar).findByRole("heading", { name: "版本 6001" })).toBeTruthy();
     // 只记标识，不记文件内容
-    const stored = localStorage.getItem("superhive.room-side.alice")!;
+    const stored = localStorage.getItem("styxroom.room-side.alice")!;
     expect(JSON.parse(stored)).toMatchObject({
       general: { preview: { attachment: { id: generalFile.attachments![0]!.id }, seq: 1 } },
       frontend: { tab: "whiteboard" },
@@ -3732,7 +3732,7 @@ describe("App mention autocomplete", () => {
 
     // 刷新（重新挂载）后回到 general：从本机记录恢复
     view.unmount();
-    localStorage.setItem("superhive.room", "general");
+    localStorage.setItem("styxroom.room", "general");
     window.location.hash = "#general";
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(5));
@@ -3745,8 +3745,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("记着的预览已经没了：来源消息被撤回、或附件读不到时，静默回到侧栏标签页", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const attachment = {
       id: "00000000-0000-4000-8000-000000007001",
       name: "gone.md",
@@ -3761,7 +3761,7 @@ describe("App mention autocomplete", () => {
       });
     // 1. 附件读不到（410）：不显示报错，直接回到标签页
     goneAttachments.add(attachment.id);
-    localStorage.setItem("superhive.room-side.alice", record(9));
+    localStorage.setItem("styxroom.room-side.alice", record(9));
     const first = render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     await waitFor(() =>
@@ -3770,12 +3770,12 @@ describe("App mention autocomplete", () => {
       ),
     );
     expect(screen.queryByText("附件已撤回或过期")).toBeNull();
-    expect(JSON.parse(localStorage.getItem("superhive.room-side.alice")!)).toEqual({});
+    expect(JSON.parse(localStorage.getItem("styxroom.room-side.alice")!)).toEqual({});
     first.unmount();
 
     // 2. 来源消息已经加载、而且被撤回了
     localStorage.setItem(
-      "superhive.room-side.alice",
+      "styxroom.room-side.alice",
       record(3, "00000000-0000-4000-8000-000000007002"),
     );
     render(<App />);
@@ -3816,10 +3816,10 @@ describe("App mention autocomplete", () => {
   });
 
   it("窄屏切回房间不自动弹出盖住对话的预览，和以前一样收起", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localStorage.setItem(
-      "superhive.room-side.alice",
+      "styxroom.room-side.alice",
       JSON.stringify({
         general: {
           at: 1,
@@ -3867,7 +3867,7 @@ describe("App mention autocomplete", () => {
 
   it("asks returning users to grant notification permission from an in-app prompt", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
 
@@ -3876,8 +3876,8 @@ describe("App mention autocomplete", () => {
     const prompt = screen.getByRole("status", { name: "开启浏览器通知" });
     await user.click(within(prompt).getByRole("button", { name: "暂不" }));
     expect(screen.queryByRole("status", { name: "开启浏览器通知" })).toBeNull();
-    expect(localStorage.getItem("superhive.notify-prompt-dismissed")).toBe("true");
-    expect(localStorage.getItem("superhive.notify-messages")).toBeNull();
+    expect(localStorage.getItem("styxroom.notify-prompt-dismissed")).toBe("true");
+    expect(localStorage.getItem("styxroom.notify-messages")).toBeNull();
 
     // 设置面板仍能补授权
     await user.click(screen.getByRole("button", { name: "设置" }));
@@ -3895,20 +3895,20 @@ describe("App mention autocomplete", () => {
 
   it("falls back to no notifications when the browser denies permission", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     FakeNotification.nextPermission = "denied";
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
 
     const prompt = screen.getByRole("status", { name: "开启浏览器通知" });
     await user.click(within(prompt).getByRole("button", { name: "开启" }));
-    await waitFor(() => expect(localStorage.getItem("superhive.notify-messages")).toBe("off"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.notify-messages")).toBe("off"));
     expect(screen.queryByRole("status", { name: "开启浏览器通知" })).toBeNull();
   });
 
   it("opens the room from a shared #roomId link and follows later hash changes", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.room", "general");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.room", "general");
     window.history.replaceState(null, "", "#frontend");
     render(<App />);
 
@@ -3919,7 +3919,7 @@ describe("App mention autocomplete", () => {
       type: "participant.join",
       roomId: "frontend",
     });
-    expect(localStorage.getItem("superhive.room")).toBe("frontend");
+    expect(localStorage.getItem("styxroom.room")).toBe("frontend");
     const self = {
       ...participant("00000000-0000-4000-8000-000000000001", "Alice", "human"),
       roomId: "frontend",
@@ -3949,7 +3949,7 @@ describe("App mention autocomplete", () => {
       type: "room.switch",
       roomId: "design",
     });
-    expect(localStorage.getItem("superhive.room")).toBe("design");
+    expect(localStorage.getItem("styxroom.room")).toBe("design");
 
     act(() => {
       window.location.hash = "#not a valid room!";
@@ -3961,8 +3961,8 @@ describe("App mention autocomplete", () => {
   it("shows server-written texts in the selected language", async () => {
     setLocalePreference("en");
     try {
-      localStorage.setItem("superhive.username", "Alice");
-      localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+      localStorage.setItem("styxroom.username", "Alice");
+      localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
       render(<App />);
       await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
       const socket = FakeWebSocket.instances[0]!;
@@ -4043,8 +4043,8 @@ describe("App mention autocomplete", () => {
 
   it("shows per-message invocation chips and sends retry, cancel, and budget actions", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -4249,7 +4249,7 @@ describe("App mention autocomplete", () => {
 
   it("shows the 「设备」 settings tab on the local page, same content as 「在其他设备登录」", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     localApi.enabled = true;
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -4283,7 +4283,7 @@ describe("App mention autocomplete", () => {
 
   it("launches an agent on this machine with one click when the page is local", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     localApi.enabled = true;
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -4345,10 +4345,10 @@ describe("App mention autocomplete", () => {
     await waitFor(() => expect(screen.getByText(/已上线/)).toBeTruthy(), { timeout: 4_000 });
     // 「本机」写在第二行说明里（提供方 · 本机 · 角色），不在名字后挂标签
     const origin = document.querySelector<HTMLElement>(
-      '[aria-description="由本机 Hive Server 启动"]',
+      '[aria-description="由本机 Styx Server 启动"]',
     )!;
     expect(origin.textContent).toBe("本机");
-    expect(await hoverTooltip(origin)).toBe("由本机 Hive Server 启动");
+    expect(await hoverTooltip(origin)).toBe("由本机 Styx Server 启动");
     // 运行时只给读屏（头像已经看得出来），默认的「通用协作 Agent」不再显示
     expect(origin.closest("small")?.textContent).toMatch(/^Agent · 本机$/);
 
@@ -4358,25 +4358,25 @@ describe("App mention autocomplete", () => {
     await user.click(screen.getByRole("button", { name: "下一步" }));
     expect(screen.getByRole("heading", { name: "在本机启动" })).toBeTruthy();
     expect(screen.getByRole("note").textContent).toContain("完全访问没有任何沙箱");
-    // 工作目录预填启动 Hive 的目录，不用手输
+    // 工作目录预填启动 Styx 的目录，不用手输
     const cwdInput = () => screen.getByRole("textbox", { name: "工作目录" }) as HTMLInputElement;
-    await waitFor(() => expect(cwdInput().value).toBe("/Users/alice/hive"));
+    await waitFor(() => expect(cwdInput().value).toBe("/Users/alice/styx"));
 
     // 点"选择…"用服务端列目录，进子目录后确认
     await user.click(screen.getByRole("button", { name: "选择…" }));
     const picker = screen.getByRole("group", { name: "选择工作目录" });
     // 家目录开头的路径显示成 ~/…，完整路径悬停看
-    await waitFor(() => expect(within(picker).getByText("~/hive")).toBeTruthy());
-    expect(await hoverTooltip(within(picker).getByText("~/hive"))).toBe("/Users/alice/hive");
+    await waitFor(() => expect(within(picker).getByText("~/styx")).toBeTruthy());
+    expect(await hoverTooltip(within(picker).getByText("~/styx"))).toBe("/Users/alice/styx");
     await user.click(within(picker).getByRole("button", { name: "apps" }));
-    await waitFor(() => expect(within(picker).getByText("~/hive/apps")).toBeTruthy());
+    await waitFor(() => expect(within(picker).getByText("~/styx/apps")).toBeTruthy());
     await user.click(within(picker).getByRole("button", { name: "选择当前目录" }));
-    expect(cwdInput().value).toBe("/Users/alice/hive/apps");
+    expect(cwdInput().value).toBe("/Users/alice/styx/apps");
     expect(screen.queryByRole("group", { name: "选择工作目录" })).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "在本机启动" }));
     expect(localApi.requests.filter((request) => request.method === "POST").at(-1)).toMatchObject({
-      body: { access: "full", cwd: "/Users/alice/hive/apps" },
+      body: { access: "full", cwd: "/Users/alice/styx/apps" },
     });
 
     // 关掉再打开，保留上次选的档位
@@ -4391,7 +4391,7 @@ describe("App mention autocomplete", () => {
 
   it("Server 在 Windows 上时，Claude Code 的工作区档说明没有系统沙箱；按 Server 平台判断，不看浏览器", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     localApi.enabled = true;
     localApi.hostPlatform = "win32";
     render(<App />);
@@ -4428,7 +4428,7 @@ describe("App mention autocomplete", () => {
 
   it("Server 不在 Windows 上（或旧版 Server 不报平台）时，Claude Code 的工作区档不写无沙箱说明", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     localApi.enabled = true;
     localApi.hostPlatform = "darwin";
     render(<App />);
@@ -4456,8 +4456,8 @@ describe("App mention autocomplete", () => {
   it("defaults clear-room confirmation to archiving and offers an explicit chat-only choice", async () => {
     const user = userEvent.setup();
     localApi.enabled = true;
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -4528,8 +4528,8 @@ describe("App mention autocomplete", () => {
 
   it("clears only current board state on linked events and preserves boards for chat-only and other rooms", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -4604,7 +4604,7 @@ describe("App mention autocomplete", () => {
 
   it("keeps the to-do count and list synchronized with snapshots and changes", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -4707,8 +4707,8 @@ describe("App mention autocomplete", () => {
 
   it("shows the room whiteboard grouped by slot and keeps it in sync", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -4731,7 +4731,7 @@ describe("App mention autocomplete", () => {
       key: "api",
       slot: "ready" as const,
       summary: "登录 API 已合入，可以接前端",
-      repo: "superhive",
+      repo: "styxroom",
       branch: "feat/login",
       commit: "0123456789abcdef0123",
       unblocks: ["frontend-login"],
@@ -4860,14 +4860,14 @@ describe("App mention autocomplete", () => {
       socket.serverEvent({ type: "whiteboard.removed", roomId: "general", entryId: directory.id });
     });
     expect(within(board).getByText("白板还是空的")).toBeTruthy();
-    expect(within(board).getByText("hive_board_update")).toBeTruthy();
+    expect(within(board).getByText("styx_board_update")).toBeTruthy();
     expect(within(progress).getByText("没有要你处理的事")).toBeTruthy();
   });
 
   it("does not let a stale history response resurrect deleted items or overwrite a restore", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const updatedAt = "2026-11-16T00:00:00.000Z";
     const baseEntry = {
       roomId: "general",
@@ -4944,8 +4944,8 @@ describe("App mention autocomplete", () => {
     "discards a history request after a room %s",
     async (eventType) => {
       const user = userEvent.setup();
-      localStorage.setItem("superhive.username", "Alice");
-      localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+      localStorage.setItem("styxroom.username", "Alice");
+      localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
       let resolveHistory!: (response: Response) => void;
       let historyRequests = 0;
       const originalFetch = (fetch as ReturnType<typeof vi.fn>).getMockImplementation()!;
@@ -5026,8 +5026,8 @@ describe("App mention autocomplete", () => {
   );
 
   it("shows a thinking card in the conversation while an agent works and folds it above the reply", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -5194,8 +5194,8 @@ describe("App mention autocomplete", () => {
 
   it("clicking a busy agent in the member list jumps to what it is working on instead of mentioning it", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -5299,8 +5299,8 @@ describe("App mention autocomplete", () => {
 
   it("clicking an agent that is waiting on you jumps to its question before what it is running", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -5403,8 +5403,8 @@ describe("App mention autocomplete", () => {
 
   it("jumps to the room where a busy agent is working when its task is elsewhere", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const elsewhere: ChatMessage = {
       id: "00000000-0000-4000-8000-000000000301",
       roomId: "frontend",
@@ -5484,8 +5484,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("offers send-and-insert only when the draft mentions an agent that is running", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
     const socket = FakeWebSocket.instances[0]!;
@@ -5538,15 +5538,15 @@ describe("App mention autocomplete", () => {
 
   it("collapses the room list and remembers the choice after a reload", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const { container, unmount } = render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances.length).toBeGreaterThan(0));
     const workspace = container.querySelector(".workspace")!;
     expect(workspace.classList.contains("rooms-collapsed")).toBe(false);
     await user.click(screen.getByRole("button", { name: "隐藏房间列表" }));
     expect(workspace.classList.contains("rooms-collapsed")).toBe(true);
-    expect(localStorage.getItem("superhive.rooms-collapsed")).toBe("true");
+    expect(localStorage.getItem("styxroom.rooms-collapsed")).toBe("true");
     unmount();
 
     const again = render(<App />);
@@ -5561,10 +5561,10 @@ describe("App mention autocomplete", () => {
 
   it("reorders pinned rooms by dragging and with Alt+arrow keys, and keeps the order on the server", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     // 旧版存在本机的手动顺序不再沿用，启动时清掉
-    localStorage.setItem("superhive.room-order", JSON.stringify(["frontend", "general"]));
+    localStorage.setItem("styxroom.room-order", JSON.stringify(["frontend", "general"]));
     roomPins.ids = ["general", "frontend"];
     const { container, unmount } = render(<App />);
     const names = () =>
@@ -5617,7 +5617,7 @@ describe("App mention autocomplete", () => {
     // 松手后先滑到新位置，再提交顺序
     await waitFor(() => expect(names()).toEqual(["# frontend", "# general"]));
     await waitFor(() => expect(roomPins.requests).toEqual([["frontend", "general"]]));
-    expect(localStorage.getItem("superhive.room-order")).toBeNull();
+    expect(localStorage.getItem("styxroom.room-order")).toBeNull();
 
     // 键盘：Alt + ↑ 把 general 移回第一位
     const general = [...container.querySelectorAll<HTMLElement>(".room-list .room-item-main")][1]!;
@@ -5640,8 +5640,8 @@ describe("App mention autocomplete", () => {
   });
 
   it("sorts unpinned rooms by their latest message and re-sorts when a new one arrives", async () => {
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const { container } = render(<App />);
     const names = () =>
       [...container.querySelectorAll(".room-list .room-item-name")].map((node) => node.textContent);
@@ -5678,9 +5678,9 @@ describe("App mention autocomplete", () => {
 
   it("lists every room's scheduled tasks in the left-side panel, with room tabs for pending ones, cancels and follows live updates", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
-    localStorage.removeItem("superhive.schedules-seen-at");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
+    localStorage.removeItem("styxroom.schedules-seen-at");
     const self = participant("00000000-0000-4000-8000-000000000001", "Alice", "human");
     const agent = participant("00000000-0000-4000-8000-000000000002", "helper", "agent");
     const now = new Date().toISOString();
@@ -5882,7 +5882,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("keeps the room spinner while another task in the room failed", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     const at = new Date().toISOString();
     const task = (id: string, status: Invocation["status"]) =>
       ({
@@ -5921,7 +5921,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("spins only for tasks that have started: queued ones (delivered or not) don't count as running", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     const at = new Date().toISOString();
     const task = (id: string, roomId: string, extra: Partial<Invocation> = {}) =>
       ({
@@ -5974,7 +5974,7 @@ describe("App mention autocomplete", () => {
   it("shows only a guest's own attention items and remembers the Agent filter locally", async () => {
     const user = userEvent.setup();
     // 侧栏「需要你处理」默认不显示，这里看的是分组里的条目
-    localStorage.setItem("superhive.attention-group", "true");
+    localStorage.setItem("styxroom.attention-group", "true");
     const originalFetch = globalThis.fetch;
     vi.stubGlobal(
       "fetch",
@@ -5982,7 +5982,7 @@ describe("App mention autocomplete", () => {
         String(input).endsWith("/api/meta")
           ? Promise.resolve(
               jsonResponse({
-                name: "SuperHive",
+                name: "StyxRoom",
                 roomId: "general",
                 httpUrl: "http://localhost:8787",
                 wsUrl: "ws://localhost:8787/ws",
@@ -6051,7 +6051,7 @@ describe("App mention autocomplete", () => {
 
     await openFilter();
     await user.click(screen.getByRole("option", { name: "agent-beta" }));
-    expect(localStorage.getItem("superhive.attention-agent")).toBe("agent-beta");
+    expect(localStorage.getItem("styxroom.attention-agent")).toBe("agent-beta");
     expect(within(group).getByRole("button", { name: /agent-beta · / })).toBeTruthy();
     expect(within(group).queryByRole("button", { name: /agent-alpha · / })).toBeNull();
 
@@ -6062,16 +6062,16 @@ describe("App mention autocomplete", () => {
     expect(within(restored).queryByRole("button", { name: /agent-alpha · / })).toBeNull();
     await openFilter();
     await user.click(screen.getByRole("option", { name: "全部 Agent" }));
-    expect(localStorage.getItem("superhive.attention-agent")).toBeNull();
+    expect(localStorage.getItem("styxroom.attention-agent")).toBeNull();
     expect(within(restored).getByRole("button", { name: /agent-alpha · / })).toBeTruthy();
     expect(within(restored).queryByRole("button", { name: /agent-other · / })).toBeNull();
   });
 
   it("房主照旧看全部待处理：成员、访客的任务和子任务失败都列出，房间上的数字和「Agent 任务」弹窗一样；选了 Agent 再按它筛", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.attention-group", "true");
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.attention-group", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const at = new Date().toISOString();
     const stopped = (index: number, agentName: string, patch: Partial<Invocation>): Invocation => ({
       id: `00000000-0000-4000-8000-00000000040${index}`,
@@ -6168,7 +6168,7 @@ describe("App mention autocomplete", () => {
       "另有 2 条不是 agent-alpha 的；点了看全部 Agent",
     );
     await user.click(chip);
-    expect(localStorage.getItem("superhive.attention-agent")).toBeNull();
+    expect(localStorage.getItem("styxroom.attention-agent")).toBeNull();
     for (const name of [/agent-alpha · /, /agent-beta · /, /agent-gamma · /]) {
       expect(within(group).getByRole("button", { name })).toBeTruthy();
     }
@@ -6178,8 +6178,8 @@ describe("App mention autocomplete", () => {
 
   it("侧栏「需要你处理」默认不显示：待处理看「Agent 任务」和房间行；选了 Agent 时「房间列表」标题行标出「只看 xx ×」", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const at = new Date().toISOString();
     const mine = (index: number, agentName: string, status: Invocation["status"]): Invocation => ({
       id: `00000000-0000-4000-8000-00000000060${index}`,
@@ -6238,7 +6238,7 @@ describe("App mention autocomplete", () => {
       "另有 1 条不是 agent-alpha 的；点了看全部 Agent",
     );
     await user.click(chip);
-    expect(localStorage.getItem("superhive.attention-agent")).toBeNull();
+    expect(localStorage.getItem("styxroom.attention-agent")).toBeNull();
     expect(screen.queryByRole("button", { name: /^只看/ })).toBeNull();
     expect(screen.getByRole("img", { name: "# frontend：2 个任务需要处理" })).toBeTruthy();
 
@@ -6247,7 +6247,7 @@ describe("App mention autocomplete", () => {
     const reopened = await screen.findByRole("dialog", { name: /设置/ });
     await user.click(within(reopened).getByRole("tab", { name: /^通知/ }));
     await user.click(within(reopened).getByRole("switch", { name: /^侧栏显示「需要你处理」/ }));
-    expect(localStorage.getItem("superhive.attention-group")).toBe("true");
+    expect(localStorage.getItem("styxroom.attention-group")).toBe("true");
     await user.keyboard("{Escape}");
     const group = await screen.findByRole("region", { name: "需要你处理" });
     expect(within(group).getByRole("button", { name: /agent-alpha · / })).toBeTruthy();
@@ -6255,7 +6255,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("访客的房间行只算和自己有关的待处理", async () => {
-    localStorage.setItem("superhive.attention-group", "true");
+    localStorage.setItem("styxroom.attention-group", "true");
     const originalFetch = globalThis.fetch;
     vi.stubGlobal(
       "fetch",
@@ -6263,7 +6263,7 @@ describe("App mention autocomplete", () => {
         String(input).endsWith("/api/meta")
           ? Promise.resolve(
               jsonResponse({
-                name: "SuperHive",
+                name: "StyxRoom",
                 roomId: "general",
                 httpUrl: "http://localhost:8787",
                 wsUrl: "ws://localhost:8787/ws",
@@ -6342,13 +6342,13 @@ describe("App mention autocomplete", () => {
     expect(within(group).getByRole("button", { name: /agent-alpha/ })).toBeTruthy();
     expect(screen.getByRole("img", { name: "# general：1 个任务需要处理" })).toBeTruthy();
     // 开在桌面端「别人的服务器」窗口里：报给本机侧栏的数也只算自己的，和这里房间行上的一样（#28）
-    const prefix = '[superhive-rooms] {"kind":"rooms"';
+    const prefix = '[styxroom-rooms] {"kind":"rooms"';
     await waitFor(() => {
       const last = debug.mock.calls
         .map(([line]) => String(line))
         .filter((line) => line.startsWith(prefix))
         .at(-1);
-      const report = JSON.parse(last?.slice("[superhive-rooms] ".length) ?? "{}") as {
+      const report = JSON.parse(last?.slice("[styxroom-rooms] ".length) ?? "{}") as {
         rooms?: { id: string; attention: number }[];
       };
       expect(report.rooms?.find((room) => room.id === "general")).toMatchObject({ attention: 1 });
@@ -6357,9 +6357,9 @@ describe("App mention autocomplete", () => {
 
   it("reminds me across rooms when my task needs me or finishes, and jumps to it", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.attention-group", "true");
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.attention-group", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     FakeNotification.permission = "granted";
     const at = new Date().toISOString();
     const task = (id: string, status: Invocation["status"], extra: Partial<Invocation> = {}) =>
@@ -6481,8 +6481,8 @@ describe("App mention autocomplete", () => {
 
   it("完成提示按条收：本机读位置回传、切到那个房间都不收；点开只收那一条，别的设备看过哪条收哪条（rd #12422）", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const at = new Date().toISOString();
     const task = (id: string, agentName: string, status: Invocation["status"]) =>
       ({
@@ -6594,7 +6594,7 @@ describe("App mention autocomplete", () => {
     render(<App />);
     await user.type(screen.getByLabelText("你的用户名"), "Alice");
     await user.click(screen.getByRole("button", { name: /进入聊天室/ }));
-    const guide = await screen.findByRole("dialog", { name: "三步开始用 SuperHive" });
+    const guide = await screen.findByRole("dialog", { name: "三步开始用 StyxRoom" });
     expect(within(guide).getByText("接入一个 Agent")).toBeTruthy();
     expect(within(guide).getByText("连上飞书或微信")).toBeTruthy();
     // 进入时已顺带授权了通知，这一步自动算完成
@@ -6602,31 +6602,31 @@ describe("App mention autocomplete", () => {
 
     // 去接 Agent：引导先收起，弹窗关掉后可以接着看
     await user.click(within(guide).getByRole("button", { name: "接入 Agent" }));
-    expect(screen.queryByRole("dialog", { name: "三步开始用 SuperHive" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "三步开始用 StyxRoom" })).toBeNull();
     await user.keyboard("{Escape}");
     await user.click(await screen.findByRole("button", { name: "继续上手引导（1/3）" }));
     await user.click(
-      within(screen.getByRole("dialog", { name: "三步开始用 SuperHive" })).getByRole("button", {
+      within(screen.getByRole("dialog", { name: "三步开始用 StyxRoom" })).getByRole("button", {
         name: "跳过，以后再说",
       }),
     );
-    expect(screen.queryByRole("dialog", { name: "三步开始用 SuperHive" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "三步开始用 StyxRoom" })).toBeNull();
     expect(screen.queryByRole("button", { name: /继续上手引导/ })).toBeNull();
-    expect(localStorage.getItem("superhive.onboarding")).toBe("done");
+    expect(localStorage.getItem("styxroom.onboarding")).toBe("done");
   });
 
   it("does not show the first-time guide to people who already used this browser", async () => {
-    localStorage.setItem("superhive.username", "Alice");
+    localStorage.setItem("styxroom.username", "Alice");
     render(<App />);
     await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
-    expect(screen.queryByRole("dialog", { name: "三步开始用 SuperHive" })).toBeNull();
-    expect(localStorage.getItem("superhive.onboarding")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "三步开始用 StyxRoom" })).toBeNull();
+    expect(localStorage.getItem("styxroom.onboarding")).toBeNull();
   });
 
   it("opens search, mentions and agent tasks from the sidebar and jumps across rooms", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const mention: ChatMessage = {
       id: "00000000-0000-4000-8000-000000000101",
       roomId: "frontend",
@@ -6721,8 +6721,8 @@ describe("App mention autocomplete", () => {
 
   it("opens Go To with ⌘P, jumps to the next task needing attention with ⌘J, and lists shortcuts", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const question: ChatMessage = {
       id: "00000000-0000-4000-8000-000000000201",
       roomId: "frontend",
@@ -6822,14 +6822,14 @@ describe("App mention autocomplete", () => {
   });
   it("工作区入口：显示未提交改动数，打开只读面板，房主可在房间设置里允许访客查看", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const original = globalThis.fetch;
     const patches: unknown[] = [];
     let guestsAllowed = false;
     const general = () =>
       roomSummary("general", {
-        workspace: "/Users/alice/hive",
+        workspace: "/Users/alice/styx",
         ...(guestsAllowed ? { workspaceFilesGuests: true } : {}),
       });
     vi.stubGlobal(
@@ -6841,12 +6841,12 @@ describe("App mention autocomplete", () => {
         if (url.includes("/api/rooms/general/workspace"))
           return jsonResponse({
             configured: true,
-            name: "hive",
+            name: "styx",
             git: true,
             changeCount: 3,
             guestsAllowed,
             canReveal: true,
-            sources: [{ id: "workspace", kind: "workspace", label: "hive", branch: "main" }],
+            sources: [{ id: "workspace", kind: "workspace", label: "styx", branch: "main" }],
           });
         if (url.endsWith("/api/rooms/general") && init?.method === "PATCH") {
           const body = JSON.parse(String(init.body)) as { workspaceFilesGuests?: boolean };
@@ -6899,8 +6899,8 @@ describe("App mention autocomplete", () => {
 
   it("「进展」是和「代码」同一种大面板：侧栏图标、右侧「所有房间」都能打开，再点入口关上，和「代码」互斥，Esc 关上后焦点回到入口", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const original = globalThis.fetch;
     const at = new Date().toISOString();
     const board = (n: number, roomId: string, slot: WhiteboardEntry["slot"], summary: string) =>
@@ -6929,16 +6929,16 @@ describe("App mention autocomplete", () => {
         if (url.includes("/api/rooms/general/workspace"))
           return jsonResponse({
             configured: true,
-            name: "hive",
+            name: "styx",
             git: true,
             changeCount: 0,
             canReveal: true,
-            sources: [{ id: "workspace", kind: "workspace", label: "hive", branch: "main" }],
+            sources: [{ id: "workspace", kind: "workspace", label: "styx", branch: "main" }],
           });
         if (/\/api\/rooms(\?|$)/.test(url) && !init?.method)
           return jsonResponse({
             rooms: [
-              roomSummary("general", { workspace: "/Users/alice/hive" }),
+              roomSummary("general", { workspace: "/Users/alice/styx" }),
               roomSummary("frontend"),
             ],
           });
@@ -7002,7 +7002,7 @@ describe("App mention autocomplete", () => {
   });
 
   it("访客只在房主允许后才看到工作区入口", async () => {
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     const original = globalThis.fetch;
     let allowed = false;
     vi.stubGlobal(
@@ -7011,7 +7011,7 @@ describe("App mention autocomplete", () => {
         const url = String(input);
         if (url.includes("/api/meta"))
           return jsonResponse({
-            name: "SuperHive",
+            name: "StyxRoom",
             roomId: "general",
             httpUrl: "http://localhost:8787",
             wsUrl: "ws://localhost:8787/ws",
@@ -7023,7 +7023,7 @@ describe("App mention autocomplete", () => {
           return jsonResponse({
             rooms: [
               roomSummary("general", {
-                workspace: "/Users/alice/hive",
+                workspace: "/Users/alice/styx",
                 ...(allowed ? { workspaceFilesGuests: true } : {}),
               }),
             ],
@@ -7061,7 +7061,7 @@ describe("App mention autocomplete", () => {
       socket.serverEvent({
         type: "rooms.changed",
         room: roomSummary("general", {
-          workspace: "/Users/alice/hive",
+          workspace: "/Users/alice/styx",
           workspaceFilesGuests: true,
         }),
       }),
@@ -7071,8 +7071,8 @@ describe("App mention autocomplete", () => {
 
   it("桌面端关着局域网时不发 127.0.0.1 的邀请链接和远程命令，按钮直达设置开关；打开后换成新地址", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     let httpUrl = "http://127.0.0.1:8799";
     let metaFetches = 0;
@@ -7084,13 +7084,13 @@ describe("App mention autocomplete", () => {
         if (url.includes("/api/meta")) {
           metaFetches += 1;
           return jsonResponse({
-            name: "SuperHive",
+            name: "StyxRoom",
             roomId: "general",
             httpUrl,
             wsUrl: `${httpUrl.replace("http", "ws")}/ws`,
             mcpUrl: `${httpUrl}/mcp`,
             joinToken: "test-token",
-            agentCommand: `npx --yes superhive@latest join --server ${httpUrl} --name my-agent --token test-token`,
+            agentCommand: `npx --yes styxroom@latest join --server ${httpUrl} --name my-agent --token test-token`,
           });
         }
         return original(input, init);
@@ -7100,7 +7100,7 @@ describe("App mention autocomplete", () => {
     const listeners = new Set<(state: typeof lanState) => void>();
     const push = (state: typeof lanState) => listeners.forEach((listener) => listener(state));
     const noop = () => () => undefined;
-    window.superhiveDesktop = {
+    window.styxroomDesktop = {
       version: 1,
       platform: "darwin",
       terminal: {
@@ -7121,7 +7121,7 @@ describe("App mention autocomplete", () => {
           return () => listeners.delete(listener);
         },
       },
-    } as unknown as NonNullable<typeof window.superhiveDesktop>;
+    } as unknown as NonNullable<typeof window.styxroomDesktop>;
     try {
       render(<App />);
       await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -7194,14 +7194,14 @@ describe("App mention autocomplete", () => {
       expect(within(reopened).getByRole("button", { name: /生成/ })).toBeTruthy();
       expect(within(reopened).queryByText(/别的设备上的人打不开邀请链接/)).toBeNull();
     } finally {
-      delete window.superhiveDesktop;
+      delete window.styxroomDesktop;
     }
   });
 
   it("npm、开发模式在设置 → 设备里填对外访问地址：马上重取 meta 和候选地址，开发时邀请链接直接用它", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.username", "Alice");
-    localStorage.setItem("superhive.notify-prompt-dismissed", "true");
+    localStorage.setItem("styxroom.username", "Alice");
+    localStorage.setItem("styxroom.notify-prompt-dismissed", "true");
     localApi.enabled = true;
     let publicUrl: string | undefined;
     let metaFetches = 0;
@@ -7231,13 +7231,13 @@ describe("App mention autocomplete", () => {
           metaFetches += 1;
           const httpUrl = publicUrl ?? "http://10.0.0.8:8787";
           return jsonResponse({
-            name: "SuperHive",
+            name: "StyxRoom",
             roomId: "general",
             httpUrl,
             wsUrl: `${httpUrl.replace("http", "ws")}/ws`,
             mcpUrl: `${httpUrl}/mcp`,
             joinToken: "test-token",
-            agentCommand: `npx --yes superhive@latest join --server ${httpUrl} --name my-agent --token test-token`,
+            agentCommand: `npx --yes styxroom@latest join --server ${httpUrl} --name my-agent --token test-token`,
           });
         }
         return original(input, init);

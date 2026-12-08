@@ -25,7 +25,7 @@ let app: FastifyInstance;
 let registry: PluginRegistry;
 
 beforeEach(async () => {
-  dir = mkdtempSync(path.join(tmpdir(), "hive-plugins-"));
+  dir = mkdtempSync(path.join(tmpdir(), "styx-plugins-"));
   cpSync(EXAMPLE, path.join(dir, "dice"), { recursive: true });
   registry = new PluginRegistry({ dir, hostVersion: "0.4.8" });
   app = Fastify();
@@ -126,7 +126,7 @@ describe("插件原型", () => {
 
   it("升级后多申请权限要重新批准", async () => {
     await app.inject({ method: "POST", url: "/api/local/plugins/dice/grant", headers: local });
-    const file = path.join(dir, "dice", "superhive-plugin.json");
+    const file = path.join(dir, "dice", "styxroom-plugin.json");
     const manifest = JSON.parse((await import("node:fs")).readFileSync(file, "utf8")) as Record<
       string,
       unknown
@@ -165,8 +165,8 @@ describe("插件原型", () => {
     });
     mkdirSync(path.join(dir, "other"));
     writeFileSync(
-      path.join(dir, "other", "superhive-plugin.json"),
-      JSON.stringify({ id: "dice2", name: "x", version: "0.1.0", engines: { superhive: "*" } }),
+      path.join(dir, "other", "styxroom-plugin.json"),
+      JSON.stringify({ id: "dice2", name: "x", version: "0.1.0", engines: { styxroom: "*" } }),
     );
     expect(registry.list().find((plugin) => plugin.id === "other")).toMatchObject({
       state: "invalid",
@@ -253,7 +253,7 @@ describe("插件 MCP 扩展点", () => {
   it("清单改了命令要重新确认", async () => {
     await registry.grant("dice");
     await registry.setMcp("dice", "dice", ["claude"]);
-    const file = path.join(dir, "dice", "superhive-plugin.json");
+    const file = path.join(dir, "dice", "styxroom-plugin.json");
     const manifest = JSON.parse(readFileSync(file, "utf8")) as {
       contributes: { mcpServers: Array<{ args: string[] }> };
     };

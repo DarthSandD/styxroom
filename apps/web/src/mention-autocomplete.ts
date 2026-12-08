@@ -1,4 +1,4 @@
-import type { Participant } from "@superhive/protocol";
+import type { Participant } from "@styxroom/protocol";
 import { maskNonMentionText } from "./mention-mask";
 
 export type MentionContext = {

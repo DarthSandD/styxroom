@@ -223,7 +223,7 @@ describe("Server 的邮箱跟着底栏「网络代理」走", () => {
         }),
       },
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         probe: async () => ({ installed: false, version: null }),
       },
@@ -251,7 +251,7 @@ describe("Server 的邮箱跟着底栏「网络代理」走", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const setProxy = async (payload: object) =>
       expect(
         (

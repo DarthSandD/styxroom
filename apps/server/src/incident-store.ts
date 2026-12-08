@@ -8,7 +8,7 @@ import type {
   IncidentSource,
   RuleProposal,
   WireServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { IncidentOccurrence } from "./incidents.js";
 
 /** 每张故障单留几次现场 */

@@ -124,7 +124,7 @@ describe("生成链接用的浏览器地址", () => {
 
   it("用 Host 头；本机回环地址、不合法的 Host 一律不用", () => {
     expect(browserOrigin(request("203.0.113.7:8787"))).toBe("http://203.0.113.7:8787");
-    expect(browserOrigin(request("Hive.Example.com"))).toBe("http://hive.example.com");
+    expect(browserOrigin(request("Styx.Example.com"))).toBe("http://styx.example.com");
     expect(browserOrigin(request("[2001:db8::1]:8787"))).toBe("http://[2001:db8::1]:8787");
     expect(browserOrigin(request("localhost:8787"))).toBeUndefined();
     expect(browserOrigin(request("127.0.0.1:8787"))).toBeUndefined();
@@ -144,16 +144,16 @@ describe("生成链接用的浏览器地址", () => {
   });
 
   it("经 HTTPS 反向代理时认 X-Forwarded-Proto，只接受 http / https", () => {
-    expect(browserOrigin(request("hive.example.com", { "x-forwarded-proto": "https" }))).toBe(
-      "https://hive.example.com",
+    expect(browserOrigin(request("styx.example.com", { "x-forwarded-proto": "https" }))).toBe(
+      "https://styx.example.com",
     );
-    expect(browserOrigin(request("hive.example.com", { "x-forwarded-proto": "javascript" }))).toBe(
-      "http://hive.example.com",
+    expect(browserOrigin(request("styx.example.com", { "x-forwarded-proto": "javascript" }))).toBe(
+      "http://styx.example.com",
     );
   });
 });
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: false, version: null });
 
 describe("房主密码登录（接口）", () => {
@@ -189,7 +189,7 @@ describe("房主密码登录（接口）", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken?: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken ?? "" };
+    const owner = { "x-styx-owner": session.ownerToken ?? "" };
     const setupPath = (app as unknown as { ownerSetupPath: () => string | undefined })
       .ownerSetupPath;
     return { app, owner, lines, setupPath, spawn };
@@ -478,10 +478,10 @@ describe("房主密码登录（接口）", () => {
     ).toBe("http://10.0.0.5:8787");
     await closeApp?.();
 
-    const configured = await setup({ publicUrl: "https://hive.example.com" });
+    const configured = await setup({ publicUrl: "https://styx.example.com" });
     expect(
       (await configured.app.inject({ method: "GET", url: "/api/meta", ...remote })).json().httpUrl,
-    ).toBe("https://hive.example.com");
+    ).toBe("https://styx.example.com");
   });
 
   it("启动程序凭口令取设置链接、设密码；没口令或口令不对不行", async () => {
@@ -494,21 +494,21 @@ describe("房主密码登录（接口）", () => {
         remoteAddress,
       });
     expect((await get({})).statusCode).toBe(403);
-    expect((await get({ "x-hive-shutdown": "nope" })).statusCode).toBe(403);
-    expect((await get({ "x-hive-shutdown": "launch-secret" }, "203.0.113.50")).statusCode).toBe(
+    expect((await get({ "x-styx-shutdown": "nope" })).statusCode).toBe(403);
+    expect((await get({ "x-styx-shutdown": "launch-secret" }, "203.0.113.50")).statusCode).toBe(
       403,
     );
-    expect((await get({ "x-hive-shutdown": "launch-secret" })).json()).toMatchObject({
+    expect((await get({ "x-styx-shutdown": "launch-secret" })).json()).toMatchObject({
       set: false,
       setupPath: expect.stringMatching(/^\/\?setup=/),
     });
     const set = await app.inject({
       method: "PUT",
       url: "/api/local/launcher/owner-password",
-      headers: { "x-hive-shutdown": "launch-secret" },
+      headers: { "x-styx-shutdown": "launch-secret" },
       payload: { password: "cli-password" },
     });
     expect(set.json()).toMatchObject({ ok: true });
-    expect((await get({ "x-hive-shutdown": "launch-secret" })).json()).toEqual({ set: true });
+    expect((await get({ "x-styx-shutdown": "launch-secret" })).json()).toEqual({ set: true });
   });
 });

@@ -52,7 +52,7 @@
     <rect x="50" y="529" width="466" height="91" rx="18" fill="#e6f0fa" />
     <rect x="564" y="529" width="466" height="91" rx="18" fill="#fff5e7" />
     <text x="74" y="565" font-size="23" font-weight="700" fill="#0d0d0d">全部通过 → 受检查的入口清理</text>
-    <text x="74" y="599" font-size="18" fill="#5d5d5d">网页、批量提醒或 hive_worktree_remove</text>
+    <text x="74" y="599" font-size="18" fill="#5d5d5d">网页、批量提醒或 styx_worktree_remove</text>
     <text x="588" y="565" font-size="23" font-weight="700" fill="#b26b00">被拒绝 → 保留现场，稍后再试</text>
     <text x="588" y="599" font-size="18" fill="#805000">不绕过占用、不强删目录、不强删分支</text>
     <text x="50" y="650" font-size="18" fill="#5d5d5d">自动清理默认关闭；Git 安全删分支失败时保留并说明，清理不会替你合入或推送。</text>

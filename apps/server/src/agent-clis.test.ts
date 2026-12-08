@@ -45,7 +45,7 @@ import {
   type SpawnUpgrade,
   type UpgradeChild,
 } from "./agent-clis.js";
-import type { AgentCliInfo, LocalProviderInfo } from "@superhive/protocol";
+import type { AgentCliInfo, LocalProviderInfo } from "@styxroom/protocol";
 import { BeeStatusProbe } from "./bee-config.js";
 import type { SpawnAgent } from "./local-agents.js";
 import { RuntimeCredentialStore } from "./runtime-credentials.js";
@@ -164,7 +164,7 @@ describe("inferSource", () => {
 });
 
 describe("inferWindowsSource", () => {
-  const clis = "C:\\Users\\me\\AppData\\Roaming\\SuperHive\\agent-clis";
+  const clis = "C:\\Users\\me\\AppData\\Roaming\\StyxRoom\\agent-clis";
   it.each([
     // 桌面端用自带 npm 装进 agent-clis 的：以前一律显示「来源不明」
     [
@@ -556,7 +556,7 @@ describe("helpers", () => {
 
 function sandbox() {
   // macOS 的临时目录经 /var → /private/var 链接：按真实路径算，和探测结果一致
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-clis-")));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-clis-")));
   dirs.push(root);
   const bin = (name: string) => {
     const dir = path.join(root, name);
@@ -1181,7 +1181,7 @@ describe("AgentCliManager Qoder, Kimi Code and dsh", () => {
 });
 
 describe("AgentCliManager minimum versions", () => {
-  it("flags a CLI older than Hive can drive and offers the upgrade even when npm has nothing newer", async () => {
+  it("flags a CLI older than Styx can drive and offers the upgrade even when npm has nothing newer", async () => {
     const { bin, script } = sandbox();
     const nodeBin = bin("node/bin");
     script(nodeBin, "npm", "exit 0");
@@ -1246,7 +1246,7 @@ describe("AgentCliManager command PATH for local agents", () => {
     // Server 自己的 PATH：GUI 拉起、或者在装 Kimi 之前就起来的 Server 都是这样
     vi.stubEnv("PATH", "/usr/bin:/bin");
     const { clis } = manager({ loginPath: "/usr/bin:/bin", extraDirs: [kimiDir] });
-    const remoteDir = mkdtempSync(path.join(tmpdir(), "hive-clis-remote-"));
+    const remoteDir = mkdtempSync(path.join(tmpdir(), "styx-clis-remote-"));
     dirs.push(remoteDir);
     const joinEnvs: NodeJS.ProcessEnv[] = [];
     const spawn = vi.fn<SpawnAgent>(() => {
@@ -1285,7 +1285,7 @@ describe("AgentCliManager command PATH for local agents", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
       // 设置里的「Agent 运行时」
       const list = (
         await app.inject({ method: "GET", url: "/api/local/agent-clis", headers: owner })
@@ -1372,7 +1372,7 @@ describe("broken CLIs and API key billing, same in 接入 Agent and Agent 运行
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const get = async <T>(url: string) =>
       (await app.inject({ method: "GET", url, headers: owner })).json() as T;
     return {
@@ -1935,7 +1935,7 @@ describe("agent cli routes", () => {
     };
     return {
       app,
-      owner: { "x-hive-owner": session.ownerToken },
+      owner: { "x-styx-owner": session.ownerToken },
       logs,
       children,
       spawnUpgrade,
@@ -2494,7 +2494,7 @@ describe("AgentCliManager install", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
       expect(
         (
           await app.inject({ method: "GET", url: "/api/local/agent-clis/current", headers: owner })
@@ -2562,7 +2562,7 @@ describe("AgentCliManager install", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
       const codexProvider = async () =>
         (
           (await app.inject({ method: "GET", url: "/api/local/providers", headers: owner })).json()
@@ -2598,11 +2598,11 @@ describe("AgentCliManager install", () => {
 describe("desktop bundled Node and npm", () => {
   function setup(options: { systemNpm?: boolean } = {}) {
     const { bin, script, root } = sandbox();
-    const nodeBin = bin("SuperHive.app/Contents/Resources/node/bin");
+    const nodeBin = bin("StyxRoom.app/Contents/Resources/node/bin");
     script(nodeBin, "node", 'echo "v24.22.3"');
     script(nodeBin, "npm", "exit 0");
-    script(bin("SuperHive.app/Contents/Resources/node/lib/node_modules/npm/bin"), "npm-cli.js", "");
-    const prefix = path.join(root, "Application Support/SuperHive/agent-clis");
+    script(bin("StyxRoom.app/Contents/Resources/node/lib/node_modules/npm/bin"), "npm-cli.js", "");
+    const prefix = path.join(root, "Application Support/StyxRoom/agent-clis");
     const system = bin("usr-local/bin");
     if (options.systemNpm) {
       script(system, "npm", `[ "$1" = prefix ] && echo "${root}/usr-local"; exit 0`);
@@ -2616,8 +2616,8 @@ describe("desktop bundled Node and npm", () => {
       env: {
         PATH: "/usr/bin:/bin",
         HOME: "/nonexistent-home",
-        SUPERHIVE_BUNDLED_NODE: path.join(nodeBin, "node"),
-        SUPERHIVE_AGENT_CLIS_DIR: prefix,
+        STYXROOM_BUNDLED_NODE: path.join(nodeBin, "node"),
+        STYXROOM_AGENT_CLIS_DIR: prefix,
       },
       loginPath: async () => `${system}:/usr/bin:/bin`,
       extraDirs: [],
@@ -2652,9 +2652,9 @@ describe("desktop bundled Node and npm", () => {
     expect(spawnUpgrade.mock.calls[0]![1].PATH).toMatch(new RegExp(`:${nodeBin}$`));
 
     // 装进 agent-clis 之后，重新探测能找到，并且升级也锚定到同一个前缀
-    const pkg = bin("Application Support/SuperHive/agent-clis/lib/node_modules/@openai/codex/bin");
+    const pkg = bin("Application Support/StyxRoom/agent-clis/lib/node_modules/@openai/codex/bin");
     const real = script(pkg, "codex.js", 'echo "codex-cli 0.169.0"');
-    bin("Application Support/SuperHive/agent-clis/bin");
+    bin("Application Support/StyxRoom/agent-clis/bin");
     symlinkSync(real, path.join(prefix, "bin", "codex"));
     const installed = (await clis.list(true)).find((item) => item.tool === "codex")!;
     expect(installed).toMatchObject({
@@ -2672,9 +2672,9 @@ describe("desktop bundled Node and npm", () => {
     const command = `PATH=${shellQuote(nodeBin)}:"$PATH" ${shellQuote(`${nodeBin}/npm`)} i -g --prefix ${shellQuote(prefix)} @openai/codex@latest`;
     await clis.list();
     const job = await clis.start("codex", "install", command);
-    const pkg = bin("Application Support/SuperHive/agent-clis/lib/node_modules/@openai/codex/bin");
+    const pkg = bin("Application Support/StyxRoom/agent-clis/lib/node_modules/@openai/codex/bin");
     const real = script(pkg, "codex.js", 'echo "native binary not installed" >&2; exit 1');
-    bin("Application Support/SuperHive/agent-clis/bin");
+    bin("Application Support/StyxRoom/agent-clis/bin");
     symlinkSync(real, path.join(prefix, "bin", "codex"));
     const child = spawnUpgrade.mock.results[0]!.value as FakeUpgrade;
     child.exit(0);
@@ -2696,11 +2696,11 @@ describe("desktop bundled Node and npm", () => {
   });
 
   const bundled: BundledNpm = {
-    node: "C:\\Users\\me\\AppData\\Local\\SuperHive\\app-0.5.0\\resources\\node\\node.exe",
-    npm: "C:\\Users\\me\\AppData\\Local\\SuperHive\\app-0.5.0\\resources\\node\\npm.cmd",
+    node: "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.5.0\\resources\\node\\node.exe",
+    npm: "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.5.0\\resources\\node\\npm.cmd",
     npmCli:
-      "C:\\Users\\me\\AppData\\Local\\SuperHive\\app-0.5.0\\resources\\node\\node_modules\\npm\\bin\\npm-cli.js",
-    prefix: "C:\\Users\\me\\AppData\\Roaming\\SuperHive\\agent-clis",
+      "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.5.0\\resources\\node\\node_modules\\npm\\bin\\npm-cli.js",
+    prefix: "C:\\Users\\me\\AppData\\Roaming\\StyxRoom\\agent-clis",
   };
   const win = { platform: "win32" as const, isExecutable: exists(), bundled };
   const winCommand = (pkg: string, args = "") =>
@@ -2745,8 +2745,8 @@ describe("desktop bundled Node and npm", () => {
       env: {
         Path: "C:\\Windows\\system32;C:\\Users\\me\\AppData\\Roaming\\npm",
         PATHEXT: ".COM;.EXE;.BAT;.CMD",
-        SUPERHIVE_BUNDLED_NODE: bundled.node,
-        SUPERHIVE_AGENT_CLIS_DIR: bundled.prefix,
+        STYXROOM_BUNDLED_NODE: bundled.node,
+        STYXROOM_AGENT_CLIS_DIR: bundled.prefix,
       },
       isExecutable: (file) => [bundled.node, bundled.npmCli].map(lowerWin).includes(lowerWin(file)),
       fetchJson: async (url: string) => (url.includes("dist-tags") ? { latest: "1.0.0" } : {}),
@@ -2766,10 +2766,10 @@ describe("desktop bundled Node and npm", () => {
   });
 
   it("matches PATH entries per platform: ';' and case-insensitive on Windows, ':' elsewhere", () => {
-    const prefix = "C:\\Users\\me\\AppData\\Roaming\\SuperHive\\agent-clis";
+    const prefix = "C:\\Users\\me\\AppData\\Roaming\\StyxRoom\\agent-clis";
     expect(pathHasDir(`C:\\Windows;${prefix.toUpperCase()}\\`, prefix, "win32")).toBe(true);
     expect(
-      pathHasDir("C:\\Windows;C:/Users/me/AppData/Roaming/SuperHive/agent-clis", prefix, "win32"),
+      pathHasDir("C:\\Windows;C:/Users/me/AppData/Roaming/StyxRoom/agent-clis", prefix, "win32"),
     ).toBe(true);
     expect(pathHasDir("C:\\Windows;C:\\Users\\me\\AppData\\Roaming\\npm", prefix, "win32")).toBe(
       false,

@@ -6,7 +6,7 @@ import {
   type MailChannel,
   type Mailbox,
   type UpdateMailboxRequest,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   MAIL_LABELS,
   connectMailbox,

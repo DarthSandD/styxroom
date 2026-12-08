@@ -7,7 +7,7 @@ import type {
   ImConnection,
   NetworkProxyState,
   Participant,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { AgentCliWithAgents, LocalAgentsState, OwnerPasswordStatus } from "./local-agents";
 import { JOB_POLL_MS } from "./agent-clis";
 import {
@@ -28,7 +28,7 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
   resetUpdateCenter();
-  delete window.superhiveDesktop;
+  delete window.styxroomDesktop;
 });
 
 const now = "2026-11-26T06:00:00.000Z";
@@ -52,7 +52,7 @@ function connection(status: ImConnection["status"], extra: Partial<ImConnection>
     roomId: "build",
     channel: "feishu",
     ownerName: "rd",
-    label: "SuperHive",
+    label: "StyxRoom",
     status,
     level: "mentions",
     ...extra,
@@ -251,7 +251,7 @@ describe("StatusBar", () => {
   it("左边显示连接和 Agent 数，点 Agent 数打开任务面板", () => {
     const props = renderBar();
     expect(screen.getByRole("contentinfo", { name: "状态栏" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Hive 连接：已连接" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Styx 连接：已连接" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /2 个 Agent 在线、1 个正在执行任务/ }));
     expect(props.openAgentTasks).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "主 Agent rd-claude：忙碌" })).toBeTruthy();
@@ -339,7 +339,7 @@ describe("StatusBar", () => {
     const dialog = screen.getByRole("dialog", { name: "发送消息的快捷键" });
     fireEvent.click(screen.getByRole("radio", { name: /Enter 发送/ }));
     expect(props.setSendShortcut).toHaveBeenCalledWith("enter");
-    expect(localStorage.getItem("superhive.send-shortcut")).toBe("enter");
+    expect(localStorage.getItem("styxroom.send-shortcut")).toBe("enter");
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -493,7 +493,7 @@ describe("StatusBar", () => {
     );
     const open = vi.fn();
     try {
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open } });
       const item = await screen.findByRole("button", { name: "1 个 IM 连接要处理：点开查看" });
       expect(item.textContent).toContain("IM 需要处理");
       expect(item.querySelector(".status-item-badge")?.textContent).toBe("1");
@@ -514,12 +514,12 @@ describe("StatusBar", () => {
         }),
     );
     try {
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open: vi.fn() } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open: vi.fn() } });
       const item = await screen.findByRole("button", { name: "IM 连接：飞书，点开管理" });
       expect(item.querySelector(".feishu-logo")).toBeTruthy();
       cleanup();
       connections = [connection("connected", { attention: "relogin" })];
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open: vi.fn() } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open: vi.fn() } });
       const broken = await screen.findByRole("button", { name: /IM 连接要处理/ });
       expect(broken.querySelector(".feishu-logo")).toBeNull();
     } finally {
@@ -542,7 +542,7 @@ describe("StatusBar", () => {
     );
     const open = vi.fn();
     try {
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open } });
       const item = await screen.findByRole("button", {
         name: "飞书「ZBot」还没开通群自动接入、卡片按钮：点一下扫码更新授权",
       });
@@ -564,7 +564,7 @@ describe("StatusBar", () => {
         missingCapabilities: ["groupEvents"],
       });
       connections = [old, second];
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open } });
       fireEvent.click(await screen.findByRole("button", { name: /2 个连接可以更新授权/ }));
       expect(open).toHaveBeenCalledWith(old.id);
 
@@ -573,7 +573,7 @@ describe("StatusBar", () => {
       open.mockClear();
       const broken = connection("error");
       connections = [old, broken];
-      renderBar({ im: { base: "http://hive.test", token: "t", dialogOpen: false, open } });
+      renderBar({ im: { base: "http://styx.test", token: "t", dialogOpen: false, open } });
       const warning = await screen.findByRole("button", { name: "1 个 IM 连接要处理：点开查看" });
       expect(warning.textContent).not.toContain("可更新授权");
       expect(warning.querySelector(".status-im-pip")).toBeNull();
@@ -594,7 +594,7 @@ describe("StatusBar", () => {
         }),
     );
     try {
-      const im = { base: "http://hive.test", token: "t", dialogOpen: false, open: vi.fn() };
+      const im = { base: "http://styx.test", token: "t", dialogOpen: false, open: vi.fn() };
       const { rerender } = renderBar({ im });
       expect(await screen.findByRole("button", { name: /点一下扫码更新授权/ })).toBeTruthy();
       // 弹窗开着时不查；在里面更新完授权、关上弹窗后马上重新查，不用等每分钟的兜底刷新
@@ -628,7 +628,7 @@ describe("StatusBar", () => {
   });
 
   describe("版本弹层里的「检查更新」", () => {
-    const open = () => fireEvent.click(screen.getByRole("button", { name: "Hive 连接：已连接" }));
+    const open = () => fireEvent.click(screen.getByRole("button", { name: "Styx 连接：已连接" }));
 
     it("网页版房主点了收起弹层，绕开缓存查一次，结果在右下角说", async () => {
       const fetcher = vi.fn(async (url: string) =>
@@ -647,7 +647,7 @@ describe("StatusBar", () => {
       await waitFor(() => expect(updateCenter().npmCheck).toBeTruthy());
       open();
       fireEvent.click(screen.getByRole("button", { name: "检查更新" }));
-      expect(screen.queryByRole("dialog", { name: /Hive 连接/ })).toBeNull();
+      expect(screen.queryByRole("dialog", { name: /Styx 连接/ })).toBeNull();
       await waitFor(() => expect(updateCenter().notice?.text).toBe("已是最新版本 0.4.9"));
       expect(fetcher.mock.calls.some((call) => call[0].endsWith("?refresh=1"))).toBe(true);
     });
@@ -661,7 +661,7 @@ describe("StatusBar", () => {
     it("桌面端问客户端马上查一次", async () => {
       const fn = vi.fn();
       const checkNow = vi.fn(async () => ({ status: "latest" as const, currentVersion: "0.4.9" }));
-      window.superhiveDesktop = {
+      window.styxroomDesktop = {
         version: 1,
         platform: "darwin",
         terminal: Object.fromEntries(
@@ -686,10 +686,10 @@ describe("StatusBar", () => {
     });
   });
 
-  describe("桌面端：窗口里的 Hive 是哪来的", () => {
+  describe("桌面端：窗口里的 Styx 是哪来的", () => {
     const desktop = (info: unknown) => {
       const fn = vi.fn();
-      window.superhiveDesktop = {
+      window.styxroomDesktop = {
         version: 1,
         platform: "darwin",
         terminal: Object.fromEntries(
@@ -703,12 +703,12 @@ describe("StatusBar", () => {
     };
 
     it("自己起的：来源一行写明桌面端自带和数据目录，状态栏上不额外标", async () => {
-      desktop({ kind: "owned", dataDir: "~/.superhive", port: 8787 });
+      desktop({ kind: "owned", dataDir: "~/.styxroom", port: 8787 });
       renderBar();
-      const item = screen.getByRole("button", { name: "Hive 连接：已连接" });
+      const item = screen.getByRole("button", { name: "Styx 连接：已连接" });
       fireEvent.click(item);
-      const panel = screen.getByRole("dialog", { name: /Hive 连接/ });
-      expect(await within(panel).findByText("桌面端自带的 Hive · ~/.superhive")).toBeTruthy();
+      const panel = screen.getByRole("dialog", { name: /Styx 连接/ });
+      expect(await within(panel).findByText("桌面端自带的 Styx · ~/.styxroom")).toBeTruthy();
       expect(within(panel).getByText("来源")).toBeTruthy();
       expect(item.className).not.toContain("warning");
       expect(screen.queryByText("桌面端自带")).toBeNull();
@@ -719,41 +719,41 @@ describe("StatusBar", () => {
         kind: "connected",
         origin: "http://127.0.0.1:8787",
         via: "dev",
-        repo: "~/Coding/ai-hive",
+        repo: "~/Coding/ai-styx",
       });
       renderBar();
-      fireEvent.click(screen.getByRole("button", { name: "Hive 连接：已连接" }));
-      expect(await screen.findByText("开发版 Hive（pnpm dev · ~/Coding/ai-hive）")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Styx 连接：已连接" }));
+      expect(await screen.findByText("开发版 Styx（pnpm dev · ~/Coding/ai-styx）")).toBeTruthy();
     });
 
     it("没等到开发版、自己另起了一个：状态栏标「桌面端自带」，弹层说明为什么房间不一样", async () => {
       desktop({
         kind: "owned",
-        dataDir: "~/.superhive",
+        dataDir: "~/.styxroom",
         port: 8788,
         devFallback: { port: 8787, waitedMs: 60_000 },
       });
       renderBar();
       expect(await screen.findByText("桌面端自带")).toBeTruthy();
-      const item = screen.getByRole("button", { name: "Hive 连接：已连接" });
+      const item = screen.getByRole("button", { name: "Styx 连接：已连接" });
       expect(item.className).toContain("warning");
       fireEvent.click(item);
-      expect(screen.getByText(/60 秒没起来.*~\/.superhive 的数据自己起了一个/)).toBeTruthy();
+      expect(screen.getByText(/60 秒没起来.*~\/.styxroom 的数据自己起了一个/)).toBeTruthy();
     });
 
     it("老版本桌面端、网页版：没有来源一行", () => {
       renderBar();
-      fireEvent.click(screen.getByRole("button", { name: "Hive 连接：已连接" }));
+      fireEvent.click(screen.getByRole("button", { name: "Styx 连接：已连接" }));
       expect(screen.queryByText("来源")).toBeNull();
     });
   });
 
   it("断开时连接项标红并在弹窗里说明", () => {
     renderBar({ connectionState: "offline" });
-    const item = screen.getByRole("button", { name: "Hive 连接：已断开" });
+    const item = screen.getByRole("button", { name: "Styx 连接：已断开" });
     expect(item.className).toContain("danger");
     fireEvent.click(item);
-    expect(screen.getByText(/连不上 Hive Server/)).toBeTruthy();
+    expect(screen.getByText(/连不上 Styx Server/)).toBeTruthy();
   });
 
   describe("主 Agent 弹层", () => {

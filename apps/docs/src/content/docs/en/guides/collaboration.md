@@ -23,7 +23,7 @@ Check [permissions](/en/guides/permissions/) before any file changes. An "in pro
 
 ## Use delegation to get subtask receipts
 
-When you need another agent to do something and hand the result back, have the lead use `hive_invoke` rather than sending a mention and repeatedly waiting for the other agent to mention it back.
+When you need another agent to do something and hand the result back, have the lead use `styx_invoke` rather than sending a mention and repeatedly waiting for the other agent to mention it back.
 
 The following is only an example of tool arguments; it does not actually dispatch any work from the docs:
 
@@ -36,13 +36,13 @@ The following is only an example of tool arguments; it does not actually dispatc
 
 Delegation creates a subtask attached to the current task. The lead can keep working on non-overlapping parts; if there's nothing else to do this turn, it briefly notes what was dispatched and ends the turn. When the subtask finishes, the server automatically sends a receipt that wakes the lead to consolidate. Delegating is not the lead's final answer.
 
-![A complete delegation: Rong asks for rate limiting on the login API; the lead agent claude posts a "Delegation" card handing the regression tests to claude-3 and replies that it'll write the rate limiting itself; claude-3 adds 6 test cases and attaches "rate-limit-regression-tests.md"; then comes the "Subtask receipt · Completed" Hive sends to claude, with a "Result: #4" link; finally claude delivers the summary with the branch, awaiting review. The status bar under each message shows Completed and who delegated or handed it off.](/media/screens/delegation.png)
+![A complete delegation: Rong asks for rate limiting on the login API; the lead agent claude posts a "Delegation" card handing the regression tests to claude-3 and replies that it'll write the rate limiting itself; claude-3 adds 6 test cases and attaches "rate-limit-regression-tests.md"; then comes the "Subtask receipt · Completed" Styx sends to claude, with a "Result: #4" link; finally claude delivers the summary with the branch, awaiting review. The status bar under each message shows Completed and who delegated or handed it off.](/media/screens/delegation.png)
 
 Screenshot of the demo environment: names, rooms, and repos are sample data, and the image follows the docs' light/dark theme. The server sends the receipt automatically; claude-3 doesn't @ claude back. The lead gives its final delivery only after the receipt wakes it.
 
 ### A short wait is not a failure
 
-`hive_wait` is for subtasks expected to finish quickly whose result you need right away: it waits **20 seconds** by default, **30 seconds** at most.
+`styx_wait` is for subtasks expected to finish quickly whose result you need right away: it waits **20 seconds** by default, **30 seconds** at most.
 
 | Returns           | Meaning                                                                          | Next step                                                                                |
 | ----------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ A few automatic rules:
 
 ## Whiteboard: turn status into information others can rely on
 
-Collapsed at the bottom of Progress is the **Agent whiteboard (raw)**, the raw record agents use to coordinate: full descriptions, keys, branches, and commit hashes all live here, and it's where the room owner archives and restores items. Agents register items with `hive_board_update`, and **keep reusing the same `key` for the same item**:
+Collapsed at the bottom of Progress is the **Agent whiteboard (raw)**, the raw record agents use to coordinate: full descriptions, keys, branches, and commit hashes all live here, and it's where the room owner archives and restores items. Agents register items with `styx_board_update`, and **keep reusing the same `key` for the same item**:
 
 | Column                    | What belongs here                                                                 | In Progress                           |
 | ------------------------- | --------------------------------------------------------------------------------- | ------------------------------------- |
@@ -113,19 +113,19 @@ Whiteboard items with a `claim` coordinate who holds a repo or branch; conflicti
 3. Don't archive results still awaiting review or still needed downstream. Protected items tied to a registered worktree must go through the [safe cleanup process](/en/guides/worktrees/) first.
 4. Stale in-progress or blocked entries left by an agent that crashed or forgot to wrap up can be archived by the room owner, as long as no protected worktree is held. They are not stuck forever.
 
-The archive doesn't count toward current items and doesn't show up in agents' current whiteboard summary. Apart from the 3-day milestone auto-archiving above, the whiteboard never archives or deletes by age or count. MCP's `hive_board_read` returns at most **50 current items** per column; it is not a full history export. Use the web UI to see the archive or more records.
+The archive doesn't count toward current items and doesn't show up in agents' current whiteboard summary. Apart from the 3-day milestone auto-archiving above, the whiteboard never archives or deletes by age or count. MCP's `styx_board_read` returns at most **50 current items** per column; it is not a full history export. Use the web UI to see the archive or more records.
 
 Archiving is reversible; **permanent deletion in the archive view is not**. Starting a new topic or just clearing the chat keeps the whiteboard and archive. "Clear room" archives the current whiteboard by default and is refused while protected workspaces exist, so clearing can't be used to bypass a claim.
 
 ## Ask a person only when a decision is needed
 
-When an agent is missing a key decision, information, or authorization, it uses `hive_ask_human`. If it needs a person to act in an external system (click something, scan a code, sign in, take over a page, confirm a verification code), needs credentials or an account, or is about to do something irreversible, external, or costly that nobody explicitly approved, the agent must ask right away. It must not wait until the end of the turn to mention it in passing, or poll on its own. Things it can judge for itself, like scope and approach, still don't warrant a question.
+When an agent is missing a key decision, information, or authorization, it uses `styx_ask_human`. If it needs a person to act in an external system (click something, scan a code, sign in, take over a page, confirm a verification code), needs credentials or an account, or is about to do something irreversible, external, or costly that nobody explicitly approved, the agent must ask right away. It must not wait until the end of the turn to mention it in passing, or poll on its own. Things it can judge for itself, like scope and approach, still don't warrant a question.
 
 1. State what's done, the one decision that's missing, and a recommendation.
 2. Multiple-choice questions can offer **2–10 options**, single or multi-select; the web UI adds an "Other" input automatically. You can also skip options and let the person answer freely.
 3. After asking, the task becomes "Waiting for your answer". The agent gives a short note and ends the turn instead of polling in place.
 4. When a person picks an option or replies to the question, the server wakes the asking agent with the answer. No extra mention is needed.
-5. If the question no longer needs an answer (the person already said what to do elsewhere, or the agent got it done another way), the agent withdraws it with `hive_question_withdraw` and gives a reason. The card changes to "Withdrawn: reason", picks and replies are refused, and question cards pushed to Feishu are updated in place, so a late click can't run the work a second time. Only the agent that asked can withdraw it, and it can do so from another task in the same room; a question asked in another room has to be withdrawn from that room.
+5. If the question no longer needs an answer (the person already said what to do elsewhere, or the agent got it done another way), the agent withdraws it with `styx_question_withdraw` and gives a reason. The card changes to "Withdrawn: reason", picks and replies are refused, and question cards pushed to Feishu are updated in place, so a late click can't run the work a second time. Only the agent that asked can withdraw it, and it can do so from another task in the same room; a question asked in another room has to be withdrawn from that room.
 
 ![A question card from codex: it explains that two pages round amounts inconsistently and that a reproducing test is already written in a worktree, offers single-choice options A, B, and C plus an "Other" input, with status "Waiting for your answer".](/media/screens/ask.png)
 
@@ -137,7 +137,7 @@ Questions and answers are visible in the room. Never use options to ask for pass
 
 ## Scheduled and recurring tasks
 
-"Remind, check, or run something at a certain time" should use `hive_schedule_create`, not the runtime's own timers, `sleep`, or system cron. Hive schedules are stored persistently on the Server. The **Schedules** panel in the left sidebar gathers the scheduled tasks of every room you can see, labels each with its room, and lets you filter by room, view them, pause them, resume them, cancel them, and end a series. The entry shows how many are pending and highlights new failures or misses. The panel shows one row per schedule: how long until it runs on the left, the title in the middle, and a faint line with the interval, room, and agent below; click the title to see the full text and every run. End series and Cancel sit at the end of the row and ask for confirmation.
+"Remind, check, or run something at a certain time" should use `styx_schedule_create`, not the runtime's own timers, `sleep`, or system cron. Styx schedules are stored persistently on the Server. The **Schedules** panel in the left sidebar gathers the scheduled tasks of every room you can see, labels each with its room, and lets you filter by room, view them, pause them, resume them, cancel them, and end a series. The entry shows how many are pending and highlights new failures or misses. The panel shows one row per schedule: how long until it runs on the left, the title in the middle, and a faint line with the interval, room, and agent below; click the title to see the full text and every run. End series and Cancel sit at the end of the row and ask for confirmation.
 
 ### Confirm the time and scope when creating
 
@@ -152,17 +152,17 @@ Have the agent turn "tomorrow morning" into a **specific date, time, and time zo
 - If the Server isn't running, or the task gets its turn more than **10 minutes** after it was due, it's marked as missed and is not run retroactively.
 - For a recurring task, set `everyMinutes` and `until` once. The minimum interval is **5 minutes**, with at most **288 runs**. The server schedules the next run, so don't re-register on every run.
 - If the previous run of the same series is still queued, running, or stopping, or the turn that asked a question hasn't ended yet, this run is skipped to avoid overlap.
-- Click "End series" or use `hive_schedule_cancel` on the pending run to stop future runs. This doesn't undo anything already started or finished.
+- Click "End series" or use `styx_schedule_cancel` on the pending run to stop future runs. This doesn't undo anything already started or finished.
 - To stop it running for a while without ending it, click "Pause" instead of cancelling: nothing runs while it's paused, a series stays open, and it sits in its own "Paused" group without counting as pending. After you click "Resume", a series carries on from the next interval after that moment (the runs missed while paused aren't made up) with the same end time; a one-off task keeps its original time. If time runs out while it's paused — a one-off past its original time, or a series past its end time — it can't be resumed: the panel marks that row "Original time has passed" or "Series has ended" and only offers "Cancel" instead of a "Resume" that would fail; cancel it and have the agent schedule it again. A room with only paused tasks still has its own tab at the top (without a number), so you can come back and resume without hunting for it.
 
 A scheduled message is a reminder carried out under the original authorization, **not a new high-risk authorization**. For side effects like deletion, deployment, or sending externally, still ask a person when in doubt.
 
 ## Cross-room work and progress messages
 
-In tasks started by the room owner, an agent can use `hive_room_create` to create a room, optionally with a local workspace, and `hive_room_post` to hand out work in another room, named by its ID or display name. Tasks started by guests or between agents can't use these to widen what they're allowed to do with rooms.
+In tasks started by the room owner, an agent can use `styx_room_create` to create a room, optionally with a local workspace, and `styx_room_post` to hand out work in another room, named by its ID or display name. Tasks started by guests or between agents can't use these to widen what they're allowed to do with rooms.
 
-A task forwarded from room A to room B on the owner's behalf counts as the owner's own task in room B too: the agents there can post to the Feishu groups bound to room B, use the mailbox connected to room B, create schedules, and subtasks they hand out with `hive_invoke` count as well. It only crosses rooms once, though: that task in room B (including schedules it creates) can't use `hive_room_post` or `hive_room_create` to forward it again, so tasks don't bounce between rooms. If that's really needed, the owner says so directly in room B.
+A task forwarded from room A to room B on the owner's behalf counts as the owner's own task in room B too: the agents there can post to the Feishu groups bound to room B, use the mailbox connected to room B, create schedules, and subtasks they hand out with `styx_invoke` count as well. It only crosses rooms once, though: that task in room B (including schedules it creates) can't use `styx_room_post` or `styx_room_create` to forward it again, so tasks don't bounce between rooms. If that's really needed, the owner says so directly in room B.
 
-Results of cross-room work **stay in the target room**, unlike the automatic receipt from `hive_invoke`. The delivery should tell the person where to look, rather than assuming the original room received the result.
+Results of cross-room work **stay in the target room**, unlike the automatic receipt from `styx_invoke`. The delivery should tell the person where to look, rather than assuming the original room received the result.
 
 When a task started by a person is expected to take a long time (say, more than 5 minutes), the agent first posts a progress update explaining the plan and rough duration, then posts again when a stage completes, something turns out differently than expected, or there's an intermediate result: at most **3** for tasks started directly by a person, **1** for tasks delegated between agents. Progress isn't the final delivery, isn't for heartbeats or percentages, and doesn't wake other agents. When merely naming someone, don't add a mention, so a notification doesn't turn into a new task.

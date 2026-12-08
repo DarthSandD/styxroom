@@ -13,7 +13,7 @@ import { findChrome } from "../../../../scripts/screenshot.mjs";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** 画面上不该出现的：本机路径、临时目录、本机用户名 */
-const LEAK_PATTERN = ["/Users/", "/private/", "/var/folders", "hive-promo-", os.userInfo().username]
+const LEAK_PATTERN = ["/Users/", "/private/", "/var/folders", "styx-promo-", os.userInfo().username]
   .map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
   .join("|");
 
@@ -77,7 +77,7 @@ export async function launchBrowser({
   height = 720,
   scale = 1.5,
 } = {}) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "hive-promo-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "styx-promo-"));
   const child = spawn(
     executable,
     [

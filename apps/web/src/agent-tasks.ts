@@ -1,4 +1,4 @@
-import type { Invocation } from "@superhive/protocol";
+import type { Invocation } from "@styxroom/protocol";
 import { attentionKind, concernsMe, type AttentionKind } from "./attention";
 
 /** 调用方是谁：等你放行、等你决定只算和自己有关的（房主全算），和侧栏「需要你处理」同一口径 */

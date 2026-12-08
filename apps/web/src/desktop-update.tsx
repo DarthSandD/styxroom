@@ -4,10 +4,10 @@
  * 「重启以更新」，不重启就等下次退出 / 打开时生效；不能（位置只读、老版本桌面端、Release 没传更新包）
  * 或失败时退回「下载」安装包，并说明原因。状态栏弹层里的「检查更新」马上查一次，结果在右下角提示。
  *
- * 「重启以更新」会停掉桌面端起的本机 Hive：有本机 Agent 在执行任务时，卡片里先让人选「等任务做完再重启
+ * 「重启以更新」会停掉桌面端起的本机 Styx：有本机 Agent 在执行任务时，卡片里先让人选「等任务做完再重启
  * （推荐）」或「立即重启，中断正在执行的任务」，和网页版（npm）更新同一个口径。等待由桌面端做（每 2 秒查一次，
  * 最多 30 分钟），卡片显示在等谁、可以取消；到上限还没做完就停下来让人再决定，不硬重启。
- * 只在桌面端出现（浏览器里没有 window.superhiveDesktop.updates）。
+ * 只在桌面端出现（浏览器里没有 window.styxroomDesktop.updates）。
  *
  * 网页拿不到任何链接：「下载」「完整发布说明」只告诉桌面端打开哪一个，地址由桌面端从自己的检查结果里取，
  * 并且只会是 github.com 上本仓库 Release 下的地址。
@@ -99,7 +99,7 @@ export function proxyText(proxy: DesktopProxyView): string {
     case "manual":
       return t("代理：手动 {0}", { 0: proxy.url ?? "" });
     case "env":
-      return t("代理：{0}（启动 Hive 时的环境变量）", { 0: proxy.url ?? "" });
+      return t("代理：{0}（启动 Styx 时的环境变量）", { 0: proxy.url ?? "" });
     case "none":
       return t("代理：不用代理（直连）");
     default:

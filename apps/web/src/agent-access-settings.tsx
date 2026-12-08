@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { LocalAgent } from "@superhive/protocol";
+import type { LocalAgent } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { AccessSelector } from "./access-selector";
 import type { AgentAccessMode } from "./agent-setup";
@@ -34,7 +34,7 @@ export function AgentAccessSettings({
   const dirty =
     access !== agent.access || (writable && cwd.trim() !== "" && cwd.trim() !== (agent.cwd ?? ""));
 
-  // 没有工作目录时预填：房间工作区，没有就用启动 Hive 的目录；人可以再改
+  // 没有工作目录时预填：房间工作区，没有就用启动 Styx 的目录；人可以再改
   const { directories } = local;
   useEffect(() => {
     if (!writable) return;
@@ -118,7 +118,7 @@ export function AgentAccessSettings({
                   setCwd(event.target.value);
                   setSaved(false);
                 }}
-                placeholder={t("默认使用启动 Hive 的目录，也可输入 ~/project")}
+                placeholder={t("默认使用启动 Styx 的目录，也可输入 ~/project")}
                 aria-label={t("工作目录")}
                 disabled={!local.canManage || saving}
               />

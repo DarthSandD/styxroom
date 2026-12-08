@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentCliJob } from "@superhive/protocol";
+import type { AgentCliJob } from "@styxroom/protocol";
 import { AgentClisGroup, JOB_POLL_MS, keepFlagsWhole } from "./agent-clis";
 import type { AgentCliWithAgents } from "./local-agents";
 
@@ -168,7 +168,7 @@ describe("AgentClisGroup", () => {
     await waitFor(() => expect(client.agentClis).toHaveBeenCalledWith(true));
   });
 
-  it("says when an installed CLI is older than Hive can drive, and still offers the upgrade", async () => {
+  it("says when an installed CLI is older than Styx can drive, and still offers the upgrade", async () => {
     render(
       <AgentClisGroup
         api={api([

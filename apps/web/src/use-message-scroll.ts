@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { createFrameClock, easeInOutCubic, easeOutQuint } from "./easing";
 import type { TimelineEntry } from "./timeline";
 import type { RoomScrollPosition } from "./room-cache";

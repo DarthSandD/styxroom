@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Attachment, WorkspaceChangeStatus, WorkspaceRawUrl } from "@superhive/protocol";
+import type { Attachment, WorkspaceChangeStatus, WorkspaceRawUrl } from "@styxroom/protocol";
 import { Lightbox } from "./attachments";
 import { t } from "./i18n";
 import { OfficePreview } from "./office-preview/office-preview";
@@ -400,7 +400,7 @@ export function MediaView({
   );
 }
 
-const COMPARE_KEY = "superhive.workspace-image-compare";
+const COMPARE_KEY = "styxroom.workspace-image-compare";
 
 /** 改动对照：图片可选并排或滑动对比；音视频并排两个播放器；只有一边时只显示那一边 */
 export function MediaCompare({

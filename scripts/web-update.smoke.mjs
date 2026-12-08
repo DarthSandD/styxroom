@@ -13,10 +13,10 @@ import { findChrome, initialStorage, launchChrome } from "./screenshot.mjs";
 const execute = promisify(execFile);
 const checkout = path.resolve(import.meta.dirname, "..");
 const output = path.join(checkout, "output/web-npm-update");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-web-update-smoke-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-web-update-smoke-"));
 const dataDir = path.join(root, "data");
 const prefix = path.join(root, "prefix");
-const packageRoot = path.join(prefix, "lib/node_modules/superhive");
+const packageRoot = path.join(prefix, "lib/node_modules/styxroom");
 const cli = path.join(packageRoot, "dist/cli.js");
 const token = randomUUID();
 const ownedPids = new Set();
@@ -66,7 +66,7 @@ async function api(route, payload, method = payload ? "POST" : "GET") {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
-      "x-hive-owner": session.ownerToken,
+      "x-styx-owner": session.ownerToken,
       "content-type": "application/json",
     },
     ...(payload ? { body: JSON.stringify(payload) } : {}),
@@ -79,9 +79,9 @@ async function api(route, payload, method = payload ? "POST" : "GET") {
 function copyPackage(destination) {
   fs.mkdirSync(destination, { recursive: true });
   for (const relative of ["dist", "web", "package.json", "skills", "README.md", "LICENSE"])
-    if (fs.existsSync(path.join(checkout, "packages/superhive", relative)))
+    if (fs.existsSync(path.join(checkout, "packages/styxroom", relative)))
       fs.cpSync(
-        path.join(checkout, "packages/superhive", relative),
+        path.join(checkout, "packages/styxroom", relative),
         path.join(destination, relative),
         { recursive: true },
       );
@@ -121,7 +121,7 @@ async function screenshot(name, width = 1500, theme = "light", locale = "zh-CN")
     mobile: false,
   });
   await cdp.evaluate(
-    `localStorage.setItem('superhive.theme', ${JSON.stringify(theme)}); localStorage.setItem('superhive.locale', ${JSON.stringify(locale)}); location.reload();`,
+    `localStorage.setItem('styxroom.theme', ${JSON.stringify(theme)}); localStorage.setItem('styxroom.locale', ${JSON.stringify(locale)}); location.reload();`,
   );
   await until(
     () => cdp.evaluate("Boolean(document.querySelector('.npm-update-entry'))"),
@@ -223,12 +223,12 @@ try {
   environment = {
     ...process.env,
     HOME: home,
-    SUPERHIVE_HOME: home,
+    STYXROOM_HOME: home,
     HIVE_NO_OPEN: "1",
     HIVE_IM_WECHAT: "0",
     HIVE_WORKTREE_DEPS: "0",
     // 装的是 npm 包，按 npm 安装算会用内置上报地址：冒烟测试不往正式统计里发
-    SUPERHIVE_TELEMETRY: "0",
+    STYXROOM_TELEMETRY: "0",
     HIVE_ECHO_DELAY_MS: "120000",
     HIVE_LOCAL_AGENT_CLI: JSON.stringify([
       process.execPath,
@@ -253,18 +253,18 @@ try {
     delete environment[name];
   copyPackage(packageRoot);
   fs.symlinkSync(
-    path.join(checkout, "packages/superhive/node_modules"),
+    path.join(checkout, "packages/styxroom/node_modules"),
     path.join(packageRoot, "node_modules"),
     "dir",
   );
   registry = http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
-    if (url.pathname === "/-/package/superhive/dist-tags") {
+    if (url.pathname === "/-/package/styxroom/dist-tags") {
       response.setHeader("content-type", "application/json");
       response.end(JSON.stringify({ latest }));
       return;
     }
-    if (url.pathname === "/superhive") {
+    if (url.pathname === "/styxroom") {
       const versions = Object.fromEntries(
         [...packages].map(([version, value]) => [
           version,
@@ -283,7 +283,7 @@ try {
         dist: { tarball: `${environment.npm_config_registry}missing` },
       };
       response.setHeader("content-type", "application/json");
-      response.end(JSON.stringify({ name: "superhive", "dist-tags": { latest }, versions }));
+      response.end(JSON.stringify({ name: "styxroom", "dist-tags": { latest }, versions }));
       return;
     }
     if (url.pathname.startsWith("/tarball/")) {
@@ -311,7 +311,7 @@ try {
       "-g",
       "--prefix",
       path.join(root, "warm-prefix"),
-      "superhive@0.4.9",
+      "styxroom@0.4.9",
       "--no-audit",
       "--no-fund",
     ],
@@ -527,14 +527,14 @@ try {
       response.json(),
     );
     const response = await fetch(`${foregroundBase}/api/local/update`, {
-      headers: { "x-hive-owner": session.ownerToken },
+      headers: { "x-styx-owner": session.ownerToken },
     });
     const info = (await response.json()).info;
     assert.equal(info.canUpdate, false);
     assert.equal(info.blocker, "external");
     const rejected = await fetch(`${foregroundBase}/api/local/update`, {
       method: "POST",
-      headers: { "x-hive-owner": session.ownerToken, "content-type": "application/json" },
+      headers: { "x-styx-owner": session.ownerToken, "content-type": "application/json" },
       body: JSON.stringify({ target: "0.4.11" }),
     });
     assert.equal(rejected.status, 409);

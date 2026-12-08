@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { confirmAction } from "./confirm-dialog";
 import { FeishuLogo } from "./feishu-logo";
 import { WechatLogo } from "./wechat-logo";
-import type { ImChannel, ImChannelsInfo, ImConnection, ImLoginView } from "@superhive/protocol";
+import type { ImChannel, ImChannelsInfo, ImConnection, ImLoginView } from "@styxroom/protocol";
 import {
   IM_CHANNEL_LABELS,
   IM_LEVELS,

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 import type { AddressInfo } from "node:net";
 import { Peer } from "./test-peer.js";
-import type { HiveDatabase } from "./database.js";
+import type { StyxDatabase } from "./database.js";
 
 describe("message ID anchors", () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
@@ -111,7 +111,7 @@ describe("message ID anchors", () => {
         })
       ).statusCode,
     ).toBe(201);
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     const here = database.upsertParticipant({ roomId: "general", username: "rd", type: "human" });
     const there = database.upsertParticipant({ roomId: "other", username: "rd", type: "human" });
     // seq 全库递增：两个房间交替写，翻页不能串到别的房间

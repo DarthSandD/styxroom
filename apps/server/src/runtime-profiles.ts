@@ -14,7 +14,7 @@ import {
   type ServerText,
   type SwitchRuntimeProfileRequest,
   type UpdateRuntimeProfileRequest,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   appendToml,
   parseJsonc,
@@ -27,7 +27,7 @@ import {
   tomlLiteral,
   tomlValue,
 } from "./config-edit.js";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import type { SecretBox } from "./im/secret-box.js";
 import { maskSecret, maskUrl, type RuntimeCredentialStore } from "./runtime-credentials.js";
 
@@ -133,7 +133,7 @@ function hostName(url: string | undefined): string | undefined {
 }
 
 function notEditable(reason: ServerText): never {
-  throw new HiveError(
+  throw new StyxError(
     "RUNTIME_PROFILE_NOT_SWITCHABLE",
     serverText("error.runtimeProfiles.notSwitchable", { reason }),
   );
@@ -183,7 +183,7 @@ export class RuntimeProfileStore {
       .prepare("SELECT * FROM runtime_profiles WHERE provider = ? AND id = ?")
       .get(provider, id) as Row | undefined;
     if (!row) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_PROFILE_NOT_FOUND",
         serverText("error.runtimeProfiles.notFound"),
       );
@@ -323,7 +323,7 @@ export class RuntimeProfileStore {
     if ("fromCurrent" in input) {
       const live = this.live(provider);
       if (!live.baseUrl || !live.apiKey) {
-        throw new HiveError(
+        throw new StyxError(
           "RUNTIME_PROFILE_NOTHING_TO_SAVE",
           serverText("error.runtimeProfiles.nothingToSave"),
         );
@@ -336,7 +336,7 @@ export class RuntimeProfileStore {
         source: "current",
       });
     }
-    return this.insert(provider, { ...input, source: "hive" });
+    return this.insert(provider, { ...input, source: "styx" });
   }
 
   update(provider: RuntimeCredentialProvider, id: string, input: UpdateRuntimeProfileRequest) {
@@ -480,7 +480,7 @@ export class RuntimeProfileStore {
     const current = this.codexProviderId("codex");
     const id = has(row.provider_id ?? undefined)
       ? row.provider_id!
-      : (current ?? row.provider_id ?? "superhive");
+      : (current ?? row.provider_id ?? "styxroom");
     let content = before;
     if (has(id)) {
       const envKey = tomlValue(tables, ["model_providers", id], "env_key");
@@ -519,7 +519,7 @@ export class RuntimeProfileStore {
     try {
       return apply();
     } catch {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_UNREADABLE",
         serverText("error.runtimeCredentials.unreadable", {
           file: this.credentials.display(file),
@@ -672,7 +672,7 @@ export class RuntimeProfileStore {
   importCcSwitch(provider: RuntimeCredentialProvider, ids: string[]): number {
     const found = this.readCcSwitch(provider);
     if (!found) {
-      throw new HiveError("CC_SWITCH_UNAVAILABLE", serverText("error.runtimeProfiles.ccSwitch"));
+      throw new StyxError("CC_SWITCH_UNAVAILABLE", serverText("error.runtimeProfiles.ccSwitch"));
     }
     let count = 0;
     for (const item of found.providers) {

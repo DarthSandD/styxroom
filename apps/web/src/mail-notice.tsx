@@ -3,7 +3,7 @@ import {
   type ChatMessage,
   type MailNotice,
   type MailNoticeItem,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Icon } from "./app-icons";
 import { avatarHueStyle } from "./avatar";
 import { Button, IconButton } from "./button";
@@ -24,7 +24,7 @@ import { TimeText } from "./time-text";
  *
  * 发件人、主题、摘要都是外部发件人写的：一律当纯文本放进文字节点，不当 Markdown 渲染，
  * 不加载任何图片（头像是首字母加按地址散列的底色，不去外面拉 favicon，免得被跟踪），没有可点的链接。
- * 正文最后那句「让它用 hive_mail_read 读」是写给 Agent 的，卡片上不显示，换成「交给 Agent」。
+ * 正文最后那句「让它用 styx_mail_read 读」是写给 Agent 的，卡片上不显示，换成「交给 Agent」。
  *
  * 房主看到的卡片还有「看全文」和已读 / 星标（见 mail-reader.tsx）：状态以邮箱服务器上的为准，
  * 未读写明「未读」、字加粗，星标是实心的星，不只靠颜色区分。访客、分享导出的卡片没有这些。
@@ -81,7 +81,7 @@ function legacyMany(params: Params): MailNotice | undefined {
 }
 
 /**
- * 原文里最后一段「要处理就 @ 一个 Agent，让它用 hive_mail_read 读…」是写给 Agent 的：
+ * 原文里最后一段「要处理就 @ 一个 Agent，让它用 styx_mail_read 读…」是写给 Agent 的：
  * 拼不出卡片、只能显示原文时也不给人看
  */
 export function mailPlainText(content: string): string {
@@ -151,7 +151,7 @@ function clip(text: string, max: number): string {
 }
 
 /**
- * 「交给 Agent」带进输入框的引用摘要：给人看得懂，也让 Agent 拿得到 hive_mail_read 要的邮箱和邮件 id
+ * 「交给 Agent」带进输入框的引用摘要：给人看得懂，也让 Agent 拿得到 styx_mail_read 要的邮箱和邮件 id
  */
 export function mailHandOffLines(notice: MailNotice): string[] {
   const [first] = notice.mails;

@@ -18,7 +18,7 @@ import type {
   ArtifactItem,
   ArtifactSender,
   ArtifactsResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   FilePreview,
   Lightbox,
@@ -430,11 +430,11 @@ type ArtifactView = "grid" | "list";
 type TimeRange = "any" | "today" | "week" | "month";
 
 /** 网格还是列表记在本机；只影响图片怎么摆，文件总是表格 */
-const VIEW_KEY = "superhive.artifacts-view";
+const VIEW_KEY = "styxroom.artifacts-view";
 /** 详情栏宽度（拖动左边缘调整，记在本机）；没调过时按面板宽度的约三分之一 */
-const DETAIL_WIDTH_KEY = "superhive.artifacts-detail-width";
+const DETAIL_WIDTH_KEY = "styxroom.artifacts-detail-width";
 const DETAIL_MIN_WIDTH = 320;
-const SIDEBAR_WIDTH_KEY = "superhive.artifacts-sidebar-width";
+const SIDEBAR_WIDTH_KEY = "styxroom.artifacts-sidebar-width";
 const SIDEBAR_DEFAULT_WIDTH = 232;
 const SIDEBAR_MIN_WIDTH = 200;
 
@@ -1189,7 +1189,7 @@ export function ArtifactsPanel({
 
   return (
     <SheetPanel
-      storageKey="superhive.artifacts"
+      storageKey="styxroom.artifacts"
       className="artifacts-sheet"
       icon={<FilesGlyph />}
       title={t("产物")}

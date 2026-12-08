@@ -102,7 +102,7 @@ Deleting a room is also owner-only (on the local page or an owner device): right
 
 ## Where messages are stored and how to clean up
 
-Messages and attachments are stored on the computer running Hive Server. **Settings → This computer → Storage** shows how much each part takes.
+Messages and attachments are stored on the computer running Styx Server. **Settings → This computer → Storage** shows how much each part takes.
 
 - **Rooms keep 30 days by default.** The owner can switch to Keep forever or another limit in **Message retention** in room settings, or use **Delete old messages…** to preview and delete by hand.
 - **Rooms that existed before the upgrade get a notice first**: a line in the room says when cleanup starts (7 days after the notice).

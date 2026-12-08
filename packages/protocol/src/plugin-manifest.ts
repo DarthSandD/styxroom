@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * 插件清单（原型，见 docs/research/plugin-system.md）。
  *
- * 插件是一个目录，根上放 superhive-plugin.json。第一阶段只开放三类扩展点：
+ * 插件是一个目录，根上放 styxroom-plugin.json。第一阶段只开放三类扩展点：
  * - panels：右侧栏的一个标签页，网页在无同源的 sandbox iframe 里跑，和宿主只能 postMessage；
  * - commands：输入框里的斜杠命令，交给插件自己的面板处理；
  * - mcpServers：给本机 Agent 用的 MCP 工具（声明，经房主确认后写进运行时配置）。
@@ -11,7 +11,7 @@ import { z } from "zod";
  * 默认什么权限都没有；清单里列的只是「申请」，房主在本机确认后才生效，随时可撤销。
  */
 
-export const PLUGIN_MANIFEST_FILE = "superhive-plugin.json";
+export const PLUGIN_MANIFEST_FILE = "styxroom-plugin.json";
 
 /** 插件 id：反向域名或短横线小写，和目录名一致 */
 const pluginIdSchema = z
@@ -67,8 +67,8 @@ export const pluginManifestSchema = z
     description: z.string().max(200).default(""),
     author: z.string().max(80).optional(),
     homepage: z.string().url().optional(),
-    /** 要求的 SuperHive 版本范围，例如 ">=0.5.0"、"^0.5.0" */
-    engines: z.object({ superhive: z.string().min(1) }),
+    /** 要求的 StyxRoom 版本范围，例如 ">=0.5.0"、"^0.5.0" */
+    engines: z.object({ styxroom: z.string().min(1) }),
     permissions: z.array(z.enum(pluginPermissions)).default([]),
     /** 访客（凭邀请进来的人）能不能看到这个插件的面板和命令；默认不能 */
     guests: z.boolean().default(false),
@@ -170,7 +170,7 @@ export const pluginsChangedEventSchema = z.object({ type: z.literal("plugins.cha
 
 /** 插件 → 宿主：调用一个方法，宿主按 id 回 result 或 error */
 export type PluginRequest = {
-  superhive: 1;
+  styxroom: 1;
   kind: "request";
   id: number;
   method: PluginMethod;
@@ -178,10 +178,10 @@ export type PluginRequest = {
 };
 /** 宿主 → 插件 */
 export type PluginHostMessage =
-  | { superhive: 1; kind: "result"; id: number; result: unknown }
-  | { superhive: 1; kind: "error"; id: number; code: PluginErrorCode; message: string }
-  | { superhive: 1; kind: "event"; event: "command"; data: { name: string; args: string } }
-  | { superhive: 1; kind: "event"; event: "context"; data: PluginContext };
+  | { styxroom: 1; kind: "result"; id: number; result: unknown }
+  | { styxroom: 1; kind: "error"; id: number; code: PluginErrorCode; message: string }
+  | { styxroom: 1; kind: "event"; event: "command"; data: { name: string; args: string } }
+  | { styxroom: 1; kind: "event"; event: "context"; data: PluginContext };
 
 export type PluginErrorCode = "PERMISSION_DENIED" | "UNKNOWN_METHOD" | "BAD_PARAMS" | "FAILED";
 

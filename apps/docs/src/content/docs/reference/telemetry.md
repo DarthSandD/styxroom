@@ -1,14 +1,14 @@
 ---
 title: 使用统计：收什么、不收什么、怎么关
-description: SuperHive 默认记录匿名、粗粒度的使用统计。本页列出全部字段和事件、怎么查看和关闭、数据保留多久，以及我们承诺不收的数据。
+description: StyxRoom 默认记录匿名、粗粒度的使用统计。本页列出全部字段和事件、怎么查看和关闭、数据保留多久，以及我们承诺不收的数据。
 ---
 
-SuperHive 默认开启匿名使用统计：只记版本、系统、每天有没有人在用、大概用了多少（消息和任务数只记区间）、用到了哪些功能、更新成没成功这类粗粒度的数，每天最多发一次，用来判断先修什么、先做什么。**不收消息、路径、名字和 key**，随时可以关。做法参照 Next.js 和 Homebrew：默认开、第一次告诉你、一个开关或一个环境变量就能关。
+StyxRoom 默认开启匿名使用统计：只记版本、系统、每天有没有人在用、大概用了多少（消息和任务数只记区间）、用到了哪些功能、更新成没成功这类粗粒度的数，每天最多发一次，用来判断先修什么、先做什么。**不收消息、路径、名字和 key**，随时可以关。做法参照 Next.js 和 Homebrew：默认开、第一次告诉你、一个开关或一个环境变量就能关。
 
 第一次用时（发完第一条消息，或者网页开了一分钟以后），右下角会出一条提示说明这件事，只出一次；点「去设置里关闭」直接打开设置里的统计开关，点「了解详情」就到这一页。
 
 :::note[发到哪里]
-npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)：`https://60.205.92.58`。从源码运行（仓库里 `pnpm dev`、自己 build 出来的、没打包的桌面端）默认不发，只记在这台电脑上；要发得显式设 `SUPERHIVE_TELEMETRY_URL`，见[上报和保留](#上报和保留)。
+npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)：`https://60.205.92.58`。从源码运行（仓库里 `pnpm dev`、自己 build 出来的、没打包的桌面端）默认不发，只记在这台电脑上；要发得显式设 `STYXROOM_TELEMETRY_URL`，见[上报和保留](#上报和保留)。
 :::
 
 ## 怎么关
@@ -16,8 +16,8 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 任选一种：
 
 - 网页「设置 → 这台电脑 → 匿名使用统计」关掉开关。只有 Server 所在电脑上的房主能改，其他设备上只能看。
-- 终端运行 `hive telemetry off`，打开用 `hive telemetry on`，`hive telemetry status` 查看当前状态。
-- 启动前设环境变量 `SUPERHIVE_TELEMETRY=0`（也认 `false`、`off`），或通用的 `DO_NOT_TRACK=1`。
+- 终端运行 `styx telemetry off`，打开用 `styx telemetry on`，`styx telemetry status` 查看当前状态。
+- 启动前设环境变量 `STYXROOM_TELEMETRY=0`（也认 `false`、`off`），或通用的 `DO_NOT_TRACK=1`。
 
 下面这些情况一律不记，不用手动关：CI 环境（`CI`、`GITHUB_ACTIONS`、`GITLAB_CI`、`BUILDKITE`、`JENKINS_URL` 等）、沙箱预览（`HIVE_SANDBOX=1`）、跑测试时（`NODE_ENV=test`、`VITEST`）。
 
@@ -26,7 +26,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 ## 怎么看要发什么
 
 - 网页「设置 → 这台电脑 → 匿名使用统计」点「查看要发送的数据」，显示等着发给统计服务的原始 JSON，当天还没发出去的 `heartbeat` 也在里面。
-- 终端运行 `hive telemetry preview`，内容和网页一样。
+- 终端运行 `styx telemetry preview`，内容和网页一样。
 
 统计服务是自部署的 [Umami](https://umami.is)，请求体是一个数组，等着发的全在里面：
 
@@ -42,7 +42,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "superhive.dev",
+      "hostname": "DarthSandD.github.io/styxroom",
       "url": "/heartbeat",
       "language": "zh-CN",
       "timestamp": 1795838400,
@@ -65,7 +65,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "superhive.dev",
+      "hostname": "DarthSandD.github.io/styxroom",
       "url": "/heartbeat",
       "name": "heartbeat",
       "language": "zh-CN",
@@ -89,7 +89,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "superhive.dev",
+      "hostname": "DarthSandD.github.io/styxroom",
       "url": "/daily_usage",
       "name": "daily_usage",
       "language": "zh-CN",
@@ -128,7 +128,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 ]
 ```
 
-请求头只有 `Content-Type: application/json` 和 `User-Agent: SuperHive/0.4.9 (Macintosh; arm64)`（版本、系统、CPU 架构），没有 Cookie 和别的标识。系统按统计服务认得的写法：macOS 写 `Macintosh`，Windows 写 `Windows NT 10.0`，Linux 写 `Linux`，其它系统写 `other`。
+请求头只有 `Content-Type: application/json` 和 `User-Agent: StyxRoom/0.4.9 (Macintosh; arm64)`（版本、系统、CPU 架构），没有 Cookie 和别的标识。系统按统计服务认得的写法：macOS 写 `Macintosh`，Windows 写 `Windows NT 10.0`，Linux 写 `Linux`，其它系统写 `other`。
 
 ## 公共字段
 
@@ -136,13 +136,13 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 
 | 字段                | 内容                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
-| `payload.id`        | 安装 ID：第一次启动时随机生成，和电脑、账号无关；可在设置里或 `hive telemetry reset` 重置       |
+| `payload.id`        | 安装 ID：第一次启动时随机生成，和电脑、账号无关；可在设置里或 `styx telemetry reset` 重置       |
 | `payload.timestamp` | 事件发生的时间（Unix 秒），只精确到小时（UTC）                                                  |
 | `payload.name`      | 事件名，见下面「事件」；`heartbeat` 多发的那条页面浏览不带这一项。`payload.url` 是 `/` 加事件名 |
 | `payload.language`  | 界面语言：`zh-CN` 或 `en`，其它语言不带这一项                                                   |
-| `payload.website`   | 固定值：统计服务里 SuperHive 这个站点的 ID；`payload.hostname` 也是固定的 `superhive.dev`       |
+| `payload.website`   | 固定值：统计服务里 StyxRoom 这个站点的 ID；`payload.hostname` 也是固定的 `DarthSandD.github.io/styxroom`       |
 | `data.schema`       | 数据格式版本，现在是 `1`                                                                        |
-| `data.version`      | SuperHive 版本号，例如 `0.4.9`                                                                  |
+| `data.version`      | StyxRoom 版本号，例如 `0.4.9`                                                                  |
 | `data.runMode`      | 运行方式：`npm`（npm 全局安装）、`desktop`（桌面端）、`source`（源码）                          |
 | `data.os`           | 操作系统：`darwin`、`win32`、`linux`、`other`                                                   |
 | `data.arch`         | CPU 架构：`x64`、`arm64`、`other`                                                               |
@@ -154,11 +154,11 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 
 ### `heartbeat`：每天一次
 
-每天（UTC）一条，用来数每天有多少台电脑开着 SuperHive、其中多少真有人在用。当天第一次有人发消息时记下（`active` 是 `yes`），随即发出；开着但一整天都没人发消息，那天记 `active` 是 `no`，第二天（或下次启动时）再发。没开 SuperHive 的日子没有这条。
+每天（UTC）一条，用来数每天有多少台电脑开着 StyxRoom、其中多少真有人在用。当天第一次有人发消息时记下（`active` 是 `yes`），随即发出；开着但一整天都没人发消息，那天记 `active` 是 `no`，第二天（或下次启动时）再发。没开 StyxRoom 的日子没有这条。
 
 它发两条，地址都是 `/heartbeat`、字段一样：
 
-- 一条页面浏览，所以统计后台首页按天看，**访客数就是那天开着 SuperHive 的电脑数**，系统一栏按 User-Agent 分出 macOS、Windows、Linux。看一周、一个月时，同一台电脑换了网络（IP）、升级了版本，或者跨了月，会多算一次。
+- 一条页面浏览，所以统计后台首页按天看，**访客数就是那天开着 StyxRoom 的电脑数**，系统一栏按 User-Agent 分出 macOS、Windows、Linux。看一周、一个月时，同一台电脑换了网络（IP）、升级了版本，或者跨了月，会多算一次。
 - 一条同名的自定义事件：统计后台的「事件 → 属性」只认自定义事件，版本、Agent 类型、房间数、`active` 的分布要在这里选 `heartbeat` 看。
 
 | 字段     | 内容                                                                                                                                                                                                                                                      |
@@ -169,13 +169,13 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 
 ### `daily_usage`：每天用了多少
 
-SuperHive 开过的一天（UTC）过完以后一条，说的是那天这台电脑的 Server 上所有房间加起来用了多少，跟下一次 `heartbeat` 一起发。不在发消息时记，到时候从本机的数据库里按那天数一遍，只留区间。几项全是 0 的那天不记。
+StyxRoom 开过的一天（UTC）过完以后一条，说的是那天这台电脑的 Server 上所有房间加起来用了多少，跟下一次 `heartbeat` 一起发。不在发消息时记，到时候从本机的数据库里按那天数一遍，只留区间。几项全是 0 的那天不记。
 
 | 字段          | 内容                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `messages`    | 人亲手发的消息数。Agent 发的、定时任务到点代发的、新邮件提醒、飞书群里没 @ 机器人只同步进房间的、开新话题的分隔不算 |
 | `tasks`       | 人的消息派给 Agent 的任务数：一条消息 @ 了几个 Agent 算几个                                                         |
-| `delegations` | Agent 派给 Agent 的任务数（`hive_invoke`、回复里 @ 别的 Agent）；子任务完成后唤醒委派方的回执不算                   |
+| `delegations` | Agent 派给 Agent 的任务数（`styx_invoke`、回复里 @ 别的 Agent）；子任务完成后唤醒委派方的回执不算                   |
 | `scheduled`   | 定时任务到点派给 Agent 的任务数                                                                                     |
 | `failed`      | 上面这些任务里失败或超时的                                                                                          |
 
@@ -199,7 +199,7 @@ SuperHive 开过的一天（UTC）过完以后一条，说的是那天这台电�
 
 | 字段      | 内容                                                                                                             |
 | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| `kind`    | 更新的是什么：`desktop`（桌面端应用内更新）、`npm`（`hive update`）、`agent_cli`（在设置里安装或升级 Agent CLI） |
+| `kind`    | 更新的是什么：`desktop`（桌面端应用内更新）、`npm`（`styx update`）、`agent_cli`（在设置里安装或升级 Agent CLI） |
 | `outcome` | `success` 或 `failure`                                                                                           |
 | `reason`  | 失败类别，只在失败时有，见下表                                                                                   |
 | `target`  | 只在 `agent_cli` 时有：哪个 CLI，取值同 `heartbeat.agents` 的类型                                                |
@@ -227,21 +227,21 @@ SuperHive 开过的一天（UTC）过完以后一条，说的是那天这台电�
 
 ## 上报和保留
 
-- 只有 Hive Server 往外发；网页、桌面端和 `hive` 命令只把事件交给本机 Server 或写进本机队列。
+- 只有 Styx Server 往外发；网页、桌面端和 `styx` 命令只把事件交给本机 Server 或写进本机队列。
 - 每天（UTC）最多发一次，跟 `heartbeat` 一起发：等着发的（功能第一次用到、更新结果、前一天的用量）放进同一个请求一起发，平时不单独发。
 - 网络不通、统计服务出错时，没发出去的留在本机，下次（第二天）一起发，当天不再重试。统计服务明确拒收的直接丢掉。发送出错不影响任何功能。
 - 那天的用量没数成（出错）时，这一天留着下次再数，不会因为日子翻篇就漏掉。关掉统计、重置安装 ID 以前的日子一律当作已经数过：重新打开后不会回头去数、也不会发出关掉那段时间的用量。
 - 本机最多留 200 条没发的，满了丢最旧的。
 - 统计服务收到的数据保留 90 天，之后删除。
 - npm 安装和桌面版默认发到 `https://60.205.92.58`（项目自部署的 Umami，发到它的 `/api/batch`）；源码运行默认不发。
-- 想发到自己部署的 Umami，启动前设 `SUPERHIVE_TELEMETRY_URL=https://你的 Umami 地址`（只认 http 和 https，发到它的 `/api/batch`），再用 `SUPERHIVE_TELEMETRY_SITE` 填你那边站点的 websiteId。源码运行设了它也会发；设的不是 http(s) 地址时一条都不发，不会退回默认地址。
-- 安装 ID、开关和待发的数据在 `~/.superhive/telemetry/`，可以用 `SUPERHIVE_TELEMETRY_DIR` 换个位置。
+- 想发到自己部署的 Umami，启动前设 `STYXROOM_TELEMETRY_URL=https://你的 Umami 地址`（只认 http 和 https，发到它的 `/api/batch`），再用 `STYXROOM_TELEMETRY_SITE` 填你那边站点的 websiteId。源码运行设了它也会发；设的不是 http(s) 地址时一条都不发，不会退回默认地址。
+- 安装 ID、开关和待发的数据在 `~/.styxroom/telemetry/`，可以用 `STYXROOM_TELEMETRY_DIR` 换个位置。
 
 ## 文档站的访问统计
 
-这个文档站（`superhive.dev`）也用同一台自部署的 Umami 统计访问，用来知道哪些文档有人看、该先补哪里。
+这个文档站（`DarthSandD.github.io/styxroom`）也用同一台自部署的 Umami 统计访问，用来知道哪些文档有人看、该先补哪里。
 
 - 记的是：看了哪一页、从哪个网站点过来、国家和地区、浏览器、系统、屏幕大小、界面语言。
 - 不用 Cookie，不跨网站跟踪。IP 只用来粗算国家和地区，不存下来。浏览器开了「请勿跟踪」（Do Not Track）时一条都不记。
-- 和上面 SuperHive 应用的使用统计是两个站点、两份数据，互不关联：文档站不知道你有没有装 SuperHive，应用的安装 ID 也不会出现在文档站。
-- 只在正式站 `https://superhive.dev` 上记，本机预览和别人部署的副本都不记。
+- 和上面 StyxRoom 应用的使用统计是两个站点、两份数据，互不关联：文档站不知道你有没有装 StyxRoom，应用的安装 ID 也不会出现在文档站。
+- 只在正式站 `https://DarthSandD.github.io/styxroom` 上记，本机预览和别人部署的副本都不记。

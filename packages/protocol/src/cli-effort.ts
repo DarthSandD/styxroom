@@ -11,7 +11,7 @@ import { z } from "zod";
  * Claude Code 的规则（code.claude.com/docs/en/model-config「Adjust effort level」、
  * settings-reference 的 effortLevel / modelSettings / maxEffortLevel；本机用 2.1.332 的 `/effort status` 逐条实测过）：
  * 1. 环境变量 CLAUDE_CODE_EFFORT_LEVEL（settings 的 env 块里设的也算）；auto / unset 表示不传强度、由接口按模型定；
- * 2. （会话里 /effort、--effort：Hive 不传，跳过）
+ * 2. （会话里 /effort、--effort：Styx 不传，跳过）
  * 3. settings 各层，从高到低：托管 > 项目 local > 项目 > 用户。每层先看 modelSettings[模型].effortLevel，
  *    再看顶层 effortLevel；第一层对这个模型设了的就是它。用户配置里的顶层 effortLevel 是旧写法，
  *    Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 及之后的模型不认；其它层的顶层 effortLevel 对所有模型都算。

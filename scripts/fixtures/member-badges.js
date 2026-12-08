@@ -18,7 +18,7 @@
       provider: "codex",
       runningFor: 11 * 3600 + 5 * 60,
       outdated: true,
-      hiveTools: { status: "unavailable" },
+      styxTools: { status: "unavailable" },
       workspace: { cwd: "C:\\code\\proj", noSandbox: true },
     },
     {
@@ -53,7 +53,7 @@
             joinedAt: iso(86_400),
             lastSeenAt: iso(5),
             ...(agent.outdated ? { outdated: true, version: { package: "0.6.1" } } : {}),
-            ...(agent.hiveTools ? { hiveTools: agent.hiveTools } : {}),
+            ...(agent.styxTools ? { styxTools: agent.styxTools } : {}),
             ...(agent.workspace ? { workspace: agent.workspace } : {}),
           }));
           const trigger = (index) => ({

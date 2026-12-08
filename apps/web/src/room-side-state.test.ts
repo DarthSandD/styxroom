@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from "vitest";
-import type { Attachment, ChatMessage } from "@superhive/protocol";
+import type { Attachment, ChatMessage } from "@styxroom/protocol";
 import {
   MAX_ROOMS,
   loadRoomSideStates,
@@ -26,7 +26,7 @@ const preview = (roomId: string, seq = 1): DockedPreview => ({
   senderId: "agent",
   seq,
 });
-const KEY = "superhive.room-side.test";
+const KEY = "styxroom.room-side.test";
 
 describe("room-side-state", () => {
   afterEach(() => localStorage.clear());

@@ -1,4 +1,4 @@
-import type { ChatMessage, Invocation } from "@superhive/protocol";
+import type { ChatMessage, Invocation } from "@styxroom/protocol";
 import { describe, expect, it } from "vitest";
 import {
   answerAwaits,

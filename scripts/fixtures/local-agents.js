@@ -14,7 +14,7 @@
     provider,
     name,
     access: "full",
-    cwd: "/Users/rd/Coding/ai-hive",
+    cwd: "/Users/rd/Coding/ai-styx",
     model: null,
     status: "running",
     pid: 1000 + n,

@@ -1,0 +1,23 @@
+name: Branding guard
+
+# Blocks any change that reintroduces the upstream names this fork was purged of.
+# The check reads only tracked files (git ls-files), so it is cheap and never
+# scans node_modules or build output.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  branding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: No upstream branding may reappear
+        run: node tools/rebrand/rebrand.mjs . room --audit

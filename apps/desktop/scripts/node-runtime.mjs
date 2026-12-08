@@ -39,7 +39,7 @@ export const NODE_RUNTIME = {
 };
 
 const DIST = "https://nodejs.org/dist";
-const STAMP = ".superhive-node";
+const STAMP = ".styxroom-node";
 
 /** 官方压缩包的名字：node-v24.22.3-darwin-arm64.tar.gz / node-v24.22.3-win-x64.zip */
 export function nodeArchive(platform, arch, version = NODE_RUNTIME.version) {
@@ -156,7 +156,7 @@ function replaceBinLinks(dir) {
     rmSync(file, { force: true });
     writeFileSync(
       file,
-      `#!/bin/sh\n# SuperHive 自带 Node 的 ${name}：用同目录的 node 运行 npm 自带的 ${cli}\nbin=$(cd "$(dirname "$0")" && pwd)\nexec "$bin/node" "$bin/../lib/node_modules/npm/bin/${cli}" "$@"\n`,
+      `#!/bin/sh\n# StyxRoom 自带 Node 的 ${name}：用同目录的 node 运行 npm 自带的 ${cli}\nbin=$(cd "$(dirname "$0")" && pwd)\nexec "$bin/node" "$bin/../lib/node_modules/npm/bin/${cli}" "$@"\n`,
       { mode: 0o755 },
     );
   }

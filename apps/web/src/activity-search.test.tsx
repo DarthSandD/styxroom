@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { ChatMessage, RoomSummary, SearchMember } from "@superhive/protocol";
+import type { ChatMessage, RoomSummary, SearchMember } from "@styxroom/protocol";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";

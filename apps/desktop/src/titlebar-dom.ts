@@ -24,7 +24,7 @@ export function setFullscreenMark(root: DatasetHost, fullscreen: boolean): void 
 }
 
 /** preload 里传给页面的标题栏模式参数 */
-export const TITLEBAR_ARG_PREFIX = "--superhive-titlebar=";
+export const TITLEBAR_ARG_PREFIX = "--styxroom-titlebar=";
 
 export function parseTitlebarArg(argv: readonly string[]): TitlebarMode {
   const value = argv

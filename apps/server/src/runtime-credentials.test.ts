@@ -46,7 +46,7 @@ function isolated(home: string): RuntimeCredentialsOptions {
 }
 
 function fixture() {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-creds-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-creds-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -151,13 +151,13 @@ describe("RuntimeCredentialStore", () => {
     expect(written.model).toBe("opus");
     // 原文件权限保持；备份是改之前的原文，只有自己能读
     expect(statSync(file).mode & 0o777).toBe(0o644);
-    const backups = readdirSync(claudeDir).filter((name) => name.includes(".superhive-bak-"));
+    const backups = readdirSync(claudeDir).filter((name) => name.includes(".styxroom-bak-"));
     expect(backups).toHaveLength(1);
     const backup = path.join(claudeDir, backups[0]!);
     expect(readFileSync(backup, "utf8")).toBe(original);
     expect(statSync(backup).mode & 0o777).toBe(0o600);
     // 没有留下临时文件
-    expect(readdirSync(claudeDir).some((name) => name.includes(".superhive-tmp-"))).toBe(false);
+    expect(readdirSync(claudeDir).some((name) => name.includes(".styxroom-tmp-"))).toBe(false);
   });
 
   it("keeps ANTHROPIC_API_KEY when that is what Claude Code already uses, and creates a missing file privately", () => {
@@ -270,7 +270,7 @@ describe("RuntimeCredentialStore", () => {
     // config.toml 已经换掉的那份被还原，auth.json 没动过
     expect(readFileSync(path.join(codexHome, "config.toml"), "utf8")).toBe(config);
     expect(readFileSync(path.join(codexHome, "auth.json"), "utf8")).toBe(auth);
-    expect(readdirSync(codexHome).some((name) => name.includes(".superhive-tmp-"))).toBe(false);
+    expect(readdirSync(codexHome).some((name) => name.includes(".styxroom-tmp-"))).toBe(false);
   });
 
   it("does not echo file contents when the config can't be parsed", () => {
@@ -303,7 +303,7 @@ describe("RuntimeCredentialStore", () => {
     for (let index = 0; index < 8; index += 1) {
       store.update("claude", { baseUrl: `https://n${index}.example.com` });
     }
-    expect(readdirSync(claudeDir).filter((name) => name.includes(".superhive-bak-"))).toHaveLength(
+    expect(readdirSync(claudeDir).filter((name) => name.includes(".styxroom-bak-"))).toHaveLength(
       5,
     );
   });
@@ -370,7 +370,7 @@ describe("other runtimes", () => {
   it("keeps the built-in Bee's key in its own auth.json and a custom URL in models.json", () => {
     const { home } = fixture();
     const pi = store(home);
-    const dir = path.join(home, ".superhive", "bee");
+    const dir = path.join(home, ".styxroom", "bee");
     // 还没选服务商：两项只读，说明先选
     expect(pi.get("bee")).toMatchObject({
       configured: false,
@@ -599,7 +599,7 @@ describe("runtime credential routes", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    return { app, owner: { "x-hive-owner": session.ownerToken }, logs, claudeDir, codexHome };
+    return { app, owner: { "x-styx-owner": session.ownerToken }, logs, claudeDir, codexHome };
   }
 
   it("lists masked values and reveals the full value only to the local owner", async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RemoteJoin } from "@superhive/protocol";
+import type { RemoteJoin } from "@styxroom/protocol";
 import { RemoteServerList } from "./remote-servers-list";
 import type { DesktopRemoteApi, DesktopRemoteRoom, DesktopRemoteServer } from "./desktop-bridge";
 import { storedRemoteGroupsCollapsedKey } from "./app-storage";
@@ -36,7 +36,7 @@ const servers: DesktopRemoteServer[] = [
     url: "http://10.0.0.2:8787/#kx001",
     lastOpenedAt: "2026-12-04T09:00:00Z",
     open: true,
-    name: "小明的 Hive",
+    name: "小明的 Styx",
     reportedAt: new Date(Date.now() - 5_000).toISOString(),
     rooms: [
       room("kx001", { name: "设计评审", unread: true, mention: true, attention: 2, running: 1 }),
@@ -104,7 +104,7 @@ function installBridge(list: unknown = servers) {
     }),
     onJoinRequest: () => () => undefined,
   };
-  window.superhiveDesktop = { version: 1, platform: "darwin", terminal, remote };
+  window.styxroomDesktop = { version: 1, platform: "darwin", terminal, remote };
   return { remote, push: (next: unknown) => act(() => listener?.(next)) };
 }
 
@@ -122,7 +122,7 @@ function installLocal(list: RemoteJoin[] | Error = joins) {
 
 afterEach(() => {
   cleanup();
-  delete window.superhiveDesktop;
+  delete window.styxroomDesktop;
   localStorage.clear();
 });
 
@@ -134,13 +134,13 @@ describe("侧栏「别人的服务器」", () => {
     const group = await screen.findByRole("group", { name: "别人的服务器" });
     const sections = within(group).getAllByRole("group");
     expect(sections.map((section) => section.getAttribute("aria-label"))).toEqual([
-      "小明的 Hive",
+      "小明的 Styx",
       "10.0.0.3:8787",
       "10.0.0.9:8787",
     ]);
 
     const [first, second, agentOnly] = sections;
-    expect(within(first!).getByText("小明的 Hive").textContent).toBe("小明的 Hive");
+    expect(within(first!).getByText("小明的 Styx").textContent).toBe("小明的 Styx");
     expect(within(first!).queryByLabelText("窗口已打开")).not.toBeNull();
     // 去过的房间：名字、标记，和本机房间行同一套
     const design = within(first!).getByRole("button", { name: /设计评审/ });
@@ -206,11 +206,11 @@ describe("侧栏「别人的服务器」", () => {
     installBridge();
     const { local } = installLocal();
     render(<RemoteServerList local={local} />);
-    const first = (await screen.findAllByRole("group", { name: "小明的 Hive" }))[0]!;
+    const first = (await screen.findAllByRole("group", { name: "小明的 Styx" }))[0]!;
     const toggles = within(first).getAllByRole("button");
     const toggle = toggles.find((button) => button.getAttribute("aria-expanded") !== null)!;
     expect(toggle.getAttribute("aria-label")).toMatch(
-      /^小明的 Hive，3 个房间，2 个任务需要处理，1 个房间有人 @ 你，1 个房间有未读消息$/,
+      /^小明的 Styx，3 个房间，2 个任务需要处理，1 个房间有人 @ 你，1 个房间有未读消息$/,
     );
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -223,7 +223,7 @@ describe("侧栏「别人的服务器」", () => {
     ]);
     cleanup();
     render(<RemoteServerList local={local} />);
-    const again = (await screen.findAllByRole("group", { name: "小明的 Hive" }))[0]!;
+    const again = (await screen.findAllByRole("group", { name: "小明的 Styx" }))[0]!;
     const toggleAgain = within(again)
       .getAllByRole("button")
       .find((button) => button.getAttribute("aria-expanded") !== null)!;
@@ -236,7 +236,7 @@ describe("侧栏「别人的服务器」", () => {
     const { remote, push } = installBridge();
     const { local } = installLocal();
     render(<RemoteServerList local={local} />);
-    const group = (await screen.findAllByRole("group", { name: "小明的 Hive" }))[0]!;
+    const group = (await screen.findAllByRole("group", { name: "小明的 Styx" }))[0]!;
     const forget = within(group).getByRole("button", { name: /^忘掉 10\.0\.0\.2:8787/ });
     fireEvent.click(forget);
     fireEvent.click(within(group).getByRole("button", { name: "取消" }));
@@ -249,7 +249,7 @@ describe("侧栏「别人的服务器」", () => {
     expect(remote.remove).toHaveBeenCalledWith("http://10.0.0.2:8787");
     // 桌面端推来新列表：忘掉的服务器没了
     push(servers.slice(1));
-    expect(screen.queryByRole("group", { name: "小明的 Hive" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "小明的 Styx" })).toBeNull();
   });
 
   it("老版本桌面端没有房间数据：只列服务器；浏览器里打开时整块不出", async () => {
@@ -269,7 +269,7 @@ describe("侧栏「别人的服务器」", () => {
     expect(within(group).queryByRole("button", { name: /^#/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /ops-bot/ })).toBeNull();
     cleanup();
-    delete window.superhiveDesktop;
+    delete window.styxroomDesktop;
     render(<RemoteServerList local={local} />);
     expect(screen.queryByRole("group", { name: "别人的服务器" })).toBeNull();
   });

@@ -251,13 +251,13 @@ const panels: Panel[] = [
 ];
 
 test.beforeAll(async () => {
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-overlay-"));
+  dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-overlay-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
   });

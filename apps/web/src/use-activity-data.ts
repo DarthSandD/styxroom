@@ -6,7 +6,7 @@ import type {
   SearchMembersResponse,
   SearchResponse,
   UsageSummary,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { LoadSearchMembers, SearchFn } from "./activity-search";
 import { localizeServerPayload } from "./server-text";
 import { isInFlight, needsAttention } from "./activity";
@@ -66,7 +66,7 @@ export function useActivityData({
 
   const authorizedJson = useCallback(
     async <T>(path: string): Promise<T> => {
-      if (!meta || !authToken) throw new Error(t("尚未连接 Hive Server。"));
+      if (!meta || !authToken) throw new Error(t("尚未连接 Styx Server。"));
       const response = await fetch(`${base}${path}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });

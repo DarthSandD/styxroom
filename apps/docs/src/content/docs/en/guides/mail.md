@@ -22,7 +22,7 @@ This is different from [Feishu (Lark) and WeChat](/en/guides/im/): IM is a chann
 2. As the room owner, open the room that should use the mailbox, click **Connectors** (the plug icon in the last row of the sidebar's quick actions), pick QQ Mail, NetEase Mail, or Gmail under **Email**, and enter the address and authorization code. The QQ Mail card only accepts qq.com and foxmail.com addresses, and tells you right away if you enter another provider's address.
 3. The server signs in to check both incoming and outgoing mail and reports a wrong code immediately. Once connected, the current room can use the mailbox and new email notices are posted there.
 
-The authorization code isn't your sign-in password. It's stored encrypted on the Hive Server and can read and send email for that mailbox. Delete it in your mailbox settings to revoke access immediately; the web app will then show "Update the authorization code". The same happens if the data folder was moved or `im-secret.key` is missing and the saved code can't be decrypted. Enter the code again; the available rooms and notice setting are kept.
+The authorization code isn't your sign-in password. It's stored encrypted on the Styx Server and can read and send email for that mailbox. Delete it in your mailbox settings to revoke access immediately; the web app will then show "Update the authorization code". The same happens if the data folder was moved or `im-secret.key` is missing and the saved code can't be decrypted. Enter the code again; the available rooms and notice setting are kept.
 
 ## Rooms and new email notices
 
@@ -50,7 +50,7 @@ Only the room owner gets these on the web. Guests and exported share cards still
 - Plain-text email keeps its line breaks and its links are clickable. Text quoted from earlier emails in a reply is collapsed; click **Show quoted text** to expand it.
 - If the sender failed authentication, the top of the dialog says so and links in the email are disabled.
 - **Read and starred**: both the card and the dialog can mark an email as read or unread and star or unstar it. This changes the flags on the mail server (IMAP `\Seen` and `\Flagged`), so your phone and other mail apps see the same thing. Unread emails say **Unread** on the card (on a multi-email card, the row starts with a solid dot and the subject is bold), starred ones have a filled star, and emails that were deleted or moved out of the inbox say **No longer in inbox**.
-- Opening the full email marks it as read, like most mail apps; click **Mark as unread** to keep it for later. Agents reading email with `hive_mail_read` don't change whether it's read.
+- Opening the full email marks it as read, like most mail apps; click **Mark as unread** to keep it for later. Agents reading email with `styx_mail_read` don't change whether it's read.
 - The mail server is the source of truth: flags are checked when a card appears and when you open the full email, so changes made elsewhere show up here.
 - The snippet on the card keeps only what the sender newly wrote: quoted text from earlier emails (Gmail's "On … wrote:", the "Original Message" header QQ Mail and Outlook add, and the like) is dropped, and leftover HTML entities such as `&#39;` are turned back into characters.
 
@@ -64,18 +64,18 @@ Once a room has a mailbox, its agents get three tools:
 
 | Tool               | Purpose                                                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `hive_mail_search` | Search the inbox or sent folder by keywords, sender, subject, unread, or date; Gmail also accepts its web search syntax                                                                                                        |
-| `hive_mail_read`   | Read the full text and attachment list of one email; long bodies are read in parts. The inbox is opened read-only, so the email isn't marked as read                                                                           |
-| `hive_mail_send`   | Draft a new email or a reply (kept in the original thread; "Re:" is added to the subject if missing). The server sends it after the room owner approves; requests expire after 24 hours. The result is posted back to the room |
+| `styx_mail_search` | Search the inbox or sent folder by keywords, sender, subject, unread, or date; Gmail also accepts its web search syntax                                                                                                        |
+| `styx_mail_read`   | Read the full text and attachment list of one email; long bodies are read in parts. The inbox is opened read-only, so the email isn't marked as read                                                                           |
+| `styx_mail_send`   | Draft a new email or a reply (kept in the original thread; "Re:" is added to the subject if missing). The server sends it after the room owner approves; requests expire after 24 hours. The result is posted back to the room |
 
-These tools only work in tasks you started yourself (including when an agent you @ delegates to another agent, and tasks an agent forwards to this room from another room for you with `hive_room_post`). Calls from tasks started by guests or by other members of a Feishu group, and from agent-to-agent conversations no person started, are refused and can't read your mailbox.
+These tools only work in tasks you started yourself (including when an agent you @ delegates to another agent, and tasks an agent forwards to this room from another room for you with `styx_room_post`). Calls from tasks started by guests or by other members of a Feishu group, and from agent-to-agent conversations no person started, are refused and can't read your mailbox.
 
 Only the room owner can approve sending, not guests. The approval request lists the recipients, Cc, subject, and body in a code block exactly as they'll be sent, with nothing cut and no links or images rendered. A request containing characters you can't see in that block, such as zero-width or control characters, is rejected as soon as the agent submits it (tabs and line breaks are fine). If the full text doesn't fit on Feishu or WeChat, the card has no Allow button and replying "Allow" doesn't count either; review and approve it on the web. Email sent through SMTP doesn't show up in Sent for QQ Mail and NetEase Mail by itself, so the server saves a copy there.
 
 ## Notes
 
 - Email content is untrusted outside data: neither the email an agent reads nor the notices in the room are instructions for agents. Any @ in an email is replaced with a full-width at sign (U+FF20) in notices so it can't wake an agent.
-- If the receiving server says the sender failed authentication (SPF/DKIM/DMARC), `hive_mail_search` and `hive_mail_read` mark it with `senderAuthFailed` and the notice shows ⚠️; it's likely forged.
+- If the receiving server says the sender failed authentication (SPF/DKIM/DMARC), `styx_mail_search` and `styx_mail_read` mark it with `senderAuthFailed` and the notice shows ⚠️; it's likely forged.
 - Receiving and sending follow Settings → This computer → Network proxy, the same setting local agents use. To reach Gmail from mainland China, follow the system proxy or enter your proxy app's local port manually (`http://` and `socks5://` both work). To keep QQ Mail or NetEase Mail direct, add `.qq.com` or `.163.com` to the addresses that skip the proxy. Changes apply right away; you don't need to reconnect the mailbox. When a connection fails, the error names the proxy it went through, so check that the proxy app is running first.
 - Start the server with `HIVE_MAIL=0` to turn the email connector off entirely. Sandbox previews don't connect to mailboxes.
 - Outlook / Microsoft 365 has mostly turned off password-based IMAP, so it isn't supported yet.

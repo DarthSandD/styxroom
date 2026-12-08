@@ -16,7 +16,7 @@
 // ?node=old 假装跑 Agent 的 Node 太旧，?pi=missing 假装安装包里缺了随包的 pi：设置里的 Bee 卡片标「跑不起来」，
 // 接入向导第 1 步的 Bee 照样在最上面一行、写明原因，不能选。
 // Bee 的 MCP（设置 → Agent 运行时 → Bee → 配置 → MCP）：默认 5 个服务（连上的、要登录的、连不上的、停用的），
-// 点「检查连接」过 1.2 秒回结果；?mcp=none 一个都没有，?mcp=errors 再加一个叫 hive 的和一条 pi 认不了的写法。
+// 点「检查连接」过 1.2 秒回结果；?mcp=none 一个都没有，?mcp=errors 再加一个叫 styx 的和一条 pi 认不了的写法。
 (() => {
   const params = new URLSearchParams(location.search);
   const start = params.get("bee") ?? "empty";
@@ -178,7 +178,7 @@
     mcp: [],
   });
   const mcpMode = params.get("mcp") ?? "some";
-  // 服务和「检查连接」的结果：名字、地址照 Hive 的 MCP 清单；工具数是这几个服务实际的数量
+  // 服务和「检查连接」的结果：名字、地址照 Styx 的 MCP 清单；工具数是这几个服务实际的数量
   const MCP_SERVERS = [
     {
       name: "chrome-devtools",
@@ -225,7 +225,7 @@
     ...(mcpMode === "errors"
       ? [
           {
-            name: "hive",
+            name: "styx",
             transport: "http",
             url: "http://127.0.0.1:8787/mcp",
             envKeys: [],
@@ -239,7 +239,7 @@
   const MCP_ERRORS =
     mcpMode === "errors"
       ? [
-          '/Users/rd/.superhive/bee/mcp.json: server "jira": legacy SSE transport is not supported; use the streamable HTTP URL',
+          '/Users/rd/.styxroom/bee/mcp.json: server "jira": legacy SSE transport is not supported; use the streamable HTTP URL',
         ]
       : [];
   const versions = {
@@ -289,16 +289,16 @@
     if (!id)
       return {
         provider: "bee",
-        files: ["~/.superhive/bee/auth.json", "~/.superhive/bee/models.json"],
+        files: ["~/.styxroom/bee/auth.json", "~/.styxroom/bee/models.json"],
         configured: false,
         note: "还没选服务商：在下面「服务商」里选一个，再填它的 API key。",
         effect: "nextTurn",
-        baseUrl: field(false, null, "~/.superhive/bee/models.json"),
-        apiKey: field(false, null, "~/.superhive/bee/auth.json"),
+        baseUrl: field(false, null, "~/.styxroom/bee/models.json"),
+        apiKey: field(false, null, "~/.styxroom/bee/auth.json"),
       };
     return {
       provider: "bee",
-      files: ["~/.superhive/bee/auth.json", "~/.superhive/bee/models.json"],
+      files: ["~/.styxroom/bee/auth.json", "~/.styxroom/bee/models.json"],
       configured: true,
       providerId: id,
       effect: "nextTurn",
@@ -306,12 +306,12 @@
         Boolean(state.urls[id]),
         state.urls[id] &&
           state.urls[id].replace(/^(https?:\/\/[^/]{4})[^/]*([^/]{4})(\/.*)?$/, "$1••••$2/…"),
-        `~/.superhive/bee/models.json → providers.${id}.baseUrl`,
+        `~/.styxroom/bee/models.json → providers.${id}.baseUrl`,
       ),
       apiKey: field(
         Boolean(state.keys[id]),
         state.keys[id],
-        `~/.superhive/bee/auth.json → ${id}.key`,
+        `~/.styxroom/bee/auth.json → ${id}.key`,
       ),
     };
   };
@@ -326,7 +326,7 @@
         options: PROVIDERS,
         value: state.provider,
         editable: true,
-        location: "~/.superhive/bee/settings.json → defaultProvider",
+        location: "~/.styxroom/bee/settings.json → defaultProvider",
       },
       {
         id: "model",
@@ -334,7 +334,7 @@
         kind: "model",
         value: state.provider && state.model ? `${state.provider}/${state.model}` : null,
         editable: true,
-        location: "~/.superhive/bee/settings.json → defaultProvider + defaultModel",
+        location: "~/.styxroom/bee/settings.json → defaultProvider + defaultModel",
       },
       {
         id: "thinking",
@@ -343,12 +343,12 @@
         options: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
         value: state.thinking,
         editable: true,
-        location: "~/.superhive/bee/settings.json → defaultThinkingLevel",
+        location: "~/.styxroom/bee/settings.json → defaultThinkingLevel",
       },
     ],
     mcp: {
       supported: true,
-      file: "~/.superhive/bee/mcp.json",
+      file: "~/.styxroom/bee/mcp.json",
       canToggle: true,
       canCheck: true,
       // 「检查连接」的结果只在替身里用，不在配置里
@@ -359,13 +359,13 @@
       }),
       note: "改了下一轮生效。只读档每次调用这些服务的工具都要人批准",
     },
-    prompt: { id: "prompt", path: "~/.superhive/bee/AGENTS.md", format: "markdown", exists: false },
+    prompt: { id: "prompt", path: "~/.styxroom/bee/AGENTS.md", format: "markdown", exists: false },
     rawFiles: [
-      { id: "settings", path: "~/.superhive/bee/settings.json", format: "json", exists: true },
-      { id: "models", path: "~/.superhive/bee/models.json", format: "json", exists: false },
+      { id: "settings", path: "~/.styxroom/bee/settings.json", format: "json", exists: true },
+      { id: "models", path: "~/.styxroom/bee/models.json", format: "json", exists: false },
       {
         id: "mcp",
-        path: "~/.superhive/bee/mcp.json",
+        path: "~/.styxroom/bee/mcp.json",
         format: "json",
         exists: state.mcp.length > 0,
       },

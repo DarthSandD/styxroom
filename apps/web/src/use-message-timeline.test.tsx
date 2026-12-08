@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Invocation, MetaResponse } from "@superhive/protocol";
+import type { ChatMessage, Invocation, MetaResponse } from "@styxroom/protocol";
 import { useMessageJump, useMessageWindow } from "./use-message-timeline";
 import type { MessageScroll } from "./use-message-scroll";
 
@@ -311,7 +311,7 @@ describe("attention message navigation", () => {
     const history = [reply, ...Array.from({ length: 10 }, (_, index) => message(31 + index))];
     const loaded = message(1000);
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const url = new URL(String(input), "http://hive.test");
+      const url = new URL(String(input), "http://styx.test");
       if (url.searchParams.get("messageId")) return respond([reply], 1000);
       const after = Number(url.searchParams.get("afterSeq"));
       return respond([...history, loaded].filter((item) => item.seq > after).slice(0, 500), 1000);
@@ -354,7 +354,7 @@ describe("locating an old message", () => {
     const history = Array.from({ length: 5500 }, (_, index) => message(index + 1));
     const loaded = message(10000);
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const after = Number(new URL(String(input), "http://hive.test").searchParams.get("afterSeq"));
+      const after = Number(new URL(String(input), "http://styx.test").searchParams.get("afterSeq"));
       return respond([...history, loaded].filter((item) => item.seq > after).slice(0, 500), 10000);
     });
     render(<Harness snapshot={[loaded]} />);

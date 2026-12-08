@@ -40,10 +40,10 @@ describe("InviteDialog", () => {
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: vi.fn(async () => {}) } });
     render(
       <InviteDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="general"
-        linkFor={(token) => `http://hive/#invite=${token}`}
+        linkFor={(token) => `http://styx/#invite=${token}`}
         onClose={() => {}}
       />,
     );
@@ -88,7 +88,7 @@ describe("InviteDialog 在局域网关着时", () => {
     const openSettings = vi.fn();
     render(
       <InviteDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="general"
         linkFor={(token) => `http://127.0.0.1:8799/#general?invite=${token}`}
@@ -141,10 +141,10 @@ describe("InviteDialog 撤销邀请", () => {
     const onClose = vi.fn();
     render(
       <InviteDialog
-        base="http://hive"
+        base="http://styx"
         adminToken="t"
         roomId="general"
-        linkFor={(token) => `http://hive/#invite=${token}`}
+        linkFor={(token) => `http://styx/#invite=${token}`}
         onClose={onClose}
       />,
     );

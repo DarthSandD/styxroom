@@ -5,7 +5,7 @@ import {
   type AgentLastModel,
   type LocalAgentModelsResponse,
   type RemoteAgentState,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { t } from "./i18n";
 import { IconButton } from "./button";
 import { EffortPicker, ModelPicker, fitEffort } from "./model-picker";
@@ -27,7 +27,7 @@ function CloseGlyph() {
 const errorMessage = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
 /**
- * 房主自己用 hive join 接进来的 Agent（别的电脑上的，或服务器上用命令行、systemd 跑的）的设置：
+ * 房主自己用 styx join 接进来的 Agent（别的电脑上的，或服务器上用命令行、systemd 跑的）的设置：
  * 模型、思考强度由 Server 存下推给它的 Bridge，下一次回复起生效，重连、重启后照样用。
  * 权限、工作目录、MCP 仍由它的启动命令决定（那台电脑上的事，Server 不替它改）。
  */
@@ -161,7 +161,7 @@ export function RemoteAgentSettingsDialog({
     : [
         state.online ? t("在线") : t("离线"),
         runtime,
-        t("用 hive join 接入"),
+        t("用 styx join 接入"),
         state.version ? t("Bridge {0}", { 0: state.version }) : undefined,
       ]
         .filter(Boolean)
@@ -215,7 +215,7 @@ export function RemoteAgentSettingsDialog({
           {outdated && (
             <p className="local-agent-notice" role="status">
               {t(
-                "这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新：全局安装的跑 hive update，用 npx 的重新跑一遍 npx --yes superhive@latest join …。重新接入后就能在这里改。",
+                "这个 Agent 的 Bridge 是旧版，先在它所在的电脑上更新：全局安装的跑 styx update，用 npx 的重新跑一遍 npx --yes styxroom@latest join …。重新接入后就能在这里改。",
               )}
             </p>
           )}
@@ -225,7 +225,7 @@ export function RemoteAgentSettingsDialog({
                 "它现在不在线：改了以后，它下次接入时用上。到它那台电脑上运行这条命令就能连回来：",
               )}
               {/* 命令单独一行，只在空格处折行：窄屏下不会把 start 拆成两半 */}
-              <code className="local-agent-notice-command">npx superhive agents start {name}</code>
+              <code className="local-agent-notice-command">npx styxroom agents start {name}</code>
             </p>
           )}
           {state && (

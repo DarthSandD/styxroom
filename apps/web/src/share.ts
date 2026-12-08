@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { mailPlainText } from "./mail-notice";
 
@@ -31,7 +31,7 @@ export function buildShareMarkdown(messages: ChatMessage[], roomName: string): s
       "",
       `**${message.senderName}**${badge} · ${formatShareTimestamp(message.createdAt)} · #${message.seq}`,
       "",
-      // 新邮件提醒最后那句「让它用 hive_mail_read 读」是写给 Agent 的，分享出去不带
+      // 新邮件提醒最后那句「让它用 styx_mail_read 读」是写给 Agent 的，分享出去不带
       message.kind === "mail" ? mailPlainText(message.content) : message.content,
     );
   }

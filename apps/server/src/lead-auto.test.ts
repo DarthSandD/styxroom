@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, RoomSummary, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, RoomSummary, ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import type { ChildHandle, SpawnAgent } from "./local-agents.js";
 import { Peer } from "./test-peer.js";
 
@@ -20,9 +20,9 @@ afterEach(async () => {
 const DELAY = 40;
 
 function tempDatabase(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "hive-lead-auto-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "styx-lead-auto-"));
   cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
-  return path.join(directory, "hive.sqlite");
+  return path.join(directory, "styx.sqlite");
 }
 
 const fakeSpawn = vi.fn<SpawnAgent>(() => {
@@ -39,7 +39,7 @@ const fakeSpawn = vi.fn<SpawnAgent>(() => {
   } satisfies ChildHandle;
 });
 
-async function hive(
+async function styx(
   options: {
     databasePath?: string;
     local?: readonly string[];
@@ -113,7 +113,7 @@ function leadChanged(peer: Peer, name: string | undefined) {
 
 describe("default lead agent", () => {
   it("makes the first agent that comes online the lead and posts a notice that wakes no one", async () => {
-    const { join, room, messages } = await hive();
+    const { join, room, messages } = await styx();
     const alice = await join("Alice", "human");
     const first = await join("first", "agent");
     const changed = await leadChanged(alice, "first");
@@ -141,7 +141,7 @@ describe("default lead agent", () => {
   });
 
   it("prefers a local agent when several come online together, then join order", async () => {
-    const { join, room } = await hive({ local: ["local-b", "local-c"] });
+    const { join, room } = await styx({ local: ["local-b", "local-c"] });
     await Promise.all([join("remote-a", "agent"), join("local-b", "agent")]);
     await join("local-c", "agent");
     await settle();
@@ -149,7 +149,7 @@ describe("default lead agent", () => {
   });
 
   it("falls back to join order when no local agent is around", async () => {
-    const { join, room } = await hive();
+    const { join, room } = await styx();
     await join("one", "agent");
     await join("two", "agent");
     await settle();
@@ -157,7 +157,7 @@ describe("default lead agent", () => {
   });
 
   it("remembers when the owner cancels the lead and never auto-assigns again", async () => {
-    const { join, patch, room, messages } = await hive();
+    const { join, patch, room, messages } = await styx();
     await join("first", "agent");
     await settle();
     expect((await room()).leadAgent).toBe("first");
@@ -181,7 +181,7 @@ describe("default lead agent", () => {
   });
 
   it("never overrides a lead the owner picked by hand", async () => {
-    const { join, patch, room } = await hive({ local: ["local"] });
+    const { join, patch, room } = await styx({ local: ["local"] });
     const remote = await join("remote", "agent");
     // 窗口还没到，房主先手动指定
     expect((await patch({ leadAgent: "remote" })).json().room).toMatchObject({
@@ -199,7 +199,7 @@ describe("default lead agent", () => {
   });
 
   it("does not hand over when the auto lead merely goes offline", async () => {
-    const { join, room } = await hive();
+    const { join, room } = await styx();
     const first = await join("first", "agent");
     await join("second", "agent");
     await settle();
@@ -212,9 +212,9 @@ describe("default lead agent", () => {
 describe("default lead agent with local agents", () => {
   async function supervised() {
     const databasePath = tempDatabase();
-    const hub = await hive({ databasePath, supervisor: true });
+    const hub = await styx({ databasePath, supervisor: true });
     const session = (await hub.app.inject({ url: "/api/local/session" })).json();
-    const headers = { "x-hive-owner": session.ownerToken as string };
+    const headers = { "x-styx-owner": session.ownerToken as string };
     const create = async (name: string) => {
       const response = await hub.app.inject({
         method: "POST",
@@ -270,7 +270,7 @@ describe("default lead agent with local agents", () => {
 describe("lead mode migration", () => {
   it("marks leads set before the upgrade as hand-picked and leaves empty rooms on auto", () => {
     const databasePath = tempDatabase();
-    const legacy = new HiveDatabase(databasePath);
+    const legacy = new StyxDatabase(databasePath);
     legacy.ensureRoom("picked", "Alice");
     legacy.ensureRoom("empty", "Alice");
     legacy.updateRoom("picked", { leadAgent: "Lead" });
@@ -278,7 +278,7 @@ describe("lead mode migration", () => {
     legacy.connection().exec("ALTER TABLE rooms DROP COLUMN lead_mode");
     legacy.close();
 
-    const upgraded = new HiveDatabase(databasePath);
+    const upgraded = new StyxDatabase(databasePath);
     cleanup.push(() => upgraded.close());
     expect(upgraded.getRoom("picked")).toMatchObject({ leadAgent: "Lead", leadMode: "manual" });
     expect(upgraded.getRoom("empty")?.leadMode).toBeUndefined();

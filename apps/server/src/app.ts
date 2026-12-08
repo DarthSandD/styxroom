@@ -23,8 +23,8 @@ import {
   type AgentAvatar,
   modelVendor,
   resolveAgentAvatar,
-} from "@superhive/protocol";
-import { errorText, hiveErrorBody, wsText } from "./texts.js";
+} from "@styxroom/protocol";
+import { errorText, styxErrorBody, wsText } from "./texts.js";
 import { resolveRoom, roomsNamedLike } from "./room-lookup.js";
 import { observeRuntime } from "./runtime-observation.js";
 import { feedbackInfo, hostDiagnostics } from "./feedback-info.js";
@@ -101,7 +101,7 @@ import {
   AGENT_FEATURES,
   runtimeReasoningEfforts,
   type RemoteAgentState,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import Fastify, {
   type FastifyInstance,
   type FastifyReply,
@@ -113,8 +113,8 @@ import { z } from "zod";
 import { AGENT_INSTRUCTIONS } from "./agent-instructions.js";
 import {
   CONTINUATION_READY_STATUSES,
-  HiveDatabase,
-  HiveError,
+  StyxDatabase,
+  StyxError,
   TERMINAL_INVOCATION_STATUSES,
   type CreateMessageInput,
   type LocalAgentRename,
@@ -125,7 +125,7 @@ import {
   type AttachmentReadResult,
   type InboxDigest,
   type IncidentToolReport,
-} from "./hive-mcp.js";
+} from "./styx-mcp.js";
 import { pickInbox } from "./inbox.js";
 import { mailNoticeNote, readMessageContent } from "./message-content.js";
 import { gitBranch } from "./git-branch.js";
@@ -238,8 +238,8 @@ type Connection = {
   version?: AgentCodeVersion | undefined;
   /** Agent 加入时上报的本房间工作目录 */
   workspace?: AgentWorkspace | undefined;
-  /** Agent 上报 Hive 工具（MCP）连不上；连上了就清掉 */
-  hiveTools?: AgentHiveTools | undefined;
+  /** Agent 上报 Styx 工具（MCP）连不上；连上了就清掉 */
+  styxTools?: AgentHiveTools | undefined;
   /** Bridge 加入时声明的可选能力（AGENT_FEATURES）；旧版 Bridge 没有 */
   features?: string[] | undefined;
   /** 还在加入队列里排着的消息数：加入完成前收到的消息跟在后面按顺序处理 */
@@ -276,7 +276,7 @@ export type BuildAppOptions = {
   shareUrls?: () => ShareUrl[];
   /** 预置房主密码（HIVE_OWNER_PASSWORD）：启动时和已存的不同就换成它 */
   ownerPassword?: string;
-  /** hive start 等启动程序的口令：凭它在本机取一次性设置链接、设房主密码 */
+  /** styx start 等启动程序的口令：凭它在本机取一次性设置链接、设房主密码 */
   launcherToken?: string;
   /** 网页地址（开发时是 Vite 的端口）；飞书卡片上的「在网页查看」用它，缺省同 publicUrl */
   webUrl?: ConfiguredUrl;
@@ -349,7 +349,7 @@ export type BuildAppOptions = {
    */
   modelCatalog?: ModelCatalog | false;
   /**
-   * 带到别人房间的 Agent 清单（~/.superhive/remote-joins）；省略即不提供（测试默认关闭，免得读写真实的清单），
+   * 带到别人房间的 Agent 清单（~/.styxroom/remote-joins）；省略即不提供（测试默认关闭，免得读写真实的清单），
    * 由 index.ts 注入
    */
   remoteJoins?: { dir: string; runJoinCli?: RunJoinCli };
@@ -378,7 +378,7 @@ export type BuildAppOptions = {
   /** 启动后多久跑第一次，默认 60 秒 */
   roomRetentionDelayMs?: number;
   /**
-   * 本机 Agent：允许本机房主在网页上一键拉起 `hive join` 子进程。
+   * 本机 Agent：允许本机房主在网页上一键拉起 `styx join` 子进程。
    * 省略即关闭（测试默认关闭），由 index.ts 按运行方式注入 CLI 路径。
    */
   /**
@@ -412,7 +412,7 @@ export type BuildAppOptions = {
   /** 插件原型：插件目录（docs/research/plugin-system.md）；省略即不开放插件 */
   plugins?: { dir: string; hostVersion: string };
   /**
-   * 匿名使用统计：数据目录（~/.superhive/telemetry）等。省略即不记（测试默认关闭，免得读写真实的目录），
+   * 匿名使用统计：数据目录（~/.styxroom/telemetry）等。省略即不记（测试默认关闭，免得读写真实的目录），
    * 由 index.ts 注入；版本、运行方式、心跳统计由这里补上
    */
   telemetry?: Omit<
@@ -458,7 +458,7 @@ function headerString(value: string | string[] | undefined): string | undefined 
 }
 
 /**
- * Agent 身份头（X-Hive-Room / X-Hive-Agent-Name）：HTTP 头只能放 Latin-1，客户端把中文名等按 URI 编码后发来，
+ * Agent 身份头（X-Styx-Room / X-Styx-Agent-Name）：HTTP 头只能放 Latin-1，客户端把中文名等按 URI 编码后发来，
  * 这里解码；老客户端发的原样 ASCII 名字解码后不变，解码失败（名字里本来就有单独的 %）就按原样用。
  */
 function identityHeader(value: string | string[] | undefined): string | undefined {
@@ -624,7 +624,7 @@ function consumeHandover(file: string | undefined): boolean {
   }
 }
 
-/** hive_incident_report 里按 status 必填的字段 */
+/** styx_incident_report 里按 status 必填的字段 */
 /** 有值才带上这个字段（exactOptionalPropertyTypes 下不能写 undefined） */
 function optionalSeq<K extends string>(
   key: K,
@@ -635,7 +635,7 @@ function optionalSeq<K extends string>(
 
 function requiredField(value: string | undefined, name: string): string {
   if (!value?.trim()) {
-    throw new HiveError("INVALID_INPUT", serverText("error.incident.fieldRequired", { name }));
+    throw new StyxError("INVALID_INPUT", serverText("error.incident.fieldRequired", { name }));
   }
   return value.trim();
 }
@@ -758,7 +758,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     } as typeof route.handler;
   });
   // 请求的路由模板作为里面锁、git 调用的来源；处理完（开始发响应前）超过阈值记一条。
-  // 只记路由模板和状态码，不记实际路径、查询串；被接管的 /mcp、/ws 记不到，MCP 工具另在 hive-mcp 里记
+  // 只记路由模板和状态码，不记实际路径、查询串；被接管的 /mcp、/ws 记不到，MCP 工具另在 styx-mcp 里记
   app.addHook("onRequest", (request, _reply, done) => {
     const roomId = (request.params as { roomId?: unknown } | undefined)?.roomId;
     slowOps.within(
@@ -798,7 +798,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     });
     done(null, payload);
   });
-  // 我们自己代码抛的异常（5xx，不是给人看的 HiveError）记进故障单；4xx 是请求本身的问题
+  // 我们自己代码抛的异常（5xx，不是给人看的 StyxError）记进故障单；4xx 是请求本身的问题
   app.addHook("onError", (request, _reply, error, done) => {
     // onError 时回复的状态码还没按错误设好，看错误自己带的状态码
     if ((error.statusCode ?? 500) >= 500 && !error.validation) {
@@ -811,7 +811,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
     done();
   });
-  const database = new HiveDatabase(options.databasePath ?? "./data/hive.sqlite");
+  const database = new StyxDatabase(options.databasePath ?? "./data/styx.sqlite");
   // 老库第一次切到增量回收（整理一次）：记下花了多久、小了多少；失败了下次启动再试
   if (database.vacuumMigration)
     app.log.info(database.vacuumMigration, "database switched to incremental vacuum");
@@ -937,12 +937,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         ? options.publicUrlDetected()
         : options.publicUrlDetected,
     );
-  const databasePath = options.databasePath ?? "./data/hive.sqlite";
+  const databasePath = options.databasePath ?? "./data/styx.sqlite";
   const attachments = new AttachmentStore(database.connection(), {
     dir:
       options.attachmentsDir ??
       (databasePath === ":memory:"
-        ? mkdtempSync(path.join(tmpdir(), "hive-attachments-"))
+        ? mkdtempSync(path.join(tmpdir(), "styx-attachments-"))
         : path.join(path.dirname(databasePath), "attachments")),
     ...(options.roomAttachmentQuotaBytes !== undefined
       ? { roomQuotaBytes: options.roomAttachmentQuotaBytes }
@@ -1148,11 +1148,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return false;
   }
 
-  /* ---------- 用房主凭据 hive join 接进来的 Agent：网页上改模型、思考强度（见 remote-agent-settings.ts） ---------- */
+  /* ---------- 用房主凭据 styx join 接进来的 Agent：网页上改模型、思考强度（见 remote-agent-settings.ts） ---------- */
   const remoteSettings = new RemoteAgentSettingsStore(database);
   const remoteModels = new RemoteModelRequests();
 
-  /** 这个名字在各房间在线的、凭房主凭据接入的 Agent 连接（同一个 hive join 进程进的多个房间） */
+  /** 这个名字在各房间在线的、凭房主凭据接入的 Agent 连接（同一个 styx join 进程进的多个房间） */
   function ownerAgentConnections(name: string): Connection[] {
     const suffix = `:${name.toLocaleLowerCase()}`;
     const result: Connection[] = [];
@@ -1176,16 +1176,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
   }
 
-  /** 房间里这个 Agent：必须是房主自己用 hive join 接进来的（访客带的、本机 Agent 不归这里改） */
+  /** 房间里这个 Agent：必须是房主自己用 styx join 接进来的（访客带的、本机 Agent 不归这里改） */
   function remoteAgentParticipant(roomId: string, name: string): Participant {
     if (!database.getRoom(roomId))
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     const participant = database.findParticipant(roomId, name);
     if (!participant || participant.type !== "agent")
-      throw new HiveError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
+      throw new StyxError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
     const guest = guestSessionOf(participant);
     if (guest)
-      throw new HiveError(
+      throw new StyxError(
         "REMOTE_AGENT_GUEST",
         guest.sponsor
           ? serverText("error.remoteAgent.guestOf", {
@@ -1195,7 +1195,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           : serverText("error.remoteAgent.guest", { name: participant.username }),
       );
     if (isLocalAgentName(participant.username))
-      throw new HiveError(
+      throw new StyxError(
         "REMOTE_AGENT_LOCAL",
         serverText("error.remoteAgent.local", { name: participant.username }),
       );
@@ -1221,7 +1221,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   function requireCurrentBridge(state: RemoteAgentState): void {
     if (state.supported === false)
-      throw new HiveError(
+      throw new StyxError(
         "REMOTE_AGENT_BRIDGE_OUTDATED",
         serverText("error.remoteAgent.outdated", { name: state.name }),
       );
@@ -1240,7 +1240,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       if (effort) {
         const allowed = participant.provider ? runtimeReasoningEfforts(participant.provider) : [];
         if (!allowed.includes(effort))
-          throw new HiveError(
+          throw new StyxError(
             "LOCAL_AGENT_EFFORT_UNSUPPORTED",
             allowed.length > 0
               ? serverText("error.remoteAgent.effortInvalid", {
@@ -1269,7 +1269,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       const target =
         live.find((connection) => connection.participant?.roomId === participant.roomId) ?? live[0];
       if (!target)
-        throw new HiveError(
+        throw new StyxError(
           "REMOTE_AGENT_OFFLINE",
           serverText("error.remoteAgent.offline", { name: participant.username }),
         );
@@ -1283,7 +1283,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         );
       } catch (error) {
         if (!(error instanceof RemoteModelsError)) throw error;
-        throw new HiveError(
+        throw new StyxError(
           "REMOTE_AGENT_MODELS_FAILED",
           serverText(
             error.reason === "timeout"
@@ -1333,7 +1333,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         settings: { mode: "system" },
         env: process.env,
         system: readSystemProxy(),
-        hiveHosts: [],
+        styxHosts: [],
       });
     return { url: plan.url, noProxy: plan.noProxy };
   };
@@ -1449,10 +1449,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     options: RoomClearOptions = { whiteboard: "archive" },
   ) {
     if (!database.getRoom(roomId))
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     const actor = database.findParticipant(roomId, username);
     if (!actor || actor.type !== "human") {
-      throw new HiveError("NOT_A_MEMBER", serverText("error.room.clearMembersOnly"));
+      throw new StyxError("NOT_A_MEMBER", serverText("error.room.clearMembersOnly"));
     }
     const { archivedEntries, ...removed } = database.clearRoom(roomId, actor.username, options);
     for (const [invocationId, trace] of traces)
@@ -1566,12 +1566,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     },
   ): Promise<RoomPruneResult> {
     if (!database.getRoom(roomId))
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     const actor = database.findParticipant(roomId, input.username);
     if (!actor || actor.type !== "human" || guestSessionOf(actor))
-      throw new HiveError("NOT_A_MEMBER", serverText("error.room.pruneHumanOnly"));
+      throw new StyxError("NOT_A_MEMBER", serverText("error.room.pruneHumanOnly"));
     if (roomPruner.pruning(roomId))
-      throw new HiveError("ROOM_PRUNE_BUSY", serverText("error.room.pruneBusy"));
+      throw new StyxError("ROOM_PRUNE_BUSY", serverText("error.room.pruneBusy"));
     // 带着预览时算的截止时间来的：预览之后又过了一会儿，也只删预览里说的那些，不多删
     const cutoff = retentionCutoff(input.days, clock());
     const before = input.before && input.before < cutoff ? input.before : cutoff;
@@ -1582,7 +1582,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     input: { days: number; scope: RoomRetentionScope },
   ): Promise<RoomPrunePreview> {
     if (!database.getRoom(roomId))
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     return roomRetention.preview({
       roomId,
       before: retentionCutoff(input.days, clock()),
@@ -1597,7 +1597,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
   function roomStorage(roomId: string) {
     if (!database.getRoom(roomId))
-      throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     return roomRetention.storage(roomId);
   }
   /**
@@ -1638,11 +1638,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
    */
   function deletableRoom(roomId: string): { room: RoomSummary; fallback: string } {
     const room = database.getRoom(roomId);
-    if (!room) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+    if (!room) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     if (roomId === "general")
-      throw new HiveError("ROOM_PROTECTED", serverText("error.room.deleteDefault"));
+      throw new StyxError("ROOM_PROTECTED", serverText("error.room.deleteDefault"));
     const fallback = fallbackRoomFor(roomId);
-    if (!fallback) throw new HiveError("ROOM_LAST", serverText("error.room.deleteLast"));
+    if (!fallback) throw new StyxError("ROOM_LAST", serverText("error.room.deleteLast"));
     return { room, fallback };
   }
 
@@ -1692,7 +1692,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ): Promise<RoomDeleteResponse["deleted"]> {
     const checked = deletableRoom(roomId);
     if (input.confirmName.trim() !== checked.room.name.trim())
-      throw new HiveError("ROOM_DELETE_CONFIRM", serverText("error.room.deleteConfirm"));
+      throw new StyxError("ROOM_DELETE_CONFIRM", serverText("error.room.deleteConfirm"));
     const plan = await worktreeHandoff(roomId);
     // 等仓库识别的时候房间可能被恢复、被别人删了：再查一遍，之后一路同步做完
     const { room, fallback } = deletableRoom(roomId);
@@ -1786,10 +1786,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   /** 房间里登记的一条任务线；别的房间的一律当不存在 */
   function roomWorktree(roomId: string, id: string) {
     const workspace = database.getRoom(roomId)?.workspace;
-    if (!workspace) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+    if (!workspace) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
     const record = worktrees.allRecords().find((item) => item.id === id);
     if (!record || record.roomId !== roomId)
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_UNREGISTERED",
         serverText("error.worktree.unregistered", { path: id }),
       );
@@ -1813,7 +1813,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       requireRemoved: (id, name) => {
         const participant = database.getParticipant(id);
         if (!participant)
-          throw new HiveError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
+          throw new StyxError("MEMBER_NOT_FOUND", serverText("error.member.notFound"));
         if (
           name !== undefined &&
           localAgents
@@ -1823,12 +1823,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
                 agent.name.toLocaleLowerCase() === participant.username.toLocaleLowerCase(),
             )
         )
-          throw new HiveError(
+          throw new StyxError(
             "LOCAL_AGENT_NAME_TAKEN",
             serverText("error.localAgent.nameExists", { name }),
           );
         if (name !== undefined && onlineAnywhere(participant.username, false))
-          throw new HiveError(
+          throw new StyxError(
             "LOCAL_AGENT_NAME_TAKEN",
             serverText("error.localAgent.nameInUse", { name }),
           );
@@ -1845,7 +1845,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
                 agent.name.toLocaleLowerCase() === participant.username.toLocaleLowerCase(),
             )
         )
-          throw new HiveError("MEMBER_NOT_REMOVED", serverText("error.localAgent.notRemoved"));
+          throw new StyxError("MEMBER_NOT_REMOVED", serverText("error.localAgent.notRemoved"));
       },
       hide: (id) => {
         const participant = database.hideParticipant(id);
@@ -1876,7 +1876,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       },
       cleanup: async (roomId, input) => {
         const workspace = database.getRoom(roomId)?.workspace;
-        if (!workspace) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+        if (!workspace) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
         const results = [];
         for (const selection of input.items) {
           const record = worktrees
@@ -1909,10 +1909,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       },
       repair: async (roomId, id, action) => {
         const workspace = database.getRoom(roomId)?.workspace;
-        if (!workspace) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+        if (!workspace) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
         const record = worktrees.allRecords().find((item) => item.id === id);
         if (!record || record.roomId !== roomId)
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_UNREGISTERED",
             serverText("error.worktree.unregistered", { path: id }),
           );
@@ -1933,7 +1933,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       },
       configure: (roomId, enabled) => {
         if (!database.getRoom(roomId))
-          throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+          throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
         worktrees.setAutoCleanup(roomId, enabled);
       },
       request: (roomId, batchId) => {
@@ -1968,7 +1968,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ...(sandbox
       ? {
           openTerminal: () =>
-            Promise.reject(new HiveError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"))),
+            Promise.reject(new StyxError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"))),
         }
       : options.openTerminal
         ? { openTerminal: options.openTerminal }
@@ -1977,7 +1977,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ...(sandbox
       ? {
           openWithDefaultApp: () =>
-            Promise.reject(new HiveError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"))),
+            Promise.reject(new StyxError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"))),
         }
       : options.openWithDefaultApp
         ? { openWithDefaultApp: options.openWithDefaultApp }
@@ -1985,20 +1985,20 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     attachmentFilesDir:
       options.attachmentFilesDir ??
       (databasePath === ":memory:"
-        ? mkdtempSync(path.join(tmpdir(), "hive-files-"))
+        ? mkdtempSync(path.join(tmpdir(), "styx-files-"))
         : path.join(path.dirname(databasePath), "files")),
     // 产物 / 附件「用本机应用打开」「在访达中显示」：只认这个房间里随消息发出、没撤回的
     roomAttachment: (roomId, attachmentId) => {
       const item = attachments.get(attachmentId);
       if (!item || item.roomId !== roomId || !item.messageId)
-        throw new HiveError("ATTACHMENT_NOT_FOUND", serverText("error.attachment.notInRoom"));
+        throw new StyxError("ATTACHMENT_NOT_FOUND", serverText("error.attachment.notInRoom"));
       if (item.revokedAt)
-        throw new HiveError("ATTACHMENT_REVOKED", serverText("error.attachment.messageRecalled"));
+        throw new StyxError("ATTACHMENT_REVOKED", serverText("error.attachment.messageRecalled"));
       return item;
     },
     roomWorkspace: (roomId) => {
       const room = database.getRoom(roomId);
-      if (!room) throw new HiveError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
+      if (!room) throw new StyxError("ROOM_NOT_FOUND", serverText("error.room.notFound"));
       return room.workspace ?? undefined;
     },
     // 工作区面板「在访达中显示」：和只读浏览接口同样的来源解析与路径校验
@@ -2011,7 +2011,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
               .allRecords()
               .find((record) => record.id === source && record.roomId === roomId)?.path;
       if (!root)
-        throw new HiveError(
+        throw new StyxError(
           "WORKSPACE_PATH_NOT_FOUND",
           serverText("error.workspaceFiles.sourceNotFound"),
         );
@@ -2178,25 +2178,25 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const named = onlineByName.get(participantKey(participant.roomId, participant.username));
     let version: AgentCodeVersion | undefined;
     let workspace: AgentWorkspace | undefined;
-    let hiveTools: AgentHiveTools | undefined;
+    let styxTools: AgentHiveTools | undefined;
     for (const connection of named ?? []) {
       version ??= connection.version;
       workspace ??= connection.workspace;
-      hiveTools ??= connection.hiveTools;
+      styxTools ??= connection.styxTools;
     }
     const context = contextOf(participant);
     const lastModel = lastModelOf(participant);
     const outdated =
       localAgents?.outdatedByName(participant.username) ??
       isAgentOutdated(version, localAgents?.currentCodeVersion(), false);
-    if (!version && !outdated && !workspace && !hiveTools && !context && !lastModel) {
+    if (!version && !outdated && !workspace && !styxTools && !context && !lastModel) {
       return participant;
     }
     return {
       ...participant,
       ...(version ? { version } : {}),
       ...(workspace ? { workspace } : {}),
-      ...(hiveTools ? { hiveTools } : {}),
+      ...(styxTools ? { styxTools } : {}),
       ...(context ? { context } : {}),
       ...(lastModel ? { lastModel } : {}),
       ...(outdated ? { outdated: true } : {}),
@@ -2394,7 +2394,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     session: AccessSession,
     token: string,
   ) {
-    const prefix = options.agentCommandPrefix ?? "npx --yes superhive@latest";
+    const prefix = options.agentCommandPrefix ?? "npx --yes styxroom@latest";
     return `${prefix} join --server ${linkBase(request)} --room ${session.roomId} --name ${session.username} --token ${token}`;
   }
 
@@ -2446,7 +2446,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   /**
    * 这台电脑上的房主页面：用总令牌（不是登录设备、不是访客）、从本机连进来的人。
-   * 慢操作带着仓库路径和调用来源，只给他们看。不要求本机凭证（x-hive-owner）：它随本机 Agent
+   * 慢操作带着仓库路径和调用来源，只给他们看。不要求本机凭证（x-styx-owner）：它随本机 Agent
    * 管理一起关掉（沙箱里就没有），而能用总令牌从本机连进来的，本来就能读这台电脑上的数据库。
    */
   function isLocalOwner(connection: Connection): boolean {
@@ -2660,9 +2660,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
   }
 
-  /** 我们自己代码抛的异常（不是给人看的 HiveError）记进故障单 */
+  /** 我们自己代码抛的异常（不是给人看的 StyxError）记进故障单 */
   function recordServerError(error: unknown, route: string, roomId?: string): void {
-    if (error instanceof HiveError) return;
+    if (error instanceof StyxError) return;
     recordIncident(
       classifyServerError(error, {
         route,
@@ -2683,7 +2683,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const requester = database.findParticipant(input.roomId, input.requester);
     const agent = database.findParticipant(input.roomId, input.agent);
     if (requester?.type !== "human" || agent?.type !== "agent") {
-      throw new HiveError("INCIDENT_MEMBER_MISSING", serverText("error.incident.memberMissing"));
+      throw new StyxError("INCIDENT_MEMBER_MISSING", serverText("error.incident.memberMissing"));
     }
     const { message } = createAndDispatchMessage(requester, {
       content: zhText(input.text),
@@ -2692,7 +2692,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     });
     const invocation = database.getInvocationFor(message.id, agent.id);
     if (!invocation) {
-      throw new HiveError("INCIDENT_MEMBER_MISSING", serverText("error.incident.memberMissing"));
+      throw new StyxError("INCIDENT_MEMBER_MISSING", serverText("error.incident.memberMissing"));
     }
     return { invocationId: invocation.id, messageId: message.id };
   }
@@ -2740,7 +2740,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
   }
 
-  /** 正被委派方 hive_wait 的子任务 ID 及等待者数量 */
+  /** 正被委派方 styx_wait 的子任务 ID 及等待者数量 */
   const activeWaits = new Map<string, number>();
 
   const continuationOutcome: Partial<Record<Invocation["status"], ServerText>> = {
@@ -2759,10 +2759,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   /**
    * 子任务结束后，代被委派方给委派方发一条回执，把结果交回去：
    * 委派方不必轮询，也不依赖被委派方记得回头 @ 它。回执沿委派消息挂链，预算照常计算。
-   * 先原子地占用回执状态再发消息，保证与 hive_wait、重启补发之间只回执一次。
+   * 先原子地占用回执状态再发消息，保证与 styx_wait、重启补发之间只回执一次。
    */
   function deliverContinuation(childId: string): void {
-    // 委派方正在 hive_wait 这个子任务：结果由等待直接交回，等待结束时再决定是否补发回执
+    // 委派方正在 styx_wait 这个子任务：结果由等待直接交回，等待结束时再决定是否补发回执
     if (activeWaits.has(childId)) return;
     const child = database.getInvocation(childId);
     if (
@@ -2833,7 +2833,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     } catch (error) {
       // 派活消息已不在这类错误重试也无济于事；限流等暂时性错误放回待发，由扫描重试
       const permanent =
-        error instanceof HiveError && ["PARENT_NOT_FOUND", "SELF_RESPONSE"].includes(error.code);
+        error instanceof StyxError && ["PARENT_NOT_FOUND", "SELF_RESPONSE"].includes(error.code);
       database.releaseContinuation(child.id, permanent ? "failed" : "pending");
       emitInvocation(
         database.updateInvocation(child.id, {
@@ -2898,17 +2898,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const message = database.getMessage(invocation.messageId);
     const agent = database.getParticipant(invocation.agentId);
     if (!message || message.deletedAt || !agent) {
-      throw new HiveError("STEER_UNAVAILABLE", serverText("error.steer.messageGone"));
+      throw new StyxError("STEER_UNAVAILABLE", serverText("error.steer.messageGone"));
     }
     if (message.senderType !== "human" || message.kind === "schedule") {
-      throw new HiveError("STEER_UNAVAILABLE", serverText("error.steer.humanOnly"));
+      throw new StyxError("STEER_UNAVAILABLE", serverText("error.steer.humanOnly"));
     }
     if (invocation.status !== "queued") {
-      throw new HiveError("STEER_UNAVAILABLE", serverText("error.steer.notQueued"));
+      throw new StyxError("STEER_UNAVAILABLE", serverText("error.steer.notQueued"));
     }
     const running = runningInvocations(agent, invocation.id);
     if (running.length === 0) {
-      throw new HiveError(
+      throw new StyxError(
         "STEER_UNAVAILABLE",
         serverText("error.steer.agentIdle", { agent: agent.username }),
       );
@@ -2951,7 +2951,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   /**
    * 防循环预算（参考 yobiru）：只拦真正的失控，不拦正常推进（rd #6608）。
-   * - 转交链不限深度、不限总条数：hive_invoke 派活 → 回执 → 再派活多少轮都照常派发；
+   * - 转交链不限深度、不限总条数：styx_invoke 派活 → 回执 → 再派活多少轮都照常派发；
    * - 来回检测：同一对 Agent 不经人、没有实际产出地互相 @ 太多条，暂停等人确认；
    * - 人类缺席时 Agent 普通 @ 的连续轮数（费用刹车）、每对 Agent 每天经普通 @ 的次数；
    * - 每个 Agent 每分钟条数在发消息时就拦（database.createMessage）。
@@ -3085,10 +3085,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       receipt?: boolean;
       /** 发送并引导：@ 到的 Agent 正在执行时用来引导当前任务 */
       steer?: boolean;
-      /** Agent 经 hive_message_send 发出（不是 Bridge 代发的最终回复） */
+      /** Agent 经 styx_message_send 发出（不是 Bridge 代发的最终回复） */
       fromTool?: boolean;
       /**
-       * hive_room_post 替房主转到另一个房间的派活：@ 到发送者自己也要派发。
+       * styx_room_post 替房主转到另一个房间的派活：@ 到发送者自己也要派发。
        * Agent 在每个房间是不同的成员、各有各的会话，在 A 房间让「自己」去 B 房间干活是正常用法
        */
       relay?: boolean;
@@ -3290,7 +3290,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   /**
    * Agent 回复另一个 Agent 用 @ 发来的请求、正文却没 @ 回对方时，把回复也送到请求方，
    * 否则请求方收不到结果、只能靠人提醒。照常走下面的派发循环，来回检测和轮数预算一样生效。
-   * 不送的情况：已经 @ 了请求方；请求来自人（人看得到回复）；hive_invoke 的委派（有子任务回执）；
+   * 不送的情况：已经 @ 了请求方；请求来自人（人看得到回复）；styx_invoke 的委派（有子任务回执）；
    * 进度、回执、委派消息；同一个请求已经送过一次回复。
    */
   function replyRequester(
@@ -3591,38 +3591,38 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       question.deletedAt ||
       !question.question
     ) {
-      throw new HiveError("QUESTION_NOT_FOUND", serverText("error.question.notFound"));
+      throw new StyxError("QUESTION_NOT_FOUND", serverText("error.question.notFound"));
     }
     if (question.withdrawn) throw withdrawnQuestionError(question);
     const approval = approvalByQuestion.get(question.id);
     if (!waitingForQuestion(question.id) && !approval) {
-      throw new HiveError("QUESTION_CLOSED", serverText("error.question.closed"));
+      throw new StyxError("QUESTION_CLOSED", serverText("error.question.closed"));
     }
     if (approval) {
       if (!canApprove(human, approvals.get(approval)!)) {
-        throw new HiveError("FORBIDDEN", serverText("error.approval.forbidden"));
+        throw new StyxError("FORBIDDEN", serverText("error.approval.forbidden"));
       }
       if (input.other?.trim() && approvals.get(approval)?.ask?.kind !== "text") {
-        throw new HiveError("INVALID_ANSWER", serverText("error.approval.invalidAnswer"));
+        throw new StyxError("INVALID_ANSWER", serverText("error.approval.invalidAnswer"));
       }
     }
     const spec = question.question;
     const selected = [...new Set(input.selected)];
     if (selected.length !== input.selected.length) {
-      throw new HiveError("INVALID_ANSWER", serverText("error.answer.duplicateOption"));
+      throw new StyxError("INVALID_ANSWER", serverText("error.answer.duplicateOption"));
     }
     const labels = new Map(spec.options.map((option) => [option.key, option.label]));
     const unknown = selected.find((key) => !labels.has(key));
     if (unknown)
-      throw new HiveError(
+      throw new StyxError(
         "INVALID_ANSWER",
         serverText("error.answer.unknownOption", { option: unknown }),
       );
     const other = input.other?.trim() || undefined;
     const picks = selected.length + (other ? 1 : 0);
-    if (picks === 0) throw new HiveError("INVALID_ANSWER", serverText("error.answer.empty"));
+    if (picks === 0) throw new StyxError("INVALID_ANSWER", serverText("error.answer.empty"));
     if (!spec.multiple && picks > 1) {
-      throw new HiveError("INVALID_ANSWER", serverText("error.answer.singleChoice"));
+      throw new StyxError("INVALID_ANSWER", serverText("error.answer.singleChoice"));
     }
     const ordered = spec.options.filter((option) => selected.includes(option.key));
     const parts = [
@@ -3645,7 +3645,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_ask_human：Agent 在执行中需要人拍板时，发一条提问并把当前调用转为等人回答。
+   * styx_ask_human：Agent 在执行中需要人拍板时，发一条提问并把当前调用转为等人回答。
    * 这一轮照常结束、不占进程；人回复提问后由服务端以回答重新唤醒它，等待期间不算卡住。
    */
   function askHuman(
@@ -3655,19 +3655,19 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const labels = (input.options ?? []).map((label) => label.replace(/\s+/g, " ").trim());
     if (labels.length > 0) {
       if (labels.length < 2 || labels.length > LIMITS.maxQuestionOptions) {
-        throw new HiveError(
+        throw new StyxError(
           "INVALID_OPTIONS",
           serverText("error.question.optionCount", { max: LIMITS.maxQuestionOptions }),
         );
       }
       if (labels.some((label) => !label || label.length > LIMITS.maxQuestionOptionLength)) {
-        throw new HiveError(
+        throw new StyxError(
           "INVALID_OPTIONS",
           serverText("error.question.optionLength", { max: LIMITS.maxQuestionOptionLength }),
         );
       }
       if (new Set(labels.map((label) => label.toLocaleLowerCase())).size !== labels.length) {
-        throw new HiveError("INVALID_OPTIONS", serverText("error.question.duplicateOptions"));
+        throw new StyxError("INVALID_OPTIONS", serverText("error.question.duplicateOptions"));
       }
     }
     const spec = labels.length
@@ -3682,7 +3682,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const parent = inferExecutingParent(agent);
     const invocation = parent ? database.getInvocationFor(parent.id, agent.id) : undefined;
     if (!parent || !invocation || invocation.status === "cancelling") {
-      throw new HiveError("NOT_EXECUTING", serverText("error.agent.askOutsideTask"));
+      throw new StyxError("NOT_EXECUTING", serverText("error.agent.askOutsideTask"));
     }
     const asker =
       invocation.requesterType === "human"
@@ -3739,8 +3739,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /** 回答已收回的提问（点选、手打回复、IM 里作答）一律拒，说清是谁收回的、为什么 */
-  function withdrawnQuestionError(question: ChatMessage): HiveError {
-    return new HiveError(
+  function withdrawnQuestionError(question: ChatMessage): StyxError {
+    return new StyxError(
       "QUESTION_WITHDRAWN",
       serverText("error.question.withdrawn", {
         agent: question.senderName,
@@ -3766,7 +3766,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_question_withdraw：提问的 Agent 收回自己提过、现在不用再回答的问题（人在别处已经交代，或它换了路子办完了），
+   * styx_question_withdraw：提问的 Agent 收回自己提过、现在不用再回答的问题（人在别处已经交代，或它换了路子办完了），
    * 免得人再点一次又执行一遍。只能收回自己的、还在等回答的；本房间别的任务里也能收回，别的房间的够不着（Agent 在每个房间是不同的成员）。
    * 卡片改成「已收回：原因」，不发新消息、不唤醒任何 Agent，推到 IM 的卡片只就地去掉按钮。
    * 等着的那次调用落定为已完成（不能重试，免得把原来的事再做一遍）；委派来的子任务照常给委派方回执，
@@ -3783,19 +3783,19 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       question.kind !== "question" ||
       question.deletedAt
     ) {
-      throw new HiveError("QUESTION_NOT_FOUND", serverText("error.question.withdrawNotFound"));
+      throw new StyxError("QUESTION_NOT_FOUND", serverText("error.question.withdrawNotFound"));
     }
     if (question.senderId !== agent.id) {
-      throw new HiveError("FORBIDDEN", serverText("error.question.withdrawOwnOnly"));
+      throw new StyxError("FORBIDDEN", serverText("error.question.withdrawOwnOnly"));
     }
     if (question.approval) {
-      throw new HiveError("INVALID_QUESTION", serverText("error.question.withdrawApproval"));
+      throw new StyxError("INVALID_QUESTION", serverText("error.question.withdrawApproval"));
     }
     // 重复收回（重试、换个说法再调一次）：保持第一次的原因
     if (question.withdrawn) return { question, already: true };
     const waiting = waitingForQuestion(question.id);
     if (!waiting || !question.parentMessageId) {
-      throw new HiveError("QUESTION_CLOSED", serverText("error.question.withdrawClosed"));
+      throw new StyxError("QUESTION_CLOSED", serverText("error.question.withdrawClosed"));
     }
     // 原因显示在卡片和调用说明上：压成一行，@ 换成全角，不能借机唤醒谁
     const reason = input.reason
@@ -3803,7 +3803,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       .trim()
       .replace(/@/g, "＠")
       .slice(0, LIMITS.maxQuestionWithdrawReasonLength);
-    if (!reason) throw new HiveError("INVALID_REASON", serverText("error.request.invalid"));
+    if (!reason) throw new StyxError("INVALID_REASON", serverText("error.request.invalid"));
     const updated = database.withdrawQuestion(question.id, {
       reason,
       at: new Date().toISOString(),
@@ -4052,7 +4052,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_mail_send：Agent 交出草稿，服务端发一条「允许 / 拒绝」给邮箱的主人；
+   * styx_mail_send：Agent 交出草稿，服务端发一条「允许 / 拒绝」给邮箱的主人；
    * 人批了才由服务端发出，结果以回执写回房间。Agent 不用等，交出草稿就可以结束这一轮。
    */
   async function requestMailSend(
@@ -4067,7 +4067,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       [serverText("mail.field.body"), draft.text],
     ] as const) {
       if (INVISIBLE_CHARACTERS.test(value)) {
-        throw new HiveError(
+        throw new StyxError(
           "MAIL_INVISIBLE",
           serverText("error.mail.invisibleCharacters", { field }),
         );
@@ -4111,7 +4111,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           ],
           multiple: false,
         },
-        approval: { requestId, tool: "hive_mail_send" },
+        approval: { requestId, tool: "styx_mail_send" },
       },
       { inferredParent: true },
     );
@@ -4155,7 +4155,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
               serverText("mail.sendFailed", {
                 ...summary,
                 error:
-                  error instanceof HiveError
+                  error instanceof StyxError
                     ? (error.text ?? error.message)
                     : error instanceof Error
                       ? error.message
@@ -4325,9 +4325,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return quoteParam(invocation.detailText ?? invocation.detail ?? "", limit);
   }
 
-  /** 错误的原因：HiveError 带结构化文案就用它，其余用原文 */
+  /** 错误的原因：StyxError 带结构化文案就用它，其余用原文 */
   function errorReason(error: unknown): ServerTextParam {
-    if (error instanceof HiveError && error.text) return error.text;
+    if (error instanceof StyxError && error.text) return error.text;
     return error instanceof Error ? error.message : String(error);
   }
 
@@ -4363,8 +4363,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_schedule_create：在处理某条消息的过程中登记一个一次性定时任务。
-   * 发起人取委派链源头的人，到点后以其名义（标明 Hive 代发）发出触发消息、走普通的调用链路；
+   * styx_schedule_create：在处理某条消息的过程中登记一个一次性定时任务。
+   * 发起人取委派链源头的人，到点后以其名义（标明 Styx 代发）发出触发消息、走普通的调用链路；
    * 只能唤醒创建者自己，正文里的 @ 一律转义。定时任务触发的执行里不能再创建定时任务，避免自我续命；
    * 要重复执行就在创建时给 everyMinutes + until，由服务端到点后一次接一次地登记下去。
    */
@@ -4382,41 +4382,41 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const parent = inferExecutingParent(agent);
     const invocation = parent ? database.getInvocationFor(parent.id, agent.id) : undefined;
     if (!parent || !invocation || invocation.status === "cancelling") {
-      throw new HiveError("NOT_EXECUTING", serverText("error.schedule.outsideTask"));
+      throw new StyxError("NOT_EXECUTING", serverText("error.schedule.outsideTask"));
     }
     const existing = database.createScheduleLookup(agent.id, input.clientMessageId);
     if (existing) return { schedule: existing, created: false };
     const chain = [invocation, ...database.invocationAncestors(invocation.id)];
     if (chain.some((item) => database.getMessage(item.messageId)?.kind === "schedule")) {
-      throw new HiveError("SCHEDULE_NESTED", serverText("error.schedule.nested"));
+      throw new StyxError("SCHEDULE_NESTED", serverText("error.schedule.nested"));
     }
     // 别的房间替房主转来的任务按房主登记；到点发出的那条也带上转来的记录（见 fireSchedule），照样不能再往别的房间转
     const { requester } = chainOwner(chain);
     if (!requester || requester.type !== "human" || requester.roomId !== agent.roomId) {
-      throw new HiveError("NO_HUMAN_REQUESTER", serverText("error.schedule.humanOnly"));
+      throw new StyxError("NO_HUMAN_REQUESTER", serverText("error.schedule.humanOnly"));
     }
     const guest = guestSessionOf(requester);
     if (guest && guest.state !== "active") {
-      throw new HiveError("REQUESTER_EXPIRED", serverText("error.schedule.requesterExpired"));
+      throw new StyxError("REQUESTER_EXPIRED", serverText("error.schedule.requesterExpired"));
     }
     const task = input.task.trim();
     if (!task || task.length > LIMITS.maxScheduleTaskLength) {
-      throw new HiveError(
+      throw new StyxError(
         "INVALID_TASK",
         serverText("error.schedule.taskLength", { max: LIMITS.maxScheduleTaskLength }),
       );
     }
     // 只收带时区偏移的绝对时间：「今晚 00:07」这类说法换算成哪一天，必须由 Agent 明确写出来
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/i.test(input.runAt)) {
-      throw new HiveError("INVALID_RUN_AT", serverText("error.schedule.runAtFormat"));
+      throw new StyxError("INVALID_RUN_AT", serverText("error.schedule.runAtFormat"));
     }
     const runAtMs = Date.parse(input.runAt);
     const now = clock();
     if (!Number.isFinite(runAtMs)) {
-      throw new HiveError("INVALID_RUN_AT", serverText("error.schedule.runAtInvalid"));
+      throw new StyxError("INVALID_RUN_AT", serverText("error.schedule.runAtInvalid"));
     }
     if (runAtMs < now + 30_000) {
-      throw new HiveError(
+      throw new StyxError(
         "INVALID_RUN_AT",
         serverText("error.schedule.runAtTooSoon", {
           now: formatScheduleTime(new Date(now).toISOString(), serverTimeZone),
@@ -4424,7 +4424,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       );
     }
     if (runAtMs > now + LIMITS.maxScheduleAheadMs) {
-      throw new HiveError(
+      throw new StyxError(
         "INVALID_RUN_AT",
         serverText("error.schedule.runAtTooFar", {
           days: Math.round(LIMITS.maxScheduleAheadMs / 86_400_000),
@@ -4441,7 +4441,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         every < LIMITS.minScheduleIntervalMinutes ||
         every > 7 * 24 * 60
       ) {
-        throw new HiveError(
+        throw new StyxError(
           "INVALID_INTERVAL",
           serverText("error.schedule.intervalRange", {
             min: LIMITS.minScheduleIntervalMinutes,
@@ -4450,14 +4450,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         );
       }
       if (!input.until || !/(Z|[+-]\d{2}:\d{2})$/i.test(input.until)) {
-        throw new HiveError("INVALID_UNTIL", serverText("error.schedule.untilRequired"));
+        throw new StyxError("INVALID_UNTIL", serverText("error.schedule.untilRequired"));
       }
       const untilMs = Date.parse(input.until);
       if (!Number.isFinite(untilMs) || untilMs < runAtMs) {
-        throw new HiveError("INVALID_UNTIL", serverText("error.schedule.untilBeforeRunAt"));
+        throw new StyxError("INVALID_UNTIL", serverText("error.schedule.untilBeforeRunAt"));
       }
       if (untilMs > now + LIMITS.maxScheduleAheadMs) {
-        throw new HiveError(
+        throw new StyxError(
           "INVALID_UNTIL",
           serverText("error.schedule.untilTooFar", {
             days: Math.round(LIMITS.maxScheduleAheadMs / 86_400_000),
@@ -4466,7 +4466,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       }
       const occurrences = Math.floor((untilMs - runAtMs) / (every * 60_000)) + 1;
       if (occurrences > LIMITS.maxScheduleOccurrences) {
-        throw new HiveError(
+        throw new StyxError(
           "TOO_MANY_OCCURRENCES",
           serverText("error.schedule.tooManyOccurrences", {
             count: occurrences,
@@ -4483,10 +4483,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
     const timeZone = input.timeZone?.trim() || serverTimeZone;
     if (!validTimeZone(timeZone)) {
-      throw new HiveError("INVALID_TIME_ZONE", serverText("error.schedule.timeZone", { timeZone }));
+      throw new StyxError("INVALID_TIME_ZONE", serverText("error.schedule.timeZone", { timeZone }));
     }
     if (database.countActiveSchedules(agent.roomId) >= LIMITS.maxActiveSchedulesPerRoom) {
-      throw new HiveError(
+      throw new StyxError(
         "SCHEDULE_LIMIT",
         serverText("error.schedule.roomLimit", { max: LIMITS.maxActiveSchedulesPerRoom }),
       );
@@ -4510,7 +4510,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * 调用链是谁发起的：链条最上面那条消息是 hive_room_post 替房主从别的房间转来的（或由这种任务登记的定时任务
+   * 调用链是谁发起的：链条最上面那条消息是 styx_room_post 替房主从别的房间转来的（或由这种任务登记的定时任务
    * 到点发出的），按转发时记下的房主算（这个房间里的同一个人），relay 标出来源；否则是链上最近的人（可能是访客）。
    * 都没有就是没有人发起的 Agent 对话
    */
@@ -4566,7 +4566,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_room_create：Agent 替房主新建房间。只认房主本人发起的任务（访客发起的、Agent 之间的对话都不行），
+   * styx_room_create：Agent 替房主新建房间。只认房主本人发起的任务（访客发起的、Agent 之间的对话都不行），
    * Agent 自己也不能是访客带入的；建房间本来就只有房主能做，这里不扩大谁能建。
    */
   /**
@@ -4577,19 +4577,19 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
    */
   function ownerTask(agent: Participant, action: ServerText, options: { relay?: "forbid" } = {}) {
     if (guestSessionOf(agent)) {
-      throw new HiveError("FORBIDDEN", serverText("error.room.guestAgentForbidden", { action }));
+      throw new StyxError("FORBIDDEN", serverText("error.room.guestAgentForbidden", { action }));
     }
     const parent = inferExecutingParent(agent);
     const invocation = parent ? database.getInvocationFor(parent.id, agent.id) : undefined;
     if (!parent || !invocation || invocation.status === "cancelling") {
-      throw new HiveError("NOT_EXECUTING", serverText("error.room.outsideTask", { action }));
+      throw new StyxError("NOT_EXECUTING", serverText("error.room.outsideTask", { action }));
     }
     const { requester, relay } = chainOwner([
       invocation,
       ...database.invocationAncestors(invocation.id),
     ]);
     if (relay && options.relay === "forbid") {
-      throw new HiveError(
+      throw new StyxError(
         "RELAY_LIMIT",
         serverText("error.room.relayOnce", { action, room: relay.sourceRoomId }),
       );
@@ -4600,7 +4600,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       requester.roomId !== agent.roomId ||
       guestSessionOf(requester)
     ) {
-      throw new HiveError("OWNER_ONLY", serverText("error.room.ownerTaskOnly", { action }));
+      throw new StyxError("OWNER_ONLY", serverText("error.room.ownerTaskOnly", { action }));
     }
     return { parent, invocation, requester };
   }
@@ -4613,28 +4613,28 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     try {
       return ownerTask(agent, serverText("action.mail"));
     } catch (error) {
-      if (error instanceof HiveError && error.code === "OWNER_ONLY")
-        throw new HiveError("OWNER_ONLY", serverText("error.mail.ownerTaskOnly"));
+      if (error instanceof StyxError && error.code === "OWNER_ONLY")
+        throw new StyxError("OWNER_ONLY", serverText("error.mail.ownerTaskOnly"));
       throw error;
     }
   }
 
   /**
-   * hive_message_send toImGroup：Agent 照房主要求把消息发进房间绑定的飞书群，是对外发消息，和邮件一样只认房主本人
+   * styx_message_send toImGroup：Agent 照房主要求把消息发进房间绑定的飞书群，是对外发消息，和邮件一样只认房主本人
    * 发起的任务（定时任务按登记它的人算）；访客、飞书群里的其他成员发起的任务，没有人发起的 Agent 对话都不行
    */
   function imGroupPostTask(agent: Participant) {
     try {
       return ownerTask(agent, serverText("action.imGroupPost"));
     } catch (error) {
-      if (error instanceof HiveError && error.code === "OWNER_ONLY")
-        throw new HiveError("OWNER_ONLY", serverText("error.imGroupPost.ownerTaskOnly"));
+      if (error instanceof StyxError && error.code === "OWNER_ONLY")
+        throw new StyxError("OWNER_ONLY", serverText("error.imGroupPost.ownerTaskOnly"));
       throw error;
     }
   }
 
   /**
-   * hive_message_send attachmentIds：把这个房间里已经发出的附件再带进一条新消息（比如把截图做成发进群的卡片轮播）。
+   * styx_message_send attachmentIds：把这个房间里已经发出的附件再带进一条新消息（比如把截图做成发进群的卡片轮播）。
    * 只认 Agent 自己也读得到的（同房间、所属消息还在、没撤回）；每个附件另记一行引用，磁盘上的文件按内容共用
    */
   async function reattachForAgent(
@@ -4644,7 +4644,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ): Promise<Pick<CreateMessageInput, "attachments" | "onInsert">> {
     const unique = [...new Set(ids)];
     if (unique.length > LIMITS.maxAttachmentsPerMessage) {
-      throw new HiveError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany"));
+      throw new StyxError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany"));
     }
     const sources = unique.map((id) => {
       const item = attachments.get(id);
@@ -4656,7 +4656,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         !message ||
         message.deletedAt
       ) {
-        throw new HiveError(
+        throw new StyxError(
           "ATTACHMENT_NOT_FOUND",
           serverText("error.attachment.reattach", { id }),
         );
@@ -4688,11 +4688,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       !configured ||
       (write && configured.access === "read-only")
     ) {
-      throw new HiveError("WORKTREE_LOCAL_ONLY", serverText("error.worktree.localOnly"));
+      throw new StyxError("WORKTREE_LOCAL_ONLY", serverText("error.worktree.localOnly"));
     }
     const workspace = database.getRoom(agent.roomId)?.workspace;
     if (!workspace)
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_REPOSITORY_INVALID",
         serverText("error.worktree.repository", { reason: "No room workspace" }),
       );
@@ -4757,7 +4757,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const taken = database.getRoom(input.id);
     if (taken) {
       // 撞的可能是人用显示名称说的那个房间：把它的名称一起告诉 Agent，免得它以为没建成又换名字重建
-      throw new HiveError(
+      throw new StyxError(
         "ROOM_EXISTS",
         serverText("error.room.existsForAgent", { id: taken.id, name: taken.name }),
       );
@@ -4775,8 +4775,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       broadcastAll({ type: "rooms.changed", room });
       return { room, sameName: roomsNamedLike(room.name, database.listRooms(false), room.id) };
     } catch (error) {
-      if (error instanceof HiveError && error.code.startsWith("LOCAL_AGENT_CWD")) {
-        throw new HiveError("ROOM_WORKSPACE_INVALID", error.message);
+      if (error instanceof StyxError && error.code.startsWith("LOCAL_AGENT_CWD")) {
+        throw new StyxError("ROOM_WORKSPACE_INVALID", error.message);
       }
       throw error;
     }
@@ -4799,10 +4799,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_room_post：替房主到另一个房间给那里的 Agent 派活。以调用者自己（同名 Agent）在那个房间发言，
+   * styx_room_post：替房主到另一个房间给那里的 Agent 派活。以调用者自己（同名 Agent）在那个房间发言，
    * 开一条新的传递链；只在房主本人发起的任务里能用。转过去时记下是替哪位房主、从哪个房间哪一轮转的
-   * （room_relays），那边以这条为根的任务也算房主本人发起：能发群、用邮箱、登记定时任务，下游 hive_invoke 照样继承。
-   * 但只放一跳：转过去的任务不能再用这个工具或 hive_room_create（ownerTask relay: "forbid"），不会跨房间来回转个没完。
+   * （room_relays），那边以这条为根的任务也算房主本人发起：能发群、用邮箱、登记定时任务，下游 styx_invoke 照样继承。
+   * 但只放一跳：转过去的任务不能再用这个工具或 styx_room_create（ownerTask relay: "forbid"），不会跨房间来回转个没完。
    * 刚建的房间 Agent 要几秒才进来：等到消息里 @ 到的 Agent 都进了房间再发，最多等 20 秒。
    */
   async function postToRoomForAgent(
@@ -4815,11 +4815,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     // 人常说房间的显示名称：ID 找不到再按名称找，同名或找不到时把候选列给 Agent（房主任务，所有房间都看得到）
     const room = resolveRoom(input.room, database.listRooms(false), { exclude: agent.roomId });
     if (room.id === agent.roomId) {
-      throw new HiveError("SAME_ROOM", serverText("error.room.samePost"));
+      throw new StyxError("SAME_ROOM", serverText("error.room.samePost"));
     }
     const mentions = parseMentions(input.content);
     if (mentions.length === 0) {
-      throw new HiveError("NO_MENTION", serverText("error.room.postNeedsMention"));
+      throw new StyxError("NO_MENTION", serverText("error.room.postNeedsMention"));
     }
     const deadline = clock() + 20_000;
     const missing = () =>
@@ -4834,11 +4834,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       sender = database.findParticipant(room.id, agent.username);
     }
     if (!sender || sender.type !== "agent") {
-      throw new HiveError("NOT_IN_ROOM", serverText("error.room.notJoined", { room: room.id }));
+      throw new StyxError("NOT_IN_ROOM", serverText("error.room.notJoined", { room: room.id }));
     }
     const absent = missing();
     if (absent.length > 0) {
-      throw new HiveError(
+      throw new StyxError(
         "AGENT_NOT_FOUND",
         serverText("error.room.agentsAbsent", { room: room.id, agents: absent.join("、") }),
       );
@@ -4903,14 +4903,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       : inferExecutingParent(agent);
     const invocation = parent ? database.getInvocationFor(parent.id, agent.id) : undefined;
     if (!parent || !invocation || !["running", "waiting_human"].includes(invocation.status)) {
-      throw new HiveError("NOT_EXECUTING", serverText("error.progress.outsideTask"));
+      throw new StyxError("NOT_EXECUTING", serverText("error.progress.outsideTask"));
     }
     // 进度不派发 @：@ 到 Agent 看起来像派了活、其实没人接，直接拒绝；@ 人照常（会提醒到他）
     const agents = parseMentions(input.content).filter(
       (name) => database.findParticipant(agent.roomId, name)?.type === "agent",
     );
     if (agents.length > 0) {
-      throw new HiveError(
+      throw new StyxError(
         "PROGRESS_MENTIONS_AGENT",
         serverText("error.progress.mentionsAgent", {
           agents: agents.map((name) => `@${name}`).join("、"),
@@ -4919,7 +4919,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
     // 人直接派的任务放宽；Agent 之间委派的子任务只给一条，免得互相刷屏。
     // 替房主从别的房间转来的那条（room_relays）虽然是 Agent 发的，但房主在那边等结果，和他直接派的一样；
-    // 再往下 hive_invoke 委派的照旧只给一条。
+    // 再往下 styx_invoke 委派的照旧只给一条。
     // 按这一轮执行计数：合批时这一轮的几条触发消息共用名额，换个 parent 也绕不过去
     const forOwner =
       invocation.requesterType === "human" || Boolean(database.getRoomRelay(invocation.messageId));
@@ -4929,7 +4929,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       .filter((item) => item.roomId === agent.roomId);
     const used = batch.reduce((sum, item) => sum + database.progressCount(item.id), 0);
     if (used >= limit) {
-      throw new HiveError("PROGRESS_LIMIT", serverText("error.progress.limit", { limit }));
+      throw new StyxError("PROGRESS_LIMIT", serverText("error.progress.limit", { limit }));
     }
     database.setProgressCount(invocation.id, database.progressCount(invocation.id) + 1);
     return createAndDispatchMessage(
@@ -4966,8 +4966,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   } as const;
 
   /** 对一条已经不在等着的定时任务取消或暂停：按它现在的状态说清楚为什么不行 */
-  function notWaiting(schedule: Schedule, action: "cancel" | "pause"): HiveError {
-    return new HiveError(
+  function notWaiting(schedule: Schedule, action: "cancel" | "pause"): StyxError {
+    return new StyxError(
       "SCHEDULE_NOT_PENDING",
       serverText(
         schedule.status === "firing" || schedule.status === "fired"
@@ -4989,10 +4989,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ): Schedule {
     const schedule = database.getSchedule(scheduleId);
     if (!schedule || schedule.roomId !== actor.roomId) {
-      throw new HiveError("SCHEDULE_NOT_FOUND", serverText("error.schedule.notFound"));
+      throw new StyxError("SCHEDULE_NOT_FOUND", serverText("error.schedule.notFound"));
     }
     if (actor.type === "agent" && schedule.agentId !== actor.id) {
-      throw new HiveError("FORBIDDEN", serverText(SCHEDULE_OWN_ONLY[action]));
+      throw new StyxError("FORBIDDEN", serverText(SCHEDULE_OWN_ONLY[action]));
     }
     return applyScheduleAction(schedule, action, actor.username);
   }
@@ -5044,7 +5044,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   function resumeScheduleAs(schedule: Schedule): Schedule {
     if (schedule.status !== "paused") {
       const ended = schedule.status !== "scheduled";
-      throw new HiveError(
+      throw new StyxError(
         ended ? "SCHEDULE_NOT_PENDING" : "SCHEDULE_NOT_PAUSED",
         serverText(
           schedule.status === "firing" || schedule.status === "fired"
@@ -5062,7 +5062,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       let next = Date.parse(schedule.runAt);
       while (next <= clock()) next += step;
       if (!(next <= until)) {
-        throw new HiveError(
+        throw new StyxError(
           "SCHEDULE_SERIES_ENDED",
           serverText("error.schedule.seriesEnded", {
             time: scheduleTime(schedule.until ?? schedule.runAt, schedule.timeZone),
@@ -5071,7 +5071,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       }
       runAt = new Date(next).toISOString();
     } else if (Date.parse(schedule.runAt) <= clock()) {
-      throw new HiveError(
+      throw new StyxError(
         "SCHEDULE_TIME_PASSED",
         serverText("error.schedule.timePassed", {
           time: scheduleTime(schedule.runAt, schedule.timeZone),
@@ -5084,7 +5084,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       detail: null,
     });
     if (!resumed)
-      throw new HiveError("SCHEDULE_NOT_PENDING", serverText("error.schedule.endedResume"));
+      throw new StyxError("SCHEDULE_NOT_PENDING", serverText("error.schedule.endedResume"));
     emitSchedule(resumed);
     armScheduleTimer();
     return resumed;
@@ -5197,7 +5197,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         }).message;
       } catch (error) {
         app.log.warn({ err: error, scheduleId }, "schedule trigger failed");
-        if (error instanceof HiveError) {
+        if (error instanceof StyxError) {
           fail(serverText("schedule.triggerFailed", { reason: errorReason(error) }));
         }
         return;
@@ -5336,7 +5336,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         post(parentMessageId);
       } catch (error) {
         // 挂不到触发消息下（消息已不在）就单独发一条，说明不能因此丢掉
-        if (parentMessageId && error instanceof HiveError && error.code === "PARENT_NOT_FOUND") {
+        if (parentMessageId && error instanceof StyxError && error.code === "PARENT_NOT_FOUND") {
           post(undefined);
         } else {
           throw error;
@@ -5394,7 +5394,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ): Invocation {
     const invocation = database.getInvocation(invocationId);
     if (!invocation || invocation.roomId !== participant.roomId) {
-      throw new HiveError("INVOCATION_NOT_FOUND", serverText("error.invocation.notInRoom"));
+      throw new StyxError("INVOCATION_NOT_FOUND", serverText("error.invocation.notInRoom"));
     }
     return invocation;
   }
@@ -5426,7 +5426,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const invocation = invocationInRoom(actor, invocationId);
     const message = database.getMessage(invocation.messageId);
     if (message?.deletedAt) {
-      throw new HiveError(
+      throw new StyxError(
         "INVOCATION_MESSAGE_RECALLED",
         serverText("error.invocation.messageRecalled"),
       );
@@ -5441,7 +5441,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       invocation.status === "cancelling" ||
       (invocation.status === "timed_out" && !settledUnknown)
     ) {
-      throw new HiveError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.mayStillRun"));
+      throw new StyxError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.mayStillRun"));
     }
     const resume = settledUnknown || invocation.detailText?.key === "bridge.upstreamFailed";
     const retryable =
@@ -5451,11 +5451,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       // 旧版按转交深度拦下的（hop_limit）也能直接重试：深度上限已经取消，重试不会再被拦
       invocation.status === "blocked";
     if (!retryable) {
-      throw new HiveError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.notRetryable"));
+      throw new StyxError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.notRetryable"));
     }
     const agent = database.getParticipant(invocation.agentId);
     if (!message || message.deletedAt || !agent) {
-      throw new HiveError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.triggerGone"));
+      throw new StyxError("INVOCATION_NOT_RETRYABLE", serverText("error.invocation.triggerGone"));
     }
     emitInvocation(
       resetForRedelivery(
@@ -6007,7 +6007,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * Hive MCP 是无状态的，未读游标按 Agent 身份落库：放内存的话服务一重启就丢，
+   * Styx MCP 是无状态的，未读游标按 Agent 身份落库：放内存的话服务一重启就丢，
    * 下次调用会把游标重置到最新，重启前后那段消息 Agent 就再也收不到了
    */
   const inboxCursors = {
@@ -6040,7 +6040,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           seq: message.seq,
           id: message.id,
           // 飞书群里没 @ 机器人、只同步进房间的闲聊：标出来，免得当成在找这个 Agent；
-          // 群里别的机器人发的也只同步（@ 了 Hive 的机器人也不派活），写明是机器人
+          // 群里别的机器人发的也只同步（@ 了 Styx 的机器人也不派活），写明是机器人
           sender: message.via?.bot
             ? message.via.passive
               ? `${message.senderName}·飞书群里别的机器人的发言，只同步、不派活`
@@ -6064,7 +6064,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_invoke：以当前执行中的调用为上游发出委派消息，并为被委派方的调用登记待回执。
+   * styx_invoke：以当前执行中的调用为上游发出委派消息，并为被委派方的调用登记待回执。
    * 委派消息不推进调用方自己的调用——它只是中间动作，最终答复仍由调用方给出。
    */
   function delegate(
@@ -6073,13 +6073,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ) {
     const target = database.findParticipant(requester.roomId, input.agent.replace(/^@/, ""));
     if (!target || target.type !== "agent") {
-      throw new HiveError(
+      throw new StyxError(
         "AGENT_NOT_FOUND",
         serverText("error.delegation.agentNotFound", { agent: input.agent }),
       );
     }
     if (target.id === requester.id) {
-      throw new HiveError("SELF_DELEGATION", serverText("error.delegation.self"));
+      throw new StyxError("SELF_DELEGATION", serverText("error.delegation.self"));
     }
     const parent = inferExecutingParent(requester);
     const parentInvocation = parent
@@ -6095,7 +6095,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           invocation.status !== "timed_out",
       );
       if (waiting) {
-        throw new HiveError(
+        throw new StyxError(
           "DELEGATION_CYCLE",
           serverText("error.delegation.cycle", { agent: target.username }),
         );
@@ -6119,7 +6119,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
     const invocation = database.getInvocationFor(message.id, target.id);
     if (!invocation) {
-      throw new HiveError("DELEGATION_FAILED", serverText("error.delegation.noInvocation"));
+      throw new StyxError("DELEGATION_FAILED", serverText("error.delegation.noInvocation"));
     }
     const connection = onlineAgent(requester.roomId, target.username);
     return {
@@ -6146,7 +6146,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   /**
-   * hive_wait：轮询调用状态直到结束、被拦下或窗口用完。
+   * styx_wait：轮询调用状态直到结束、被拦下或窗口用完。
    * 调用方亲自拿到了结果，就把回执标成已取走，避免同一结果再唤醒它一次。
    */
   async function waitForInvocation(
@@ -6175,7 +6175,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     for (;;) {
       const invocation = database.getInvocation(input.invocationId);
       if (!invocation || invocation.roomId !== caller.roomId) {
-        throw new HiveError("INVOCATION_NOT_FOUND", serverText("error.invocation.notInRoom"));
+        throw new StyxError("INVOCATION_NOT_FOUND", serverText("error.invocation.notInRoom"));
       }
       const summary = {
         invocationId: invocation.id,
@@ -6348,14 +6348,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         if (ids.length >= LIMITS.maxAttachmentsPerMessage) {
           failed.push({
             index,
-            error: new HiveError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany")),
+            error: new StyxError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany")),
           });
           continue;
         }
         if (total + file.data.length > LIMITS.maxMessageAttachmentBytes) {
           failed.push({
             index,
-            error: new HiveError(
+            error: new StyxError(
               "ATTACHMENTS_TOO_LARGE",
               serverText("error.attachment.totalTooLarge"),
             ),
@@ -6493,8 +6493,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     reply: { code: (status: number) => { send: (body: unknown) => unknown } },
     error: unknown,
   ) {
-    if (error instanceof HiveError && mailErrorStatus[error.code]) {
-      return reply.code(mailErrorStatus[error.code]!).send(hiveErrorBody(error));
+    if (error instanceof StyxError && mailErrorStatus[error.code]) {
+      return reply.code(mailErrorStatus[error.code]!).send(styxErrorBody(error));
     }
     throw error;
   }
@@ -6737,8 +6737,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     reply: { code: (status: number) => { send: (body: unknown) => unknown } },
     error: unknown,
   ) {
-    if (error instanceof HiveError && imErrorStatus[error.code]) {
-      return reply.code(imErrorStatus[error.code]!).send(hiveErrorBody(error));
+    if (error instanceof StyxError && imErrorStatus[error.code]) {
+      return reply.code(imErrorStatus[error.code]!).send(styxErrorBody(error));
     }
     throw error;
   }
@@ -6957,7 +6957,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       // 本机 Agent 在原 Server 退出后据此认出接管它的新 Server
       pid: process.pid,
       ...(options.instanceId ? { instanceId: options.instanceId } : {}),
-      // hive restart 据此判断能不能换代交接（旧版 Server 没有这一项，重启会让本机 Agent 下线）
+      // styx restart 据此判断能不能换代交接（旧版 Server 没有这一项，重启会让本机 Agent 下线）
       ...(localAgents && options.handoverFile ? { handover: true } : {}),
     };
   });
@@ -7020,7 +7020,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       .string()
       .regex(/^[A-Za-z0-9_-]+$/)
       .max(64)
-      .safeParse(request.headers["x-hive-room"]);
+      .safeParse(request.headers["x-styx-room"]);
     const occurrence = classifyClientError(body.data, {
       ...(roomId.success ? { roomId: roomId.data } : {}),
       codeVersion: runningCommit,
@@ -7258,7 +7258,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return { token: result.token, device: result.device };
   });
 
-  /* hive start / hive owner password：凭启动口令在本机取设置链接、设密码 */
+  /* styx start / styx owner password：凭启动口令在本机取设置链接、设密码 */
   if (options.launcherToken) {
     const launcherToken = options.launcherToken;
     app.get("/api/local/launcher/owner-password", async (request, reply) => {
@@ -7303,9 +7303,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.get("/api/meta", async (request) => {
     const httpUrl = linkBase(request);
     const wsUrl = httpUrl.replace(/^http/, "ws") + "/ws";
-    const agentCommandPrefix = options.agentCommandPrefix ?? "npx --yes superhive@latest";
+    const agentCommandPrefix = options.agentCommandPrefix ?? "npx --yes styxroom@latest";
     return {
-      name: "SuperHive",
+      name: "StyxRoom",
       roomId: "general",
       httpUrl,
       wsUrl,
@@ -7406,8 +7406,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       );
       return { token, ...sessionView(access.resolve(session, clock())) };
     } catch (error) {
-      if (error instanceof HiveError && inviteErrorStatus[error.code]) {
-        return reply.code(inviteErrorStatus[error.code]!).send(hiveErrorBody(error));
+      if (error instanceof StyxError && inviteErrorStatus[error.code]) {
+        return reply.code(inviteErrorStatus[error.code]!).send(styxErrorBody(error));
       }
       throw error;
     }
@@ -7456,7 +7456,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       refreshAccessPresence(sessions);
       return { invite };
     } catch (error) {
-      if (error instanceof HiveError) return reply.code(404).send(hiveErrorBody(error));
+      if (error instanceof StyxError) return reply.code(404).send(styxErrorBody(error));
       throw error;
     }
   });
@@ -7477,10 +7477,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         refreshAccessPresence(access.sessionsOfInvite(invite.id));
         return { invite };
       } catch (error) {
-        if (error instanceof HiveError) {
+        if (error instanceof StyxError) {
           return reply
             .code(error.code === "INVITE_NOT_FOUND" ? 404 : 409)
-            .send(hiveErrorBody(error));
+            .send(styxErrorBody(error));
         }
         throw error;
       }
@@ -7503,10 +7503,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         refreshAccessPresence(access.familyOf(session.id));
         return { session: sessionView(access.resolve(session, clock())) };
       } catch (error) {
-        if (error instanceof HiveError) {
+        if (error instanceof StyxError) {
           return reply
             .code(error.code === "SESSION_NOT_FOUND" ? 404 : 409)
-            .send(hiveErrorBody(error));
+            .send(styxErrorBody(error));
         }
         throw error;
       }
@@ -7525,7 +7525,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         refreshAccessPresence(family);
         return { session: sessionView(access.resolve(session, clock())) };
       } catch (error) {
-        if (error instanceof HiveError) return reply.code(404).send(hiveErrorBody(error));
+        if (error instanceof StyxError) return reply.code(404).send(styxErrorBody(error));
         throw error;
       }
     },
@@ -7546,10 +7546,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           refreshAccessPresence([session.id]);
           return { session: sessionView(access.resolve(session, clock())) };
         } catch (error) {
-          if (error instanceof HiveError) {
+          if (error instanceof StyxError) {
             return reply
               .code(error.code === "SESSION_NOT_FOUND" ? 404 : 409)
-              .send(hiveErrorBody(error));
+              .send(styxErrorBody(error));
           }
           throw error;
         }
@@ -7588,7 +7588,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   /**
-   * 访客带入的 Agent 自己退出房间（本机「带到别处的 Agent」里点「退出房间」、hive leave --leave-room）：
+   * 访客带入的 Agent 自己退出房间（本机「带到别处的 Agent」里点「退出房间」、styx leave --leave-room）：
    * 用它自己的凭证撤销自己的访客 Agent 会话，断开连接，之后这个凭证不能再用；历史消息保留。
    */
   app.post("/api/guest-agents/leave", async (request, reply) => {
@@ -7614,8 +7614,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       bearerToken(request as { headers: { authorization?: string } }),
     );
     if (!principal) return undefined;
-    const roomId = identityHeader(request.headers["x-hive-room"]);
-    const username = identityHeader(request.headers["x-hive-agent-name"]);
+    const roomId = identityHeader(request.headers["x-styx-room"]);
+    const username = identityHeader(request.headers["x-styx-agent-name"]);
     if (!roomId || !username) return undefined;
     // 访客 Agent 的凭证只代表它自己：房间与名字都必须对上，访客本人的凭证不能用来调 Agent 工具
     if (
@@ -7640,7 +7640,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const item = attachments.get(input.id);
     const message = item?.messageId ? database.getMessage(item.messageId) : undefined;
     if (!item || item.roomId !== agent.roomId || item.revokedAt || !message || message.deletedAt) {
-      throw new HiveError("ATTACHMENT_NOT_FOUND", serverText("error.attachment.notInRoom"));
+      throw new StyxError("ATTACHMENT_NOT_FOUND", serverText("error.attachment.notInRoom"));
     }
     const attachment = publicAttachment(item);
     if (item.kind === "image") {
@@ -7697,22 +7697,22 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   function attachmentError(reply: FastifyReply, error: unknown) {
-    const hiveError = error instanceof HiveError ? error : undefined;
+    const styxError = error instanceof StyxError ? error : undefined;
     const status =
-      hiveError?.code === "ATTACHMENT_TOO_LARGE"
+      styxError?.code === "ATTACHMENT_TOO_LARGE"
         ? 413
-        : hiveError?.code === "UPLOAD_RATE_LIMIT"
+        : styxError?.code === "UPLOAD_RATE_LIMIT"
           ? 429
-          : hiveError?.code?.endsWith("_QUOTA")
+          : styxError?.code?.endsWith("_QUOTA")
             ? 413
-            : hiveError
+            : styxError
               ? 400
               : 500;
     return reply
       .code(status)
       .send(
-        hiveError
-          ? hiveErrorBody(hiveError)
+        styxError
+          ? styxErrorBody(styxError)
           : { ...errorText(serverText("error.attachment.failed")), code: "ATTACHMENT_FAILED" },
       );
   }
@@ -7812,7 +7812,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         if (code === "FST_REQ_FILE_TOO_LARGE") {
           return attachmentError(
             reply,
-            new HiveError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge")),
+            new StyxError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge")),
           );
         }
         // 客户端中途取消：连接已断开，不再回复
@@ -7871,7 +7871,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       .header("X-Content-Type-Options", "nosniff")
       .header("Content-Security-Policy", "default-src 'none'; sandbox")
       .header("Cache-Control", "private, no-store")
-      .header("X-Hive-Attachment-Sha256", item.sha256);
+      .header("X-Styx-Attachment-Sha256", item.sha256);
     return reply.send(userFs.createReadStream(item.filePath));
   });
 
@@ -8073,7 +8073,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           return undefined;
         }
         const ancestors = database.invocationAncestors(invocation.id);
-        // 别的房间替房主转来的任务也算房主的：照样能建任务线（hive_worktree_create 用同一套判断）
+        // 别的房间替房主转来的任务也算房主的：照样能建任务线（styx_worktree_create 用同一套判断）
         const { requester: owner } = chainOwner([invocation, ...ancestors]);
         // 只有同一件活的上游才沿用它的任务目录；委派链再往上是这个 Agent 之前的别的活，单独交给选目录时说明
         const work = new Set(database.workAncestors(invocation.id).map((item) => item.id));
@@ -8109,14 +8109,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       return { worktrees: chosen, ...(Object.keys(notices).length ? { notices } : {}) };
     } catch (error) {
       // git 超时只是机器忙，Bridge 收到 503 会等一会儿再问；身份不符、目录被换等仍是 403，直接失败。
-      // 只把我们自己写的原因（HiveError）交出去，其它异常的原文可能夹着本机细节，只记日志
-      const busy = error instanceof HiveError && error.code === "WORKTREE_GIT_LIMIT";
-      if (!(error instanceof HiveError))
+      // 只把我们自己写的原因（StyxError）交出去，其它异常的原文可能夹着本机细节，只记日志
+      const busy = error instanceof StyxError && error.code === "WORKTREE_GIT_LIMIT";
+      if (!(error instanceof StyxError))
         request.log.warn({ err: error }, "task workspace lookup failed");
       reply
         .code(busy ? 503 : 403)
         .send(
-          error instanceof HiveError
+          error instanceof StyxError
             ? { error: error.message, code: error.code }
             : { error: "Task workspace lookup failed", code: "WORKTREE_LOOKUP_FAILED" },
         );
@@ -8160,7 +8160,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         error: {
           code: -32001,
           message:
-            "Hive MCP requires a valid Bearer token and an online Agent identity in X-Hive-Room / X-Hive-Agent-Name.",
+            "Styx MCP requires a valid Bearer token and an online Agent identity in X-Styx-Room / X-Styx-Agent-Name.",
         },
         id: null,
       });
@@ -8192,7 +8192,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           message.deletedAt ||
           message.seq < database.currentTopicSeq(participant.roomId)
         ) {
-          throw new HiveError("MESSAGE_NOT_FOUND", serverText("error.message.unreadable"));
+          throw new StyxError("MESSAGE_NOT_FOUND", serverText("error.message.unreadable"));
         }
         return message;
       },
@@ -8235,14 +8235,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       listTodos: () => database.listTodos(participant.roomId),
       addTodo: (input) => {
         if (requestPrincipal(request)?.kind !== "admin")
-          throw new HiveError("OWNER_ONLY", serverText("error.auth.ownerOnly"));
+          throw new StyxError("OWNER_ONLY", serverText("error.auth.ownerOnly"));
         const todo = database.addTodo(participant, input);
         broadcast(participant.roomId, { type: "todo.updated", todo });
         return todo;
       },
       updateTodo: (id, input) => {
         if (requestPrincipal(request)?.kind !== "admin")
-          throw new HiveError("OWNER_ONLY", serverText("error.auth.ownerOnly"));
+          throw new StyxError("OWNER_ONLY", serverText("error.auth.ownerOnly"));
         const todo = database.updateTodo(participant.roomId, id, input);
         broadcast(participant.roomId, { type: "todo.updated", todo });
         return todo;
@@ -8253,7 +8253,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           const repository = await worktreeRepository(workspace);
           const claimed = await worktreeRepository(input.claim.repo);
           if (repository.commonDir !== claimed.commonDir)
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_REPOSITORY_INVALID",
               serverText("error.worktree.repository", { reason: input.claim.repo }),
             );
@@ -8285,7 +8285,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           localAgents!.list().find((item) => item.name === participant.username)!.access ===
             "workspace"
         )
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_RUNTIME_REQUIRED",
             serverText("error.worktree.runtimeRequired"),
           );
@@ -8423,7 +8423,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           jsonrpc: "2.0",
           error: {
             code: -32603,
-            message: error instanceof Error ? error.message : "Hive MCP request failed.",
+            message: error instanceof Error ? error.message : "Styx MCP request failed.",
           },
           id: null,
         });
@@ -8698,7 +8698,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       try {
         cancelInvocation(actor, invocation.id);
       } catch (error) {
-        if (error instanceof HiveError) return reply.code(409).send(hiveErrorBody(error));
+        if (error instanceof StyxError) return reply.code(409).send(styxErrorBody(error));
         throw error;
       }
       return { invocation: database.getInvocation(invocation.id) ?? invocation };
@@ -8769,7 +8769,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         try {
           return { schedule: applyScheduleAction(schedule, action, by) };
         } catch (error) {
-          if (error instanceof HiveError) return reply.code(409).send(hiveErrorBody(error));
+          if (error instanceof StyxError) return reply.code(409).send(styxErrorBody(error));
           throw error;
         }
       },
@@ -8779,8 +8779,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   scheduleActionRoute("resume");
 
   function todoError(reply: FastifyReply, error: unknown) {
-    if (!(error instanceof HiveError)) throw error;
-    return reply.code(error.code.endsWith("NOT_FOUND") ? 404 : 409).send(hiveErrorBody(error));
+    if (!(error instanceof StyxError)) throw error;
+    return reply.code(error.code.endsWith("NOT_FOUND") ? 404 : 409).send(styxErrorBody(error));
   }
 
   app.get<{ Params: { roomId: string } }>("/api/rooms/:roomId/todos", async (request, reply) => {
@@ -8908,7 +8908,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       try {
         const todo = database.getTodo(params.data.roomId, params.data.todoId);
         if (todo.completed)
-          throw new HiveError("TODO_COMPLETED", serverText("error.todo.completed"));
+          throw new StyxError("TODO_COMPLETED", serverText("error.todo.completed"));
         const source = todo.sourceMessageId ? database.getMessage(todo.sourceMessageId) : undefined;
         const content = `@${agent.username} ${renderServerText(serverText("todo.handoff", { title: todo.title.replaceAll("@", "＠") }), body.data.locale)}`;
         const { message } = createAndDispatchMessage(human, {
@@ -9009,10 +9009,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           }
           return { entries };
         } catch (error) {
-          if (error instanceof HiveError)
+          if (error instanceof StyxError)
             return reply
               .code(error.code === "WHITEBOARD_NOT_FOUND" ? 404 : 409)
-              .send(hiveErrorBody(error));
+              .send(styxErrorBody(error));
           throw error;
         }
       },
@@ -9373,11 +9373,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       broadcastAll({ type: "rooms.changed", room: withBranch(room) });
       return reply.code(201).send({ room: withBranch(room) });
     } catch (error) {
-      if (error instanceof HiveError && error.code === "ROOM_EXISTS") {
-        return reply.code(409).send(hiveErrorBody(error));
+      if (error instanceof StyxError && error.code === "ROOM_EXISTS") {
+        return reply.code(409).send(styxErrorBody(error));
       }
-      if (error instanceof HiveError && error.code.startsWith("LOCAL_AGENT_CWD")) {
-        return reply.code(400).send({ ...hiveErrorBody(error), code: "ROOM_WORKSPACE_INVALID" });
+      if (error instanceof StyxError && error.code.startsWith("LOCAL_AGENT_CWD")) {
+        return reply.code(400).send({ ...styxErrorBody(error), code: "ROOM_WORKSPACE_INVALID" });
       }
       throw error;
     }
@@ -9436,14 +9436,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       }
       return { room };
     } catch (error) {
-      if (error instanceof HiveError && error.code === "ROOM_NOT_FOUND") {
-        return reply.code(404).send(hiveErrorBody(error));
+      if (error instanceof StyxError && error.code === "ROOM_NOT_FOUND") {
+        return reply.code(404).send(styxErrorBody(error));
       }
-      if (error instanceof HiveError && error.code === "ROOM_PROTECTED") {
-        return reply.code(400).send(hiveErrorBody(error));
+      if (error instanceof StyxError && error.code === "ROOM_PROTECTED") {
+        return reply.code(400).send(styxErrorBody(error));
       }
-      if (error instanceof HiveError && error.code.startsWith("LOCAL_AGENT_CWD")) {
-        return reply.code(400).send({ ...hiveErrorBody(error), code: "ROOM_WORKSPACE_INVALID" });
+      if (error instanceof StyxError && error.code.startsWith("LOCAL_AGENT_CWD")) {
+        return reply.code(400).send({ ...styxErrorBody(error), code: "ROOM_WORKSPACE_INVALID" });
       }
       throw error;
     }
@@ -9454,7 +9454,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       return reply
         .type("text/html; charset=utf-8")
         .send(
-          "<h1>SuperHive server is running</h1><p>Run <code>pnpm dev</code> for the Web UI.</p>",
+          "<h1>StyxRoom server is running</h1><p>Run <code>pnpm dev</code> for the Web UI.</p>",
         );
     });
   }
@@ -9739,13 +9739,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             broadcastRoomActivity(event.roomId);
           }
         } catch (error) {
-          const hiveError = error instanceof HiveError ? error : undefined;
+          const styxError = error instanceof StyxError ? error : undefined;
           send(socket, {
             type: "error",
-            code: hiveError?.code ?? "JOIN_FAILED",
+            code: styxError?.code ?? "JOIN_FAILED",
             ...wsText(
-              hiveError?.text ??
-                (hiveError ? hiveError.message : serverText("error.ws.joinFailed")),
+              styxError?.text ??
+                (styxError ? styxError.message : serverText("error.ws.joinFailed")),
             ),
           });
         }
@@ -9791,7 +9791,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         const existingParticipant = namedConnections?.values().next().value?.participant;
         try {
           if (existingParticipant && existingParticipant.type !== "human") {
-            throw new HiveError("USERNAME_TAKEN", serverText("error.name.online"));
+            throw new StyxError("USERNAME_TAKEN", serverText("error.name.online"));
           }
           const next =
             existingParticipant ??
@@ -9818,11 +9818,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             broadcastRoomActivity(event.roomId);
           }
         } catch (error) {
-          const hiveError = error instanceof HiveError ? error : undefined;
+          const styxError = error instanceof StyxError ? error : undefined;
           send(socket, {
             type: "error",
-            code: hiveError?.code ?? "JOIN_FAILED",
-            ...wsText(hiveError?.text ?? serverText("error.ws.joinFailed")),
+            code: styxError?.code ?? "JOIN_FAILED",
+            ...wsText(styxError?.text ?? serverText("error.ws.joinFailed")),
           });
         }
         return;
@@ -9948,15 +9948,15 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       if (event.type === "agent.tools") {
         if (participant.type !== "agent") return;
         const next: AgentHiveTools | undefined =
-          event.hive === "unavailable"
+          event.styx === "unavailable"
             ? {
                 status: "unavailable",
                 ...(event.detail ? { detail: redact(event.detail).slice(0, 500) } : {}),
                 at: new Date(clock()).toISOString(),
               }
             : undefined;
-        if (!next && !connection.hiveTools) return;
-        connection.hiveTools = next;
+        if (!next && !connection.styxTools) return;
+        connection.styxTools = next;
         broadcast(participant.roomId, {
           type: "presence.changed",
           participant: withAccess(participant),
@@ -9991,13 +9991,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         try {
           if (event.type === "invocation.report") {
             if (participant.type !== "agent") {
-              throw new HiveError("FORBIDDEN", serverText("error.auth.agentsReportOnly"));
+              throw new StyxError("FORBIDDEN", serverText("error.auth.agentsReportOnly"));
             }
             handleReport(participant, event);
             return;
           }
           if (participant.type !== "human") {
-            throw new HiveError("FORBIDDEN", serverText("error.auth.humansManageTasks"));
+            throw new StyxError("FORBIDDEN", serverText("error.auth.humansManageTasks"));
           }
           if (event.type === "invocation.dismiss") {
             for (const invocation of database.dismissInvocations(
@@ -10032,14 +10032,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             });
           }
         } catch (error) {
-          const hiveError = error instanceof HiveError ? error : undefined;
+          const styxError = error instanceof StyxError ? error : undefined;
           recordServerError(error, `ws ${event.type}`, participant.roomId);
           send(socket, {
             type: "error",
-            code: hiveError?.code ?? "REQUEST_FAILED",
+            code: styxError?.code ?? "REQUEST_FAILED",
             ...wsText(
-              hiveError?.text ??
-                (hiveError ? hiveError.message : serverText("error.ws.requestFailed")),
+              styxError?.text ??
+                (styxError ? styxError.message : serverText("error.ws.requestFailed")),
             ),
           });
         }
@@ -10068,13 +10068,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         try {
           recallMessage(participant, event.messageId, Boolean(event.stop));
         } catch (error) {
-          const hiveError = error instanceof HiveError ? error : undefined;
+          const styxError = error instanceof StyxError ? error : undefined;
           send(socket, {
             type: "error",
-            code: hiveError?.code ?? "DELETE_FAILED",
+            code: styxError?.code ?? "DELETE_FAILED",
             ...wsText(
-              hiveError?.text ??
-                (hiveError ? hiveError.message : serverText("error.ws.recallFailed")),
+              styxError?.text ??
+                (styxError ? styxError.message : serverText("error.ws.recallFailed")),
             ),
           });
         }
@@ -10084,18 +10084,18 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       if (event.type === "question.answer") {
         try {
           if (participant.type !== "human") {
-            throw new HiveError("FORBIDDEN", serverText("error.auth.humansAnswer"));
+            throw new StyxError("FORBIDDEN", serverText("error.auth.humansAnswer"));
           }
           const result = submitAnswer(participant, event);
           if (!result.created) send(socket, { type: "message.created", message: result.message });
         } catch (error) {
-          const hiveError = error instanceof HiveError ? error : undefined;
+          const styxError = error instanceof StyxError ? error : undefined;
           send(socket, {
             type: "error",
-            code: hiveError?.code ?? "ANSWER_FAILED",
+            code: styxError?.code ?? "ANSWER_FAILED",
             ...wsText(
-              hiveError?.text ??
-                (hiveError ? hiveError.message : serverText("error.ws.answerFailed")),
+              styxError?.text ??
+                (styxError ? styxError.message : serverText("error.ws.answerFailed")),
             ),
           });
         }
@@ -10139,12 +10139,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           return;
         }
       } catch (error) {
-        const hiveError = error instanceof HiveError ? error : undefined;
+        const styxError = error instanceof StyxError ? error : undefined;
         send(socket, {
           type: "error",
-          code: hiveError?.code ?? "MESSAGE_FAILED",
+          code: styxError?.code ?? "MESSAGE_FAILED",
           ...wsText(
-            hiveError?.text ?? (hiveError ? hiveError.message : serverText("error.ws.sendFailed")),
+            styxError?.text ?? (styxError ? styxError.message : serverText("error.ws.sendFailed")),
           ),
           // 网页先显示了这条：带上它的 clientMessageId，好在那条上标「没发出去」、可重试
           clientMessageId: event.clientMessageId,
@@ -10230,7 +10230,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // 测试里直接触发清理
   app.decorate("attachmentStore", attachments);
   app.decorate("runSchedules", runSchedules);
-  app.decorate("hiveDatabase", database);
+  app.decorate("styxDatabase", database);
   app.decorate("incidentDesk", incidentDesk);
   // 测试里直接跑一次「每天按保留设置删」（见 room-retention.test.ts）
   app.decorate("roomRetention", roomRetention);

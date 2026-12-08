@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { userFsPromises } from "./user-fs.js";
 import path from "node:path";
-import type { WorktreeDependencies } from "@superhive/protocol";
+import type { WorktreeDependencies } from "@styxroom/protocol";
 import { commandFor } from "./windows-command.js";
 
 const { lstat, mkdir, readdir, readlink, rm, stat, symlink } = userFsPromises;

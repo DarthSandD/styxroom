@@ -166,7 +166,7 @@ for (const [url, { filepath, dom }] of documents) {
       const software = graph.find((item) => item["@type"] === "SoftwareApplication");
       if (isHome) {
         check(
-          software?.name === "SuperHive" &&
+          software?.name === "StyxRoom" &&
             software.applicationCategory === "DeveloperApplication" &&
             software.offers?.price === "0" &&
             software.sameAs?.some((link) => link.includes("npmjs.com")),
@@ -259,8 +259,8 @@ const read = (file) =>
   existsSync(join(output, file)) ? readFileSync(join(output, file), "utf8") : "";
 // 中文在根路径，英文在 en/ 下，各自只列本语言的页面
 const llmsFiles = {
-  "zh-CN": { dir: "", title: "SuperHive 文档", source: "来源：" },
-  en: { dir: "en/", title: "SuperHive Docs", source: "Source: " },
+  "zh-CN": { dir: "", title: "StyxRoom 文档", source: "来源：" },
+  en: { dir: "en/", title: "StyxRoom Docs", source: "Source: " },
 };
 for (const [lang, { dir, title, source }] of Object.entries(llmsFiles)) {
   const llms = read(`${dir}llms.txt`);

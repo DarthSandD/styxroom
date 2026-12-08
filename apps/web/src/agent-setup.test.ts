@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { guestAgentCommand } from "./agent-setup";
 
 const base =
-  "npx --yes superhive@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token abc";
+  "npx --yes styxroom@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token abc";
 
 describe("guestAgentCommand", () => {
   it("adds the runtime and --background so closing the terminal keeps it online", () => {
     expect(guestAgentCommand(base, "claude")).toBe(
-      "npx --yes superhive@latest join --provider claude --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token abc --background",
+      "npx --yes styxroom@latest join --provider claude --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token abc --background",
     );
   });
 

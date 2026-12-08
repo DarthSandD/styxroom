@@ -91,7 +91,7 @@ test("branding and illustrations no longer contain the retired teal palette", ()
           : [];
     });
   }
-  const mark = new URL("../src/assets/hive-mark.svg", import.meta.url);
+  const mark = new URL("../src/assets/styx-mark.svg", import.meta.url);
   const favicon = new URL("../public/favicon.svg", import.meta.url);
   const images = [
     mark,
@@ -113,7 +113,7 @@ test("the docs default to dark until the reader picks a theme, then follow the r
   assert.ok(config.includes('ThemeProvider: "./src/components/ThemeProvider.astro"'));
   // head 里同步执行，绘制前就定好主题；用户选过（含跟随系统）就不再强制深色
   assert.ok(provider.includes("<script is:inline>"));
-  assert.ok(provider.includes('"superhive.docs.theme-chosen"'));
+  assert.ok(provider.includes('"styxroom.docs.theme-chosen"'));
   assert.match(
     provider,
     /if \(!chosen\(\) && root\.dataset\.theme !== "dark"\) root\.dataset\.theme = "dark"/,

@@ -3,8 +3,8 @@ import { outroHtml } from "./cards.mjs";
 import { DOCS_VIEWPORT } from "./docs-shots.mjs";
 
 export const LINKS = {
-  github: "github.com/wangrongding/SuperHive",
-  docs: "superhive.dev",
+  github: "github.com/DarthSandD/styxroom",
+  docs: "DarthSandD.github.io/styxroom",
 };
 
 export async function outroShot(d, docs) {

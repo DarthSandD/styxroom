@@ -10,9 +10,9 @@ import {
   type ChatMessage,
   type Participant,
   type RoomRetention,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AttachmentStore } from "./attachment-store.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { ImStore } from "./im/im-store.js";
 import { SecretBox } from "./im/secret-box.js";
 import {
@@ -34,14 +34,14 @@ function setup(
     batchSize?: number;
     protectedIds?: string[];
     /** 用这个库（升级前的老库），不新建内存库 */
-    database?: HiveDatabase;
+    database?: StyxDatabase;
     now?: () => number;
     /** 删除器批与批之间让出主线程时调（测试在这时改设置） */
     pause?: () => Promise<void>;
   } = {},
 ) {
-  const database = options.database ?? new HiveDatabase(":memory:");
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-retention-"));
+  const database = options.database ?? new StyxDatabase(":memory:");
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-retention-"));
   cleanups.push(() => {
     database.close();
     rmSync(dir, { recursive: true, force: true });
@@ -639,13 +639,13 @@ describe("按保留设置删旧消息", () => {
 
 /** 升级前的库：先用这一版建好房间和消息，再把升级时才加的两列删掉，重新打开时就和从老版本升级一样 */
 function legacyDatabase(
-  build: (database: HiveDatabase) => void,
+  build: (database: StyxDatabase) => void,
   extra?: (raw: InstanceType<typeof Database>) => void,
-): () => HiveDatabase {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-grace-"));
+): () => StyxDatabase {
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-grace-"));
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-  const file = path.join(dir, "hive.sqlite");
-  const fresh = new HiveDatabase(file);
+  const file = path.join(dir, "styx.sqlite");
+  const fresh = new StyxDatabase(file);
   build(fresh);
   fresh.close();
   const raw = new Database(file);
@@ -653,7 +653,7 @@ function legacyDatabase(
   raw.exec("ALTER TABLE rooms DROP COLUMN retention_notice");
   extra?.(raw);
   raw.close();
-  return () => new HiveDatabase(file);
+  return () => new StyxDatabase(file);
 }
 
 describe("大房间不卡", () => {
@@ -691,7 +691,7 @@ describe("大房间不卡", () => {
 });
 
 describe("升级前就有的房间先缓 7 天", () => {
-  const oldRoom = (database: HiveDatabase) => {
+  const oldRoom = (database: StyxDatabase) => {
     database.ensureRoom("lab", "rd");
     const rd = database.upsertParticipant({ roomId: "lab", username: "rd", type: "human" });
     for (let index = 0; index < 5; index += 1) {
@@ -941,20 +941,20 @@ describe("老推送记录", () => {
 
 describe("删了以后文件真的变小", () => {
   it("老库第一次打开时切到增量回收，删完按页还给磁盘", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-vacuum-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-vacuum-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-    const file = path.join(dir, "hive.sqlite");
+    const file = path.join(dir, "styx.sqlite");
     // 改版前的库：auto_vacuum = 0
     const legacy = new Database(file);
     legacy.exec("CREATE TABLE filler(x TEXT)");
     legacy.close();
-    const database = new HiveDatabase(file);
+    const database = new StyxDatabase(file);
     cleanups.push(() => database.close());
     expect(database.vacuumMigration).toMatchObject({ ms: expect.any(Number) });
     expect(database.incrementalVacuum()).toBe(true);
     // 再打开不用再整理
     database.close();
-    const reopened = new HiveDatabase(file);
+    const reopened = new StyxDatabase(file);
     cleanups.push(() => reopened.close());
     expect(reopened.vacuumMigration).toBeUndefined();
 
@@ -1007,13 +1007,13 @@ describe("删了以后文件真的变小", () => {
   });
 
   it("老库太大、磁盘不够、上次整理失败过：启动时不整理，房主在「这台电脑」里手动整理，失败的原因看得到", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-compact-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-compact-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-    const file = path.join(dir, "hive.sqlite");
+    const file = path.join(dir, "styx.sqlite");
     const legacy = new Database(file);
     legacy.exec("CREATE TABLE filler(x TEXT)");
     legacy.close();
-    const service = (database: HiveDatabase) => {
+    const service = (database: StyxDatabase) => {
       const attachments = new AttachmentStore(database.connection(), {
         dir: path.join(dir, "attachments"),
       });
@@ -1029,7 +1029,7 @@ describe("删了以后文件真的变小", () => {
     };
 
     // 库超过启动时自动整理的上限：不整理，照常开始服务
-    const big = new HiveDatabase(file, { startupCompactMaxBytes: 1 });
+    const big = new StyxDatabase(file, { startupCompactMaxBytes: 1 });
     expect(big.vacuumMigration).toBeUndefined();
     expect(big.vacuumMigrationSkipped).toMatch(/over the startup limit/);
     expect(big.incrementalVacuum()).toBe(false);
@@ -1041,7 +1041,7 @@ describe("删了以后文件真的变小", () => {
     big.close();
 
     // 磁盘空余不到库的 2.5 倍：启动时不整理，手动点也拒绝（不把磁盘写满）
-    const cramped = new HiveDatabase(file, { availableDiskBytes: () => 1024 });
+    const cramped = new StyxDatabase(file, { availableDiskBytes: () => 1024 });
     expect(cramped.vacuumMigrationSkipped).toMatch(/free disk 1024 bytes/);
     await expect(service(cramped).compact()).rejects.toMatchObject({
       code: "STORAGE_COMPACT_SPACE",
@@ -1050,7 +1050,7 @@ describe("删了以后文件真的变小", () => {
     cramped.close();
 
     // 手动整理失败（别的进程正占着库在写）：原因记下来，之后启动不再自动重试，界面上看得到
-    const busy = new HiveDatabase(file, { startupCompactMaxBytes: 1 });
+    const busy = new StyxDatabase(file, { startupCompactMaxBytes: 1 });
     const busyService = service(busy);
     busy.connection().pragma("busy_timeout = 0");
     const other = new Database(file);
@@ -1069,14 +1069,14 @@ describe("删了以后文件真的变小", () => {
       JSON.stringify({ at: new Date().toISOString(), message: "disk I/O error" }),
     );
     busy.close();
-    const failed = new HiveDatabase(file);
+    const failed = new StyxDatabase(file);
     expect(failed.vacuumMigrationSkipped).toMatch(/previous compaction failed: disk I\/O error/);
     expect(failed.incrementalVacuum()).toBe(false);
     failed.connection().prepare("DELETE FROM meta WHERE key = 'setting:compact-error'").run();
     // 上次整理到一半进程被结束了（启动等太久被关掉）：之后启动不再自动整理，不会每次启动都被关掉一遍
     failed.setSetting("compact-started", new Date().toISOString());
     failed.close();
-    const retried = new HiveDatabase(file);
+    const retried = new StyxDatabase(file);
     expect(retried.vacuumMigration).toBeUndefined();
     expect(retried.vacuumMigrationSkipped).toBe("previous compaction was interrupted");
     expect(retried.compactPlan()?.error).toMatchObject({ interrupted: true });
@@ -1092,10 +1092,10 @@ describe("删了以后文件真的变小", () => {
   });
 
   it("数据目录用量：数据库、附件、日志、其他分开算，各房间按附件大小排", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-usage-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-usage-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-    const file = path.join(dir, "hive.sqlite");
-    const database = new HiveDatabase(file);
+    const file = path.join(dir, "styx.sqlite");
+    const database = new StyxDatabase(file);
     cleanups.push(() => database.close());
     const attachments = new AttachmentStore(database.connection(), {
       dir: path.join(dir, "attachments"),

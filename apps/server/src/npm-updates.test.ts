@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { NpmUpdateInfo, NpmUpdateJob } from "@superhive/protocol";
+import type { NpmUpdateInfo, NpmUpdateJob } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { NpmUpdateManager } from "./npm-updates.js";
 
@@ -10,10 +10,10 @@ const info: NpmUpdateInfo = {
   current: "0.4.8",
   latest: "0.4.9",
   notes: ["Fixes"],
-  releaseUrl: "https://github.com/wangrongding/SuperHive/releases/tag/v0.4.9",
+  releaseUrl: "https://github.com/DarthSandD/styxroom/releases/tag/v0.4.9",
   canUpdate: true,
   blocker: null,
-  manualCommand: "hive update",
+  manualCommand: "styx update",
   busyAgents: [],
   canHandover: true,
 };
@@ -44,7 +44,7 @@ async function setup(change: Partial<NpmUpdateInfo> = {}) {
     remoteAddress: "127.0.0.1",
     headers: { host: "localhost" },
   });
-  const headers = { host: "localhost", "x-hive-owner": session.json().ownerToken as string };
+  const headers = { host: "localhost", "x-styx-owner": session.json().ownerToken as string };
   return { app, manager, headers };
 }
 
@@ -221,7 +221,7 @@ describe("npm update routes", () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
   it("restores persisted progress after Server replacement and reports a dead worker without retrying", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-update-manager-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-update-manager-"));
     const run = vi.fn(async () => JSON.stringify(info));
     try {
       writeFileSync(

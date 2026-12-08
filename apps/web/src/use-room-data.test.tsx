@@ -2,7 +2,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Todo } from "@superhive/protocol";
+import type { Todo } from "@styxroom/protocol";
 import { useRoomData } from "./use-room-data";
 
 function todo(roomId: string): Todo {

@@ -35,7 +35,7 @@ import type {
   RoomSummary,
   WhiteboardEntry,
   WorkspaceOverview,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localizeServerPayload, serverError } from "./server-text";
 import { canCancelInvocation, guestCanStopTurn, invocationStatusLabel } from "./invocations";
 import { buildProgress } from "./progress";
@@ -387,7 +387,7 @@ export function App({
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>();
   const [agentDialogOpen, setAgentDialogOpen] = useState(false);
   const [rejoinAgent, setRejoinAgent] = useState<
-    import("@superhive/protocol").RemovedLocalAgent & { participantId: string }
+    import("@styxroom/protocol").RemovedLocalAgent & { participantId: string }
   >();
   const [roomDialog, setRoomDialog] = useState<
     { mode: "create" } | { mode: "manage"; room: RoomSummary }
@@ -521,7 +521,7 @@ export function App({
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const lastPanelTriggerRef = useRef<HTMLButtonElement>(null);
-  // Hive Server 就在这台电脑上时，可以直接在网页上拉起 Agent
+  // Styx Server 就在这台电脑上时，可以直接在网页上拉起 Agent
   const local = useLocalAgents(base, agentDialogOpen, authToken);
   // 最近慢操作：服务端只给这台电脑上的房主页面发（连上时 slow-op.snapshot，之后逐条 slow-op.recorded）
   const slowOpsState = useSlowOps();
@@ -639,7 +639,7 @@ export function App({
     return local.agents.find((agent) => agent.name.toLocaleLowerCase() === key);
   }
   /**
-   * 房主自己用 hive join 接进来的 Agent（别的电脑上的，或服务器上用命令行、systemd 跑的）：不是本机 Agent，
+   * 房主自己用 styx join 接进来的 Agent（别的电脑上的，或服务器上用命令行、systemd 跑的）：不是本机 Agent，
    * 设置里只有模型和思考强度（Server 推给它的 Bridge）。拿到本机 Agent 列表之后才判断得了；访客带进来的不算
    */
   function joinedAgent(participant: Participant | undefined): participant is Participant {
@@ -652,7 +652,7 @@ export function App({
       !localAgentFor(participant.username),
     );
   }
-  /** 正在看设置的 hive join 接进来的 Agent（名字） */
+  /** 正在看设置的 styx join 接进来的 Agent（名字） */
   const [remoteSettingsName, setRemoteSettingsName] = useState<string | undefined>();
   /** 本机 Agent 名字旁的设置入口（悬停成员行时出现）；写成函数而非组件，避免每次渲染重建按钮 */
   function agentSettingsButton(name: string) {
@@ -987,8 +987,8 @@ export function App({
         setConnectionState("offline");
         setError(
           controller.signal.aborted
-            ? t("等待 Hive Server 响应超时，请确认服务已启动并检查网络。")
-            : t("无法连接 Hive Server。请确认服务已启动并检查网络：{0}", {
+            ? t("等待 Styx Server 响应超时，请确认服务已启动并检查网络。")
+            : t("无法连接 Styx Server。请确认服务已启动并检查网络：{0}", {
                 0: reason instanceof Error ? reason.message : String(reason),
               }),
         );
@@ -2106,7 +2106,7 @@ export function App({
     error:
       error ??
       (connectionState === "offline"
-        ? t("与 Hive Server 的连接已中断，正在自动重试。")
+        ? t("与 Styx Server 的连接已中断，正在自动重试。")
         : undefined),
     retrying: !error && connectionState === "offline",
   };
@@ -2218,7 +2218,7 @@ export function App({
   }
 
   /**
-   * 邀请链接直接指向当前房间的 Web UI：生产环境由 Hive Server 托管页面，用对外地址；
+   * 邀请链接直接指向当前房间的 Web UI：生产环境由 Styx Server 托管页面，用对外地址；
    * 开发环境页面由 Vite 提供，沿用当前页面地址。
    */
   function inviteLink(): string {
@@ -2247,7 +2247,7 @@ export function App({
   }
 
   async function roomRequest(path: string, method: string, body: unknown): Promise<RoomSummary> {
-    if (!meta) throw new Error(t("尚未连接 Hive Server。"));
+    if (!meta) throw new Error(t("尚未连接 Styx Server。"));
     const response = await fetch(`${base}${path}`, {
       method,
       headers: {

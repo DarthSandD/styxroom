@@ -5,16 +5,16 @@ import type { SpawnAgent } from "./local-agents.js";
 import { Peer } from "./test-peer.js";
 
 /**
- * 房主自己用 hive join 接进来的 Agent：网页上改模型、思考强度，Server 存下推给它的 Bridge（下一轮起生效），
+ * 房主自己用 styx join 接进来的 Agent：网页上改模型、思考强度，Server 存下推给它的 Bridge（下一轮起生效），
  * 重新接入时再推一次；访客带进来的房主改不了；旧版 Bridge 照实说要先更新。
  */
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: false, version: null });
 
 type Event = { type: string } & Record<string, unknown>;
 
-describe("hive join 接进来的 Agent 的设置", () => {
+describe("styx join 接进来的 Agent 的设置", () => {
   const closers: Array<() => Promise<void> | void> = [];
   afterEach(async () => {
     for (const close of closers.splice(0).reverse()) await close();
@@ -40,7 +40,7 @@ describe("hive join 接进来的 Agent 的设置", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken?: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken ?? "" };
+    const owner = { "x-styx-owner": session.ownerToken ?? "" };
     /** 连上、加入房间；order 记下收到的事件类型（看 agent.settings 是不是先于快照） */
     const join = async (
       username: string,

@@ -1,5 +1,5 @@
 import type { ImLocale } from "./im-texts.js";
-import { zhText, type ImChannel, type ServerText } from "@superhive/protocol";
+import { zhText, type ImChannel, type ServerText } from "@styxroom/protocol";
 import type { ImConfig } from "./im-store.js";
 
 /**
@@ -67,7 +67,7 @@ export type ImInbound = {
    * 免得两个机器人互相 @ 来回刷
    */
   fromBot?: boolean;
-  /** 这个机器人自己发的（Hive 推出去的卡片、回复）：已经在房间里了，不再记一遍（fromBot 也为 true） */
+  /** 这个机器人自己发的（Styx 推出去的卡片、回复）：已经在房间里了，不再记一遍（fromBot 也为 true） */
   fromSelf?: boolean;
   /** 平台上给的发送人名字：别的机器人查不到群成员名字（群成员接口不返回机器人），靠它起名 */
   senderName?: string;

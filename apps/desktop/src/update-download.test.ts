@@ -360,7 +360,7 @@ describe("downloadVerified 断线续传", () => {
 
 describe("downloadText", () => {
   it("断了、卡住了都从头再下一次（文件小）", async () => {
-    const text = "SHA1 SuperHive-0.6.2-full.nupkg 123\n";
+    const text = "SHA1 StyxRoom-0.6.2-full.nupkg 123\n";
     const server = await serve((_req, res, n) => {
       res.writeHead(200, { "Content-Length": text.length });
       if (n === 0) {
@@ -392,7 +392,7 @@ describe("parseContentRange / retryLogLine", () => {
 
   it("日志写清哪个文件、为什么、已下多少、几秒后第几次", () => {
     expect(
-      retryLogLine("SuperHive-0.6.2-full.nupkg", {
+      retryLogLine("StyxRoom-0.6.2-full.nupkg", {
         retry: 2,
         delayMs: 2_000,
         cause: "idle",
@@ -400,7 +400,7 @@ describe("parseContentRange / retryLogLine", () => {
         message: "no data for 30s",
       }),
     ).toBe(
-      "SuperHive-0.6.2-full.nupkg 下载卡住了（no data for 30s），已下 52.4 MB，2 秒后第 2 次重试（用 Range 接着下）",
+      "StyxRoom-0.6.2-full.nupkg 下载卡住了（no data for 30s），已下 52.4 MB，2 秒后第 2 次重试（用 Range 接着下）",
     );
     expect(
       retryLogLine("RELEASES", {

@@ -7,30 +7,30 @@ import { packageRootOfCli } from "./code-version.js";
 /**
  * 内置的 Agent「Bee」（跑在随包的开源 pi 上）在 Server 这边要知道的事：数据目录、随包带的 pi 版本、
  * 这台电脑的 Node 能不能跑它，以及网页上「服务商」能选哪些。pi 本身只在 Agent 进程里加载
- * （packages/superhive/src/pi-runtime.ts），Server 不加载它，只读文件。对外（provider id、界面、文档）都叫 Bee。
+ * （packages/styxroom/src/pi-runtime.ts），Server 不加载它，只读文件。对外（provider id、界面、文档）都叫 Bee。
  */
 
-/** 和 packages/superhive/src/pi-runtime.ts 的 PI_MIN_NODE 一致（pi 1.8.0 的 engines） */
+/** 和 packages/styxroom/src/pi-runtime.ts 的 PI_MIN_NODE 一致（pi 1.8.0 的 engines） */
 export const BEE_MIN_NODE = "22.19.0";
 
 /**
- * Bee 的数据目录：~/.superhive/bee（HIVE_BEE_HOME 可改），与 packages/superhive/src/pi-runtime.ts 的 beeHome 一致。
+ * Bee 的数据目录：~/.styxroom/bee（HIVE_BEE_HOME 可改），与 packages/styxroom/src/pi-runtime.ts 的 beeHome 一致。
  * 不读写用户自己装的 pi 的 ~/.pi
  */
 export function beeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
   const override = env.HIVE_BEE_HOME?.trim();
-  return override ? path.resolve(override) : path.join(home, ".superhive", "bee");
+  return override ? path.resolve(override) : path.join(home, ".styxroom", "bee");
 }
 
 /**
- * 改名前（内置 Agent 还叫 Pi 时）的数据目录 ~/.superhive/pi：新目录还没有时整个挪过来，key、模型和会话接着用。
+ * 改名前（内置 Agent 还叫 Pi 时）的数据目录 ~/.styxroom/pi：新目录还没有时整个挪过来，key、模型和会话接着用。
  * 只管默认位置（设了 HIVE_BEE_HOME 的不动）；挪不动就算了，照新目录来。
- * 与 packages/superhive/src/pi-runtime.ts 的 adoptLegacyBeeHome 一致；Server 启动时调一次
+ * 与 packages/styxroom/src/pi-runtime.ts 的 adoptLegacyBeeHome 一致；Server 启动时调一次
  */
 export function adoptLegacyBeeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): void {
   if (env.HIVE_BEE_HOME?.trim()) return;
-  const legacy = path.join(home, ".superhive", "pi");
-  const target = path.join(home, ".superhive", "bee");
+  const legacy = path.join(home, ".styxroom", "pi");
+  const target = path.join(home, ".styxroom", "bee");
   if (existsSync(target) || !existsSync(legacy)) return;
   try {
     renameSync(legacy, target);
@@ -75,8 +75,8 @@ function versionAt(file: string): string | null {
 }
 
 /**
- * 随这份 superhive 带的 pi 版本：发布包里是 dist/vendor/pi/package.json；从源码跑时（还没 build）
- * 用 packages/superhive 的开发依赖。找不到为 null（包装坏了）
+ * 随这份 styxroom 带的 pi 版本：发布包里是 dist/vendor/pi/package.json；从源码跑时（还没 build）
+ * 用 packages/styxroom 的开发依赖。找不到为 null（包装坏了）
  */
 export function bundledPiVersion(packageRoot: string | undefined): string | null {
   if (!packageRoot) return null;
@@ -113,8 +113,8 @@ export type BeeStatus = {
 };
 
 /**
- * 跑 Agent 用的命令（和本机 Agent 管家一样）：npm 版、源码运行时 command 是 node，args 里有 superhive 的 cli 入口；
- * 桌面端是桌面端程序本身加 --superhive-cli，包目录和「Node 就是 Server 这个」由 Server 补上（见 index.ts）
+ * 跑 Agent 用的命令（和本机 Agent 管家一样）：npm 版、源码运行时 command 是 node，args 里有 styxroom 的 cli 入口；
+ * 桌面端是桌面端程序本身加 --styxroom-cli，包目录和「Node 就是 Server 这个」由 Server 补上（见 index.ts）
  */
 export type BeeAgentCli = {
   command: string;
@@ -137,7 +137,7 @@ const defaultNodeProbe: NodeVersionProbe = (command) =>
 
 /**
  * 内置 Bee 能不能用：版本读随包的 pi 的文件，Node 版本看跑 Agent 的那个 node（npm 版可能被指定成别的 node，
- * 不一定是 Server 自己这个进程；桌面端两者是同一个 Electron）。结果缓存：这两样只会随 Hive 升级变化
+ * 不一定是 Server 自己这个进程；桌面端两者是同一个 Electron）。结果缓存：这两样只会随 Styx 升级变化
  */
 export class BeeStatusProbe {
   private cached: Promise<BeeStatus> | undefined;

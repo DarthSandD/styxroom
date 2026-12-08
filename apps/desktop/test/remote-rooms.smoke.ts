@@ -3,7 +3,7 @@
  * - 对方窗口里的页面把房间汇报给主进程，本机侧栏列出它们，带未读、有人 @ 你的标记；
  * - 点侧栏的房间：切到那个窗口并打开这个房间（页面不重新载入）；点系统通知走的也是这条通道；
  * - 用接入命令带进第三个房间的 Agent 也列在同一个服务器下面，点了打开设置里对应那一行。
- * 「别人的 Hive」用同一个桌面端包里的 Server 再起一份（独立端口和数据目录），从本机打开时是房主，能看到多个房间。
+ * 「别人的 Styx」用同一个桌面端包里的 Server 再起一份（独立端口和数据目录），从本机打开时是房主，能看到多个房间。
  */
 import {
   _electron as electron,
@@ -42,31 +42,31 @@ async function waitFor(predicate: () => Promise<boolean>, ms = 30_000): Promise<
 }
 
 test.beforeAll(async () => {
-  remoteDir = mkdtempSync(path.join(os.tmpdir(), "superhive-remote-rooms-"));
-  joinsDir = mkdtempSync(path.join(os.tmpdir(), "superhive-remote-joins-"));
-  const superhive = path.join(desktopDir, ".stage/app/superhive");
-  remote = spawn(process.execPath, [path.join(superhive, "dist/server/index.js")], {
+  remoteDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-remote-rooms-"));
+  joinsDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-remote-joins-"));
+  const styxroom = path.join(desktopDir, ".stage/app/styxroom");
+  remote = spawn(process.execPath, [path.join(styxroom, "dist/server/index.js")], {
     env: {
       ...process.env,
       HIVE_HOST: "127.0.0.1",
       HIVE_PORT: String(remotePort),
-      HIVE_DATABASE: path.join(remoteDir, "hive.sqlite"),
-      HIVE_STATIC_DIR: path.join(superhive, "web"),
+      HIVE_DATABASE: path.join(remoteDir, "styx.sqlite"),
+      HIVE_STATIC_DIR: path.join(styxroom, "web"),
       HIVE_LOCAL_AGENTS: "0",
     },
     stdio: "ignore",
   });
   await waitFor(async () => (await fetch(`${remoteOrigin}/health`)).ok);
 
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-rooms-"));
+  dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-rooms-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
-      SUPERHIVE_TELEMETRY: "0",
-      // 带 Agent 进别人房间的那份清单放临时目录，不碰 ~/.superhive
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
+      STYXROOM_TELEMETRY: "0",
+      // 带 Agent 进别人房间的那份清单放临时目录，不碰 ~/.styxroom
       HIVE_REMOTE_JOINS_DIR: joinsDir,
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
@@ -132,10 +132,10 @@ async function localApi<T = Record<string, unknown>>(
   };
   const response = await fetch(`${localOrigin}${pathname}`, {
     method: init.method ?? "GET",
-    headers: { "x-hive-owner": session.ownerToken ?? "" },
+    headers: { "x-styx-owner": session.ownerToken ?? "" },
     ...(init.body
       ? {
-          headers: { "content-type": "application/json", "x-hive-owner": session.ownerToken ?? "" },
+          headers: { "content-type": "application/json", "x-styx-owner": session.ownerToken ?? "" },
         }
       : {}),
     ...(init.body ? { body: JSON.stringify(init.body) } : {}),
@@ -220,7 +220,7 @@ test("the local sidebar lists the other server's rooms with unread and @-you mar
   const other = await remoteWindow();
   await enterRoom(other, "smoke");
   // 对方的页面拿不到桌面端能力，汇报走的只是控制台
-  expect(await other.evaluate(() => "superhiveDesktop" in window)).toBe(false);
+  expect(await other.evaluate(() => "styxroomDesktop" in window)).toBe(false);
 
   await expect(group().locator('[data-room="kx001"]')).toBeVisible({ timeout: 20_000 });
   await expect(group().locator('[data-room="kx002"]')).toBeVisible();
@@ -274,7 +274,7 @@ test("the local sidebar lists the other server's rooms with unread and @-you mar
 
   // 对方页面自己发的「打开房间」（没点过通知、应用也没刚被激活）：只切房间，不去抢焦点；5 秒内再发的也不理
   await page.bringToFront();
-  await other.evaluate(() => console.debug('[superhive-rooms] {"kind":"open","roomId":"kx002"}'));
+  await other.evaluate(() => console.debug('[styxroom-rooms] {"kind":"open","roomId":"kx002"}'));
   await expect.poll(() => other.url()).toContain("#kx002");
   expect(
     await other.evaluate(() => (window as unknown as { __roomsMarker?: string }).__roomsMarker),
@@ -282,14 +282,14 @@ test("the local sidebar lists the other server's rooms with unread and @-you mar
   await page.waitForTimeout(300);
   expect(await focusCalls()).toEqual([]);
   expect(await focusedUrl()).not.toContain(remoteOrigin);
-  await other.evaluate(() => console.debug('[superhive-rooms] {"kind":"open","roomId":"kx001"}'));
+  await other.evaluate(() => console.debug('[styxroom-rooms] {"kind":"open","roomId":"kx001"}'));
   await page.waitForTimeout(500);
   expect(other.url()).toContain("#kx002");
 
   // 点系统通知：页面弹通知时报备过，之后点通知的请求把窗口提到前面（页面里的 window.focus() 抢不到别的窗口的焦点）
   await page.waitForTimeout(ROOMS_OPEN_MIN_GAP_MS);
-  await other.evaluate(() => console.debug('[superhive-rooms] {"kind":"notify","roomId":"kx001"}'));
-  await other.evaluate(() => console.debug('[superhive-rooms] {"kind":"open","roomId":"kx001"}'));
+  await other.evaluate(() => console.debug('[styxroom-rooms] {"kind":"notify","roomId":"kx001"}'));
+  await other.evaluate(() => console.debug('[styxroom-rooms] {"kind":"open","roomId":"kx001"}'));
   await expect.poll(() => other.url()).toContain("#kx001");
   // focus 在导航之前调，所以记下的还是上一个房间的地址，只看是不是这个窗口、只抢了这一次
   await expect.poll(focusCalls).toHaveLength(1);

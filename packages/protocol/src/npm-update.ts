@@ -24,7 +24,7 @@ export type NpmUpdateCheckResponse = {
   blocker?: NpmUpdateBlocker | null;
   /** 这次没查到（断网、npm 源出错） */
   failed?: boolean;
-  /** 这个 Server 不在网页里查新版：desktop=桌面客户端运行的 Hive，unsupported=沙盒或找不到 CLI */
+  /** 这个 Server 不在网页里查新版：desktop=桌面客户端运行的 Styx，unsupported=沙盒或找不到 CLI */
   unavailable?: "desktop" | "unsupported";
 };
 

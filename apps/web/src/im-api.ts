@@ -7,7 +7,7 @@ import type {
   ImScope,
   ImLoginView,
   WireServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { localizeServerPayload, serverError, serverString } from "./server-text";
 

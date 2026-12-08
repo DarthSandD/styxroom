@@ -77,7 +77,7 @@ describe("bundled Node download", () => {
   });
 
   it("aborts staging on a bad download and leaves no unverified runtime behind", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "hive-node-runtime-"));
+    const root = mkdtempSync(path.join(tmpdir(), "styx-node-runtime-"));
     dirs.push(root);
     const destDir = path.join(root, "stage/node");
     const good = "the real archive";

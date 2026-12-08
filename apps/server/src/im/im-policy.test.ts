@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage, ImDeliveryLevel } from "@superhive/protocol";
+import type { ChatMessage, ImDeliveryLevel } from "@styxroom/protocol";
 import { decideImDelivery, type ImMessageContext } from "./im-policy.js";
 
 const levels: ImDeliveryLevel[] = ["im", "mine", "agents", "all"];

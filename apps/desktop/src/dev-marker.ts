@@ -3,11 +3,11 @@ import os from "node:os";
 import path from "node:path";
 
 /**
- * 开发版 Hive（仓库里 `pnpm dev`）的端口标记，写的一方是 scripts/dev-marker.mjs，
- * 读的一方还有 packages/superhive/src/dev-marker.ts，格式要改三处一起改。
+ * 开发版 Styx（仓库里 `pnpm dev`）的端口标记，写的一方是 scripts/dev-marker.mjs，
+ * 读的一方还有 packages/styxroom/src/dev-marker.ts，格式要改三处一起改。
  *
  * dev-supervisor 换代时先停旧 Server、再起新的，中间有几秒端口空着。桌面端在这几秒里启动，
- * 以前会以为本机没有 Hive，用自己的数据另起一个占住端口，开发版新一代就起不来了（rd #8876）。
+ * 以前会以为本机没有 Styx，用自己的数据另起一个占住端口，开发版新一代就起不来了（rd #8876）。
  * 现在看到标记就等开发版起来再连。
  */
 export type DevMarker = {
@@ -27,16 +27,16 @@ export type DevMarker = {
 
 /** 超过这么久没刷新，就当写标记的 supervisor 已经不在了（kill -9 来不及删） */
 export const DEV_MARKER_STALE_MS = 30_000;
-/** 最多等开发版 Hive 这么久 */
+/** 最多等开发版 Styx 这么久 */
 export const DEV_WAIT_MS = 60_000;
 
-/** ~/.superhive/dev-supervisors；只有改名前的 ~/.ai-hive 在、新目录不在时看旧目录（和写的一方一致） */
+/** ~/.styxroom/dev-supervisors；只有改名前的 ~/.ai-styx 在、新目录不在时看旧目录（和写的一方一致） */
 export function devMarkerDir(
   home = os.homedir(),
   exists: (file: string) => boolean = existsSync,
 ): string {
-  const current = path.join(home, ".superhive");
-  const legacy = path.join(home, ".ai-hive");
+  const current = path.join(home, ".styxroom");
+  const legacy = path.join(home, ".ai-styx");
   return path.join(!exists(current) && exists(legacy) ? legacy : current, "dev-supervisors");
 }
 
@@ -75,7 +75,7 @@ export function devMarkerFor(port: number, home?: string): DevMarker | undefined
 export type DevWait =
   /** 没有 pnpm dev 管这个端口 */
   | { kind: "none" }
-  /** 开发版 Hive 在（或者等到了） */
+  /** 开发版 Styx 在（或者等到了） */
   | { kind: "ready"; marker: DevMarker; waitedMs: number }
   /** 等的时候 pnpm dev 停了：端口不再归它 */
   | { kind: "gone"; marker: DevMarker; waitedMs: number }
@@ -83,12 +83,12 @@ export type DevWait =
   | { kind: "timeout"; marker: DevMarker; waitedMs: number };
 
 /**
- * 端口归 pnpm dev 管时，等它的 Hive 通过健康检查。onWait 只在真要等的时候调一次（界面写「开发版正在重启」）。
+ * 端口归 pnpm dev 管时，等它的 Styx 通过健康检查。onWait 只在真要等的时候调一次（界面写「开发版正在重启」）。
  * 标记没了、写它的进程没了、心跳停了都算 pnpm dev 已经停了，马上返回 gone，不白等。
  */
 export async function waitForDevHive(options: {
   read: () => DevMarker | undefined;
-  /** 端口上是不是已经有一个健康的 Hive */
+  /** 端口上是不是已经有一个健康的 Styx */
   probe: () => Promise<boolean>;
   alive: (pid: number) => boolean;
   timeoutMs?: number;

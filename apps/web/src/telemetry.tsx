@@ -11,7 +11,7 @@ import type {
   TelemetryBlocker,
   TelemetryClientRequest,
   TelemetryStatus,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Icon } from "./app-icons";
 import { Button } from "./button";
 import { DocsLink } from "./docs-link";
@@ -92,7 +92,7 @@ export function resetTelemetryReporter(): void {
 /* ---------- 设置 → 这台电脑 ---------- */
 
 const blockerText: Record<TelemetryBlocker, string> = localized(() => ({
-  env: t("设置了环境变量 SUPERHIVE_TELEMETRY=0，一律不记。"),
+  env: t("设置了环境变量 STYXROOM_TELEMETRY=0，一律不记。"),
   do_not_track: t("设置了环境变量 DO_NOT_TRACK，一律不记。"),
   ci: t("在 CI 环境里运行，一律不记。"),
   sandbox: t("在沙箱预览里运行，一律不记。"),

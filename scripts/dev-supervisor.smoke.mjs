@@ -12,10 +12,10 @@ import { fileURLToPath } from "node:url";
 import { adoptProcess, startProcess } from "./dev-process.mjs";
 
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-live-smoke-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-live-smoke-"));
 let child;
 let logs = "";
-const ownedPidLog = path.join(root, ".superhive-dev/owned-pids");
+const ownedPidLog = path.join(root, ".styxroom-dev/owned-pids");
 
 async function stopRecordedProcesses() {
   if (!fs.existsSync(ownedPidLog)) return;
@@ -42,13 +42,13 @@ function dependencies(pkg) {
   const destination = path.join(root, pkg, "node_modules");
   fs.mkdirSync(destination, { recursive: true });
   for (const name of fs.readdirSync(source)) {
-    if (name === "@superhive") continue;
+    if (name === "@styxroom") continue;
     fs.symlinkSync(path.join(source, name), path.join(destination, name));
   }
-  fs.mkdirSync(path.join(destination, "@superhive"), { recursive: true });
+  fs.mkdirSync(path.join(destination, "@styxroom"), { recursive: true });
   fs.symlinkSync(
     path.join(root, "packages/protocol"),
-    path.join(destination, "@superhive/protocol"),
+    path.join(destination, "@styxroom/protocol"),
     "dir",
   );
 }
@@ -67,7 +67,7 @@ async function waitStatus(state, generation) {
     if (child.finished) throw new Error("isolated dev process exited unexpectedly");
     try {
       const status = JSON.parse(
-        fs.readFileSync(path.join(root, ".superhive-dev/status.json"), "utf8"),
+        fs.readFileSync(path.join(root, ".styxroom-dev/status.json"), "utf8"),
       );
       if (status.state === state && status.generation === generation) return status;
       if (
@@ -100,7 +100,7 @@ try {
   ])
     copy(file);
   fs.symlinkSync(path.join(checkout, "node_modules"), path.join(root, "node_modules"), "dir");
-  for (const pkg of ["packages/protocol", "packages/superhive", "apps/server", "apps/web"]) {
+  for (const pkg of ["packages/protocol", "packages/styxroom", "apps/server", "apps/web"]) {
     for (const file of ["package.json", "tsconfig.json", "src"]) copy(`${pkg}/${file}`);
     dependencies(pkg);
   }
@@ -121,7 +121,7 @@ try {
   // Only the install subcommand is simulated: this smoke copy shares dependency
   // symlinks with the checkout, so a real install here could mutate the live app.
   const realPnpm = execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim();
-  const bin = path.join(root, ".superhive-dev/test-bin");
+  const bin = path.join(root, ".styxroom-dev/test-bin");
   fs.mkdirSync(bin, { recursive: true });
   fs.writeFileSync(
     path.join(bin, "pnpm"),
@@ -130,9 +130,9 @@ import fs from 'node:fs'; import cp from 'node:child_process';
 fs.appendFileSync(${JSON.stringify(ownedPidLog)},String(process.pid)+'\\n',{mode:0o600});
 const args=process.argv.slice(2);
 if(args[0]==='install'){
-  const counter='.superhive-dev/install-count';let count=0;try{count=Number(fs.readFileSync(counter,'utf8'))}catch{}
+  const counter='.styxroom-dev/install-count';let count=0;try{count=Number(fs.readFileSync(counter,'utf8'))}catch{}
   fs.writeFileSync(counter,String(count+1));
-  if(JSON.parse(fs.readFileSync('package.json','utf8')).hiveSmokeFailInstall){console.error('isolated mocked install failure');process.exit(1);}
+  if(JSON.parse(fs.readFileSync('package.json','utf8')).styxSmokeFailInstall){console.error('isolated mocked install failure');process.exit(1);}
   fs.appendFileSync('pnpm-lock.yaml','\\n# simulated install lock output '+(count+1)+'\\n');
 }else{const result=cp.spawnSync(${JSON.stringify(realPnpm)},args,{stdio:'inherit'});process.exit(result.status??1);}
 `,
@@ -163,7 +163,7 @@ if(args[0]==='install'){
   await waitStatus("ready", 1);
   const json = (url) => globalThis.fetch(url).then((response) => response.json());
   const healthUrl = `http://127.0.0.1:${serverPort}/health`;
-  const statusUrl = `http://127.0.0.1:${webPort}/__hive-dev/status`;
+  const statusUrl = `http://127.0.0.1:${webPort}/__styx-dev/status`;
   assert.equal((await json(statusUrl)).generation, 1);
   // Transform the actual app, not only its HTML shell.
   const appResponse = await globalThis.fetch(`http://127.0.0.1:${webPort}/src/App.tsx`);
@@ -171,9 +171,9 @@ if(args[0]==='install'){
   const faviconModule = await globalThis.fetch(`http://127.0.0.1:${webPort}/src/favicon-badge.ts`);
   assert.equal(faviconModule.status, 200);
   const faviconImport = await faviconModule.text();
-  assert.match(faviconImport, /hive-favicon/);
+  assert.match(faviconImport, /styx-favicon/);
   const faviconSource = await globalThis.fetch(
-    `http://127.0.0.1:${webPort}/@id/__x00__hive-favicon`,
+    `http://127.0.0.1:${webPort}/@id/__x00__styx-favicon`,
   );
   assert.equal(faviconSource.status, 200);
   assert.match(await faviconSource.text(), /<svg/);
@@ -201,7 +201,7 @@ if(args[0]==='install'){
   for (const [index, file] of [
     "apps/server/src/index.ts",
     "packages/protocol/src/index.ts",
-    "packages/superhive/src/bridge.ts",
+    "packages/styxroom/src/bridge.ts",
   ].entries()) {
     fs.appendFileSync(path.join(root, file), "\n// isolated live-update smoke\n");
     await waitStatus("ready", index + 2);
@@ -247,7 +247,7 @@ if(args[0]==='install'){
   let generation = 8;
   const installCount = () => {
     try {
-      return Number(fs.readFileSync(path.join(root, ".superhive-dev/install-count"), "utf8"));
+      return Number(fs.readFileSync(path.join(root, ".styxroom-dev/install-count"), "utf8"));
     } catch {
       return 0;
     }
@@ -288,7 +288,7 @@ if(args[0]==='install'){
     "PASS four dependency/config inputs install once each; install-written lock never loops (mock installer)",
   );
   identity = (await json(healthUrl)).instanceId;
-  changeManifest("package.json", { hiveSmokeFailInstall: true });
+  changeManifest("package.json", { styxSmokeFailInstall: true });
   await waitStatus("failed", generation);
   assert.equal((await json(healthUrl)).instanceId, identity);
   assert.equal((await json(statusUrl)).state, "failed");
@@ -303,7 +303,7 @@ if(args[0]==='install'){
   console.log(
     "PASS source builds resume after install failure, without falsely clearing dependency failure",
   );
-  changeManifest("package.json", { hiveSmokeFailInstall: false });
+  changeManifest("package.json", { styxSmokeFailInstall: false });
   await waitStatus("ready", ++generation);
   assert.equal(installCount(), 6);
   console.log(
@@ -322,7 +322,7 @@ if(args[0]==='install'){
   await waitStatus("failed", generation);
   assert.equal((await json(healthUrl)).instanceId, identity);
   fs.appendFileSync(
-    path.join(root, "packages/superhive/src/bridge.ts"),
+    path.join(root, "packages/styxroom/src/bridge.ts"),
     "\n// source edit while supervisor import is broken\n",
   );
   const linkFailureSource = await waitStatus("failed", ++generation);

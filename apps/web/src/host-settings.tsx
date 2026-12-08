@@ -5,7 +5,7 @@ import {
   type KeepAwakeSettings,
   type KeepAwakeState,
   type PublicUrlState,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import type { LocalAgentsState, OwnerDevice, OwnerPasswordStatus } from "./local-agents";
 import { OWNER_PASSWORD_MIN, insecurePasswordTransport } from "./access-api";
 import { SettingsSwitch } from "./settings-switch";
@@ -51,7 +51,7 @@ export function KeepAwakeSettingsGroup({ local }: { local: LocalAgentsState }) {
       <div className="settings-group">
         <p className="settings-note">
           {t(
-            "只有在运行 Hive Server 的这台电脑上打开网页，或用扫码、飞书登录的房主设备，才能查看这些设置。",
+            "只有在运行 Styx Server 的这台电脑上打开网页，或用扫码、飞书登录的房主设备，才能查看这些设置。",
           )}
         </p>
       </div>
@@ -106,7 +106,7 @@ export function KeepAwakeSettingsGroup({ local }: { local: LocalAgentsState }) {
       </p>
       <p className="settings-note">
         {t(
-          "合上笔记本盖子、手动睡眠仍会睡眠（接着电源和外接显示器时合盖除外）；Hive 重启升级的几秒里不保证。",
+          "合上笔记本盖子、手动睡眠仍会睡眠（接着电源和外接显示器时合盖除外）；Styx 重启升级的几秒里不保证。",
         )}
       </p>
       {error && <p className="settings-note error">{error}</p>}
@@ -297,7 +297,7 @@ export function LanAccessGroup({
 }
 
 /**
- * 设置 · 设备：「对外访问地址」（同 hive start --public-url）。经 Tailscale Funnel / Serve、Cloudflare Tunnel
+ * 设置 · 设备：「对外访问地址」（同 styx start --public-url）。经 Tailscale Funnel / Serve、Cloudflare Tunnel
  * 这类 https 地址访问时填上，邀请链接、接入命令、登录二维码就能选它。只给本机房主。
  * - 桌面端起的 Server：用桌面端那组设置，保存后交接重启 Server（Agent 不断）
  * - npm、开发模式：存在 Server 的数据目录里，保存后马上生效
@@ -340,7 +340,7 @@ function DevBuildNote() {
   return (
     <p className="settings-note">
       {t("开发模式：对外地址打开的是 8787 上打包好的网页，改了网页先跑 {0}。", {
-        0: "pnpm --filter @superhive/web build",
+        0: "pnpm --filter @styxroom/web build",
       })}
     </p>
   );

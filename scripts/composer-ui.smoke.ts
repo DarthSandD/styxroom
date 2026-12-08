@@ -4,12 +4,12 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildApp } from "../apps/server/src/app.js";
-import { HiveDatabase } from "../apps/server/src/database.js";
+import { StyxDatabase } from "../apps/server/src/database.js";
 
-const root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-composer-ui-")));
+const root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-composer-ui-")));
 const databasePath = path.join(root, "db.sqlite");
 const token = randomBytes(24).toString("hex");
-const seed = new HiveDatabase(databasePath);
+const seed = new StyxDatabase(databasePath);
 seed.updateRoom("general", { name: "Composer smoke" });
 seed.close();
 const app = await buildApp({

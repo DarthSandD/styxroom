@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginSummary } from "@superhive/protocol";
+import type { PluginSummary } from "@styxroom/protocol";
 import { createPluginHost, matchPluginCommand } from "./plugin-host";
 
 const plugin: PluginSummary = {
@@ -43,7 +43,7 @@ function setup() {
 }
 
 const request = (id: number, method: string, params?: unknown) => ({
-  superhive: 1,
+  styxroom: 1,
   kind: "request",
   id,
   method,
@@ -58,7 +58,7 @@ describe("createPluginHost", () => {
     expect(frameWindow.postMessage).toHaveBeenNthCalledWith(
       1,
       {
-        superhive: 1,
+        styxroom: 1,
         kind: "result",
         id: 1,
         result: [{ name: "rd", type: "human", online: true }],

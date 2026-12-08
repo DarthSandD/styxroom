@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
-import type { ChatMessage, SearchMember } from "@superhive/protocol";
+import type { ChatMessage, SearchMember } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 

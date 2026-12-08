@@ -20,7 +20,7 @@ import type {
   Participant,
   QuestionAnswer,
   TraceStep,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   InvocationChips,
   canCancelInvocation,
@@ -45,7 +45,7 @@ import { useLiveCards } from "./live-cards";
 import { IM_CHANNEL_LABELS } from "./im-api";
 import { t } from "./i18n";
 import type { TimeFormat } from "./app-storage";
-import { Icon, HiveLogo } from "./app-icons";
+import { Icon, StyxLogo } from "./app-icons";
 import { AvatarGlyph, avatarHueStyle } from "./avatar";
 import { messageGroupWindowMs, type TimelineEntry } from "./timeline";
 import {
@@ -656,7 +656,7 @@ export function MessageList({
             ))}
           {messagesLoaded && messages.length === 0 && (
             <div className="empty-state">
-              <HiveLogo />
+              <StyxLogo />
               <h2>{t("今天在 #{0} 协作什么？", { 0: currentRoomName })}</h2>
               <p>
                 {t("发出第一条消息，或输入")} <code>@agent-name</code> {t("邀请一个 Agent 参与。")}
@@ -962,7 +962,7 @@ function MessageItem({
     );
   /**
    * 「交给 Agent」：把这条提醒引用进输入框并 @ 主 Agent（没设主 Agent 就只引用，自己 @），
-   * 引用里带着邮箱和邮件 id，Agent 拿去用 hive_mail_read 读。访客不能 @ Agent 时不给
+   * 引用里带着邮箱和邮件 id，Agent 拿去用 styx_mail_read 读。访客不能 @ Agent 时不给
    */
   const lead = composer.leadAgent;
   const mailHandOff =
@@ -1181,7 +1181,7 @@ function MessageItem({
                 </strong>
                 {mailbox && (
                   <Tooltip
-                    content={t("收件邮箱。这条提醒由 Hive 代 {0} 发出，不会唤醒 Agent", {
+                    content={t("收件邮箱。这条提醒由 Styx 代 {0} 发出，不会唤醒 Agent", {
                       0: message.senderName,
                     })}
                   >
@@ -1214,7 +1214,7 @@ function MessageItem({
             {message.via &&
               (message.via.passive ? (
                 // 飞书群里没 @ 机器人的消息：只同步进房间，没派活；补进来的历史标出原来的发送时间。
-                // 群里别的机器人（智能体）发的另标「机器人」：@ 了 Hive 的机器人也只同步、不派活
+                // 群里别的机器人（智能体）发的另标「机器人」：@ 了 Styx 的机器人也只同步、不派活
                 <Tooltip
                   content={
                     message.via.bot
@@ -1355,9 +1355,9 @@ function MessageItem({
                     content={quoteState?.body ?? bodyContent}
                     // 代发邮件的申请要看完全文才能批：不折叠
                     enabled={
-                      message.senderType === "agent" && message.approval?.tool !== "hive_mail_send"
+                      message.senderType === "agent" && message.approval?.tool !== "styx_mail_send"
                     }
-                    storageKey={`superhive.message-expanded:${message.roomId}:${message.id}`}
+                    storageKey={`styxroom.message-expanded:${message.roomId}:${message.id}`}
                     expandOnLocate={
                       pendingJumpId === message.id || highlightedMessageId === message.id
                     }

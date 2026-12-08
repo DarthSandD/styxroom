@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Invocation } from "@superhive/protocol";
+import type { Invocation } from "@styxroom/protocol";
 import { DiagnosticsContext, type DiagnosticsActions } from "./diagnostics-context";
 import { FailureHelpCard } from "./failure-help-card";
 import { explainFailure } from "./failure-help";
@@ -83,7 +83,7 @@ describe("FailureHelpCard", () => {
     const openAgentLogs = vi.fn();
     const leave = renderCard({ local: state, openAgentLogs, openRuntimeSettings: vi.fn() });
     expect(screen.getByRole("region", { name: "这是什么问题" }).textContent).toContain(
-      "OpenCode 不认识 SuperHive 传给它的参数",
+      "OpenCode 不认识 StyxRoom 传给它的参数",
     );
     const upgrade = await screen.findByRole("button", { name: "升级 OpenCode 到 1.19.6" });
 

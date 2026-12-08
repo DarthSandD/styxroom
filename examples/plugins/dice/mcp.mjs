@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 示例插件的 MCP：给 Agent 一个 roll_dice 工具。只用 Node 自带模块，走 stdio（一行一条 JSON-RPC）。
-// 房主在「设置 · 插件」里逐个确认后，Hive 把它写进所选运行时的 MCP 配置；撤销插件时一并删掉。
+// 房主在「设置 · 插件」里逐个确认后，Styx 把它写进所选运行时的 MCP 配置；撤销插件时一并删掉。
 import process from "node:process";
 import readline from "node:readline";
 

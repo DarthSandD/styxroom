@@ -321,7 +321,7 @@ describe("飞书转发的聊天记录", () => {
       /^帮我总结一下\n\n\*\*转发的聊天记录（1 条，11-30）\*\*\n> \*\*张三\*\* 09:01：记录$/,
     );
   });
-  it("记录里机器人发的文字（卡片被拒后 Hive 改发的纯文字）去掉登录票；人发的带参数链接照原样", async () => {
+  it("记录里机器人发的文字（卡片被拒后 Styx 改发的纯文字）去掉登录票；人发的带参数链接照原样", async () => {
     messages.set("om_fw", [
       { message_id: "om_fw", msg_type: "merge_forward" },
       {
@@ -857,8 +857,8 @@ describe("飞书群里别的机器人", () => {
         message_id: "om_h2",
         msg_type: "text",
         create_time: at(2),
-        sender: botItem("app", "Hive"),
-        body: text("Hive 的回复"),
+        sender: botItem("app", "Styx"),
+        body: text("Styx 的回复"),
       },
       {
         message_id: "om_h1",

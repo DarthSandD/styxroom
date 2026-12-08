@@ -4,10 +4,10 @@ import { Tooltip } from "./tooltip";
 
 /** 侧栏默认宽度就是最小宽度：只能拖宽，不能比设计宽度更窄 */
 export const PANEL_LIMITS = {
-  rooms: { min: 260, max: 480, key: "superhive.rooms-width" },
-  members: { min: 320, max: 560, key: "superhive.members-width" },
+  rooms: { min: 260, max: 480, key: "styxroom.rooms-width" },
+  members: { min: 320, max: 560, key: "styxroom.members-width" },
   // 停靠在对话旁边的文件预览：默认宽一些，Word、表格才看得清
-  preview: { min: 360, max: 1600, default: 560, key: "superhive.preview-width" },
+  preview: { min: 360, max: 1600, default: 560, key: "styxroom.preview-width" },
 } as const;
 
 export type ResizablePanel = keyof typeof PANEL_LIMITS;

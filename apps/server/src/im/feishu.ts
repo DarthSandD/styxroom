@@ -8,7 +8,7 @@ import {
   richHasImages,
 } from "./feishu-card.js";
 import { Readable } from "node:stream";
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { imLocaleOf, imText, type ImLocale } from "./im-texts.js";
 import {
   FORWARD_LIMITS,
@@ -916,7 +916,7 @@ class FeishuTransport implements ImTransport {
       appSecret: this.appSecret,
       domain: sdkDomain(this.config.domain),
       loggerLevel: lark.LoggerLevel.error,
-      source: "superhive",
+      source: "styxroom",
       onReady: () => events.onStatus("connected"),
       onReconnected: () => events.onStatus("connected"),
       onError: (error) => events.onStatus("error", error.message),
@@ -1287,7 +1287,7 @@ export const feishuDriver: ImChannelDriver = {
     let domain = "feishu";
     const upgradeAppId = callbacks.upgrade?.config.appId;
     const result = await lark.registerApp({
-      source: "superhive",
+      source: "styxroom",
       signal: callbacks.signal,
       // 新扫码时还不知道是飞书还是 Lark，一律按飞书申请；更新 Lark 的应用时不带 Lark 没有的权限
       addons: addonsFor(callbacks.upgrade?.config.domain),

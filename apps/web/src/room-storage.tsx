@@ -7,7 +7,7 @@ import {
   type RoomRetention,
   type RoomRetentionScope,
   type RoomStorage,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { Button } from "./button";
 import { Select } from "./select";
@@ -424,13 +424,13 @@ export function DataUsageSettingsGroup({ local }: { local: LocalAgentsState }) {
   const roomless =
     compact?.availableBytes !== undefined && compact.availableBytes < compact.requiredBytes;
 
-  /** 整理数据库：整个 Hive 要停几秒，先确认 */
+  /** 整理数据库：整个 Styx 要停几秒，先确认 */
   async function runCompact() {
     if (!compact) return;
     if (
       !(await confirmAction({
         title: t("整理数据库？"),
-        message: t("整理时 Hive 会暂停约 {0} 秒，房间和 Agent 都要等它做完。", {
+        message: t("整理时 Styx 会暂停约 {0} 秒，房间和 Agent 都要等它做完。", {
           0: compact.seconds,
         }),
         confirmLabel: t("整理"),
@@ -508,7 +508,7 @@ export function DataUsageSettingsGroup({ local }: { local: LocalAgentsState }) {
                       0: formatBytes(compact.requiredBytes),
                       1: formatBytes(compact.availableBytes ?? 0),
                     })
-                  : t("整理时 Hive 暂停约 {0} 秒，要 {1} 空余空间。", {
+                  : t("整理时 Styx 暂停约 {0} 秒，要 {1} 空余空间。", {
                       0: compact.seconds,
                       1: formatBytes(compact.requiredBytes),
                     })}
@@ -516,7 +516,7 @@ export function DataUsageSettingsGroup({ local }: { local: LocalAgentsState }) {
               {compact.error && (
                 <p className="settings-note error">
                   {compact.error.interrupted
-                    ? t("上次整理到一半 Hive 被关掉了，不会再自动整理。")
+                    ? t("上次整理到一半 Styx 被关掉了，不会再自动整理。")
                     : t("上次整理没成功：{0}", { 0: compact.error.message })}
                 </p>
               )}

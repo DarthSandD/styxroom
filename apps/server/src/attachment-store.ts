@@ -1,4 +1,4 @@
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { createHash, randomUUID } from "node:crypto";
 import { userFs, userFsPromises } from "./user-fs.js";
 import path from "node:path";
@@ -11,8 +11,8 @@ import {
   stripUnsafeCharacters,
   type Attachment,
   type AttachmentKind,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 
 const { createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } =
   userFs;
@@ -279,7 +279,7 @@ export class AttachmentStore {
     const now = this.now();
     const recent = (this.uploadsByUploader.get(uploader) ?? []).filter((at) => now - at < 60_000);
     if (recent.length >= LIMITS.maxAttachmentUploadsPerMinute) {
-      throw new HiveError("UPLOAD_RATE_LIMIT", serverText("error.attachment.rateLimited"));
+      throw new StyxError("UPLOAD_RATE_LIMIT", serverText("error.attachment.rateLimited"));
     }
     recent.push(now);
     this.uploadsByUploader.set(uploader, recent);
@@ -308,10 +308,10 @@ export class AttachmentStore {
   /** 按声明的大小预检配额，避免明知超限还把整个文件收下来；收完后按实际大小再检查一次 */
   checkQuota(roomId: string, uploader: string, size: number): void {
     if (this.roomUsage(roomId) + size > this.roomQuotaBytes) {
-      throw new HiveError("ROOM_ATTACHMENT_QUOTA", serverText("error.attachment.roomQuota"));
+      throw new StyxError("ROOM_ATTACHMENT_QUOTA", serverText("error.attachment.roomQuota"));
     }
     if (this.pendingUsage(uploader) + size > this.pendingQuotaBytes) {
-      throw new HiveError("PENDING_ATTACHMENT_QUOTA", serverText("error.attachment.pendingQuota"));
+      throw new StyxError("PENDING_ATTACHMENT_QUOTA", serverText("error.attachment.pendingQuota"));
     }
   }
 
@@ -336,7 +336,7 @@ export class AttachmentStore {
       transform(chunk: Buffer, _encoding, callback) {
         size += chunk.length;
         if (size > LIMITS.maxAttachmentBytes) {
-          callback(new HiveError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge")));
+          callback(new StyxError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge")));
           return;
         }
         hash.update(chunk);
@@ -351,7 +351,7 @@ export class AttachmentStore {
     try {
       await pipeline(input.stream, meter, createWriteStream(tmpPath, { flags: "wx" }));
       if (input.truncated()) {
-        throw new HiveError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge"));
+        throw new StyxError("ATTACHMENT_TOO_LARGE", serverText("error.attachment.tooLarge"));
       }
       const name = sanitizeFileName(input.name);
       const head = Buffer.concat(headChunks);
@@ -432,7 +432,7 @@ export class AttachmentStore {
   claim(ids: string[], owner: { roomId: string; uploader: string }): Attachment[] {
     const unique = [...new Set(ids)];
     if (unique.length > LIMITS.maxAttachmentsPerMessage) {
-      throw new HiveError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany"));
+      throw new StyxError("TOO_MANY_ATTACHMENTS", serverText("error.attachment.tooMany"));
     }
     const now = this.now();
     const attachments = unique.map((id) => {
@@ -444,16 +444,16 @@ export class AttachmentStore {
         item.revokedAt ||
         item.messageId
       ) {
-        throw new HiveError("ATTACHMENT_UNAVAILABLE", serverText("error.attachment.unavailable"));
+        throw new StyxError("ATTACHMENT_UNAVAILABLE", serverText("error.attachment.unavailable"));
       }
       if (Date.parse(item.expiresAt) <= now) {
-        throw new HiveError("ATTACHMENT_EXPIRED", serverText("error.attachment.expiredReupload"));
+        throw new StyxError("ATTACHMENT_EXPIRED", serverText("error.attachment.expiredReupload"));
       }
       return item;
     });
     const total = attachments.reduce((sum, item) => sum + item.size, 0);
     if (total > LIMITS.maxMessageAttachmentBytes) {
-      throw new HiveError("ATTACHMENTS_TOO_LARGE", serverText("error.attachment.totalTooLarge"));
+      throw new StyxError("ATTACHMENTS_TOO_LARGE", serverText("error.attachment.totalTooLarge"));
     }
     return attachments.map(publicAttachment);
   }
@@ -465,7 +465,7 @@ export class AttachmentStore {
     );
     for (const id of ids) {
       if (statement.run(messageId, id).changes !== 1) {
-        throw new HiveError("ATTACHMENT_UNAVAILABLE", serverText("error.attachment.sentElsewhere"));
+        throw new StyxError("ATTACHMENT_UNAVAILABLE", serverText("error.attachment.sentElsewhere"));
       }
     }
   }

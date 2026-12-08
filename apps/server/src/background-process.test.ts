@@ -65,7 +65,7 @@ describe("spawnBackground", () => {
     });
     const launched = spawnBackground(
       "C:\\Program Files\\nodejs\\node.exe",
-      ["C:\\npm\\superhive\\dist\\cli.js", "join", "--name=菜包 claude"],
+      ["C:\\npm\\styxroom\\dist\\cli.js", "join", "--name=菜包 claude"],
       { cwd: "C:\\Users\\me", env: { SystemRoot: "Z:\\nope", A: "1" }, logFd: 7 },
       "win32",
       impl,
@@ -90,7 +90,7 @@ describe("spawnBackground", () => {
     expect(call!.options.env).toMatchObject({
       A: "1",
       HIVE_BG_FILE: "C:\\Program Files\\nodejs\\node.exe",
-      HIVE_BG_ARGS: 'C:\\npm\\superhive\\dist\\cli.js join "--name=菜包 claude"',
+      HIVE_BG_ARGS: 'C:\\npm\\styxroom\\dist\\cli.js join "--name=菜包 claude"',
       HIVE_BG_CWD: "C:\\Users\\me",
     });
     expect(WINDOWS_LAUNCH_SCRIPT).toContain("Start-Process @launch");

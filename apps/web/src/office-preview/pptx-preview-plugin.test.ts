@@ -10,15 +10,15 @@ describe("pptx-preview 构建补丁", () => {
     const patched = patchPptxPreview(source);
     expect(patched).not.toContain('s.innerHTML="string"==typeof c?c:""');
     expect(patched).toContain('s.textContent="string"==typeof c?c:""');
-    expect(patched).toContain("t.setOption(__superhiveChartOption(i))");
-    expect(patched.startsWith("function __superhiveChartOption(")).toBe(true);
+    expect(patched).toContain("t.setOption(__styxroomChartOption(i))");
+    expect(patched.startsWith("function __styxroomChartOption(")).toBe(true);
     // 再跑一遍不变（开发时预构建和正式构建可能各过一次）
     expect(patchPptxPreview(patched)).toBe(patched);
   });
 
   it("注入的图表选项：空色换成 Office 默认色，关掉动画", () => {
     const helper = patchPptxPreview(source).split("\n")[0]!;
-    const fix = new Function(`${helper}; return __superhiveChartOption;`)() as (
+    const fix = new Function(`${helper}; return __styxroomChartOption;`)() as (
       option: Record<string, unknown>,
     ) => Record<string, unknown>;
     expect(
@@ -45,6 +45,6 @@ describe("pptx-preview 构建补丁", () => {
     expect(transform("let a", "/x/node_modules/other/index.js")).toBeUndefined();
     expect(
       transform(source, "/x/node_modules/pptx-preview/dist/pptx-preview.es.js?v=1"),
-    ).toMatchObject({ code: expect.stringContaining("__superhiveChartOption") });
+    ).toMatchObject({ code: expect.stringContaining("__styxroomChartOption") });
   });
 });

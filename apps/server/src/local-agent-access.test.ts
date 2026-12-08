@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { renderImMessage } from "./im/im-texts.js";
 import {
   adoptedLaunch,
@@ -32,11 +32,11 @@ class FakeChild implements ChildHandle {
   }
 }
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: true, version: null });
 
 function setup() {
-  const database = new HiveDatabase(":memory:");
+  const database = new StyxDatabase(":memory:");
   const children: FakeChild[] = [];
   const spawn = vi.fn<SpawnAgent>((_command, args) => {
     const child = new FakeChild(4000 + children.length, args);
@@ -56,7 +56,7 @@ function setup() {
     setTimer: () => ({ cancel: () => undefined }),
     busyAgentNames: () => busy,
   });
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-access-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-access-")));
   const accessOf = (child: FakeChild | undefined) =>
     child?.args.find((arg) => arg.startsWith("--access="));
   const cwdOf = (child: FakeChild | undefined) =>
@@ -201,7 +201,7 @@ describe("changing a local agent's access after it joined", () => {
 });
 
 describe("adoptedLaunch", () => {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-adopt-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-adopt-")));
   const line = (...args: string[]) => ["node", "cli.js", "join", ...args].join(" ");
 
   it("reads the access and working directory a leftover process was started with", () => {
@@ -259,7 +259,7 @@ describe("access change over the settings route", () => {
       const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
         ownerToken: string;
       };
-      const owner = { "x-hive-owner": session.ownerToken };
+      const owner = { "x-styx-owner": session.ownerToken };
       const created = (
         await app.inject({
           method: "POST",
@@ -282,7 +282,7 @@ describe("access change over the settings route", () => {
       expect((await put({ access: "full", cwd: tmpdir() }, {})).statusCode).toBeGreaterThanOrEqual(
         400,
       );
-      const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-route-")));
+      const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-route-")));
       const changed = await put({ access: "full", cwd: directory });
       expect(changed.statusCode).toBe(200);
       expect(changed.json().agent).toMatchObject({ access: "full", cwd: directory });

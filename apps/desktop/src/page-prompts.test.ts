@@ -95,7 +95,7 @@ describe("PagePrompts", () => {
     expect(await third).toEqual({ handled: true, result: "canceled" });
   });
 
-  it("排队时网页画好了却没人接（老版本 Hive 的网页）：排着的全部退回系统对话框", async () => {
+  it("排队时网页画好了却没人接（老版本 Styx 的网页）：排着的全部退回系统对话框", async () => {
     const { prompts, sent } = setup();
     const first = prompts.ask(confirm);
     const second = prompts.ask({ kind: "update-check" });

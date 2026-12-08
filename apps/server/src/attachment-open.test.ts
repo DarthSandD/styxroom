@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ChatMessage, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 
@@ -19,14 +19,14 @@ describe("附件用本机应用打开 / 在访达中显示", () => {
   });
 
   async function start() {
-    const filesDir = mkdtempSync(path.join(tmpdir(), "hive-files-test-"));
+    const filesDir = mkdtempSync(path.join(tmpdir(), "styx-files-test-"));
     const opened: string[] = [];
     const revealed: string[] = [];
     const app = await buildApp({
       databasePath: ":memory:",
       token: "test-token",
       staticDir: "/definitely-not-present",
-      attachmentsDir: mkdtempSync(path.join(tmpdir(), "hive-att-open-")),
+      attachmentsDir: mkdtempSync(path.join(tmpdir(), "styx-att-open-")),
       attachmentFilesDir: filesDir,
       openWithDefaultApp: vi.fn(async (file: string) => {
         opened.push(file);
@@ -89,7 +89,7 @@ describe("附件用本机应用打开 / 在访达中显示", () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            ...(options.headers ?? { "x-hive-owner": ownerToken }),
+            ...(options.headers ?? { "x-styx-owner": ownerToken }),
           },
           body: JSON.stringify({ mode }),
         },

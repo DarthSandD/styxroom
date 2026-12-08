@@ -61,7 +61,7 @@ describe("AccessGate", () => {
     });
     expect(screen.getByText("连接失败")).toBeTruthy();
     expect(
-      screen.getByText("等待 Hive Server 响应超时，请确认服务已启动并检查网络。"),
+      screen.getByText("等待 Styx Server 响应超时，请确认服务已启动并检查网络。"),
     ).toBeTruthy();
     expect(screen.getByText("正在自动重试，服务恢复后会直接进入。")).toBeTruthy();
   });
@@ -170,7 +170,7 @@ describe("AccessGate", () => {
     );
     render(<AccessGate />);
     await vi.waitFor(() =>
-      expect(localStorage.getItem("superhive.owner-token")).toBe("hod_device"),
+      expect(localStorage.getItem("styxroom.owner-token")).toBe("hod_device"),
     );
     expect(window.location.search).toBe("");
     expect(window.location.hash).toBe("#build");
@@ -196,7 +196,7 @@ describe("AccessGate", () => {
     );
     render(<AccessGate />);
     await screen.findByText("登录链接无效、已过期或已经用过。");
-    expect(localStorage.getItem("superhive.owner-token")).toBeNull();
+    expect(localStorage.getItem("styxroom.owner-token")).toBeNull();
   });
 
   it("names the device by system and app", () => {

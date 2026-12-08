@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import { Peer } from "./test-peer.js";
 

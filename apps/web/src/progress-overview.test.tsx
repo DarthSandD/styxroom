@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { RoomSummary, WhiteboardEntry, WhiteboardSlot } from "@superhive/protocol";
+import type { RoomSummary, WhiteboardEntry, WhiteboardSlot } from "@styxroom/protocol";
 import { act, cleanup, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -266,7 +266,7 @@ describe("进展大面板", () => {
     const target = entry(
       "design",
       "in_progress",
-      "改配色。分支在 /Users/rd/Coding/ai-hive-wt/rd-claude4-a-very-long-path\n第二行细节",
+      "改配色。分支在 /Users/rd/Coding/ai-styx-wt/rd-claude4-a-very-long-path\n第二行细节",
       {
         branch: "feat/rd-claude4-colors",
         commit: "5adcf397abcdef0123456789",
@@ -288,7 +288,7 @@ describe("进展大面板", () => {
     const detail = screen.getByRole("complementary", { name: "事项详情" });
     expect(within(detail).getByRole("heading", { name: "改配色。" })).toBeTruthy();
     expect(detail.querySelector(".overview-detail-rest")?.textContent).toBe(
-      "分支在 /Users/rd/Coding/ai-hive-wt/rd-claude4-a-very-long-path\n第二行细节",
+      "分支在 /Users/rd/Coding/ai-styx-wt/rd-claude4-a-very-long-path\n第二行细节",
     );
     const info = Object.fromEntries(
       [...detail.querySelectorAll("dt")].map((term) => [

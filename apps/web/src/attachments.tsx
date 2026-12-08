@@ -16,7 +16,7 @@ import {
   canOpenWithDefaultApp,
   type Attachment,
   type UploadedAttachment,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { t } from "./i18n";
 import { createClientMessageId } from "./client-id";
 import { OfficePreview } from "./office-preview/office-preview";
@@ -105,7 +105,7 @@ export function useAttachmentQueue(options: {
   const start = useCallback(
     (localId: string, file: File, name: string) => {
       if (!token) {
-        patch(localId, { status: "error", error: t("尚未连接 Hive Server") });
+        patch(localId, { status: "error", error: t("尚未连接 Styx Server") });
         return;
       }
       const request = new XMLHttpRequest();
@@ -564,7 +564,7 @@ async function fetchHtmlPreviewUrl(base: string, token: string, id: string): Pro
 /** iframe 也加一道 sandbox：和服务端 CSP 一样，允许脚本、弹窗、表单，但不给同源 */
 const HTML_PREVIEW_SANDBOX = "allow-scripts allow-popups allow-forms allow-modals";
 
-const PREVIEW_MAXIMIZED_KEY = "superhive.preview-maximized";
+const PREVIEW_MAXIMIZED_KEY = "styxroom.preview-maximized";
 
 function loadPreviewMaximized(): boolean {
   try {
@@ -583,7 +583,7 @@ function savePreviewMaximized(value: boolean) {
   }
 }
 
-const PREVIEW_DOCKED_KEY = "superhive.preview-docked";
+const PREVIEW_DOCKED_KEY = "styxroom.preview-docked";
 
 /**
  * 上次是不是在右侧栏看的：点过「在右侧栏打开」就记住，之后点文件直接停到右侧栏；

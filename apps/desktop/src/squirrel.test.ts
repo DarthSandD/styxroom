@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleSquirrelEvent, squirrelEvent, updateExeArgs, updateExePath } from "./squirrel.js";
 
-const execPath = "C:\\Users\\a\\AppData\\Local\\SuperHive\\app-0.4.4\\SuperHive.exe";
+const execPath = "C:\\Users\\a\\AppData\\Local\\StyxRoom\\app-0.4.4\\StyxRoom.exe";
 
 describe("squirrel events", () => {
   it("recognizes the installer events only as the first argument", () => {
@@ -10,18 +10,18 @@ describe("squirrel events", () => {
     expect(squirrelEvent([execPath, "--squirrel-uninstall"])).toBe("uninstall");
     expect(squirrelEvent([execPath, "--squirrel-obsolete"])).toBe("obsolete");
     expect(squirrelEvent([execPath, "--squirrel-firstrun"])).toBeUndefined();
-    expect(squirrelEvent([execPath, "--superhive-cli", "--squirrel-install"])).toBeUndefined();
+    expect(squirrelEvent([execPath, "--styxroom-cli", "--squirrel-install"])).toBeUndefined();
   });
 
   it("creates shortcuts on install/update and removes them on uninstall via Update.exe", () => {
-    expect(updateExePath(execPath)).toBe("C:\\Users\\a\\AppData\\Local\\SuperHive\\Update.exe");
-    expect(updateExeArgs("install", execPath)).toEqual(["--createShortcut=SuperHive.exe"]);
-    expect(updateExeArgs("updated", execPath)).toEqual(["--createShortcut=SuperHive.exe"]);
-    expect(updateExeArgs("uninstall", execPath)).toEqual(["--removeShortcut=SuperHive.exe"]);
+    expect(updateExePath(execPath)).toBe("C:\\Users\\a\\AppData\\Local\\StyxRoom\\Update.exe");
+    expect(updateExeArgs("install", execPath)).toEqual(["--createShortcut=StyxRoom.exe"]);
+    expect(updateExeArgs("updated", execPath)).toEqual(["--createShortcut=StyxRoom.exe"]);
+    expect(updateExeArgs("uninstall", execPath)).toEqual(["--removeShortcut=StyxRoom.exe"]);
     expect(updateExeArgs("obsolete", execPath)).toBeUndefined();
   });
 
-  it("unregisters superhive:// before removing shortcuts on uninstall, and never blocks it", () => {
+  it("unregisters styxroom:// before removing shortcuts on uninstall, and never blocks it", () => {
     const order: string[] = [];
     const run = vi.fn((_command: string, args: string[], done: () => void) => {
       order.push(args[0]!);
@@ -39,7 +39,7 @@ describe("squirrel events", () => {
       quit,
       onUninstall,
     });
-    expect(order).toEqual(["unregister", "--removeShortcut=SuperHive.exe"]);
+    expect(order).toEqual(["unregister", "--removeShortcut=StyxRoom.exe"]);
     expect(quit).toHaveBeenCalledTimes(1);
 
     // 清理抛错也照样删快捷方式、退出
@@ -87,8 +87,8 @@ describe("squirrel events", () => {
       }),
     ).toBe(true);
     expect(run).toHaveBeenCalledWith(
-      "C:\\Users\\a\\AppData\\Local\\SuperHive\\Update.exe",
-      ["--createShortcut=SuperHive.exe"],
+      "C:\\Users\\a\\AppData\\Local\\StyxRoom\\Update.exe",
+      ["--createShortcut=StyxRoom.exe"],
       expect.any(Function),
     );
     expect(quit).toHaveBeenCalledTimes(1);

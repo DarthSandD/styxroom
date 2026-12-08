@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { serverText, updateTelemetryRequestSchema } from "@superhive/protocol";
+import { serverText, updateTelemetryRequestSchema } from "@styxroom/protocol";
 import type { Telemetry } from "./telemetry.js";
 import { errorText } from "./texts.js";
 

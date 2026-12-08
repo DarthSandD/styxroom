@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // 重截文档里的界面配图（public/media/screens/*.{light,dark}.png）：一条命令起演示 Server、截图、压缩。
 //
-//   pnpm --filter @superhive/docs screens                    # 全部重截
-//   pnpm --filter @superhive/docs screens --only overview,progress
-//   pnpm --filter @superhive/docs screens --locale en        # 英文界面，存成 *.en.{light,dark}.png
+//   pnpm --filter @styxroom/docs screens                    # 全部重截
+//   pnpm --filter @styxroom/docs screens --only overview,progress
+//   pnpm --filter @styxroom/docs screens --locale en        # 英文界面，存成 *.en.{light,dark}.png
 //
 // 演示 Server（screens/demo-server.mjs）在临时目录里起：独立 HOME、独立数据库、演示仓库，只监听 127.0.0.1，
 // 不连 IM、不拉起真实 Agent、不联网；截完关掉并删除临时目录。截图用独立的无头 Chrome（仓库根
@@ -210,7 +210,7 @@ export const SHOTS = [
     clip: `__shot.until("[role=dialog]", "#settings-panel-runtimes .settings-group:has(.agent-cli)", 24)`,
   },
   {
-    // 主 Agent 用 hive_invoke 把回归测试派给 claude-3：派活卡片、claude-3 交回、回执、claude 汇总交付
+    // 主 Agent 用 styx_invoke 把回归测试派给 claude-3：派活卡片、claude-3 交回、回执、claude 汇总交付
     name: "delegation",
     room: "web",
     // 英文比中文长，一屏要放下从需求到交付的六条消息
@@ -590,7 +590,7 @@ function parseOptions(argv) {
   };
 }
 
-const HELP = `用法：pnpm --filter @superhive/docs screens [选项]
+const HELP = `用法：pnpm --filter @styxroom/docs screens [选项]
 
   --only <名字,...>   只截这几张（${SHOTS.map((shot) => shot.name).join("、")}）
   --theme <主题>      light、dark 或 light,dark（默认两套都截）
@@ -678,7 +678,7 @@ export async function evaluate(cdp, script, label, returnValue = false) {
 }
 
 /**
- * 截图用的假桌面端：网页只有在桌面端里才显示终端入口。这里给一个形状对的 window.superhiveDesktop，
+ * 截图用的假桌面端：网页只有在桌面端里才显示终端入口。这里给一个形状对的 window.styxroomDesktop，
  * 新开终端时回放一段固定输出，不起真的 shell。
  */
 const FAKE_DESKTOP = (cwd) => {
@@ -694,7 +694,7 @@ const FAKE_DESKTOP = (cwd) => {
   ].join("");
   return `(() => {
     const listeners = new Set();
-    window.superhiveDesktop = {
+    window.styxroomDesktop = {
       version: 1,
       platform: "darwin",
       terminal: {
@@ -742,7 +742,7 @@ export async function captureShot(cdp, demo, shot, theme, file, locale) {
       ...(english ? { locale } : {}),
     }),
     // 右下角「codex 在等你回答」这类提醒会一直留着，盖住成员栏：截图时关掉（侧栏、胶囊上的标记照常显示）
-    "superhive.attention-delivery": "off",
+    "styxroom.attention-delivery": "off",
     ...shot.storage,
   };
   const rename = shot.rename
@@ -755,18 +755,18 @@ export async function captureShot(cdp, demo, shot, theme, file, locale) {
     source: `${SHOT_HELPERS}
       if (location.origin === ${JSON.stringify(url.origin)}) {
         ${shot.desktop ? FAKE_DESKTOP(path.join(demo.home, "work", shot.room)) : ""}
-        ${shot.desktop ? `localStorage.setItem("superhive.terminal-layout", ${JSON.stringify(JSON.stringify({ position: "bottom", maximized: false, height: 200, width: 560, ...shot.terminal }))});` : `localStorage.removeItem("superhive.terminal-layout");`}
+        ${shot.desktop ? `localStorage.setItem("styxroom.terminal-layout", ${JSON.stringify(JSON.stringify({ position: "bottom", maximized: false, height: 200, width: 560, ...shot.terminal }))});` : `localStorage.removeItem("styxroom.terminal-layout");`}
         // 输入框草稿按房间存在 localStorage：上一张图（如浅色版）敲的「@」会留到下一张，再敲就成了「@@」
-        for (const key of Object.keys(localStorage)) if (key.startsWith("superhive.draft.")) localStorage.removeItem(key);
+        for (const key of Object.keys(localStorage)) if (key.startsWith("styxroom.draft.")) localStorage.removeItem(key);
         // 点过「在右侧栏打开」会记住：浅色版点过后，深色版一打开就已经停在右侧栏，找不到那个按钮
-        localStorage.removeItem("superhive.preview-docked");
+        localStorage.removeItem("styxroom.preview-docked");
         // 「代码」面板记住上次看的那份代码：每张图都从默认的那条任务线开始
-        localStorage.removeItem("superhive.workspace");
+        localStorage.removeItem("styxroom.workspace");
         // 右侧栏按房间记住标签和停靠的预览：截过「进展」后，下一张一打开就停在进展，找不到成员栏里的按钮
-        for (const key of Object.keys(localStorage)) if (key.startsWith("superhive.room-side.")) localStorage.removeItem(key);
-        localStorage.removeItem("superhive.members-collapsed");
+        for (const key of Object.keys(localStorage)) if (key.startsWith("styxroom.room-side.")) localStorage.removeItem(key);
+        localStorage.removeItem("styxroom.members-collapsed");
         // 同一个 Chrome 里先截过英文的：中文图不带着上一张的界面语言
-        localStorage.removeItem("superhive.locale");
+        localStorage.removeItem("styxroom.locale");
         for (const [key, value] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(key, value);
       }`,
   });
@@ -893,14 +893,14 @@ async function main() {
     return;
   }
   if (options.build) {
-    for (const pkg of ["@superhive/protocol", "@superhive/web"])
+    for (const pkg of ["@styxroom/protocol", "@styxroom/web"])
       await run("pnpm", ["--filter", pkg, "build"]);
   }
   if (!fs.existsSync(path.join(ROOT, "apps/web/dist/index.html")))
     throw new Error("没有网页构建产物（apps/web/dist），去掉 --no-build 重新构建");
 
   // realpath：macOS 的临时目录经 /var → /private/var 软链，HOME 要和真实路径一致，界面上才显示成 ~
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hive-docs-screens-")));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "styx-docs-screens-")));
   let demo;
   let chrome;
   try {

@@ -13,7 +13,7 @@
 
 ## 演示环境界面截图
 
-`public/media/screens/` 是用本地临时 Hive Server（独立数据库、独立 `HOME`、只监听 127.0.0.1、假 Agent 只保持在线不调用模型）加演示数据，以无头 Chrome 按 2 倍像素截取的真实界面，每张都有中文 `.light.png`、`.dark.png` 和英文 `.en.light.png`、`.en.dark.png` 四份。正文写 `![说明](/media/screens/名字.png)`，构建时由 `scripts/site-config.mjs` 展开成跟随主题切换的两张图（英文页换成 `.en.` 那两张），并按一半尺寸显示。
+`public/media/screens/` 是用本地临时 Styx Server（独立数据库、独立 `HOME`、只监听 127.0.0.1、假 Agent 只保持在线不调用模型）加演示数据，以无头 Chrome 按 2 倍像素截取的真实界面，每张都有中文 `.light.png`、`.dark.png` 和英文 `.en.light.png`、`.en.dark.png` 四份。正文写 `![说明](/media/screens/名字.png)`，构建时由 `scripts/site-config.mjs` 展开成跟随主题切换的两张图（英文页换成 `.en.` 那两张），并按一半尺寸显示。
 
 全部由 `pnpm docs:screens`（`scripts/screens.mjs` 与 `scripts/screens/demo-server.mjs`）生成，可随时重截：
 
@@ -25,7 +25,7 @@
 
 ### 首页实景窗口
 
-`public/media/home/` 是上面 `studio` 这张演示环境截图（中英、明暗各一份）缩成 960、1600、2400 宽的 WebP，由 `pnpm --filter @superhive/docs home:media`（`scripts/home-media.mjs`）生成，只缩放和压缩，不改画界面。重截 `docs:screens` 后要重跑一次。
+`public/media/home/` 是上面 `studio` 这张演示环境截图（中英、明暗各一份）缩成 960、1600、2400 宽的 WebP，由 `pnpm --filter @styxroom/docs home:media`（`scripts/home-media.mjs`）生成，只缩放和压缩，不改画界面。重截 `docs:screens` 后要重跑一次。
 
 首页运行时词云里的 8 个 Agent 标识，以及首屏演示 Agent 头像多用的 Grok，和网页 `apps/web/src/provider-logos.tsx` 是同一套图形（LobeHub Icons，MIT；omp 取自 omp.sh），预先渲染在 `src/components/home/runtime-logos.ts`。
 
@@ -35,8 +35,8 @@
 
 文档主题调整时，仅统一原创示意图、标志与分享图的配色；真正界面截图保持原始裁切像素，不重绘、不改色。
 
-品牌标志的几何路径来自 `apps/web/src/App.tsx` 的 `HiveLogo`，线宽、内层透明度及中心点半径对应 `apps/web/src/styles/base.css`；文档页头与分享图复用该 SVG。`public/favicon.svg` 直接复用主项目同名文件，用于小尺寸显示，不使用另绘的立方体标志。
+品牌标志的几何路径来自 `apps/web/src/App.tsx` 的 `StyxLogo`，线宽、内层透明度及中心点半径对应 `apps/web/src/styles/base.css`；文档页头与分享图复用该 SVG。`public/favicon.svg` 直接复用主项目同名文件，用于小尺寸显示，不使用另绘的立方体标志。
 
 ## 文档站验收截图
 
-文档站的桌面、手机和教程效果截图由牵头在本任务的本地静态预览里生成；这些仅记录文档站的渲染结果，不是 Hive 服务线上验收或正式部署的证据。
+文档站的桌面、手机和教程效果截图由牵头在本任务的本地静态预览里生成；这些仅记录文档站的渲染结果，不是 Styx 服务线上验收或正式部署的证据。

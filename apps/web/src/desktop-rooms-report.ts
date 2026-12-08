@@ -2,7 +2,7 @@
  * 页面把自己知道的房间汇报给桌面端主进程：别人服务器窗口里的页面 → 本机侧栏「别人的服务器」那一组。
  *
  * 那个窗口里没有 preload（别人的页面拿不到本机能力），页面和主进程之间没有 IPC，所以走控制台：
- * console.debug 一行 `[superhive-rooms] {...}`，主进程只认自己开的远程窗口主框架打出的这种行
+ * console.debug 一行 `[styxroom-rooms] {...}`，主进程只认自己开的远程窗口主框架打出的这种行
  * （见 apps/desktop/src/remote-rooms.ts）。在浏览器里打开时没有人听，这一行也只在 DevTools 的
  * verbose 级别里才看得到。汇报的只有显示要用的几项：房间名、有没有未读、有没有人 @ 我、等你处理的条数
  * （按这个页面登录的身份算，和它自己侧栏房间行上的数一样）、当前开着的房间；没有消息内容。
@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { roomHasUnread } from "./read-state";
 
 /** 和 apps/desktop/src/remote-rooms.ts 的 ROOMS_PREFIX 一致 */
-export const ROOMS_PREFIX = "[superhive-rooms]";
+export const ROOMS_PREFIX = "[styxroom-rooms]";
 /** 主进程那边最多收 60 个房间 */
 const ROOMS_MAX = 60;
 
@@ -28,7 +28,7 @@ export type RoomsReportRoom = {
 export type RoomsReport = { name?: string; rooms: RoomsReportRoom[] };
 
 export type RoomsReportInput = {
-  /** 这个 Hive 的名字（/api/meta 的 name） */
+  /** 这个 Styx 的名字（/api/meta 的 name） */
   name: string | undefined;
   rooms: readonly {
     id: string;

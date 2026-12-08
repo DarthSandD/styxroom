@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AgentContextStatus, Participant } from "@superhive/protocol";
+import type { AgentContextStatus, Participant } from "@styxroom/protocol";
 import { t } from "./i18n";
 import "./styles/member-context.css";
 import { Tooltip } from "./tooltip";

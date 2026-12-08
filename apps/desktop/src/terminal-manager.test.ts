@@ -215,7 +215,7 @@ describe("TerminalManager", () => {
     expect(() => manager.create(2, {})).not.toThrow();
   });
 
-  it("does not leak Electron or Hive internals into the shell", () => {
+  it("does not leak Electron or Styx internals into the shell", () => {
     const { manager, spawn } = setup();
     manager.create(1, {});
     const env = spawn.mock.calls[0]![2].env;

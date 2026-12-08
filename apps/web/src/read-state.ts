@@ -4,11 +4,11 @@ import {
   type MetaResponse,
   type ReadState,
   type ReadStateUpdate,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { readSeqStorageKey } from "./app-storage";
 
 /** 上次打开「定时任务」面板的时间：之后才失败、错过的才在入口上醒目提示 */
-export const schedulesSeenKey = "superhive.schedules-seen-at";
+export const schedulesSeenKey = "styxroom.schedules-seen-at";
 
 /** 两边逐个房间取较大的已读位置 */
 export function mergeReadSeqs(

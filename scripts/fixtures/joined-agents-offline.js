@@ -1,5 +1,5 @@
 /* global window, location, URL, Response, MessageEvent */
-// 截图用的测试替身：房主用 hive join 从别的电脑接进来的 Agent 离线了（电脑关机、重启后没连回来）。
+// 截图用的测试替身：房主用 styx join 从别的电脑接进来的 Agent 离线了（电脑关机、重启后没连回来）。
 //   pnpm screenshot --url {url} --room build --init-script scripts/fixtures/local-agents.js \
 //     --init-script scripts/fixtures/joined-agents-offline.js --action side:members --action hover:.member.muted
 // 在房间快照里补上一个在线、两个离线（其中一个名字很长）的命令接入 Agent，并替换它们的设置接口

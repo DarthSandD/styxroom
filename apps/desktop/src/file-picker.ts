@@ -2,14 +2,14 @@
  * 输入框「添加附件」在桌面端的系统选文件窗口：起始目录是当前房间绑定的工作区。
  *
  * 安全边界：
- * - 起始目录只信主进程自己向本机 Hive 查到的房间工作区（要本机凭证的 /api/local 接口），
+ * - 起始目录只信主进程自己向本机 Styx 查到的房间工作区（要本机凭证的 /api/local 接口），
  *   网页只给房间 ID，不能传路径；查不到、目录不存在或不是目录时退回用户主目录。
  * - 起始目录只用作对话框打开的位置，不读、不列它的内容。
  * - 读回网页的只有用户在对话框里亲手选的文件，而且按上传上限读：单个超过 20 MB、
  *   合计超过 50 MB、超过 10 个的不读内容，只回文件名和大小，由网页照常提示。
  */
 import path from "node:path";
-import { createLocalHiveGet, type FetchLike } from "./local-hive.js";
+import { createLocalHiveGet, type FetchLike } from "./local-styx.js";
 
 /** 与服务端 LIMITS、网页 attachments.tsx 一致：单个 20 MiB、一条消息 10 个、合计 50 MiB */
 export const PICK_LIMITS = {
@@ -18,7 +18,7 @@ export const PICK_LIMITS = {
   maxTotalBytes: 50 * 1024 * 1024,
 } as const;
 
-/** 房间 ID 的形状（与 Hive 的房间 ID 规则一致）；别的一律当作没有房间 */
+/** 房间 ID 的形状（与 Styx 的房间 ID 规则一致）；别的一律当作没有房间 */
 const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export type PickFilesRequest = { roomId?: string | null; multiple?: boolean };
@@ -41,9 +41,9 @@ export function normalizePickRequest(input: unknown): { roomId?: string; multipl
   return { ...(roomId ? { roomId } : {}), multiple: value.multiple !== false };
 }
 
-export type { FetchLike } from "./local-hive.js";
+export type { FetchLike } from "./local-styx.js";
 
-/** 向本机 Hive 查房间绑定的工作区（要本机凭证的 /api/local 接口，见 local-hive.ts） */
+/** 向本机 Styx 查房间绑定的工作区（要本机凭证的 /api/local 接口，见 local-styx.ts） */
 export function createWorkspaceLookup(options: {
   origin: () => string | undefined;
   fetch: FetchLike;
@@ -51,7 +51,7 @@ export function createWorkspaceLookup(options: {
 }): (roomId: string) => Promise<string | undefined> {
   const get = createLocalHiveGet(options);
   return async (roomId) => {
-    // Hive 没起好、超时、没绑定：退回主目录
+    // Styx 没起好、超时、没绑定：退回主目录
     if (!ROOM_ID.test(roomId)) return undefined;
     const body = (await get(`/api/local/rooms/${encodeURIComponent(roomId)}/workspace`)) as
       { workspace?: unknown } | undefined;

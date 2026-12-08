@@ -5,7 +5,7 @@ import {
   updateRemoteAgentSettingsRequestSchema,
 } from "./index.js";
 
-/** hive join 接进来的 Agent 在网页上改模型：新旧 Bridge、新旧 Server 互通 */
+/** styx join 接进来的 Agent 在网页上改模型：新旧 Bridge、新旧 Server 互通 */
 describe("remote agent settings wire compatibility", () => {
   const join = {
     type: "participant.join",

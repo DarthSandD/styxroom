@@ -108,10 +108,10 @@ describe("房主密码登录", () => {
     expect(input.getAttribute("autocomplete")).toBe("current-password");
     await user.type(input, "wrong-password{Enter}");
     expect((await screen.findByRole("alert")).textContent).toBe("密码不对。");
-    expect(localStorage.getItem("superhive.owner-token")).toBeNull();
+    expect(localStorage.getItem("styxroom.owner-token")).toBeNull();
     await user.clear(input);
     await user.type(input, "right-password{Enter}");
-    await waitFor(() => expect(localStorage.getItem("superhive.owner-token")).toBe("hod_password"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.owner-token")).toBe("hod_password"));
     expect(logins).toEqual([
       expect.objectContaining({ password: "wrong-password" }),
       expect.objectContaining({ password: "right-password", deviceName: expect.any(String) }),
@@ -154,7 +154,7 @@ describe("房主密码登录", () => {
     await user.clear(screen.getByLabelText("再输入一次"));
     await user.type(screen.getByLabelText("再输入一次"), "long-enough-password");
     await user.click(submit);
-    await waitFor(() => expect(localStorage.getItem("superhive.owner-token")).toBe("hod_setup"));
+    await waitFor(() => expect(localStorage.getItem("styxroom.owner-token")).toBe("hod_setup"));
     expect(setups).toEqual([
       expect.objectContaining({ token: "tok123", password: "long-enough-password" }),
     ]);
@@ -198,12 +198,12 @@ describe("房主密码登录", () => {
     await user.type(screen.getByLabelText("再输入一次"), "local-password");
     await user.click(screen.getByRole("button", { name: "设好并进入" }));
     await waitFor(() => expect(screen.queryByRole("heading", { name: "设置房主密码" })).toBeNull());
-    expect(localStorage.getItem("superhive.owner-token")).toBeNull();
+    expect(localStorage.getItem("styxroom.owner-token")).toBeNull();
   });
 
   it("明文 HTTP 且不是本机地址时提示配 HTTPS", () => {
     expect(insecurePasswordTransport({ protocol: "http:", hostname: "203.0.113.7" })).toBe(true);
-    expect(insecurePasswordTransport({ protocol: "https:", hostname: "hive.example.com" })).toBe(
+    expect(insecurePasswordTransport({ protocol: "https:", hostname: "styx.example.com" })).toBe(
       false,
     );
     expect(insecurePasswordTransport({ protocol: "http:", hostname: "localhost" })).toBe(false);

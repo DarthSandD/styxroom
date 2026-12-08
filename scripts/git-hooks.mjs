@@ -8,7 +8,7 @@
  *   node scripts/git-hooks.mjs pre-commit  .githooks/pre-commit 调用：检查暂存区
  *   node scripts/git-hooks.mjs check       检查已提交的文件（pnpm test 里也会跑）
  *   node scripts/git-hooks.mjs pre-push    .githooks/pre-push 调用：推 main 且改到 TS 时先跑 pnpm typecheck
- *                                          （2026-12-01 309a9912 没跑 superhive 的 tsc 就进了 main，dev 换代卡在类型检查）
+ *                                          （2026-12-01 309a9912 没跑 styxroom 的 tsc 就进了 main，dev 换代卡在类型检查）
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -96,7 +96,7 @@ function prePush(cwd, input) {
       `⚠ pre-push：工作区还有 ${dirty.length} 个没提交的 TS 相关改动（如 ${dirty[0]}），这次类型检查会把它们算进去。`,
     );
   console.error(
-    "pre-push：推 main 前跑 pnpm typecheck（protocol/server/superhive/web/desktop，约半分钟）…",
+    "pre-push：推 main 前跑 pnpm typecheck（protocol/server/styxroom/web/desktop，约半分钟）…",
   );
   const result = spawnSync("pnpm", ["-s", "typecheck"], {
     cwd,

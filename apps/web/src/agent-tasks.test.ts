@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Invocation } from "@superhive/protocol";
+import type { Invocation } from "@styxroom/protocol";
 import { agentTaskAttention, agentTasks, isRunningTask, nextAgentTaskIndex } from "./agent-tasks";
 
 function invocation(

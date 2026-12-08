@@ -3,7 +3,7 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Artifact, ArtifactCounts, ArtifactsResponse } from "@superhive/protocol";
+import type { Artifact, ArtifactCounts, ArtifactsResponse } from "@styxroom/protocol";
 import { utils, write } from "xlsx";
 import { ArtifactsPanel } from "./artifacts";
 import { AttachmentLocalOpenContext } from "./attachments";
@@ -108,7 +108,7 @@ afterEach(() => {
 
 const panel = (props: Partial<Parameters<typeof ArtifactsPanel>[0]> = {}) => (
   <ArtifactsPanel
-    base="http://hive"
+    base="http://styx"
     token="t"
     roomId="general"
     epoch={0}
@@ -285,7 +285,7 @@ describe("ArtifactsPanel", () => {
     expect(within(table).getByText("chart.png")).toBeTruthy();
     expect(within(table).getByText("report.md")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /查看图片/ })).toBeNull();
-    expect(localStorage.getItem("superhive.artifacts-view")).toBe("list");
+    expect(localStorage.getItem("styxroom.artifacts-view")).toBe("list");
     unmount();
     render(panel());
     expect(await screen.findByRole("table", { name: "全部" })).toBeTruthy();
@@ -411,7 +411,7 @@ describe("ArtifactsPanel", () => {
 
   it("记住了在右侧栏看时，打开文件直接交给 onDock，不再弹窗", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("superhive.preview-docked", "1");
+    localStorage.setItem("styxroom.preview-docked", "1");
     store = [item("report.md")];
     const onDock = vi.fn();
     render(panel({ onDock }));
@@ -428,8 +428,8 @@ describe("ArtifactsPanel", () => {
     expect(dialog.classList.contains("maximized")).toBe(true);
     await user.click(screen.getByRole("button", { name: "还原为侧边面板" }));
     expect(dialog.classList.contains("maximized")).toBe(false);
-    expect(localStorage.getItem("superhive.artifacts-maximized")).toBe("false");
-    expect(localStorage.getItem("superhive.workspace-maximized")).toBeNull();
+    expect(localStorage.getItem("styxroom.artifacts-maximized")).toBe("false");
+    expect(localStorage.getItem("styxroom.workspace-maximized")).toBeNull();
     await user.click(screen.getByRole("button", { name: "关闭产物面板" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

@@ -3,7 +3,7 @@
  * 只有界面文字走这里；用户和 Agent 写的正文、房间名、成员名原样转述，不翻译。
  * 占位符写成 {name}，中英两边的占位符必须一致（im-texts.test.ts 会检查）。
  */
-import { fillTemplate, serverTextTemplate, type ServerTextEntry } from "@superhive/protocol";
+import { fillTemplate, serverTextTemplate, type ServerTextEntry } from "@styxroom/protocol";
 
 export const IM_LOCALES = ["zh-CN", "en"] as const;
 export type ImLocale = (typeof IM_LOCALES)[number];
@@ -140,10 +140,10 @@ export const imTexts = {
   },
 
   /* ---------- 新连接的名字 ---------- */
-  "im.feishu.appName": { zh: "SuperHive 助手", en: "SuperHive Assistant" },
+  "im.feishu.appName": { zh: "StyxRoom 助手", en: "StyxRoom Assistant" },
   "im.feishu.appDesc": {
-    zh: "把飞书消息转进 SuperHive 房间",
-    en: "Brings your Feishu messages into SuperHive rooms",
+    zh: "把飞书消息转进 StyxRoom 房间",
+    en: "Brings your Feishu messages into StyxRoom rooms",
   },
   "im.feishu.label": { zh: "飞书机器人", en: "Feishu bot" },
   "im.wechat.label": { zh: "个人微信", en: "Personal WeChat" },
@@ -151,7 +151,7 @@ export const imTexts = {
   /* ---------- 用法 ---------- */
   "im.help.text": {
     zh: [
-      "SuperHive 用法：",
+      "StyxRoom 用法：",
       "· 直接发文字、图片或文件：以你的身份发进当前房间；要让 Agent 干活，在消息里 @ 它，如「@rd-claude 看下测试为什么挂了」",
       "· Agent 向你提问时，点卡片上的选项，或回复这条提问打字（选项字母也行，多选用逗号隔开，如 A,C）",
       "· /to 选对话对象：选好后直接打字就发给它；也可以 /to codex。临时找别人写 @简写，如 @codex",
@@ -170,7 +170,7 @@ export const imTexts = {
       "· 机器人菜单：飞书开发者后台 → 机器人 → 自定义菜单，菜单项选「推送事件」，事件 key 填 to、room、who、level、help、pending",
     ].join("\n"),
     en: [
-      "Using SuperHive:",
+      "Using StyxRoom:",
       '· Send text, images or files and they go into the current room as you. To get an agent working, @ it in your message, e.g. "@rd-claude why is this test failing?"',
       "· When an agent asks you something, tap an option on the card, or reply to the question (option letters work too; separate several with commas, e.g. A,C)",
       "· /to picks who you're talking to, so you can just type after that. /to codex works too. To reach someone else once, use a short @, e.g. @codex",
@@ -465,14 +465,14 @@ export const imTexts = {
     zh: "这个服务没有配置网页地址。",
     en: "This server doesn't have a web address configured.",
   },
-  "im.web.title": { zh: "在网页上打开 Hive", en: "Open Hive in your browser" },
+  "im.web.title": { zh: "在网页上打开 Styx", en: "Open Styx in your browser" },
   "im.web.body": {
     zh: "点下面的按钮，在这台设备上以房主身份进入，不用填令牌。",
     en: "Tap the button below to sign in on this device as the owner. No token needed.",
   },
   "im.web.note": {
-    zh: "链接 24 小时内有效，过期后再发 /web 获取，只发给你本人；不要转发给别人。手机要和运行 Hive 的电脑在同一个网络里才能打开。",
-    en: "The link works for 24 hours; send /web again for a new one. It's for you only, so don't forward it. Your phone needs to be on the same network as the computer running Hive.",
+    zh: "链接 24 小时内有效，过期后再发 /web 获取，只发给你本人；不要转发给别人。手机要和运行 Styx 的电脑在同一个网络里才能打开。",
+    en: "The link works for 24 hours; send /web again for a new one. It's for you only, so don't forward it. Your phone needs to be on the same network as the computer running Styx.",
   },
   "im.web.button": { zh: "在网页打开", en: "Open in browser" },
   "im.web.text": {
@@ -614,7 +614,7 @@ export const imTexts = {
   "im.footer": { zh: "当前：{room} → {name}", en: "Now: {room} → {name}" },
 
   /* ---------- 使用说明卡片 ---------- */
-  "im.helpCard.title": { zh: "SuperHive 使用说明", en: "SuperHive help" },
+  "im.helpCard.title": { zh: "StyxRoom 使用说明", en: "StyxRoom help" },
   "im.helpCard.subtitle": { zh: "当前：{room} → {name}", en: "Now: {room} → {name}" },
   "im.helpCard.noTarget": { zh: "未指定对话对象", en: "no agent picked" },
   "im.helpCard.tag.buttons": { zh: "卡片按钮已开", en: "Card buttons on" },
@@ -1211,12 +1211,12 @@ export const imTexts = {
     en: "**@ me** in this group with what you need and it goes into the room for its agents; progress, questions and results come back here.\n- You can also reply to my cards to continue\n- Members other than the owner need the owner's OK the first time they @ me\n- Send **@me /help** to see the commands",
   },
   "im.group.welcome.syncAll": {
-    zh: "群里的消息会同步到 SuperHive 房间「{room}」，房间里的人和 Agent 都能看到；只有 **@我** 的消息才会派活。",
-    en: 'Messages in this group are synced to the SuperHive room "{room}", where its members and agents can read them. Only messages that **@ me** start a task.',
+    zh: "群里的消息会同步到 StyxRoom 房间「{room}」，房间里的人和 Agent 都能看到；只有 **@我** 的消息才会派活。",
+    en: 'Messages in this group are synced to the StyxRoom room "{room}", where its members and agents can read them. Only messages that **@ me** start a task.',
   },
   "im.group.syncStarted": {
-    zh: "从现在起，这个群的消息会同步到 SuperHive 房间「{room}」，房间里的人和 Agent 都能看到；只有 @我 的消息才会派活。房主可以在房间设置里关掉。",
-    en: 'From now on, messages in this group are synced to the SuperHive room "{room}", where its members and agents can read them. Only messages that @ me start a task. The owner can turn this off in the room settings.',
+    zh: "从现在起，这个群的消息会同步到 StyxRoom 房间「{room}」，房间里的人和 Agent 都能看到；只有 @我 的消息才会派活。房主可以在房间设置里关掉。",
+    en: 'From now on, messages in this group are synced to the StyxRoom room "{room}", where its members and agents can read them. Only messages that @ me start a task. The owner can turn this off in the room settings.',
   },
   "im.group.syncStopped": {
     zh: "这个群的消息不再同步到房间「{room}」，只有 @我 的消息才会发进去。",
@@ -1291,8 +1291,8 @@ export const imTexts = {
     en: 'Disconnected: messages here no longer go into "{room}". The room and its history are kept.',
   },
   "im.group.roomDeleted": {
-    zh: "房间「{room}」已被房主删除，这个群已解绑，消息不再进 Hive。",
-    en: 'The owner deleted "{room}". This group is disconnected and messages no longer go into Hive.',
+    zh: "房间「{room}」已被房主删除，这个群已解绑，消息不再进 Styx。",
+    en: 'The owner deleted "{room}". This group is disconnected and messages no longer go into Styx.',
   },
   "im.group.notBound": { zh: "这个群没有绑定房间。", en: "This group isn't connected to a room." },
   "im.group.roomNotFound": {
@@ -1508,7 +1508,7 @@ export const imTexts = {
     zh: "（有些上下文没读出来：飞书接口出错）",
     en: "(Some context couldn't be loaded: the Feishu API returned an error)",
   },
-  // 新邮件提醒推到房主私聊：给人看的，不带「让 Agent 用 hive_mail_read 读」那句
+  // 新邮件提醒推到房主私聊：给人看的，不带「让 Agent 用 styx_mail_read 读」那句
   "im.mail.title": {
     zh: "{count} 封新邮件",
     en: { one: "{count} new email", other: "{count} new emails" },

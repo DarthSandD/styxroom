@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { Invocation, MetaResponse, Schedule } from "@superhive/protocol";
+import type { Invocation, MetaResponse, Schedule } from "@styxroom/protocol";
 import { localizeServerPayload } from "./server-text";
 import { t } from "./i18n";
 import {
@@ -101,7 +101,7 @@ export function useSchedules({
    */
   const act = useCallback(
     async (action: "cancel" | "pause" | "resume", schedule: Schedule) => {
-      if (!authToken) throw new Error(t("尚未连接 Hive Server。"));
+      if (!authToken) throw new Error(t("尚未连接 Styx Server。"));
       const response = await fetch(
         `${base}/api/schedules/${encodeURIComponent(schedule.id)}/${action}`,
         {

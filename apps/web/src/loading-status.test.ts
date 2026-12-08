@@ -39,7 +39,7 @@ describe("loading status", () => {
 
   it("shows real phases immediately, keeps each hint at least 1.5 seconds and never invents progress", () => {
     const { controller, title, hint } = mount();
-    expect(title.textContent).toBe("连接 Hive");
+    expect(title.textContent).toBe("连接 Styx");
     expect(hint.textContent).toBe("正在连接服务器…");
     controller.update({ phase: "joining" });
     expect(title.textContent).toBe("准备房间");
@@ -85,7 +85,7 @@ describe("loading status", () => {
     expect(hint.textContent).toBe("Server unavailable");
     expect(help.hidden).toBe(false);
     controller.update({ phase: "connecting", error: "Timed out" });
-    expect(title.textContent).toBe("暂时无法载入 Hive");
+    expect(title.textContent).toBe("暂时无法载入 Styx");
     controller.update({ phase: "messages" });
     vi.advanceTimersByTime(LOADING_COPY_MIN_MS);
     expect(root.dataset.failed).toBe("false");
@@ -96,7 +96,7 @@ describe("loading status", () => {
   it("uses the English catalog for copy, slow status, errors and reload", () => {
     setLocalePreference("en");
     const { controller, title, hint, help } = mount();
-    expect(title.textContent).toBe("Connecting to Hive");
+    expect(title.textContent).toBe("Connecting to Styx");
     expect(hint.textContent).toBe("Connecting to the server…");
     controller.update({ phase: "joining" });
     vi.advanceTimersByTime(LOADING_SLOW_MS);

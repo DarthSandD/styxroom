@@ -10,7 +10,7 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 function fixture() {
-  const root = mkdtempSync(path.join(tmpdir(), "hive-feedback-test-"));
+  const root = mkdtempSync(path.join(tmpdir(), "styx-feedback-test-"));
   directories.push(root);
   return root;
 }
@@ -18,10 +18,10 @@ function fixture() {
 describe("feedback build metadata", () => {
   it("exposes only the source package version, commit and distribution, not private package fields", async () => {
     const root = fixture();
-    mkdirSync(path.join(root, "packages/superhive"), { recursive: true });
+    mkdirSync(path.join(root, "packages/styxroom"), { recursive: true });
     writeFileSync(
-      path.join(root, "packages/superhive/package.json"),
-      JSON.stringify({ name: "superhive", version: "0.4.8", token: "secret", privatePath: root }),
+      path.join(root, "packages/styxroom/package.json"),
+      JSON.stringify({ name: "styxroom", version: "0.4.8", token: "secret", privatePath: root }),
     );
     expect(await feedbackInfo("abcdef0123456789", path.join(root, "apps/server/src"))).toEqual({
       version: "0.4.8",
@@ -33,7 +33,7 @@ describe("feedback build metadata", () => {
     const root = fixture();
     writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "superhive", version: "0.4.8" }),
+      JSON.stringify({ name: "styxroom", version: "0.4.8" }),
     );
     expect(await feedbackInfo(undefined, path.join(root, "dist/server"))).toEqual({
       version: "0.4.8",

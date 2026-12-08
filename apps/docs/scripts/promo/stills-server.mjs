@@ -1,7 +1,7 @@
 // 宣传截图用的演示 Server：和宣传片（server.mjs）同一套做法——临时 HOME、临时数据库、演示仓库，只监听
 // 127.0.0.1，成员都是经真实协议上线的假连接——场景换成「一个功能从需求到上线」：
 //
-//   林夏在 #web 提「两步验证」→ 主 Agent claude-1 拆成四路，用 hive_invoke 派给 claude-3（调研）、codex-1（后端）、
+//   林夏在 #web 提「两步验证」→ 主 Agent claude-1 拆成四路，用 styx_invoke 派给 claude-3（调研）、codex-1（后端）、
 //   claude-2（前端）、codex-3（安全 review）→ 中途 claude-2 提问、林夏点选回答 → 各自交回报告、设计稿和代码 →
 //   回执回到 claude-1 汇总 → 林夏接着派 E2E（执行中）和部署预发（codex-4 在等林夏回答）。
 //
@@ -21,7 +21,7 @@ const SERVER = path.join(ROOT, "apps/server");
 const HOME = process.env.HOME;
 
 const { buildApp } = await import(path.join(SERVER, "src/app.ts"));
-const { HiveDatabase } = await import(path.join(SERVER, "src/database.ts"));
+const { StyxDatabase } = await import(path.join(SERVER, "src/database.ts"));
 const { AgentCliManager } = await import(path.join(SERVER, "src/agent-clis.ts"));
 const require = createRequire(path.join(SERVER, "package.json"));
 
@@ -146,7 +146,7 @@ function createRepository() {
 /* ---------------- 启动前写进数据库的部分 ---------------- */
 
 function seedDatabase(databasePath, repo) {
-  const database = new HiveDatabase(databasePath);
+  const database = new StyxDatabase(databasePath);
   for (const room of ROOMS) {
     if (!database.getRoom(room.id)) database.createRoom({ id: room.id, createdBy: OWNER });
     database.updateRoom(room.id, {
@@ -197,7 +197,7 @@ async function play(url, token, repo, assets) {
   const at = (message, age) => message?.id && ages.set(message.id, age);
   const boardAges = new Map();
   const board = async (bot, input, age) => {
-    await bot.tool("hive_board_update", input);
+    await bot.tool("styx_board_update", input);
     boardAges.set(input.key, age);
   };
 
@@ -327,9 +327,9 @@ async function play(url, token, repo, assets) {
     2 * HOUR,
   );
   // 这次不做、以后要做的记进待办
-  await lead.tool("hive_todo_add", { title: "关闭两步验证时要求再输一次动态码" });
-  await lead.tool("hive_todo_add", { title: "iOS / Android 登录页接入两步验证" });
-  await lead.tool("hive_todo_add", { title: "备用码剩 2 个以下时提示重新生成" });
+  await lead.tool("styx_todo_add", { title: "关闭两步验证时要求再输一次动态码" });
+  await lead.tool("styx_todo_add", { title: "iOS / Android 登录页接入两步验证" });
+  await lead.tool("styx_todo_add", { title: "备用码剩 2 个以下时提示重新生成" });
   const subtasks = [
     [
       "claude-3",
@@ -337,7 +337,7 @@ async function play(url, token, repo, assets) {
     ],
     [
       "codex-1",
-      "后端：TOTP 生成与校验（±1 个时间窗）、10 个一次性备用码（哈希存储）、开启后登录要过第二步；补单测。用 hive_worktree_create 建任务线。",
+      "后端：TOTP 生成与校验（±1 个时间窗）、10 个一次性备用码（哈希存储）、开启后登录要过第二步；补单测。用 styx_worktree_create 建任务线。",
     ],
     [
       "claude-2",
@@ -350,7 +350,7 @@ async function play(url, token, repo, assets) {
   ];
   const delegations = {};
   for (const [agent, task] of subtasks) {
-    const result = await lead.tool("hive_invoke", { agent, task });
+    const result = await lead.tool("styx_invoke", { agent, task });
     delegations[agent] = result.messageId;
   }
   const plan = await lead.say(
@@ -402,7 +402,7 @@ async function play(url, token, repo, assets) {
     const { bot, task, t } = await job("claude-2");
     t.think("备用码怎么交给用户会影响绑定页的流程，先问清楚");
     await t.tool("read", "Read", "src/settings/SecurityPage.tsx", 30);
-    const asked = await bot.tool("hive_ask_human", {
+    const asked = await bot.tool("styx_ask_human", {
       clientMessageId: randomUUID(),
       question: "绑定完成后，10 个备用码怎么交给用户？这会影响绑定页最后一步的设计。",
       options: [
@@ -482,7 +482,7 @@ async function play(url, token, repo, assets) {
   {
     const { bot, task, t } = await job("codex-1");
     await bot.taskWorkspace(task.id);
-    const created = await bot.tool("hive_worktree_create", { slug: "two-factor" });
+    const created = await bot.tool("styx_worktree_create", { slug: "two-factor" });
     const dir = created.worktree?.path;
     if (!dir) throw new Error("建任务目录失败");
     worktreeDir = dir;
@@ -627,7 +627,7 @@ async function play(url, token, repo, assets) {
       },
       4 * MINUTE,
     );
-    const asked = await bot.tool("hive_ask_human", {
+    const asked = await bot.tool("styx_ask_human", {
       clientMessageId: randomUUID(),
       question: "预发现在有测试同学在跑支付回归（预计 18:30 结束）。什么时候部署？",
       options: ["现在部署，回归重跑一遍", "等回归跑完，18:30 后部署", "今晚 22:00 低峰时部署"],
@@ -704,8 +704,8 @@ function backdate(databasePath, played) {
 
 /* ---------------- 启动 ---------------- */
 
-const dataDir = path.join(HOME, ".hive-data");
-const databasePath = path.join(dataDir, "hive.sqlite");
+const dataDir = path.join(HOME, ".styx-data");
+const databasePath = path.join(dataDir, "styx.sqlite");
 fs.mkdirSync(dataDir, { recursive: true });
 const repo = createRepository();
 process.chdir(repo);
@@ -725,7 +725,7 @@ const app = await buildApp({
   keepAwake: false,
   imDrivers: {},
   incidentRepo: false,
-  publicUrl: "https://hive.example.com",
+  publicUrl: "https://styx.example.com",
   openWithDefaultApp: noop,
   revealInFolder: noop,
   openTerminal: noop,
@@ -740,7 +740,7 @@ const app = await buildApp({
     },
   }),
   localAgents: {
-    cli: { command: "superhive", args: [] },
+    cli: { command: "styxroom", args: [] },
     serverUrl: "http://127.0.0.1",
     spawn: () => ({
       pid: 9_999_998,

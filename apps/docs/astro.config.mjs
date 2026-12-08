@@ -16,7 +16,7 @@ export default defineConfig({
   integrations: [
     aiIns(),
     starlight({
-      title: { "zh-CN": "SuperHive 文档", en: "SuperHive Docs" },
+      title: { "zh-CN": "StyxRoom 文档", en: "StyxRoom Docs" },
       description:
         "开源多人、多 Agent 协作空间的入门、日常使用与部署指南，可在自己电脑上运行，也可部署到云服务器用网址访问。",
       // 中文是根语言，地址不变；英文页在 /en/ 下

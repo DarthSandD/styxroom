@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 function setup(env: NodeJS.ProcessEnv = {}) {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-config-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-config-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -156,7 +156,7 @@ describe("RuntimeConfigStore fields", () => {
 describe("RuntimeConfigStore · built-in Bee", () => {
   it("shows provider/model from settings.json, splits it on save and clears the model when only the provider changes", () => {
     const { home, store } = setup();
-    const dir = path.join(home, ".superhive", "bee");
+    const dir = path.join(home, ".styxroom", "bee");
     const settings = path.join(dir, "settings.json");
     const fields = () => store.get("bee").fields;
     // 什么都没配：三项都能改，服务商下拉里有常用的和自定义地址
@@ -193,26 +193,26 @@ describe("RuntimeConfigStore · built-in Bee", () => {
     expect(() => store.updateFields("bee", { provider: "no-such-provider" })).toThrow(
       expect.objectContaining({ code: "RUNTIME_CONFIG_INVALID" }),
     );
-    // 提示词、原始文件和 MCP 配置都在 Hive 自己的目录里
+    // 提示词、原始文件和 MCP 配置都在 Styx 自己的目录里
     const config = store.get("bee");
     expect(config.mcp).toMatchObject({
       supported: true,
-      file: "~/.superhive/bee/mcp.json",
+      file: "~/.styxroom/bee/mcp.json",
       canToggle: true,
       servers: [],
     });
     expect(config.mcp.note).toContain("只读档每次调用这些服务的工具都要人批准");
-    expect(config.prompt?.path).toBe("~/.superhive/bee/AGENTS.md");
+    expect(config.prompt?.path).toBe("~/.styxroom/bee/AGENTS.md");
     expect(config.rawFiles.map((file) => file.path)).toEqual([
-      "~/.superhive/bee/settings.json",
-      "~/.superhive/bee/models.json",
-      "~/.superhive/bee/mcp.json",
+      "~/.styxroom/bee/settings.json",
+      "~/.styxroom/bee/models.json",
+      "~/.styxroom/bee/mcp.json",
     ]);
   });
 
   it("edits Bee's mcp.json in pi's own mcpServers shape and refuses what pi won't load", () => {
     const { home, store } = setup();
-    const dir = path.join(home, ".superhive", "bee");
+    const dir = path.join(home, ".styxroom", "bee");
     const file = path.join(dir, "mcp.json");
     mkdirSync(dir, { recursive: true });
     // 人自己写的 pi 字段（exposure、autoEnableCodemode）原样保留
@@ -268,9 +268,9 @@ describe("RuntimeConfigStore · built-in Bee", () => {
       );
     };
     refused(
-      "hive",
+      "styx",
       { transport: "http", url: "https://x.example.com/mcp" },
-      "hive 这个名字留给 Hive",
+      "styx 这个名字留给 Styx",
     );
     refused(
       "my.docs",
@@ -493,7 +493,7 @@ describe("runtime config routes", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
 
     const config = await app.inject({
       method: "GET",
@@ -541,7 +541,7 @@ describe("runtime config routes", () => {
     }
   });
 
-  it("checks Bee's MCP connections only when asked, through hive mcp status, and says why it couldn't", async () => {
+  it("checks Bee's MCP connections only when asked, through styx mcp status, and says why it couldn't", async () => {
     const { credentials } = setup();
     const outputs = [
       `${JSON.stringify({
@@ -573,7 +573,7 @@ describe("runtime config routes", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const config = await app.inject({
       method: "GET",
       url: "/api/local/runtime-config/bee",
@@ -658,7 +658,7 @@ describe("runtime config routes", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const models = async (query = "") =>
       (
         await app.inject({

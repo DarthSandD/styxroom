@@ -27,11 +27,11 @@ jobs:
 
       - name: Verify the CLI entry point
         run: |
-          test -f packages/superhive/dist/cli.js || (echo "dist/cli.js missing" >&2; exit 1)
-          node --check packages/superhive/dist/cli.js
-          ls packages/superhive/dist | head -20
+          test -f packages/styxroom/dist/cli.js || (echo "dist/cli.js missing" >&2; exit 1)
+          node --check packages/styxroom/dist/cli.js
+          ls packages/styxroom/dist | head -20
 
       - name: Verify the web bundle
         run: |
-          test -d packages/superhive/web || (echo "web bundle missing" >&2; exit 1)
-          ls packages/superhive/web | head -10
+          test -d packages/styxroom/web || (echo "web bundle missing" >&2; exit 1)
+          ls packages/styxroom/web | head -10

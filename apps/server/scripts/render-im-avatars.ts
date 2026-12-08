@@ -4,14 +4,14 @@
  * 中性的人像。用仓库自带的隔离无头 Chrome（scripts/screenshot.mjs）把每张截成 100×100 的 PNG，再写成 base64
  * 模块：Server 会被 esbuild 打成单文件，放成模块就不用另外拷资源。改了标识后重跑：
  *
- *   pnpm --filter @superhive/server im:avatars
+ *   pnpm --filter @styxroom/server im:avatars
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { AGENT_AVATARS } from "@superhive/protocol";
+import { AGENT_AVATARS } from "@styxroom/protocol";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 // react、react-dom 是网页的依赖：从 apps/web 解析。标识组件里的 JSX 按经典写法编译，要全局的 React
@@ -43,7 +43,7 @@ const glyphs: Record<string, string> = {
   human: PERSON,
 };
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), "hive-im-avatars-"));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), "styx-im-avatars-"));
 try {
   const html = path.join(work, "avatars.html");
   fs.writeFileSync(

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ChatMessage, Invocation, Participant } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant } from "@styxroom/protocol";
 import { agentActivity, type AgentActivityRow } from "./agent-activity";
 import {
   answerAwaits,

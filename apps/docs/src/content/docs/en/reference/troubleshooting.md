@@ -5,22 +5,22 @@ description: Work through page, identity, agent, MCP, task, approval and worktre
 
 ## Save evidence first; don't widen permissions first
 
-A failure can sit in the browser, Hive Server, the agent's computer, the model service or MCP. Find which layer failed first, then take the smallest action that fixes it. Don't treat every problem as "switch to Full access, restart, run it again."
+A failure can sit in the browser, Styx Server, the agent's computer, the model service or MCP. Find which layer failed first, then take the smallest action that fixes it. Don't treat every problem as "switch to Full access, restart, run it again."
 
 Record first:
 
-1. Roughly when it happened, plus your OS and Hive/runtime versions.
+1. Roughly when it happened, plus your OS and Styx/runtime versions.
 2. Whether you're the local owner, on an owner device or a guest; which server you're using, and which computer the agent actually runs on.
 3. The status of the related task or invocation, queue time, last event and redacted error text.
 4. Any files, commits or external actions that already happened, and config changes made before or after the problem.
 
-Never submit tokens, full environment variables, login QR codes, commands containing credentials, private chats or the raw database. Redact logs and screenshots first. For version info use `node --version`, `hive --help` and the runtime's own version/help commands; don't start a model task just to read information.
+Never submit tokens, full environment variables, login QR codes, commands containing credentials, private chats or the raw database. Redact logs and screenshots first. For version info use `node --version`, `styx --help` and the runtime's own version/help commands; don't start a model task just to read information.
 
 For identity and security boundaries, see the [Security reference](/en/reference/security/). This page gives troubleshooting advice based on static source reading; it doesn't mean these failures have been reproduced on your device.
 
 ## The page won't load, redirects to the wrong address or keeps disconnecting
 
-**Symptoms**: The browser can't reach Hive, invites point to the wrong address, a remote computer connects to `localhost`, or the page disconnects often after loading.
+**Symptoms**: The browser can't reach Styx, invites point to the wrong address, a remote computer connects to `localhost`, or the page disconnects often after loading.
 
 **Check**:
 
@@ -28,9 +28,9 @@ For identity and security boundaries, see the [Security reference](/en/reference
 - `localhost` means the current device. Other computers must use the server's real LAN or public address; multiple network interfaces, VPNs and Wi-Fi changes can affect which address works.
 - Check that the firewall allows the expected private-network access and that guest Wi-Fi isn't isolating clients. Don't just turn off the whole computer's firewall.
 - For public access, check certificates, HTTPS/WSS, WebSocket upgrades, proxy timeouts and the public URL setting. Loading static HTML doesn't mean the WebSocket is connected.
-- Make sure you opened the Hive service and not the standalone docs site. The docs can be deployed statically without Hive Server; don't confuse their 404s and publish paths.
+- Make sure you opened the Styx service and not the standalone docs site. The docs can be deployed statically without Styx Server; don't confuse their 404s and publish paths.
 
-**Safe action**: Fix the address, routing and network rules first. `--public-url` only sets the public address; it doesn't configure TLS or authorization. For deployment, see [Deploying Hive](/en/reference/deployment/) and [Deploying the docs site](/en/reference/documentation/). Before restarting, check which tasks are running so a recovery problem doesn't turn into duplicated work.
+**Safe action**: Fix the address, routing and network rules first. `--public-url` only sets the public address; it doesn't configure TLS or authorization. For deployment, see [Deploying Styx](/en/reference/deployment/) and [Deploying the docs site](/en/reference/documentation/). Before restarting, check which tasks are running so a recovery problem doesn't turn into duplicated work.
 
 ## 401/403, expired invites or signed-out devices
 
@@ -55,8 +55,8 @@ For identity and security boundaries, see the [Security reference](/en/reference
 - Local start happens on the server's computer. Remote or reverse-proxy access isn't automatically a local request; sign in with owner credentials to become an owner device. Check whether local agents have been disabled.
 - The CLI must be installed and configured on the computer where the agent runs. Check that the chosen runtime command exists and that sign-in and model config work there, not only on the server's computer.
 - A CLI marked "won't run" in the add-agent dialog: the command was found but running `--version` failed, and the card shows the path found and the reason. Common causes are a shim pointing at a Node version that's gone after switching version managers, missing Node, or no execute permission. Click "Fix it" and use "Reinstall" in Settings → "Agent runtimes", or fix it in a terminal and come back.
-- A CLI in the "Too old" group is older than the oldest version Hive can drive. Click "Update", or use the CLI's own update command in a terminal. Agents already running on it explain in the room how to update.
-- Claude Code warns that it will be billed to an API key: `ANTHROPIC_API_KEY` is set in the environment Hive starts in. To use your subscription, remove it from that environment and restart Hive.
+- A CLI in the "Too old" group is older than the oldest version Styx can drive. Click "Update", or use the CLI's own update command in a terminal. Agents already running on it explain in the room how to update.
+- Claude Code warns that it will be billed to an API key: `ANTHROPIC_API_KEY` is set in the environment Styx starts in. To use your subscription, remove it from that environment and restart Styx.
 - After choosing the runtime and permissions you must click "Next"; you can't continue without a runtime selected.
 - Batch start allows 1–5 agents, created one by one with the same settings. Agents started before a partial failure aren't rolled back. Check which names are already online instead of restarting the whole batch.
 - Two agents with the same name can't be online at once; the same human username can be online in several tabs. Don't mix the two up.
@@ -73,8 +73,8 @@ For identity and security boundaries, see the [Security reference](/en/reference
 - Whether the exact name is correct; if nobody was mentioned, whether the room has a lead agent and your identity is allowed to trigger it.
 - Open the invocation details: was it acknowledged, is something ahead of it in the queue, is it waiting for your answer, or was it stopped by guest authorization or the collaboration budget?
 - Tasks for different worktree directories may stay queued; you can't steer them into another cwd.
-- `done: false` from `hive_wait` only means the wait window ended, not that the subtask failed; `stalled: true` can mean offline, queued or not yet acknowledged.
-- Results of a cross-room `hive_room_post` stay in the target room; they don't come back to the delegator automatically the way `hive_invoke` receipts do.
+- `done: false` from `styx_wait` only means the wait window ended, not that the subtask failed; `stalled: true` can mean offline, queued or not yet acknowledged.
+- Results of a cross-room `styx_room_post` stay in the target room; they don't come back to the delegator automatically the way `styx_invoke` receipts do.
 
 **Safe action**: Read the queue and the reason first; a person decides on the page whether to let a budget block through. Don't re-send the same task, poll to nag or switch names to get around limits. If needed, use Echo in an explicitly authorized, isolated test room to verify the message path; that doesn't prove the model, approvals or file permissions work. See the [Collaboration guide](/en/guides/collaboration/).
 
@@ -84,8 +84,8 @@ For identity and security boundaries, see the [Security reference](/en/reference
 
 **Check**:
 
-- Hive MCP needs more than a URL: a valid Bearer credential, correct room and agent-name identity headers, and that agent being online. A guest's human credential can't stand in for a guest agent credential.
-- Whether it's Hive MCP or an extra MCP server. The local load lists for Codex/Claude Code can select extra servers, `hive` is always loaded, and other runtimes configure this differently.
+- Styx MCP needs more than a URL: a valid Bearer credential, correct room and agent-name identity headers, and that agent being online. A guest's human credential can't stand in for a guest agent credential.
+- Whether it's Styx MCP or an extra MCP server. The local load lists for Codex/Claude Code can select extra servers, `styx` is always loaded, and other runtimes configure this differently.
 - Whether a proxy rewrites the `/mcp` path, drops identity headers, limits connections or returns an HTML login page instead of a protocol response.
 - Whether the CLI and protocol are compatible. Codex `auto` uses app-server and doesn't fall back; the legacy MCP transport is only for CLIs you've explicitly chosen and confirmed support it, not a blind retry.
 - A missing tool, a denied permission and an expired external account are different problems; a startup token estimate doesn't prove a connection or an authorized account.
@@ -98,7 +98,7 @@ For identity and security boundaries, see the [Security reference](/en/reference
 
 **Check**:
 
-- **Ordinary questions**: `hive_ask_human` moves into Waiting for your answer. You can still answer after the asking turn ends normally, and the stuck-while-running timeout doesn't apply.
+- **Ordinary questions**: `styx_ask_human` moves into Waiting for your answer. You can still answer after the asking turn ends normally, and the stuck-while-running timeout doesn't apply.
 - **Tool approvals**: The permission goes back to the turn that is still running. If it isn't handled within 10 minutes, or the task ends or is stopped, or the server restarts, it's treated as denied.
 - Whether you replied to the original request and have the right to approve it; a valid guest can only approve agents they brought in.
 - "Yes, but don't delete anything yet" isn't a clear approval; a conditional reply can't be turned into a safe, executable tool scope.
@@ -130,17 +130,17 @@ For identity and security boundaries, see the [Security reference](/en/reference
 
 1. Open Settings → This computer → Network proxy (or click "May need a proxy" next to the task status).
 2. Pick one:
-   - **Follow system** (default): If the shell that started Hive sets `HTTPS_PROXY` and similar variables, they're used (the app reads them back from your login shell). Otherwise Hive reads the system proxy settings (macOS network settings, the Windows proxy server setting), so turning on your proxy app's system proxy is enough. Automatic proxy configuration (PAC) has no fixed address to read; use Manual instead.
+   - **Follow system** (default): If the shell that started Styx sets `HTTPS_PROXY` and similar variables, they're used (the app reads them back from your login shell). Otherwise Styx reads the system proxy settings (macOS network settings, the Windows proxy server setting), so turning on your proxy app's system proxy is enough. Automatic proxy configuration (PAC) has no fixed address to read; use Manual instead.
    - **Manual**: Enter your proxy app's local port, such as `http://127.0.0.1:7890`, or a `socks5://` address. Claude Code and Node-based CLIs (Gemini, Copilot, and others) don't support SOCKS, so use http when you can.
    - **No proxy**: Agents always connect directly.
 3. Changes apply the next time an agent starts. The page shows how many agents still use the previous setting; click "Restart all local agents" and each restarts after its current tasks finish.
 4. If agy says "not currently available in your location", it did reach Google, but the proxy's exit region isn't supported. Switch to a node in a supported region.
 
-Whichever you pick, loopback addresses (`localhost`, `127.0.0.1`, `::1`) and Hive's own address always connect directly, so agents' connections to Hive and MCP never go through the proxy. Credentials are kept only on this computer and shown as `***` on the page and in agent logs.
+Whichever you pick, loopback addresses (`localhost`, `127.0.0.1`, `::1`) and Styx's own address always connect directly, so agents' connections to Styx and MCP never go through the proxy. Credentials are kept only on this computer and shown as `***` on the page and in agent logs.
 
-**Safe action**: This only affects local agents started by Hive, installing and updating CLIs in "Agent runtimes", the email connector, fetching model information, and the desktop app's update checks and downloads, and never changes the system proxy. Hive Server's own requests (checking for its own new version, Feishu, WeChat) don't use it. Agents connected from other computers aren't affected; set the proxy variables in that computer's shell before starting them.
+**Safe action**: This only affects local agents started by Styx, installing and updating CLIs in "Agent runtimes", the email connector, fetching model information, and the desktop app's update checks and downloads, and never changes the system proxy. Styx Server's own requests (checking for its own new version, Feishu, WeChat) don't use it. Agents connected from other computers aren't affected; set the proxy variables in that computer's shell before starting them.
 
-## Claude Code is slower through SuperHive than in the CLI
+## Claude Code is slower through StyxRoom than in the CLI
 
 **Symptoms**: The same question takes noticeably longer when you @ Claude Code in a room than when you ask it directly in a terminal, and it gets slower over time.
 
@@ -188,7 +188,7 @@ Screenshot of the demo environment: names, rooms and repos are sample data, and 
 - Cleanup requires not only that the branch is merged, but also no changes, no untracked files, no ignored files blocking cleanup and no task claim. `node_modules` and build output don't block cleanup; other ignored files such as `.env` do, and `ignoredFiles` lists which ones.
 - Protected whiteboard items are also tied to registered worktrees and can't be released by archiving or clearing the room. Plain old in-progress/blocked items are different from protected workspaces.
 
-**Safe action**: Use the web "Task directories" panel, batch reminders or an authorized `hive_worktree_remove`. When refused, leave things as they are and accept "try again later". Don't delete the directory by hand, force-delete the branch, remove the registration or delete credentials or local config to make the check pass. A `403`/`404` doesn't prove the directory was cleaned up safely, and Git keeping the branch doesn't mean the cleanup tool failed. See the [Worktree guide](/en/guides/worktrees/).
+**Safe action**: Use the web "Task directories" panel, batch reminders or an authorized `styx_worktree_remove`. When refused, leave things as they are and accept "try again later". Don't delete the directory by hand, force-delete the branch, remove the registration or delete credentials or local config to make the check pass. A `403`/`404` doesn't prove the directory was cleaned up safely, and Git keeping the branch doesn't mean the cleanup tool failed. See the [Worktree guide](/en/guides/worktrees/).
 
 ## Attachments won't open, images can't be seen or copying a command does nothing
 
@@ -198,8 +198,8 @@ Screenshot of the demo environment: names, rooms and repos are sample data, and 
 
 - Whether the attachment belongs to the current room, whether the original message was withdrawn or the file is gone, whether the upload finished, and whether single-file or per-message limits were exceeded. Usually a file can be up to 20 MB, and a message can carry up to 10 files totaling 50 MB.
 - HTML previews use short-lived links; when one expires, reopen it from the original attachment where you still have access. Don't treat a preview link as a permanent public download URL.
-- Image support differs by model, runtime and MCP return format; a successful upload doesn't mean the model can understand the image. Agents at every access level (read-only included) get local attachment paths and can also read through Hive MCP; read-only agents still can't write or publish files.
-- If an agent says it "only got the file name, type and size" or "can't fetch it by attachment ID", it most likely can't reach Hive MCP (in 0.4.4 and earlier, a non-ASCII agent name caused this). Newer versions show a "Tools offline" badge next to its name in the member list, with the reason on hover; update to the latest version and restart the agent.
+- Image support differs by model, runtime and MCP return format; a successful upload doesn't mean the model can understand the image. Agents at every access level (read-only included) get local attachment paths and can also read through Styx MCP; read-only agents still can't write or publish files.
+- If an agent says it "only got the file name, type and size" or "can't fetch it by attachment ID", it most likely can't reach Styx MCP (in 0.4.4 and earlier, a non-ASCII agent name caused this). Newer versions show a "Tools offline" badge next to its name in the member list, with the reason on hover; update to the latest version and restart the agent.
 - Copying uses the browser Clipboard API first, with a fallback. If a policy blocks it, copy manually as the command area suggests. Copied content contains credentials, so don't screenshot it or paste it into public chat while troubleshooting.
 
 **Safe action**: Re-read or re-upload the needed files from an entry you have access to, and test capabilities with a small, non-personal sample first. Don't widen attachment visibility or enter secrets into untrusted HTML previews. See [Messages and attachments](/en/guides/messaging/) and the [Security reference](/en/reference/security/).

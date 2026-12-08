@@ -1,10 +1,10 @@
-import type { MailNotice, MailNoticeItem } from "@superhive/protocol";
+import type { MailNotice, MailNoticeItem } from "@styxroom/protocol";
 import { imText, type ImLocale } from "./im-texts.js";
 import type { ImRich } from "./types.js";
 
 /**
  * 新邮件提醒推到房主的飞书 / 微信：飞书画成邮件卡片（发件人、主题、摘要、伪造警告），
- * 微信和发卡片失败时是同样内容的文字。都是给人看的，不带「让 Agent 用 hive_mail_read 读」那句。
+ * 微信和发卡片失败时是同样内容的文字。都是给人看的，不带「让 Agent 用 styx_mail_read 读」那句。
  *
  * 发件人、主题、摘要都是外面的人写的：卡片 Markdown 里打断链接写法和网址（点不了），
  * 行首的标题、引用、列表符号不生效，反引号换成长得一样的字（代码片段里的尖括号不会被转义）；

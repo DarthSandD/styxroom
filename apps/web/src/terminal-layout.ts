@@ -17,9 +17,9 @@ export type TerminalLayout = {
   width: number;
 };
 
-export const TERMINAL_LAYOUT_KEY = "superhive.terminal-layout";
+export const TERMINAL_LAYOUT_KEY = "styxroom.terminal-layout";
 /** 老版本只记了高度 */
-export const LEGACY_TERMINAL_HEIGHT_KEY = "superhive.terminal-height";
+export const LEGACY_TERMINAL_HEIGHT_KEY = "styxroom.terminal-height";
 
 export const MIN_TERMINAL_HEIGHT = 140;
 export const DEFAULT_TERMINAL_HEIGHT = 280;
@@ -98,8 +98,8 @@ export function clampTerminalWidth(value: number, bodyWidth: number): number {
 }
 
 /** 刷新后恢复面板开着还是收着（只在这个窗口的会话里记，重启后终端进程本来就没了） */
-export const TERMINAL_OPEN_KEY = "superhive.terminal-open";
-export const TERMINAL_ACTIVE_KEY = "superhive.terminal-active";
+export const TERMINAL_OPEN_KEY = "styxroom.terminal-open";
+export const TERMINAL_ACTIVE_KEY = "styxroom.terminal-active";
 
 function safeStorage(): Storage | undefined {
   try {

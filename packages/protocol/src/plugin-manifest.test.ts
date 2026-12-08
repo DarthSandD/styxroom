@@ -5,7 +5,7 @@ const base = {
   id: "dice",
   name: "骰子",
   version: "0.1.0",
-  engines: { superhive: ">=0.4.0" },
+  engines: { styxroom: ">=0.4.0" },
   permissions: ["composer:write"],
   contributes: {
     panels: [{ id: "main", title: "骰子", entry: "panel.html" }],

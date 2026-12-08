@@ -1,7 +1,7 @@
 import { InvocationUsage } from "./usage";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { explainInvocationState, type Invocation, type TraceStep } from "@superhive/protocol";
+import { explainInvocationState, type Invocation, type TraceStep } from "@styxroom/protocol";
 import { stateExplanation } from "./invocation-state";
 import { TraceLog } from "./live-trace";
 import "./styles/invocation-details.css";

@@ -3,7 +3,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ImGroup } from "@superhive/protocol";
+import type { ImGroup } from "@styxroom/protocol";
 import { RoomImGroups } from "./im-groups-panel";
 
 const json = (body: unknown, status = 200) =>
@@ -19,7 +19,7 @@ const group: ImGroup = {
   memberPolicy: "approve",
   syncName: true,
   syncAll: true,
-  connectionLabel: "SuperHive 助手",
+  connectionLabel: "StyxRoom 助手",
   approvedMembers: 2,
   createdAt: new Date(0).toISOString(),
   updatedAt: new Date(0).toISOString(),
@@ -195,7 +195,7 @@ describe("房间设置里的飞书群", () => {
     );
     render(<RoomImGroups base="" token="t" roomId="product" />);
     expect(await screen.findByText("产品群")).toBeTruthy();
-    expect(screen.getByText("SuperHive 助手 · 已允许 2 人")).toBeTruthy();
+    expect(screen.getByText("StyxRoom 助手 · 已允许 2 人")).toBeTruthy();
     // 区块标题前是飞书官方彩色标识
     expect(document.querySelector("#room-im-groups-title .feishu-logo")).toBeTruthy();
 

@@ -12,7 +12,7 @@ import type {
   Participant,
   RoomSummary,
   WorkspaceOverview,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { BranchGlyph, WorktreeSwitcher } from "./worktree-switcher";
 import { WorkspaceGlyph } from "./workspace-panel";
 import { BUDGET_EXTEND_TURNS, currentPausedInvocations } from "./invocations";

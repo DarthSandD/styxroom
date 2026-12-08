@@ -80,7 +80,7 @@ describe("飞书消息内容归一", () => {
     });
   });
 
-  it("机器人发的文字、富文本去掉网址里的登录票（卡片被拒后 Hive 改发的纯文字）；人发的照原样", () => {
+  it("机器人发的文字、富文本去掉网址里的登录票（卡片被拒后 Styx 改发的纯文字）；人发的照原样", () => {
     const link = "http://10.0.0.8:5188/?login=hoi_secret#build";
     const bot = { id: "cli_app", id_type: "app_id", sender_type: "app" };
     const human = { id: "ou_a", id_type: "open_id", sender_type: "user" };
@@ -294,8 +294,8 @@ describe("飞书消息内容归一", () => {
     expect(parseFeishuContent("interactive", JSON.stringify(card), zh).text).toBe(`[卡片] ${text}`);
   });
 
-  it("卡片文字里的网址去掉登录票、令牌参数：Hive 卡片页脚的「网页查看」、裸网址、简化结构都一样", () => {
-    // 和 Hive 推的卡片同样的写法：页脚是一段淡字 Markdown，链接带房主登录票
+  it("卡片文字里的网址去掉登录票、令牌参数：Styx 卡片页脚的「网页查看」、裸网址、简化结构都一样", () => {
+    // 和 Styx 推的卡片同样的写法：页脚是一段淡字 Markdown，链接带房主登录票
     const card = {
       schema: "2.0",
       header: { title: { tag: "plain_text", content: "build｜rd-claude2 的回复" } },

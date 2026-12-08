@@ -60,13 +60,13 @@ const HELP = `用法：
 /** 首次进入时的引导、通知授权提示等都跳过；主题、语言按参数定 */
 export function initialStorage({ user, theme, locale, room, motion = false }) {
   return {
-    "superhive.username": user,
-    "superhive.theme": theme,
-    "superhive.onboarding": "done",
-    "superhive.notify-prompt-dismissed": "true",
-    "superhive.reduce-motion": motion ? "false" : "true",
-    "superhive.room": room,
-    ...(locale ? { "superhive.locale": locale } : {}),
+    "styxroom.username": user,
+    "styxroom.theme": theme,
+    "styxroom.onboarding": "done",
+    "styxroom.notify-prompt-dismissed": "true",
+    "styxroom.reduce-motion": motion ? "false" : "true",
+    "styxroom.room": room,
+    ...(locale ? { "styxroom.locale": locale } : {}),
   };
 }
 
@@ -218,7 +218,7 @@ export function findChrome(explicit = process.env.CHROME_PATH) {
 
 /** 起一个独立的无头 Chrome，连上它的 DevTools；close() 关掉进程并删掉临时 profile */
 export async function launchChrome(executable, { showScrollbars = false } = {}) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "hive-shot-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "styx-shot-"));
   const child = spawn(
     executable,
     [
@@ -435,7 +435,7 @@ async function compare(options) {
       ? ["改前", "改后"]
       : images.map((image) => path.basename(image));
   const [file] = outputFiles(options.out ?? path.join("output", "compare.png"), ["single"]);
-  const html = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "hive-compare-")), "compare.html");
+  const html = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "styx-compare-")), "compare.html");
   fs.writeFileSync(html, compareHtml(images, labels));
   const chrome = await launchChrome(findChrome(options.chrome));
   try {

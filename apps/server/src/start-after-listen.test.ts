@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 
 /**
  * 两个 Server 同时启动时，绑不上端口退出的那个不能已经动过手：startAfterListen 时拉起本机 Agent、连 IM、
@@ -23,10 +23,10 @@ afterEach(async () => {
 
 /** 数据库里放一个一分钟前就该发的定时任务 */
 function seedDueSchedule(): { databasePath: string; scheduleId: string } {
-  const directory = mkdtempSync(path.join(tmpdir(), "hive-start-after-listen-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "styx-start-after-listen-"));
   cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
-  const databasePath = path.join(directory, "hive.sqlite");
-  const seed = new HiveDatabase(databasePath);
+  const databasePath = path.join(directory, "styx.sqlite");
+  const seed = new StyxDatabase(databasePath);
   const human = seed.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
   const agent = seed.upsertParticipant({ roomId: "general", username: "helper", type: "agent" });
   const origin = seed.createMessage(human, {
@@ -48,7 +48,7 @@ function seedDueSchedule(): { databasePath: string; scheduleId: string } {
 }
 
 function scheduleStatus(databasePath: string, id: string): string | undefined {
-  const reader = new HiveDatabase(databasePath);
+  const reader = new StyxDatabase(databasePath);
   try {
     return reader.getSchedule(id)?.status;
   } finally {

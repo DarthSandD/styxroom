@@ -37,10 +37,10 @@ export {
   writeStatus,
 } from "./dev-process.mjs";
 
-export const SOURCE_ROOTS = ["apps/server/src", "packages/protocol/src", "packages/superhive/src"];
+export const SOURCE_ROOTS = ["apps/server/src", "packages/protocol/src", "packages/styxroom/src"];
 const CONFIG_FILES = [
   "tsconfig.base.json",
-  ...["apps/server", "packages/protocol", "packages/superhive"].map(
+  ...["apps/server", "packages/protocol", "packages/styxroom"].map(
     (dir) => `${dir}/tsconfig.json`,
   ),
 ];
@@ -51,7 +51,7 @@ const IGNORED = new Set([
   "coverage",
   "data",
   "logs",
-  ".superhive-dev",
+  ".styxroom-dev",
 ]);
 
 export function serverRestartDelay(attempt) {
@@ -218,7 +218,7 @@ export class DevSupervisor extends EventEmitter {
         "failed",
         this.runtimeFiles,
         new DevError(
-          `Hive Server 在 ${this.crashWindowMs / 1_000} 秒内连续失败 ${this.crashes.length} 次，已停止自动重启。最后原因：${publicError(error)}。请查看本机 dev 终端，修正代码后会重新尝试。`,
+          `Styx Server 在 ${this.crashWindowMs / 1_000} 秒内连续失败 ${this.crashes.length} 次，已停止自动重启。最后原因：${publicError(error)}。请查看本机 dev 终端，修正代码后会重新尝试。`,
         ),
         { restartStopped: true },
       );
@@ -264,7 +264,7 @@ export class DevSupervisor extends EventEmitter {
           const reason = result?.signal
             ? `信号 ${result.signal}`
             : `退出码 ${result?.code ?? "未知"}`;
-          this.serverFailed(new DevError(`Hive Server 意外退出（${reason}）`));
+          this.serverFailed(new DevError(`Styx Server 意外退出（${reason}）`));
         }
       });
       await server.ready({ timeoutMs: this.healthTimeoutMs, signal: this.abort.signal });
@@ -421,16 +421,16 @@ export function selfUpdateKeepsServer(platform = process.platform) {
 /** Build into staging; failed type checks must not publish half-built protocol output. */
 export async function buildWorkspace(
   repoRoot,
-  { signal, stateDir = path.join(repoRoot, ".superhive-dev") },
+  { signal, stateDir = path.join(repoRoot, ".styxroom-dev") },
 ) {
   fs.mkdirSync(stateDir, { recursive: true });
   const staging = fs.mkdtempSync(path.join(stateDir, "build-"));
   // Keep generated declarations under their package so imports (e.g. zod) resolve
   // through that package's node_modules, not the workspace root's dependencies.
-  const protocolStagingRoot = path.join(repoRoot, "packages/protocol/.superhive-dev");
+  const protocolStagingRoot = path.join(repoRoot, "packages/protocol/.styxroom-dev");
   fs.mkdirSync(protocolStagingRoot, { recursive: true });
   const protocolOutput = fs.mkdtempSync(path.join(protocolStagingRoot, "build-"));
-  const serverStagingRoot = path.join(repoRoot, "apps/server/.superhive-dev");
+  const serverStagingRoot = path.join(repoRoot, "apps/server/.styxroom-dev");
   fs.mkdirSync(serverStagingRoot, { recursive: true });
   const serverOutput = fs.mkdtempSync(path.join(serverStagingRoot, "build-"));
   const require = createRequire(path.join(repoRoot, "package.json"));
@@ -456,7 +456,7 @@ export async function buildWorkspace(
       "编译 protocol",
       { cwd: repoRoot, signal },
     );
-    for (const pkg of ["apps/server", "packages/superhive"]) {
+    for (const pkg of ["apps/server", "packages/styxroom"]) {
       const config = path.join(staging, `${path.basename(pkg)}.json`);
       fs.writeFileSync(
         config,
@@ -466,7 +466,7 @@ export async function buildWorkspace(
             noEmit: pkg !== "apps/server",
             ...(pkg === "apps/server" ? { outDir: serverOutput, sourceMap: false } : {}),
             baseUrl: repoRoot,
-            paths: { "@superhive/protocol": [path.join(protocolOutput, "index.d.ts")] },
+            paths: { "@styxroom/protocol": [path.join(protocolOutput, "index.d.ts")] },
             typeRoots: [
               path.join(repoRoot, pkg, "node_modules/@types"),
               path.join(repoRoot, "node_modules/@types"),
@@ -514,7 +514,7 @@ export async function waitForHealth(url, instanceId, server, { timeoutMs = 30_00
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (signal.aborted) throw new DevError("开发更新已停止。");
-    if (server.finished) throw new DevError("Hive Server 启动失败；请查看本机 dev 终端。");
+    if (server.finished) throw new DevError("Styx Server 启动失败；请查看本机 dev 终端。");
     try {
       const response = await globalThis.fetch(url, {
         signal: globalThis.AbortSignal.timeout(1_000),
@@ -527,7 +527,7 @@ export async function waitForHealth(url, instanceId, server, { timeoutMs = 30_00
     await delay(100, undefined, { signal });
   }
   throw new DevError(
-    "Hive Server 未在期限内通过健康检查；修改代码后会自动重试，请查看本机 dev 终端。",
+    "Styx Server 未在期限内通过健康检查；修改代码后会自动重试，请查看本机 dev 终端。",
   );
 }
 
@@ -654,7 +654,7 @@ async function unmanaged(info) {
 }
 
 /**
- * Server 端口被占时认一认占用者：本仓库上一代留下的 Hive Server 返回可交接的进程，
+ * Server 端口被占时认一认占用者：本仓库上一代留下的 Styx Server 返回可交接的进程，
  * 其他情况抛出说明原因的 DevError，不替人结束别的进程。
  */
 export async function findOrphanServer({
@@ -685,7 +685,7 @@ export async function findOrphanServer({
       break;
     } catch (error) {
       // 电脑很忙时自己的 Server 也会来不及回健康检查：多等几次再下结论，别把它当成别的程序（rd #10758）。
-      // 连不上、回的不是 JSON 说明不是 HTTP / Hive 服务，不用再等
+      // 连不上、回的不是 JSON 说明不是 HTTP / Styx 服务，不用再等
       timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
       if (!timedOut) break;
     }
@@ -699,23 +699,23 @@ export async function findOrphanServer({
   }
   if (body?.status === "starting" && Number.isSafeInteger(body.pid)) {
     const error = new DevError(
-      `端口 ${port} 上的 Hive Server（pid ${body.pid}）还在启动；等它起来后自动接管。`,
+      `端口 ${port} 上的 Styx Server（pid ${body.pid}）还在启动；等它起来后自动接管。`,
     );
     error.transient = true;
     throw error;
   }
   if (body?.status !== "ok" || !Number.isSafeInteger(body.pid) || body.pid <= 1)
     throw new DevError(
-      `端口 ${port} 被其他程序占用（不是 Hive Server）；请先释放端口或换 HIVE_PORT，不会替你结束其他进程。`,
+      `端口 ${port} 被其他程序占用（不是 Styx Server）；请先释放端口或换 HIVE_PORT，不会替你结束其他进程。`,
     );
   const info = await inspect(body.pid);
   if (!info?.command.includes(entry))
     throw new DevError(
-      `端口 ${port} 被另一个 Hive Server 占用（pid ${body.pid}，不是这个仓库的 pnpm dev 启动的）；请先停掉它或换 HIVE_PORT，不会替你结束其他进程。`,
+      `端口 ${port} 被另一个 Styx Server 占用（pid ${body.pid}，不是这个仓库的 pnpm dev 启动的）；请先停掉它或换 HIVE_PORT，不会替你结束其他进程。`,
     );
   if (!(await isUnmanaged(info)))
     throw new DevError(
-      `端口 ${port} 上的 Hive Server（pid ${body.pid}）还由另一个 pnpm dev 管着；请先停掉那个 dev 再启动。`,
+      `端口 ${port} 上的 Styx Server（pid ${body.pid}）还由另一个 pnpm dev 管着；请先停掉那个 dev 再启动。`,
     );
   const isOwn = async (pid, current) => {
     const next = current ?? (await inspect(pid));
@@ -781,7 +781,7 @@ function removeStaleStaging(directories) {
 
 export async function main() {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const stateDir = path.join(repoRoot, ".superhive-dev");
+  const stateDir = path.join(repoRoot, ".styxroom-dev");
   const statusPath = path.join(stateDir, "status.json");
   const host = process.env.HIVE_HOST ?? "0.0.0.0";
   const port = Number(process.env.HIVE_PORT ?? 8787);
@@ -790,7 +790,7 @@ export async function main() {
     if (!Number.isInteger(value) || value < 1 || value > 65535)
       throw new DevError("开发端口必须在 1 到 65535 之间。");
   }
-  if (port === webPort) throw new DevError("Web 和 Hive Server 不能使用同一端口。");
+  if (port === webPort) throw new DevError("Web 和 Styx Server 不能使用同一端口。");
   const probeHost = ["0.0.0.0", "::", "localhost"].includes(host) ? "127.0.0.1" : host;
   const formattedHost = probeHost.includes(":") ? `[${probeHost}]` : probeHost;
   const serverEntry = path.join(repoRoot, "apps/server/src/index.ts");
@@ -805,11 +805,11 @@ export async function main() {
     });
     if (orphan)
       console.log(
-        `[dev] 端口 ${port} 上是上一代留下的 Hive Server（pid ${orphan.pid}），换代时交接接管`,
+        `[dev] 端口 ${port} 上是上一代留下的 Styx Server（pid ${orphan.pid}），换代时交接接管`,
       );
     return orphan;
   };
-  // 端口标记：桌面端、hive start 看到它就等开发版起来，不趁换代空窗自己起一个 Server 抢端口（rd #8876）
+  // 端口标记：桌面端、styx start 看到它就等开发版起来，不趁换代空窗自己起一个 Server 抢端口（rd #8876）
   const marker = new DevPortMarker({
     port,
     repoRoot,
@@ -833,8 +833,8 @@ export async function main() {
   await reclaimWebPort({ port: webPort, host: "0.0.0.0", repoRoot });
   removeStaleStaging([
     stateDir,
-    path.join(repoRoot, "packages/protocol/.superhive-dev"),
-    path.join(repoRoot, "apps/server/.superhive-dev"),
+    path.join(repoRoot, "packages/protocol/.styxroom-dev"),
+    path.join(repoRoot, "apps/server/.styxroom-dev"),
   ]);
   const handoverPath = path.join(stateDir, "agent-handover");
   const supervisor = new DevSupervisor({
@@ -863,14 +863,14 @@ export async function main() {
             HIVE_HANDOVER_FILE: handoverPath,
             HIVE_SHUTDOWN_TOKEN: shutdownToken,
             HIVE_DEV_SERVER_SOURCE: path.join(repoRoot, "apps/server/src"),
-            HIVE_DEV_SERVER_OUTPUT: path.join(repoRoot, "apps/server/.superhive-dev/runtime"),
+            HIVE_DEV_SERVER_OUTPUT: path.join(repoRoot, "apps/server/.styxroom-dev/runtime"),
           },
           // Windows：请 Server 自己退出，它才会写交接、让本机 Agent 继续运行由新 Server 接管
           gracefulStop: () =>
             globalThis
               .fetch(`http://${formattedHost}:${port}/api/local/shutdown`, {
                 method: "POST",
-                headers: { "x-hive-shutdown": shutdownToken },
+                headers: { "x-styx-shutdown": shutdownToken },
                 signal: globalThis.AbortSignal.timeout(3_000),
               })
               .then((response) => response.ok),
@@ -1014,7 +1014,7 @@ export async function main() {
       pnpm,
       [
         "--filter",
-        "@superhive/web",
+        "@styxroom/web",
         "exec",
         "vite",
         "--host",

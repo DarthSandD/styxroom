@@ -1,14 +1,14 @@
-import type { AccessResponse, Invite } from "@superhive/protocol";
+import type { AccessResponse, Invite } from "@styxroom/protocol";
 import { localizeServerPayload, serverError } from "./server-text";
 import { localized, t } from "./i18n";
 
 /** 访客会话令牌：兑换邀请后保存在本机，之后刷新、重连都靠它 */
-export const GUEST_TOKEN_KEY = "superhive.guest-token";
+export const GUEST_TOKEN_KEY = "styxroom.guest-token";
 /**
  * 房主在别的电脑上的设备会话令牌（hod_ 开头）：扫码、飞书、房主密码、接入令牌登录后都存这个。
  * 旧版网页在这里存过接入令牌原文，下次打开时换成设备会话（见 access-gate.tsx）
  */
-export const OWNER_TOKEN_KEY = "superhive.owner-token";
+export const OWNER_TOKEN_KEY = "styxroom.owner-token";
 
 /** 设备会话令牌的前缀：不是它的就是旧版网页存下的接入令牌原文 */
 export function isOwnerDeviceToken(token: string | undefined): token is string {

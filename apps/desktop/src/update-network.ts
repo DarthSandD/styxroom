@@ -2,10 +2,10 @@
  * 桌面端检查更新、下载更新包走的网络：按底栏「网络代理」的设置（存在 Server 里）走，和本机 Agent 同一个口径。
  *
  * - 设置怎么拿：每次发请求前问 Server 的 `/api/local/launcher/network-proxy`。这个接口只认启动口令
- *   （X-Hive-Shutdown，桌面端自己起的 Server 由桌面端生成；连的是 hive start 起的就从 ~/.superhive/server.json 读），
+ *   （X-Styx-Shutdown，桌面端自己起的 Server 由桌面端生成；连的是 styx start 起的就从 ~/.styxroom/server.json 读），
  *   网页拿不到，所以地址里的账号密码不会经过网页。改了设置不用重启，下一次检查 / 下载就按新的走。
  * - 怎么走：用一个专用的、不落盘的 Electron session，按设置 `setProxy`：
- *   - 跟随系统：Chromium 读系统代理（含 PAC、例外列表）；启动 Hive 的环境里有代理变量时用那个（和 Agent 一致）；
+ *   - 跟随系统：Chromium 读系统代理（含 PAC、例外列表）；启动 Styx 的环境里有代理变量时用那个（和 Agent 一致）；
  *   - 手动：fixed_servers，http / https / socks5 / socks4 都行；
  *   - 不用代理：direct。
  *   Server 没起好、老版本 Server 没有这个接口时按跟随系统走（就是以前的行为）。
@@ -21,7 +21,7 @@ import type { InstallFailure, ProxyView } from "./update-install.js";
 /** Server 给桌面端的代理（明文地址，只在主进程里用） */
 export type LauncherProxyPlan = {
   mode: "system" | "manual" | "none";
-  /** 实际生效的来源：env=启动 Hive 的环境变量；system=系统代理；manual=手填；none=直连 */
+  /** 实际生效的来源：env=启动 Styx 的环境变量；system=系统代理；manual=手填；none=直连 */
   source: "env" | "system" | "manual" | "none";
   url?: string;
   noProxy?: string;
@@ -134,7 +134,7 @@ export function resolveProxy(plan: LauncherProxyPlan | undefined): ResolvedProxy
       return { config: { mode: "direct" }, view: { source: "none" } };
     return fixed(plan.url, plan.noProxy, "manual");
   }
-  // 跟随系统：启动 Hive 的环境里有代理变量时 Agent 用的是它，下载也用它；否则交给 Chromium 读系统设置（含 PAC）
+  // 跟随系统：启动 Styx 的环境里有代理变量时 Agent 用的是它，下载也用它；否则交给 Chromium 读系统设置（含 PAC）
   if (plan.source === "env" && plan.url) return fixed(plan.url, plan.noProxy, "env");
   return { config: { mode: "system" }, view: { source: "system" } };
 }
@@ -382,7 +382,7 @@ function trackEnd(body: ReadableStream<Uint8Array>, done: () => void): ReadableS
 
 // ---------- 从 Server 拿代理设置 ----------
 
-/** 启动 Server 的程序才有的口令（桌面端自己起的，或 hive start 写在 server.json 里的） */
+/** 启动 Server 的程序才有的口令（桌面端自己起的，或 styx start 写在 server.json 里的） */
 export type LauncherAccess = { origin: string; token: string };
 
 export type LauncherFetch = (
@@ -403,7 +403,7 @@ export function createLauncherPlanLoader(options: {
     if (!access) return undefined;
     try {
       const response = await options.fetch(`${access.origin}${LAUNCHER_PROXY_PATH}`, {
-        headers: { "x-hive-shutdown": access.token },
+        headers: { "x-styx-shutdown": access.token },
         signal: AbortSignal.timeout(options.timeoutMs ?? 3_000),
       });
       if (!response.ok) return undefined;

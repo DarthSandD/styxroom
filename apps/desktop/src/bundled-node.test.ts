@@ -14,15 +14,15 @@ describe("bundled Node runtime", () => {
     expect(
       bundledRuntime({
         isPackaged: true,
-        resourcesPath: "/Applications/SuperHive.app/Contents/Resources",
-        appRoot: "/Applications/SuperHive.app/Contents/Resources/app.asar",
-        userData: "/Users/me/Library/Application Support/SuperHive",
+        resourcesPath: "/Applications/StyxRoom.app/Contents/Resources",
+        appRoot: "/Applications/StyxRoom.app/Contents/Resources/app.asar",
+        userData: "/Users/me/Library/Application Support/StyxRoom",
         platform: "darwin",
         exists,
       }),
     ).toEqual({
-      node: "/Applications/SuperHive.app/Contents/Resources/node/bin/node",
-      agentClisDir: "/Users/me/Library/Application Support/SuperHive/agent-clis",
+      node: "/Applications/StyxRoom.app/Contents/Resources/node/bin/node",
+      agentClisDir: "/Users/me/Library/Application Support/StyxRoom/agent-clis",
     });
     expect(
       bundledRuntime({
@@ -34,8 +34,8 @@ describe("bundled Node runtime", () => {
         exists: () => false,
       }),
     ).toEqual({ node: undefined, agentClisDir: "/u/agent-clis" });
-    expect(bundledNodeBinary("C:\\SuperHive\\resources\\node", "win32")).toBe(
-      "C:\\SuperHive\\resources\\node\\node.exe",
+    expect(bundledNodeBinary("C:\\StyxRoom\\resources\\node", "win32")).toBe(
+      "C:\\StyxRoom\\resources\\node\\node.exe",
     );
     expect(agentClisBin("/u/agent-clis", "darwin")).toBe("/u/agent-clis/bin");
     expect(agentClisBin("C:\\u\\agent-clis", "win32")).toBe("C:\\u\\agent-clis");
@@ -59,8 +59,8 @@ describe("bundled Node runtime", () => {
         "darwin",
       ),
     ).toEqual({
-      SUPERHIVE_BUNDLED_NODE: "/R/node/bin/node",
-      SUPERHIVE_AGENT_CLIS_DIR: "/U/agent-clis",
+      STYXROOM_BUNDLED_NODE: "/R/node/bin/node",
+      STYXROOM_AGENT_CLIS_DIR: "/U/agent-clis",
       PATH: "/usr/local/bin:/usr/bin:/U/agent-clis/bin:/R/node/bin",
     });
     // Windows：沿用已有的 Path 键，不再多出一个 PATH
@@ -71,13 +71,13 @@ describe("bundled Node runtime", () => {
         "win32",
       ),
     ).toEqual({
-      SUPERHIVE_BUNDLED_NODE: "C:\\R\\node\\node.exe",
-      SUPERHIVE_AGENT_CLIS_DIR: "C:\\U\\agent-clis",
+      STYXROOM_BUNDLED_NODE: "C:\\R\\node\\node.exe",
+      STYXROOM_AGENT_CLIS_DIR: "C:\\U\\agent-clis",
       Path: "C:\\Windows;C:\\U\\agent-clis;C:\\R\\node",
     });
-    // 没有自带 Node（开发时跳过了下载）：不设 SUPERHIVE_BUNDLED_NODE
+    // 没有自带 Node（开发时跳过了下载）：不设 STYXROOM_BUNDLED_NODE
     expect(
       bundledRuntimeEnv({ node: undefined, agentClisDir: "/U/a" }, { PATH: "/usr/bin" }, "linux"),
-    ).toEqual({ SUPERHIVE_AGENT_CLIS_DIR: "/U/a", PATH: "/usr/bin:/U/a/bin" });
+    ).toEqual({ STYXROOM_AGENT_CLIS_DIR: "/U/a", PATH: "/usr/bin:/U/a/bin" });
   });
 });

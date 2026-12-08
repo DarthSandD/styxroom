@@ -1,10 +1,10 @@
 /**
  * Mac 应用内更新（不签名也能用）：
  *
- * 1. 下载 Release 里的 `SuperHive-darwin-arm64-<版本>.zip`，边下边算 sha256，和 GitHub 给的 digest、大小都对上才继续；
+ * 1. 下载 Release 里的 `StyxRoom-darwin-arm64-<版本>.zip`，边下边算 sha256，和 GitHub 给的 digest、大小都对上才继续；
  *    断线、卡住（30 秒没数据）时用 Range 从已下的位置接着下，重试几次（间隔递增），见 update-download.ts；
  * 2. 用 ditto 解到临时目录（和访达「解压」一样保留符号链接和扩展属性），确认里面只有一个 .app，
- *    Bundle ID 是 dev.superhive.desktop、版本号就是要更新的版本；
+ *    Bundle ID 是 dev.styxroom.desktop、版本号就是要更新的版本；
  * 3. 去掉 com.apple.quarantine（我们自己用 Node 写的文件本来就不带，这里是防 zip 里自带），并复查一遍；
  *    再用 codesign 核对签名完整（ad-hoc 签名也要完整，否则换上去以后系统拒绝打开）；
  * 4. 暂存到当前 .app 旁边的隐藏目录（同一个卷，后面的替换只是两次 rename）；
@@ -42,14 +42,14 @@ import { InstallError, type InstallBackend, type InstallFailure } from "./update
 
 export { downloadVerified, type DownloadFetch } from "./update-download.js";
 
-export const BUNDLE_ID = "dev.superhive.desktop";
-const STAGED_PREFIX = ".SuperHive-update-";
+export const BUNDLE_ID = "dev.styxroom.desktop";
+const STAGED_PREFIX = ".StyxRoom-update-";
 /** 替换脚本最多等主进程退出多久（秒）；等不到就什么都不动 */
 const SWAP_WAIT_SECONDS = 120;
 
 const execFile = promisify(execFileCb);
 
-/** 从可执行文件往上找到 .app（`/Applications/SuperHive.app/Contents/MacOS/SuperHive` → `/Applications/SuperHive.app`） */
+/** 从可执行文件往上找到 .app（`/Applications/StyxRoom.app/Contents/MacOS/StyxRoom` → `/Applications/StyxRoom.app`） */
 export function appBundlePath(exePath: string): string | undefined {
   let dir = path.dirname(exePath);
   while (dir !== path.dirname(dir)) {
@@ -187,19 +187,19 @@ pid="$1"; app="$2"; staged="$3"; relaunch="$4"
 i=0
 while kill -0 "$pid" 2>/dev/null; do
   i=$((i + 1))
-  if [ "$i" -gt ${SWAP_WAIT_SECONDS * 10} ]; then echo "superhive-update: app did not exit"; exit 3; fi
+  if [ "$i" -gt ${SWAP_WAIT_SECONDS * 10} ]; then echo "styxroom-update: app did not exit"; exit 3; fi
   sleep 0.1
 done
-[ -d "$staged" ] || { echo "superhive-update: staged app missing"; exit 4; }
-old="$app.superhive-old-$$"
-if ! mv "$app" "$old"; then echo "superhive-update: cannot move old app"; exit 5; fi
+[ -d "$staged" ] || { echo "styxroom-update: staged app missing"; exit 4; }
+old="$app.styxroom-old-$$"
+if ! mv "$app" "$old"; then echo "styxroom-update: cannot move old app"; exit 5; fi
 if ! mv "$staged" "$app"; then
   mv "$old" "$app"
-  echo "superhive-update: cannot move new app, restored"
+  echo "styxroom-update: cannot move new app, restored"
   exit 6
 fi
 rm -rf "$old"
-echo "superhive-update: replaced"
+echo "styxroom-update: replaced"
 if [ "$relaunch" = "1" ]; then /usr/bin/open "$app"; fi
 exit 0
 `;
@@ -231,7 +231,7 @@ function spawnDetached(args: string[], logFile: string): void {
   } catch {
     /* 日志打不开也照样替换 */
   }
-  const child = spawn("/bin/sh", ["-c", SWAP_SCRIPT, "superhive-update", ...args], {
+  const child = spawn("/bin/sh", ["-c", SWAP_SCRIPT, "styxroom-update", ...args], {
     detached: true,
     stdio: ["ignore", fd, fd],
   });

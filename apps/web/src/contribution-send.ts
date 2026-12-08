@@ -1,4 +1,4 @@
-import { LIMITS, serverEventSchema } from "@superhive/protocol";
+import { LIMITS, serverEventSchema } from "@styxroom/protocol";
 import { createClientMessageId } from "./client-id";
 import { t } from "./i18n";
 

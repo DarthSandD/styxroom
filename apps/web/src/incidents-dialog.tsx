@@ -11,7 +11,7 @@ import { AppDialog } from "./app-dialog";
 import { t } from "./i18n";
 import { DocsLink } from "./docs-link";
 import { Button, IconButton } from "./button";
-import type { Incident } from "@superhive/protocol";
+import type { Incident } from "@styxroom/protocol";
 import { Pressable } from "./pressable";
 
 export type IncidentsTab = "incidents" | "slow-ops";

@@ -5,7 +5,7 @@ import type {
   Incident,
   MetaResponse,
   Participant,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AppDialog } from "./app-dialog";
 import { Button } from "./button";
 import { Icon } from "./app-icons";
@@ -32,7 +32,7 @@ import {
   invocationDiagnostics,
   logDiagnostics,
   runtimeDiagnostics,
-  SUPERHIVE_REPOSITORY,
+  STYXROOM_REPOSITORY,
   targetPrefill,
   FEEDBACK_LOG_LINES,
   type FeedbackFields,
@@ -611,7 +611,7 @@ export function FeedbackDialog({
                 type="url"
                 value={issue}
                 onChange={(event) => setIssue(event.target.value)}
-                placeholder={`${SUPERHIVE_REPOSITORY}/issues/123`}
+                placeholder={`${STYXROOM_REPOSITORY}/issues/123`}
                 disabled={sent || busy}
               />
             </label>
@@ -620,7 +620,7 @@ export function FeedbackDialog({
             )}
             <p className="settings-note">
               {t(
-                "Agent 会先检查 gh 是否安装、是否登录。push 和创建普通 PR 前必须通过 hive_ask_human 请你确认，不会自动合入。",
+                "Agent 会先检查 gh 是否安装、是否登录。push 和创建普通 PR 前必须通过 styx_ask_human 请你确认，不会自动合入。",
               )}
             </p>
             <Disclosure summary={t("查看将交给 Agent 的任务")}>
@@ -645,7 +645,7 @@ export function FeedbackDialog({
       </section>
       <a
         className="feedback-search"
-        href={`${SUPERHIVE_REPOSITORY}/issues`}
+        href={`${STYXROOM_REPOSITORY}/issues`}
         target="_blank"
         rel="noreferrer"
       >

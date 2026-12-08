@@ -6,7 +6,7 @@ import {
   type AgentLastModel,
   type CliEffortResolution,
   type LocalAgentModelsResponse,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { t } from "./i18n";
 import { SELECT_FILTER_THRESHOLD, Select, type SelectOption } from "./select";
 import { Button, IconButton } from "./button";
@@ -497,7 +497,7 @@ export function EffortPicker({
   current?: string | null | undefined;
   /** 这个 Agent 最近一轮实际上报的模型和强度，拿来对照 */
   reported?: AgentLastModel | undefined;
-  /** 跑在别的电脑上（hive join 接进来的）：CLI 配置在那边，这里本来就看不到，不说成「读不到」 */
+  /** 跑在别的电脑上（styx join 接进来的）：CLI 配置在那边，这里本来就看不到，不说成「读不到」 */
   elsewhere?: boolean;
   disabled?: boolean;
   id?: string;

@@ -14,7 +14,7 @@ const options = [
 ] as const;
 ---
 
-<hive-theme-select data-label={label}>
+<styx-theme-select data-label={label}>
   <DefaultThemeSelect />
   <button
     class="theme-trigger"
@@ -49,10 +49,10 @@ const options = [
       ))
     }
   </div>
-</hive-theme-select>
+</styx-theme-select>
 
 <script>
-  class HiveThemeSelect extends HTMLElement {
+  class StyxThemeSelect extends HTMLElement {
     private controller?: AbortController;
 
     connectedCallback() {
@@ -111,8 +111,8 @@ const options = [
           () => {
             select.value = option.dataset.theme!;
             select.dispatchEvent(new Event("change", { bubbles: true }));
-            document.querySelectorAll("hive-theme-select select").forEach((picker) => {
-              picker.dispatchEvent(new Event("hive-theme-sync"));
+            document.querySelectorAll("styx-theme-select select").forEach((picker) => {
+              picker.dispatchEvent(new Event("styx-theme-sync"));
             });
             close(true);
           },
@@ -174,7 +174,7 @@ const options = [
         { signal },
       );
       select.addEventListener("change", sync, { signal });
-      select.addEventListener("hive-theme-sync", sync, { signal });
+      select.addEventListener("styx-theme-sync", sync, { signal });
       customElements.whenDefined("starlight-theme-select").then(() => {
         if (signal.aborted) return;
         sync();
@@ -188,18 +188,18 @@ const options = [
     }
   }
 
-  if (!customElements.get("hive-theme-select")) {
-    customElements.define("hive-theme-select", HiveThemeSelect);
+  if (!customElements.get("styx-theme-select")) {
+    customElements.define("styx-theme-select", StyxThemeSelect);
   }
 </script>
 
 <style>
-  hive-theme-select {
+  styx-theme-select {
     position: relative;
     display: inline-block;
   }
 
-  hive-theme-select[data-enhanced] :global(starlight-theme-select),
+  styx-theme-select[data-enhanced] :global(starlight-theme-select),
   .theme-trigger[hidden],
   .theme-menu[hidden] {
     display: none;

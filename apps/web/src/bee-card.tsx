@@ -1,4 +1,4 @@
-import type { LocalAgentModelsResponse } from "@superhive/protocol";
+import type { LocalAgentModelsResponse } from "@styxroom/protocol";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { t } from "./i18n";
 import { Icon } from "./app-icons";

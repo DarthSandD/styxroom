@@ -53,7 +53,7 @@ describe("RestartGate", () => {
     expect(gate.view()).toBeUndefined();
   });
 
-  it("查不到忙闲（本机 Hive 没回话、出错）：也照旧直接重启", async () => {
+  it("查不到忙闲（本机 Styx 没回话、出错）：也照旧直接重启", async () => {
     const unknown = setup(undefined);
     expect(await unknown.gate.request("check")).toEqual({ status: "restarting" });
     expect(unknown.restart).toHaveBeenCalledTimes(1);

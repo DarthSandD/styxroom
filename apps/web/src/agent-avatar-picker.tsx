@@ -15,7 +15,7 @@ import {
   modelVendor,
   type AgentAvatar,
   type LocalAgent,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { localized, t } from "./i18n";
 import { AvatarGlyph } from "./avatar";
 import { ProviderLogo } from "./provider-logos";

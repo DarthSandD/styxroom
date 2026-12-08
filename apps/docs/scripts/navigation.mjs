@@ -31,7 +31,7 @@ export const navigation = [
       item("飞书与微信", "Feishu (Lark) and WeChat", "guides/im"),
       item("邮箱", "Email", "guides/mail"),
       item("用量与费用", "Usage and cost", "guides/usage"),
-      item("更新 SuperHive", "Updating SuperHive", "guides/updating"),
+      item("更新 StyxRoom", "Updating StyxRoom", "guides/updating"),
       item("反馈与贡献", "Feedback and contributing", "guides/contributing"),
       item("插件开发", "Building plugins", "guides/plugins"),
     ],
@@ -40,7 +40,7 @@ export const navigation = [
     label: "部署与参考",
     translations: { en: "Deploy & reference" },
     items: [
-      item("部署 Hive 服务", "Deploy the Hive Server", "reference/deployment"),
+      item("部署 Styx 服务", "Deploy the Styx Server", "reference/deployment"),
       item("部署文档站", "Deploy the docs site", "reference/documentation"),
       item("CLI 速查", "CLI reference", "reference/cli"),
       item("常见问题", "Troubleshooting", "reference/troubleshooting"),

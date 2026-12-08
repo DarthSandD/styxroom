@@ -10,9 +10,9 @@ import {
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { failureClass } from "@superhive/protocol";
+import { failureClass } from "@styxroom/protocol";
 import { buildApp, type BuildAppOptions } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { Peer } from "./test-peer.js";
 import {
   checkCwd,
@@ -108,7 +108,7 @@ function manualTimers() {
   };
 }
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async (command: string) =>
   command === "opencode"
     ? { installed: true, version: "1.19.4" }
@@ -167,7 +167,7 @@ describe("local agent routes", () => {
       enabled: boolean;
       ownerToken?: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken ?? "" };
+    const owner = { "x-styx-owner": session.ownerToken ?? "" };
     return { app, spawner, session, owner };
   }
 
@@ -298,7 +298,7 @@ describe("local agent routes", () => {
       hostLabel: expect.any(String),
       hostPlatform: process.platform,
     });
-    expect(JSON.stringify(session)).not.toContain(owner["x-hive-owner"]);
+    expect(JSON.stringify(session)).not.toContain(owner["x-styx-owner"]);
 
     // 查看、凭据类（总令牌、登录二维码、慢操作）都和本机一样直接可用
     expect((await call("GET", "/api/local/agents")).statusCode).toBe(200);
@@ -324,7 +324,7 @@ describe("local agent routes", () => {
     ).toBe("LOCAL_ONLY");
 
     // 直接能启动 Agent、清空房间，完全权限也不用逐次批准
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-device-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-device-"));
     const workspace = { provider: "omp", name: "rd-omp", access: "workspace", cwd: directory };
     expect(
       (
@@ -362,7 +362,7 @@ describe("local agent routes", () => {
         await app.inject({
           method: "GET",
           url: "/api/local/agents",
-          headers: { ...device, "x-hive-owner": "guess" },
+          headers: { ...device, "x-styx-owner": "guess" },
           ...remote,
         })
       ).statusCode,
@@ -375,7 +375,7 @@ describe("local agent routes", () => {
     // 失效的设备令牌不能退回去按本机身份放行：本机请求带着它也拿不到本机凭证
     const stale = await app.inject({ method: "GET", url: "/api/local/session", headers: device });
     expect(stale.json()).toMatchObject({ enabled: false });
-    expect(JSON.stringify(stale.json())).not.toContain(owner["x-hive-owner"]);
+    expect(JSON.stringify(stale.json())).not.toContain(owner["x-styx-owner"]);
     expect(
       (
         await app.inject({
@@ -403,7 +403,7 @@ describe("local agent routes", () => {
       await app.inject({
         method: "POST",
         url: "/api/local/owner-devices/pair",
-        headers: { "x-hive-owner": ownerToken },
+        headers: { "x-styx-owner": ownerToken },
         payload: { origin: "http://10.0.0.8:8787" },
       })
     ).json() as { url: string };
@@ -495,7 +495,7 @@ describe("local agent routes", () => {
     const withJoinToken = await app.inject({
       method: "GET",
       url: "/api/local/agents",
-      headers: { authorization: "Bearer join-token", "x-hive-owner": "join-token" },
+      headers: { authorization: "Bearer join-token", "x-styx-owner": "join-token" },
     });
     expect(withJoinToken.statusCode).toBe(401);
     const fromElsewhere = await app.inject({
@@ -544,11 +544,11 @@ describe("local agent routes", () => {
       });
     // 网页只有房主令牌：拿不到；口令不对、不是本机来的也不行
     expect((await get(owner)).statusCode).toBe(403);
-    expect((await get({ "x-hive-shutdown": "nope" })).statusCode).toBe(403);
-    expect((await get({ "x-hive-shutdown": "launch-secret" }, "203.0.113.50")).statusCode).toBe(
+    expect((await get({ "x-styx-shutdown": "nope" })).statusCode).toBe(403);
+    expect((await get({ "x-styx-shutdown": "launch-secret" }, "203.0.113.50")).statusCode).toBe(
       403,
     );
-    const launcher = { "x-hive-shutdown": "launch-secret" };
+    const launcher = { "x-styx-shutdown": "launch-secret" };
     // 跟随系统、读到的是系统代理：不给地址，桌面端交给 Chromium 自己读
     expect((await get(launcher)).json()).toEqual({ mode: "system", source: "system" });
     env = { PATH: "/bin", https_proxy: "http://127.0.0.1:7890" };
@@ -638,7 +638,7 @@ describe("local agent routes", () => {
       url: `/api/local/agents/${(await app.inject({ method: "GET", url: "/api/local/agents", headers: owner })).json().agents.find((agent: { name: string }) => agent.name === "rd-agy2").id}/logs`,
       headers: owner,
     });
-    expect(logs.json().lines).toContain("[hive] 网络代理：socks5://***:***@127.0.0.1:7891");
+    expect(logs.json().lines).toContain("[styx] 网络代理：socks5://***:***@127.0.0.1:7891");
     expect(JSON.stringify(logs.json())).not.toContain("pw@");
 
     await app.inject({
@@ -674,7 +674,7 @@ describe("local agent routes", () => {
     const child = spawner.children[0]!;
     expect(child.command).toBe("/usr/bin/node");
     expect(child.args).toEqual([
-      "/opt/superhive/dist/cli.js",
+      "/opt/styxroom/dist/cli.js",
       "join",
       // 一律 --key=value：Windows 上 Electron 见到「网址参数后面跟开关」会直接退出
       "--server=http://127.0.0.1:8787",
@@ -690,16 +690,16 @@ describe("local agent routes", () => {
       HIVE_SUPERVISOR_PID: String(process.pid),
     });
 
-    child.print("[hive] 已加入 #general\n[hive] 正在处理");
+    child.print("[styx] 已加入 #general\n[styx] 正在处理");
     const logs = await app.inject({
       method: "GET",
       url: `/api/local/agents/${response.json().agent.id}/logs`,
       headers: owner,
     });
     expect(logs.json().lines).toEqual([
-      "[hive] 启动 rd-opencode（opencode · read-only）",
-      "[hive] 已加入 #general",
-      "[hive] 正在处理",
+      "[styx] 启动 rd-opencode（opencode · read-only）",
+      "[styx] 已加入 #general",
+      "[styx] 正在处理",
     ]);
   });
 
@@ -711,7 +711,7 @@ describe("local agent routes", () => {
       headers: owner,
       payload: { provider: "opencode", name: "rd-opencode", access: "read-only" },
     });
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     const human = database.upsertParticipant({ roomId: "general", username: "rd", type: "human" });
     const agent = database.upsertParticipant({
       roomId: "general",
@@ -773,7 +773,7 @@ describe("local agent routes", () => {
   });
 
   it("passes an agent settings file and applies MCP selections without a restart", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     const listMcp = vi.fn(async (args: string[]) => {
       const file = args
         .find((arg) => arg.startsWith("--agent-settings="))!
@@ -936,7 +936,7 @@ describe("local agent routes", () => {
           }
         : undefined,
     );
-    const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-effort-cwd-")));
+    const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-effort-cwd-")));
     const { app, owner } = await setup({ listModels, readCliEffort });
     const created = await app.inject({
       method: "POST",
@@ -962,7 +962,7 @@ describe("local agent routes", () => {
   });
 
   it("keeps the model in the settings file so a change applies on the next turn without a restart", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     const listModels = vi.fn(async () => ({
       source: "runtime" as const,
       models: [{ id: "zhipu/glm-5", label: "GLM-5" }, { id: "opencode/big-pickle" }],
@@ -1241,7 +1241,7 @@ describe("local agent routes", () => {
   });
 
   it("keeps Claude's compaction window and cache TTL in the settings file", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     const { app, owner, spawner } = await setup({ settingsDir });
     const created = await app.inject({
       method: "POST",
@@ -1310,7 +1310,7 @@ describe("local agent routes", () => {
   });
 
   it("keeps the reasoning effort in the settings file and applies it on the next turn", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     const { app, owner, spawner } = await setup({ settingsDir });
     const created = await app.inject({
       method: "POST",
@@ -1362,8 +1362,8 @@ describe("local agent routes", () => {
   });
 
   it("lists Claude's models with its working directory and caches them per directory", async () => {
-    const first = mkdtempSync(path.join(tmpdir(), "hive-claude-a-"));
-    const second = mkdtempSync(path.join(tmpdir(), "hive-claude-b-"));
+    const first = mkdtempSync(path.join(tmpdir(), "styx-claude-a-"));
+    const second = mkdtempSync(path.join(tmpdir(), "styx-claude-b-"));
     const listModels = vi.fn(async () => ({
       source: "runtime" as const,
       models: [{ id: "opus", label: "Opus" }, { id: "claude-opus-5-5" }],
@@ -1394,7 +1394,7 @@ describe("local agent routes", () => {
   });
 
   it("lists Codex's models with its working directory (project .codex/config.toml)", async () => {
-    const cwd = mkdtempSync(path.join(tmpdir(), "hive-codex-"));
+    const cwd = mkdtempSync(path.join(tmpdir(), "styx-codex-"));
     const listModels = vi.fn(async () => ({
       source: "runtime" as const,
       models: [{ id: "gpt-6.1-sol", isDefault: true }],
@@ -1417,7 +1417,7 @@ describe("local agent routes", () => {
   it("reports why the model list could not be fetched instead of failing", async () => {
     const { app, owner } = await setup({
       listModels: async () => {
-        throw new Error("spawn hive ENOENT");
+        throw new Error("spawn styx ENOENT");
       },
     });
     const created = await app.inject({
@@ -1437,12 +1437,12 @@ describe("local agent routes", () => {
       source: "preset",
       models: [],
       efforts: ["none", "minimal", "low", "medium", "high", "xhigh", "max"],
-      error: "spawn hive ENOENT",
+      error: "spawn styx ENOENT",
     });
   });
 
   it("previews MCP servers before launch and starts the agent with the unchecked ones off", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     const listMcp = vi.fn<(args: string[]) => Promise<string>>(async () =>
       JSON.stringify({
         servers: [
@@ -1488,7 +1488,7 @@ describe("local agent routes", () => {
   });
 
   it("同样参数的 MCP 列表请求同时到达只起一个 CLI 子进程（issue #24）", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => (release = resolve));
     const listMcp = vi.fn<(args: string[]) => Promise<string>>(async () => {
@@ -1510,7 +1510,7 @@ describe("local agent routes", () => {
   });
 
   it("answers a failed or timed-out MCP measurement with a readable error, not an incident", async () => {
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-agent-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-agent-settings-"));
     let failure: Error = Object.assign(
       new Error("Command failed: node cli.js mcp list --measure"),
       {
@@ -1577,7 +1577,7 @@ describe("local agent routes", () => {
     );
     expect(spawner.spawn).not.toHaveBeenCalled();
 
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-local-agent-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-local-agent-"));
     try {
       const workspace = await post({
         provider: "omp",
@@ -1685,7 +1685,7 @@ describe("local agent routes", () => {
   });
 
   it("reports the built-in Bee installed on the desktop app, whose agent command has no cli entry", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "hive-desktop-superhive-"));
+    const root = mkdtempSync(path.join(tmpdir(), "styx-desktop-styxroom-"));
     try {
       mkdirSync(path.join(root, "dist", "vendor", "pi"), { recursive: true });
       writeFileSync(path.join(root, "package.json"), '{ "version": "0.7.0" }');
@@ -1695,8 +1695,8 @@ describe("local agent routes", () => {
       );
       const { app, owner } = await setup({
         cli: {
-          command: "/Applications/SuperHive.app/Contents/MacOS/SuperHive",
-          args: ["--superhive-cli"],
+          command: "/Applications/StyxRoom.app/Contents/MacOS/StyxRoom",
+          args: ["--styxroom-cli"],
           packageRoot: root,
           sameNodeAsServer: true,
         },
@@ -1745,7 +1745,7 @@ describe("local agent routes", () => {
 
 describe("LocalAgentSupervisor", () => {
   function supervisorWith(
-    database: HiveDatabase,
+    database: StyxDatabase,
     extra: Partial<LocalAgentSupervisorOptions> = {},
   ) {
     const spawner = fakeSpawner();
@@ -1768,7 +1768,7 @@ describe("LocalAgentSupervisor", () => {
   }
 
   it("stores Claude's context settings so they survive a server restart", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const { supervisor } = supervisorWith(database);
     const agent = supervisor.create({ provider: "claude", name: "rd-claude", access: "read-only" });
     supervisor.updateSettings(agent.id, { compactWindow: 600_000, cacheTtl: "5m" });
@@ -1780,7 +1780,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("records the pid once a Windows background launch reports it", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     let reportPid!: (pid: number | undefined) => void;
     const late = new FakeChild(0, "node", [], {});
     const handle: ChildHandle = {
@@ -1804,7 +1804,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("starts agents with the runtime list's PATH and only spawns once that PATH is known", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     let resolvePath!: (value: string | undefined) => void;
     const commandPath = vi.fn(
       () => new Promise<string | undefined>((resolve) => (resolvePath = resolve)),
@@ -1833,7 +1833,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("falls back to the Server's own PATH when the login PATH can't be read", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const { supervisor, spawner } = supervisorWith(database, {
       commandPath: async () => {
         throw new Error("shell timed out");
@@ -1845,7 +1845,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("probes runtimes and brings agents into other rooms on the same PATH", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const probed: Array<{ command: string; path: string | undefined }> = [];
     const { supervisor } = supervisorWith(database, {
       commandPath: async () => "/usr/bin:/bin:/Users/rd/.kimi-code/bin",
@@ -1865,13 +1865,13 @@ describe("LocalAgentSupervisor", () => {
     expect(launcher.env.HTTPS_PROXY).toBe("http://127.0.0.1:7890");
   });
 
-  it("marks runtimes older than Hive can drive, but still as installed", async () => {
+  it("marks runtimes older than Styx can drive, but still as installed", async () => {
     const versions: Record<string, string> = {
       kimi: "kimi, version 2.4.1",
       "kiro-cli": "kiro-cli 3.8.2",
       codex: "codex-cli 0.104.0",
     };
-    const { supervisor } = supervisorWith(new HiveDatabase(":memory:"), {
+    const { supervisor } = supervisorWith(new StyxDatabase(":memory:"), {
       probe: async (command) => ({
         installed: command in versions,
         version: versions[command] ?? null,
@@ -1917,7 +1917,7 @@ describe("LocalAgentSupervisor", () => {
 
     it("does not hand them to the agent process it spawns", async () => {
       inherit();
-      const dir = mkdtempSync(path.join(tmpdir(), "hive-agent-env-"));
+      const dir = mkdtempSync(path.join(tmpdir(), "styx-agent-env-"));
       try {
         const out = path.join(dir, "env.json");
         const child = defaultSpawnAgent(
@@ -1946,7 +1946,7 @@ describe("LocalAgentSupervisor", () => {
 
     it("probes runtimes and launches agents into other rooms without them", async () => {
       inherit();
-      const database = new HiveDatabase(":memory:");
+      const database = new StyxDatabase(":memory:");
       const probed: NodeJS.ProcessEnv[] = [];
       const { supervisor } = supervisorWith(database, {
         probe: async (_command, env) => {
@@ -1967,7 +1967,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("tells a CLI that's there but won't run apart from one that isn't installed", async () => {
-    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-provider-probe-")));
+    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-provider-probe-")));
     const script = (name: string, body: string, mode = 0o755) => {
       writeFileSync(path.join(dir, name), `#!/bin/sh\n${body}\n`);
       chmodSync(path.join(dir, name), mode);
@@ -1978,7 +1978,7 @@ describe("LocalAgentSupervisor", () => {
     // 没有执行权限
     script("grok", 'echo "grok 1.0.98"', 0o644);
     try {
-      const database = new HiveDatabase(":memory:");
+      const database = new StyxDatabase(":memory:");
       const { supervisor } = supervisorWith(database, {
         probe: defaultProbe,
         commandPath: async () => dir,
@@ -2002,7 +2002,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("probes at most three runtimes at once when probing by command name", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     let running = 0;
     let peak = 0;
     const { supervisor } = supervisorWith(database, {
@@ -2023,7 +2023,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("answers from the Agent 运行时 detection when it has one, and probes by name if that fails", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const probe = vi.fn(async (command: string) =>
       command === "claude"
         ? { installed: true, version: "2.1.0 (Claude Code)" }
@@ -2087,8 +2087,8 @@ describe("LocalAgentSupervisor", () => {
     expect(probe).toHaveBeenCalled();
   });
 
-  it("marks runtimes too old for Hive from the Agent 运行时 detection as well", async () => {
-    const database = new HiveDatabase(":memory:");
+  it("marks runtimes too old for Styx from the Agent 运行时 detection as well", async () => {
+    const database = new StyxDatabase(":memory:");
     const probe = vi.fn(async () => ({ installed: false, version: null }));
     const native = (tool: string, version: string) => ({
       path: `/Users/rd/.local/bin/${tool}`,
@@ -2143,7 +2143,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("hands its agents over to the next Server and the next Server adopts them by pid", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const first = supervisorWith(database);
     const agent = first.supervisor.create({ provider: "omp", name: "rd-omp", access: "read-only" });
     const child = first.spawner.children[0]!;
@@ -2171,7 +2171,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("starts a fresh process when the recorded one is gone, and stops a leftover that should not run", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const first = supervisorWith(database);
     const running = first.supervisor.create({ provider: "omp", name: "a", access: "read-only" });
     const stopped = first.supervisor.create({ provider: "omp", name: "b", access: "read-only" });
@@ -2193,7 +2193,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("restarts with exponential backoff and stops after repeated crashes", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const { supervisor, spawner, timers, advance } = supervisorWith(database);
     const agent = supervisor.create({ provider: "omp", name: "rd-omp", access: "read-only" });
 
@@ -2218,7 +2218,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("treats a launch that throws as a failed start instead of an unhandled rejection", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const rejections: unknown[] = [];
     const onRejection = (reason: unknown) => rejections.push(reason);
     process.on("unhandledRejection", onRejection);
@@ -2235,7 +2235,7 @@ describe("LocalAgentSupervisor", () => {
       const failed = supervisor.get(agent.id);
       expect(failed.status).toBe("restarting");
       expect(failed.lastError).toBe("spawn EPERM");
-      expect(supervisor.logs(agent.id).join("\n")).toContain("[hive] 无法启动：spawn EPERM");
+      expect(supervisor.logs(agent.id).join("\n")).toContain("[styx] 无法启动：spawn EPERM");
       // 照常按退避重试
       timers.fireNext();
       await new Promise((resolve) => setImmediate(resolve));
@@ -2248,7 +2248,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("resets the backoff after the agent ran stably", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const { supervisor, spawner, timers, advance } = supervisorWith(database);
     supervisor.create({ provider: "omp", name: "rd-omp", access: "read-only" });
     spawner.children.at(-1)!.exit(1);
@@ -2261,7 +2261,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("reports running once the agent is online, and refuses names used by online members", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     let online = false;
     const { supervisor } = supervisorWith(database, {
       isAgentOnline: () => online,
@@ -2278,7 +2278,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("tells the server which agents it ended and why, but not the ones that were not running", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const ended: Array<[string, string]> = [];
     const { supervisor } = supervisorWith(database, {
       onAgentEnded: (name, reason) => ended.push([name, reason]),
@@ -2301,7 +2301,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("restores saved agents on start but keeps manually stopped ones stopped", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const first = supervisorWith(database);
     const running = first.supervisor.create({
       provider: "omp",
@@ -2327,15 +2327,15 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("moves an agent off a desktop install directory to home, and only borrows home for a missing one", async () => {
-    const database = new HiveDatabase(":memory:");
-    const home = mkdtempSync(path.join(tmpdir(), "hive-home-"));
+    const database = new StyxDatabase(":memory:");
+    const home = mkdtempSync(path.join(tmpdir(), "styx-home-"));
     try {
       // 早先桌面端把安装目录当默认工作目录：升级后旧的 app-<版本> 被删，路径还在配置里
       const installed = database.createLocalAgent({
         provider: "omp",
         name: "old-install",
         access: "workspace",
-        cwd: path.join(home, "AppData", "Local", "SuperHive", "app-0.4.4"),
+        cwd: path.join(home, "AppData", "Local", "StyxRoom", "app-0.4.4"),
         model: null,
       });
       const missing = database.createLocalAgent({
@@ -2392,19 +2392,19 @@ describe("LocalAgentSupervisor", () => {
     const home = "/Users/someone";
     expect(checkCwd(null, home)).toBeUndefined();
     expect(checkCwd(tmpdir(), home)).toBeUndefined();
-    expect(checkCwd("C:\\Users\\zphz\\AppData\\Local\\SuperHive\\app-0.4.4", home)).toEqual({
+    expect(checkCwd("C:\\Users\\zphz\\AppData\\Local\\StyxRoom\\app-0.4.4", home)).toEqual({
       reason: "installDir",
-      from: "C:\\Users\\zphz\\AppData\\Local\\SuperHive\\app-0.4.4",
+      from: "C:\\Users\\zphz\\AppData\\Local\\StyxRoom\\app-0.4.4",
       to: home,
     });
-    expect(checkCwd("/Applications/SuperHive.app/Contents/Resources", home)?.reason).toBe(
+    expect(checkCwd("/Applications/StyxRoom.app/Contents/Resources", home)?.reason).toBe(
       "installDir",
     );
     expect(checkCwd(path.join(tmpdir(), "definitely-not-here-0f3a"), home)?.reason).toBe("missing");
   });
 
   it("staggers restored launches, and stopping or starting cancels the queued one", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const first = supervisorWith(database);
     const ids = ["a", "b", "c", "d"].map(
       (name) => first.supervisor.create({ provider: "omp", name, access: "read-only" }).id,
@@ -2434,7 +2434,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("refuses settings changes while restarting, and the guard can stop a changed config from launching", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner({ exitOnTerm: false });
     const supervisor = new LocalAgentSupervisor({
       database,
@@ -2446,9 +2446,9 @@ describe("LocalAgentSupervisor", () => {
       spawn: spawner.spawn,
       probe,
       setTimer: manualTimers().setTimer,
-      settingsDir: mkdtempSync(path.join(tmpdir(), "hive-settings-")),
+      settingsDir: mkdtempSync(path.join(tmpdir(), "styx-settings-")),
     });
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-restart-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-restart-"));
     const agent = supervisor.create({
       provider: "claude",
       name: "rd-claude",
@@ -2477,7 +2477,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("remembers the runtime's default model across a Server swap without listing models again", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const listModels = vi.fn(async () => ({
       source: "runtime" as const,
       models: [{ id: "zhipu-coding-plan/glm-5.3", isDefault: true }, { id: "llama-4-maverick" }],
@@ -2520,10 +2520,10 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("ends an untracked leftover process of the same agent on launch, stop and remove", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner();
     const timers = manualTimers();
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-settings-"));
     let strays = [424242];
     const killed: Array<[number, string]> = [];
     const shutdowns: string[] = [];
@@ -2552,7 +2552,7 @@ describe("LocalAgentSupervisor", () => {
       provider: "claude",
       name: "rd-claude4",
       access: "full",
-      cwd: mkdtempSync(path.join(tmpdir(), "hive-stray-")),
+      cwd: mkdtempSync(path.join(tmpdir(), "styx-stray-")),
     });
     // 启动前先请占着名字的旧进程退出；查询是异步的，查的时候还没拉起，状态显示「启动中」
     expect(spawner.children).toHaveLength(0);
@@ -2572,10 +2572,10 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("waits for a live leftover process to exit before launching, then settles what it was running", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner();
     const timers = manualTimers();
-    const settingsDir = mkdtempSync(path.join(tmpdir(), "hive-settings-"));
+    const settingsDir = mkdtempSync(path.join(tmpdir(), "styx-settings-"));
     const alive = new Set([515151, 525252]);
     const killed: Array<[number, string]> = [];
     const ended: Array<[string, string]> = [];
@@ -2602,7 +2602,7 @@ describe("LocalAgentSupervisor", () => {
       provider: "claude",
       name: "rd-claude2",
       access: "full",
-      cwd: mkdtempSync(path.join(tmpdir(), "hive-stray-")),
+      cwd: mkdtempSync(path.join(tmpdir(), "styx-stray-")),
     });
     // 上一个 Server 留下的旧进程还在收尾（停下回合、把没送达的停止回报写进状态文件）：
     // 这时就起新进程，两个进程会同时读写同一份状态文件，旧进程的停止回报被新进程覆盖掉
@@ -2624,7 +2624,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("does not launch after waiting for a leftover process if the agent was stopped meanwhile", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner();
     const timers = manualTimers();
     const alive = new Set([535353]);
@@ -2638,7 +2638,7 @@ describe("LocalAgentSupervisor", () => {
       spawn: spawner.spawn,
       probe,
       setTimer: timers.setTimer,
-      settingsDir: mkdtempSync(path.join(tmpdir(), "hive-settings-")),
+      settingsDir: mkdtempSync(path.join(tmpdir(), "styx-settings-")),
       findStrays: async () => [...alive],
       killStray: (pid, signal) => {
         if (signal === "SIGKILL") alive.delete(pid);
@@ -2649,7 +2649,7 @@ describe("LocalAgentSupervisor", () => {
       provider: "claude",
       name: "rd-claude2",
       access: "full",
-      cwd: mkdtempSync(path.join(tmpdir(), "hive-stray-")),
+      cwd: mkdtempSync(path.join(tmpdir(), "styx-stray-")),
     });
     await vi.waitFor(() => expect(timers.timers.some((timer) => !timer.cancelled)).toBe(true));
     expect(spawner.children).toHaveLength(0);
@@ -2670,7 +2670,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("looks for leftover processes without blocking the event loop, and launches once the lookup settles", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner();
     const timers = manualTimers();
     const lookups: Array<{ resolve: (pids: number[]) => void; reject: (error: Error) => void }> =
@@ -2685,7 +2685,7 @@ describe("LocalAgentSupervisor", () => {
       spawn: spawner.spawn,
       probe,
       setTimer: timers.setTimer,
-      settingsDir: mkdtempSync(path.join(tmpdir(), "hive-settings-")),
+      settingsDir: mkdtempSync(path.join(tmpdir(), "styx-settings-")),
       findStrays: () => new Promise((resolve, reject) => lookups.push({ resolve, reject })),
       killStray: () => {},
       isStrayAlive: () => false,
@@ -2694,7 +2694,7 @@ describe("LocalAgentSupervisor", () => {
       provider: "claude",
       name: "rd-claude5",
       access: "full",
-      cwd: mkdtempSync(path.join(tmpdir(), "hive-stray-")),
+      cwd: mkdtempSync(path.join(tmpdir(), "styx-stray-")),
     });
     // 查询还没回来：事件循环照常转，没有拉起，显示「启动中」
     await new Promise((resolve) => setImmediate(resolve));
@@ -2715,7 +2715,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("does not launch when the agent is stopped, restarted or removed while the leftover lookup is pending", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner();
     const lookups: Array<(pids: number[]) => void> = [];
     const supervisor = new LocalAgentSupervisor({
@@ -2728,12 +2728,12 @@ describe("LocalAgentSupervisor", () => {
       spawn: spawner.spawn,
       probe,
       setTimer: manualTimers().setTimer,
-      settingsDir: mkdtempSync(path.join(tmpdir(), "hive-settings-")),
+      settingsDir: mkdtempSync(path.join(tmpdir(), "styx-settings-")),
       findStrays: () => new Promise((resolve) => lookups.push(resolve)),
       killStray: () => {},
       isStrayAlive: () => false,
     });
-    const cwd = mkdtempSync(path.join(tmpdir(), "hive-stray-"));
+    const cwd = mkdtempSync(path.join(tmpdir(), "styx-stray-"));
     // 停止：查询回来后不再启动
     const stoppedAgent = supervisor.create({ provider: "claude", name: "a", access: "full", cwd });
     const stopping = supervisor.stop(stoppedAgent.id);
@@ -2766,15 +2766,15 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("runs the default process lookup asynchronously instead of blocking on ps", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const { supervisor, spawner } = supervisorWith(database, {
-      settingsDir: mkdtempSync(path.join(tmpdir(), "hive-settings-")),
+      settingsDir: mkdtempSync(path.join(tmpdir(), "styx-settings-")),
     });
     supervisor.create({
       provider: "claude",
       name: "rd-claude5",
       access: "full",
-      cwd: mkdtempSync(path.join(tmpdir(), "hive-stray-")),
+      cwd: mkdtempSync(path.join(tmpdir(), "styx-stray-")),
     });
     // 同步跑 ps 的话 create 返回时已经拉起；现在要等 ps 异步返回
     expect(spawner.children).toHaveLength(0);
@@ -2784,7 +2784,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("treats a failed adoption lookup as gone and starts a fresh process", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const first = supervisorWith(database);
     const agent = first.supervisor.create({ provider: "omp", name: "rd-omp", access: "read-only" });
     first.supervisor.detach();
@@ -2798,7 +2798,7 @@ describe("LocalAgentSupervisor", () => {
   });
 
   it("escalates to SIGKILL when an agent ignores SIGTERM", async () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     const spawner = fakeSpawner({ exitOnTerm: false });
     const timers = manualTimers();
     const supervisor = new LocalAgentSupervisor({

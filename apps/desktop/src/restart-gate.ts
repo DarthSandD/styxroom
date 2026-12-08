@@ -1,9 +1,9 @@
 /**
- * 「重启以更新」前先看本机 Agent 有没有在执行任务：桌面端退出时会停掉自己起的 Hive Server，
- * 正在执行的任务会被打断。口径和网页版（npm）更新一致（packages/superhive 的 web-update.ts、
+ * 「重启以更新」前先看本机 Agent 有没有在执行任务：桌面端退出时会停掉自己起的 Styx Server，
+ * 正在执行的任务会被打断。口径和网页版（npm）更新一致（packages/styxroom 的 web-update.ts、
  * restart-handover.ts 的 readLocalAgents / waitForIdle）：
  * - 忙闲看 Server 的 /api/local/agents 里每个 Agent 的 busy：在运行、并且在任一房间有排队、执行中、
- *   停止中的调用（提问后本轮没结束也算），和 hive update 直接读数据库是同一条查询；
+ *   停止中的调用（提问后本轮没结束也算），和 styx update 直接读数据库是同一条查询；
  * - 有在忙的：人选「等任务做完再重启（推荐）」或「立即重启，中断正在执行的任务」；
  * - 等待时每 2 秒查一次，查不到当作还在忙；全部空闲就重启；最多等 30 分钟，到时间停下来等人再决定，
  *   不自己硬重启。等待期间可以取消；不重启的话照旧在下次退出时换上新版本。
@@ -75,7 +75,7 @@ export class RestartGate {
       return { status: "unavailable" };
     }
     if (choice === "check") {
-      // 查不到（本机 Hive 没回话）就照旧直接重启：退出时也没有能打断的任务
+      // 查不到（本机 Styx 没回话）就照旧直接重启：退出时也没有能打断的任务
       if (!busy?.length) return this.restartNow();
       return { status: "busy", agents: busy };
     }

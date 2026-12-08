@@ -1,9 +1,9 @@
-import { serverText } from "@superhive/protocol";
+import { serverText } from "@styxroom/protocol";
 import { userFs } from "./user-fs.js";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { LocalDirectoryListing } from "@superhive/protocol";
-import { HiveError } from "./database.js";
+import type { LocalDirectoryListing } from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 
 const { readdirSync, realpathSync, statSync } = userFs;
 
@@ -27,7 +27,7 @@ export function expandHome(input: string): string {
 
 /**
  * 是不是桌面端的安装目录（或在它里面）。这种目录不能拿来当工作目录：
- * - Windows（Squirrel）：%LOCALAPPDATA%\SuperHive\app-<版本>，每次升级换一个新目录，旧的过一两个版本被删掉；
+ * - Windows（Squirrel）：%LOCALAPPDATA%\StyxRoom\app-<版本>，每次升级换一个新目录，旧的过一两个版本被删掉；
  * - Mac：*.app/Contents/...，应用包里的东西，升级时整个替换。
  * 只看路径形状，不看目录在不在：升级后旧版本目录已经没了也要认得出来。
  */
@@ -37,7 +37,7 @@ export function isDesktopInstallDirectory(target: string): boolean {
     const segment = segments[index]!;
     const next = segments[index + 1]!;
     if (/\.app$/i.test(segment) && next.toLowerCase() === "contents") return true;
-    if (segment.toLowerCase() === "superhive" && /^app-\d/i.test(next)) return true;
+    if (segment.toLowerCase() === "styxroom" && /^app-\d/i.test(next)) return true;
   }
   return false;
 }
@@ -48,7 +48,7 @@ export function isUnfitWorkingDirectory(target: string): boolean {
 }
 
 /**
- * 启动 Hive 服务时所在的目录：工作目录的默认值。
+ * 启动 Styx 服务时所在的目录：工作目录的默认值。
  * 开发模式下 pnpm 会把 cwd 设到 apps/server，由 index.ts 用 HIVE_LAUNCH_DIR 指回仓库根目录；
  * 桌面端把 HIVE_LAUNCH_DIR 设成主目录。万一还是落在根目录或安装目录（老桌面端、被别的程序拉起），退回主目录。
  */
@@ -66,20 +66,20 @@ export function listDirectories(target?: string): LocalDirectoryListing {
   const launch = launchDirectory();
   const requested = target?.trim() ? expandHome(target) : launch;
   if (!path.isAbsolute(requested)) {
-    throw new HiveError("LOCAL_DIRECTORY_INVALID", serverText("error.directory.absolute"));
+    throw new StyxError("LOCAL_DIRECTORY_INVALID", serverText("error.directory.absolute"));
   }
   let resolved: string;
   try {
     resolved = realpathSync(requested);
     if (!statSync(resolved).isDirectory()) {
-      throw new HiveError(
+      throw new StyxError(
         "LOCAL_DIRECTORY_INVALID",
         serverText("error.directory.notDirectory", { path: requested }),
       );
     }
   } catch (error) {
-    if (error instanceof HiveError) throw error;
-    throw new HiveError(
+    if (error instanceof StyxError) throw error;
+    throw new StyxError(
       "LOCAL_DIRECTORY_NOT_FOUND",
       serverText("error.directory.missing", { path: requested }),
     );

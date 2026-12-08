@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * Windows 上 Hive Server、本机 Agent 都是没有可见控制台的后台进程：它们拉起控制台程序时只要漏写
+ * Windows 上 Styx Server、本机 Agent 都是没有可见控制台的后台进程：它们拉起控制台程序时只要漏写
  * windowsHide，就会新开一个可见的终端窗口（用户看到一层层黑色空窗口）。这里扫一遍源码，
  * 每处 child_process 调用都得写 windowsHide，确实要开窗口的写进 ALLOWED 并说明原因。
  */

@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LocalAgent } from "@superhive/protocol";
+import type { LocalAgent } from "@styxroom/protocol";
 import { LocalLaunch, type LocalAgentsState } from "./local-agents";
 
 function makeLocal() {

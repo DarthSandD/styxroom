@@ -1,4 +1,4 @@
-import type { ChatMessage, Invocation, Participant, RoomSummary } from "@superhive/protocol";
+import type { ChatMessage, Invocation, Participant, RoomSummary } from "@styxroom/protocol";
 import { plainPreview } from "./activity";
 import { attentionLabels, type AttentionItem } from "./attention";
 import { t } from "./i18n";

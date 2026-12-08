@@ -1,9 +1,9 @@
-import { serverText, agentCliToolSchema, upgradeAgentCliRequestSchema } from "@superhive/protocol";
+import { serverText, agentCliToolSchema, upgradeAgentCliRequestSchema } from "@styxroom/protocol";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import type { AgentCliManager } from "./agent-clis.js";
 import type { LocalAgentSupervisor } from "./local-agents.js";
-import { errorText, hiveErrorBody } from "./texts.js";
+import { errorText, styxErrorBody } from "./texts.js";
 
 /**
  * 本机 Agent CLI 的检测与升级接口：只给房主（本机或房主凭据登录的设备，和运行时地址与密钥一样），
@@ -49,8 +49,8 @@ export function registerAgentCliRoutes(
     reply.code(404).send({ ...errorText(serverText("error.feature.disabled")) });
 
   const fail = (reply: FastifyReply, error: unknown) => {
-    if (error instanceof HiveError && ERROR_STATUS[error.code]) {
-      return reply.code(ERROR_STATUS[error.code]!).send(hiveErrorBody(error));
+    if (error instanceof StyxError && ERROR_STATUS[error.code]) {
+      return reply.code(ERROR_STATUS[error.code]!).send(styxErrorBody(error));
     }
     throw error;
   };

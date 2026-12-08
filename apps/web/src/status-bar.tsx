@@ -17,7 +17,7 @@ import type {
   NetworkProxyMode,
   NetworkProxyState,
   Participant,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { LOCALE_OPTIONS, setLocalePreference, t, type LocalePreference } from "./i18n";
 import { Icon, ThemeGlyph, type IconName } from "./app-icons";
 import {
@@ -462,7 +462,7 @@ export type StatusBarProps = {
   hide: () => void;
 };
 
-/** 桌面端：窗口里的 Hive 是自己起的还是连上已有的（换 Server 时桌面端会重新载入页面，读一次就够） */
+/** 桌面端：窗口里的 Styx 是自己起的还是连上已有的（换 Server 时桌面端会重新载入页面，读一次就够） */
 function useDesktopServerInfo(): DesktopServerInfo | undefined {
   const [info, setInfo] = useState<DesktopServerInfo>();
   useEffect(() => {
@@ -484,12 +484,12 @@ function useDesktopServerInfo(): DesktopServerInfo | undefined {
 
 /** 状态栏「来源」一行：桌面端自带的（哪份数据）、开发版、还是本机已经在跑的 */
 export function serverSourceLabel(info: DesktopServerInfo): string {
-  if (info.kind === "owned") return t("桌面端自带的 Hive · {0}", { 0: info.dataDir });
+  if (info.kind === "owned") return t("桌面端自带的 Styx · {0}", { 0: info.dataDir });
   if (info.via === "dev")
     return info.repo
-      ? t("开发版 Hive（pnpm dev · {0}）", { 0: info.repo })
-      : t("开发版 Hive（pnpm dev）");
-  return t("本机已在运行的 Hive");
+      ? t("开发版 Styx（pnpm dev · {0}）", { 0: info.repo })
+      : t("开发版 Styx（pnpm dev）");
+  return t("本机已在运行的 Styx");
 }
 
 export function StatusBar(props: StatusBarProps) {
@@ -670,12 +670,12 @@ export function StatusBar(props: StatusBarProps) {
           }
           label={
             <>
-              {meta?.name ?? "Hive"}
+              {meta?.name ?? "Styx"}
               {version && <span className="status-item-meta">{version}</span>}
               {devFallback && <span className="status-connection-own">{t("桌面端自带")}</span>}
             </>
           }
-          tooltip={t("Hive 连接：{0}", { 0: connectionLabel(connectionState) })}
+          tooltip={t("Styx 连接：{0}", { 0: connectionLabel(connectionState) })}
           popover={(close) => (
             <>
               <PopoverSection>
@@ -726,14 +726,14 @@ export function StatusBar(props: StatusBarProps) {
                 {devFallback && serverInfo?.kind === "owned" && (
                   <p className="status-popover-note">
                     {t(
-                      "开发版 Hive（pnpm dev）{0} 秒没起来，桌面端用 {1} 的数据自己起了一个，房间和开发版不同。开发版好了以后，退出桌面端再打开就会连回去。",
+                      "开发版 Styx（pnpm dev）{0} 秒没起来，桌面端用 {1} 的数据自己起了一个，房间和开发版不同。开发版好了以后，退出桌面端再打开就会连回去。",
                       { 0: Math.round(devFallback.waitedMs / 1000), 1: serverInfo.dataDir },
                     )}
                   </p>
                 )}
                 {connectionState === "offline" && (
                   <p className="status-popover-note">
-                    {t("连不上 Hive Server，会自动重连；一直连不上请检查 Server 是否还在运行。")}
+                    {t("连不上 Styx Server，会自动重连；一直连不上请检查 Server 是否还在运行。")}
                   </p>
                 )}
               </PopoverSection>

@@ -4,7 +4,7 @@ import {
   isTaskDirectoryEntry,
   type WhiteboardEntry,
   type WhiteboardSlot,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { getLocale, localized, t } from "./i18n";
 import { RefLink, RefText } from "./workspace-refs";
 import { Select } from "./select";
@@ -367,7 +367,7 @@ export function WhiteboardPanel({
           </strong>
           {view === "current" && slotFilter === "all" && (
             <p>
-              {t("Agent 会通过")} <code>hive_board_update</code>{" "}
+              {t("Agent 会通过")} <code>styx_board_update</code>{" "}
               {t("在这里登记进行中的工作、可交接的成果、阻塞与里程碑，方便所有人对齐进度。")}
             </p>
           )}

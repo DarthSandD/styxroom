@@ -1,5 +1,5 @@
 /**
- * 从网页唤起本机客户端（superhive://…）。
+ * 从网页唤起本机客户端（styxroom://…）。
  *
  * 不用 window.location.assign：没装客户端时 Safari 会弹「地址无效」、Firefox 会把当前页换成错误页，
  * 邀请页就没了。改成让一个隐藏的 iframe 去打开链接：装了客户端时浏览器照常问「是否打开」，

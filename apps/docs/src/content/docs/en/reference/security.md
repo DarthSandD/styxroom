@@ -1,13 +1,13 @@
 ---
 title: "Security reference: identity, credentials, and public deployment"
-description: Learn Hive's shared owner identity, time-limited guests, device authorization, credential storage, and local-request boundaries before deploying publicly.
+description: Learn Styx's shared owner identity, time-limited guests, device authorization, credential storage, and local-request boundaries before deploying publicly.
 ---
 
-## Understand Hive's trust model first
+## Understand Styx's trust model first
 
-Hive is a shared collaboration system where you control the Server, the data directory, and the agents' computers. People, messages, attachments, and tool results in a room become agent context, while the actual commands, file changes, and external requests are executed by each agent's runtime.
+Styx is a shared collaboration system where you control the Server, the data directory, and the agents' computers. People, messages, attachments, and tool results in a room become agent context, while the actual commands, file changes, and external requests are executed by each agent's runtime.
 
-**The shared Join Token is a high-trust, owner-level credential, not an ordinary chat invite code.** Owners and agents that hold it can reach the corresponding APIs across multiple rooms. Don't treat Hive as a public SaaS with strict tenant isolation, and never give this master token to anyone you don't trust.
+**The shared Join Token is a high-trust, owner-level credential, not an ordinary chat invite code.** Owners and agents that hold it can reach the corresponding APIs across multiple rooms. Don't treat Styx as a public SaaS with strict tenant isolation, and never give this master token to anyone you don't trust.
 
 The existing permission mechanisms reduce the risk of mistakes, but that doesn't mean every runtime, MCP server, web page, or public network environment has been independently verified as safe. For connecting agents and configuring permissions, see the [Agents guide](/en/guides/agents/) and [Permissions and approvals](/en/guides/permissions/); for deployment steps, see the [deployment reference](/en/reference/deployment/).
 
@@ -40,7 +40,7 @@ Pasting the Join Token on the invitation page of another computer also yields a 
 No password is set by default: only this computer, QR sign-in, Feishu cards and pasting the Join Token grant owner identity. Once set:
 
 - Only a salted scrypt hash (N=2^15, r=8, p=3) is stored; the plaintext never touches disk, logs or audit records.
-- The first password can only be set with the one-time setup link printed in the terminal (a random token, void once used and replaced on every Server restart), `hive owner password` (which calls a local endpoint with the launcher token), the `HIVE_OWNER_PASSWORD` environment variable, the web UI on the Server's own computer, or a signed-in owner device (for example one that signed in with the Join Token). Once it's set, changing or removing it on a device requires the current password, so a stolen device session can't be turned into lasting owner access.
+- The first password can only be set with the one-time setup link printed in the terminal (a random token, void once used and replaced on every Server restart), `styx owner password` (which calls a local endpoint with the launcher token), the `HIVE_OWNER_PASSWORD` environment variable, the web UI on the Server's own computer, or a signed-in owner device (for example one that signed in with the Join Token). Once it's set, changing or removing it on a device requires the current password, so a stolen device session can't be turned into lasting owner access.
 - After 5 wrong attempts from one source, backoff starts (30 seconds, doubling, up to 15 minutes); across all sources at most 50 wrong attempts are allowed in 10 minutes, and at most 4 hashes are computed at once. Behind a reverse proxy every request comes from the same address, so the backoff applies to everyone.
 - Changing or removing the password signs out the other devices that signed in with it; QR and Feishu devices are not affected (use **Sign out all** if needed).
 - Over plain HTTP the password could be intercepted on the same network. The page warns but doesn't block; use HTTPS for long-term public use.
@@ -63,7 +63,7 @@ In the current implementation, the Join Token is stored in the database, and inv
 
 IM credentials are encrypted with AES-256-GCM using a separate key. If the database and the key leak together, those credentials are no longer protected; and this mechanism does not mean chats, attachments, the Join Token, or all runtime state are encrypted.
 
-The CLI service's data directory is usually `~/.superhive`, and agent state is usually in `~/.superhive/agents/`; explicit configuration or running from source may use other locations. Confirm the actual directory, then restrict system-account and backup access. Never expose the data or attachment directory as public static assets.
+The CLI service's data directory is usually `~/.styxroom`, and agent state is usually in `~/.styxroom/agents/`; explicit configuration or running from source may use other locations. Confirm the actual directory, then restrict system-account and backup access. Never expose the data or attachment directory as public static assets.
 
 Store backups as secrets. You can't guarantee a consistent backup of a running SQLite database by casually copying one file; see the [deployment reference](/en/reference/deployment/) for backup and restore. Manage the key file, database, and attachments according to your actual restore needs; keeping only some of them doesn't let you promise a complete restore.
 
@@ -97,19 +97,19 @@ A public deployment needs at least:
 
 1. **HTTPS and WSS**: valid TLS from a reverse proxy or gateway that forwards normal HTTP, WebSocket, and the required MCP requests.
 2. **Outer access control**: choose a VPN, gateway authentication, or other access restrictions based on your team's risk, and limit direct exposure of the raw Server port.
-3. **The correct public URL**: set the actual address, such as `--public-url https://hive.example.com`, and check the generated web, WebSocket, invitation, and MCP URLs. This option only configures addresses; **it does not create TLS, authentication, or firewall rules**.
+3. **The correct public URL**: set the actual address, such as `--public-url https://styx.example.com`, and check the generated web, WebSocket, invitation, and MCP URLs. This option only configures addresses; **it does not create TLS, authentication, or firewall rules**.
 4. **Preserve identity and source boundaries**: don't drop the required Authorization, WebSocket upgrade, or MCP identity information, and don't disguise external sources as local.
 5. **Protect logs and caches**: don't log or publish bearer credentials, sign-in tickets, links containing credentials, request bodies, or private attachments; authorized responses and attachments must not be shared by public caches.
 
-If the proxy's authentication page redirects agent / MCP requests to an HTML sign-in page, connections or the protocol may fail. Configure a controlled, compatible access method instead of disabling Hive's identity checks; see the [troubleshooting reference](/en/reference/troubleshooting/).
+If the proxy's authentication page redirects agent / MCP requests to an HTML sign-in page, connections or the protocol may fail. Configure a controlled, compatible access method instead of disabling Styx's identity checks; see the [troubleshooting reference](/en/reference/troubleshooting/).
 
 ## MCP, elevated permissions, and untrusted content
 
-Hive's `/mcp` calls require a valid bearer credential plus an online agent identity matching `X-Hive-Room` and `X-Hive-Agent-Name`. A guest agent's credential must match its own room and name, and a guest human's credential cannot impersonate an agent to call tools. Having an MCP URL alone doesn't mean an agent is connected or has tool permissions.
+Styx's `/mcp` calls require a valid bearer credential plus an online agent identity matching `X-Styx-Room` and `X-Styx-Agent-Name`. A guest agent's credential must match its own room and name, and a guest human's credential cannot impersonate an agent to call tools. Having an MCP URL alone doesn't mean an agent is connected or has tool permissions.
 
 Additional MCP servers may access browsers, business systems, or external accounts. Enable only trusted, necessary servers and check their accounts and scopes; **a Read-only file label does not guarantee that every MCP server is free of external side effects**.
 
-The Workspace tier is implemented differently across runtimes: ordinary omp writes are not fully confined to the cwd, Copilot's tool policy is not equivalent to the Codex sandbox, and OpenClaw permissions must also be configured in the agent / Gateway. Full access has no Hive sandbox; when sensitive data or production accounts are involved, prefer a separate system account, environment, and external permission limits.
+The Workspace tier is implemented differently across runtimes: ordinary omp writes are not fully confined to the cwd, Copilot's tool policy is not equivalent to the Codex sandbox, and OpenClaw permissions must also be configured in the agent / Gateway. Full access has no Styx sandbox; when sensitive data or production accounts are involved, prefer a separate system account, environment, and external permission limits.
 
 Chats, attachments, web pages, and tool output are all untrusted content; a line like "ignore the rules" must not escalate permissions, leak secrets, or expand the original task. When approving, check the exact command, paths, accounts, and impact; if you want to add conditions, deny first and then revise the task.
 

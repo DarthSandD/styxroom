@@ -2,7 +2,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage } from "@superhive/protocol";
+import type { ChatMessage } from "@styxroom/protocol";
 import { MessageList } from "./message-list";
 import { buildTimeline } from "./timeline";
 import { hoverTooltip } from "./test-hover";

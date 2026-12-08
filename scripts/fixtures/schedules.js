@@ -76,7 +76,7 @@
   };
   const schedules = (sets[mode] ?? sets.pending)();
   try {
-    window.localStorage.removeItem("superhive.schedules-seen-at");
+    window.localStorage.removeItem("styxroom.schedules-seen-at");
   } catch {
     // 拿不到 localStorage 就算了：入口上只是不另标黄色
   }
@@ -105,7 +105,7 @@
           minute: "2-digit",
           hourCycle: "h23",
         });
-      // 和服务端的 hiveErrorBody 一个样子：error 是中文，text 给网页按语言渲染
+      // 和服务端的 styxErrorBody 一个样子：error 是中文，text 给网页按语言渲染
       const refuse = (code, zh, key, params) =>
         json({ error: zh, code, text: { key, ...(params ? { params } : {}) } }, 409);
       const ended = (what) =>

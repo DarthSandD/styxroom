@@ -1,7 +1,7 @@
 // 手动跑的真机验证（rd #8876）：隔离副本 + 临时 HOME + 临时端口里真起一个 pnpm dev，
-// 在换代那几秒端口空着的时候启动桌面端的 discover() 和 `hive start`，确认它们等开发版起来，不自己起 Server 抢端口。
-// 不碰正在用的 8787 和 ~/.superhive，也不动当前仓库和它的 Agent。
-// 运行：pnpm --filter superhive exec tsx ../../scripts/dev-port-guard.smoke.ts
+// 在换代那几秒端口空着的时候启动桌面端的 discover() 和 `styx start`，确认它们等开发版起来，不自己起 Server 抢端口。
+// 不碰正在用的 8787 和 ~/.styxroom，也不动当前仓库和它的 Agent。
+// 运行：pnpm --filter styxroom exec tsx ../../scripts/dev-port-guard.smoke.ts
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { devMarkerFor, type DevMarker } from "../apps/desktop/src/dev-marker.js";
-import { discover } from "../apps/desktop/src/hive-server.js";
+import { discover } from "../apps/desktop/src/styx-server.js";
 // @ts-expect-error 纯 JS 的开发脚本，没有类型声明
 import { adoptProcess, startProcess } from "./dev-process.mjs";
 
@@ -22,10 +22,10 @@ type Child = {
 };
 
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-port-guard-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-port-guard-"));
 const home = path.join(root, "home");
 fs.mkdirSync(home);
-const ownedPidLog = path.join(root, ".superhive-dev/owned-pids");
+const ownedPidLog = path.join(root, ".styxroom-dev/owned-pids");
 let child: Child | undefined;
 let logs = "";
 const started = Date.now();
@@ -43,13 +43,13 @@ function dependencies(pkg: string) {
   const destination = path.join(root, pkg, "node_modules");
   fs.mkdirSync(destination, { recursive: true });
   for (const name of fs.readdirSync(source)) {
-    if (name === "@superhive") continue;
+    if (name === "@styxroom") continue;
     fs.symlinkSync(path.join(source, name), path.join(destination, name));
   }
-  fs.mkdirSync(path.join(destination, "@superhive"), { recursive: true });
+  fs.mkdirSync(path.join(destination, "@styxroom"), { recursive: true });
   fs.symlinkSync(
     path.join(root, "packages/protocol"),
-    path.join(destination, "@superhive/protocol"),
+    path.join(destination, "@styxroom/protocol"),
     "dir",
   );
 }
@@ -72,7 +72,7 @@ function portFreeNow(port: number): Promise<boolean> {
 
 function status(): { state: string; generation: number; error?: string } | undefined {
   try {
-    return JSON.parse(fs.readFileSync(path.join(root, ".superhive-dev/status.json"), "utf8"));
+    return JSON.parse(fs.readFileSync(path.join(root, ".styxroom-dev/status.json"), "utf8"));
   } catch {
     return undefined;
   }
@@ -105,15 +105,15 @@ async function stopRecordedProcesses() {
   }
 }
 
-/** 跑一次真的 `hive start`（当前任务线的源码，临时 HOME），拿到输出和退出码 */
-function hiveStart(port: number): Promise<{ code: number | null; output: string; ms: number }> {
+/** 跑一次真的 `styx start`（当前任务线的源码，临时 HOME），拿到输出和退出码 */
+function styxStart(port: number): Promise<{ code: number | null; output: string; ms: number }> {
   const begin = Date.now();
   return new Promise((resolve) => {
-    const tsx = path.join(checkout, "packages/superhive/node_modules/.bin/tsx");
+    const tsx = path.join(checkout, "packages/styxroom/node_modules/.bin/tsx");
     const cli = spawn(
       tsx,
       [
-        path.join(checkout, "packages/superhive/src/cli.ts"),
+        path.join(checkout, "packages/styxroom/src/cli.ts"),
         "start",
         "--host",
         "127.0.0.1",
@@ -151,7 +151,7 @@ try {
   ])
     copy(file);
   fs.symlinkSync(path.join(checkout, "node_modules"), path.join(root, "node_modules"), "dir");
-  for (const pkg of ["packages/protocol", "packages/superhive", "apps/server", "apps/web"]) {
+  for (const pkg of ["packages/protocol", "packages/styxroom", "apps/server", "apps/web"]) {
     for (const file of ["package.json", "tsconfig.json", "src"]) copy(`${pkg}/${file}`);
     dependencies(pkg);
   }
@@ -173,7 +173,7 @@ try {
   const port = await freePort();
   let webPort = await freePort();
   while (webPort === port) webPort = await freePort();
-  const markerFile = path.join(home, ".superhive/dev-supervisors", `${port}.json`);
+  const markerFile = path.join(home, ".styxroom/dev-supervisors", `${port}.json`);
   const readMarker = () => devMarkerFor(port, home);
   log(`isolated copy ${root}, HOME=${home}, Server port ${port}, Web port ${webPort}`);
   child = startProcess(process.execPath, [path.join(root, "scripts/dev.mjs")], {
@@ -208,7 +208,7 @@ try {
   assert.equal(fs.realpathSync(marker.repo!), fs.realpathSync(root));
   log(`PASS gen 1 ready; marker ${markerFile} pid=${marker.pid} state=${marker.state}`);
 
-  // ---------- 1. 换代空窗里启动 discover 和 hive start ----------
+  // ---------- 1. 换代空窗里启动 discover 和 styx start ----------
   const before = (await json(healthUrl)).instanceId;
   fs.appendFileSync(path.join(root, "apps/server/src/index.ts"), "\n// port guard smoke swap\n");
   await waitStatus("restarting", 2);
@@ -220,7 +220,7 @@ try {
   log(`swap gap: gen 2 restarting and port ${port} is free (marker state ${readMarker()?.state})`);
   // 对照：没有标记时（老逻辑）这一刻 discover 会决定自己起 Server 占这个端口
   const legacy = await discover({
-    dataDir: path.join(home, ".superhive-desktop"),
+    dataDir: path.join(home, ".styxroom-desktop"),
     preferredPort: port,
     devMarker: () => undefined,
   });
@@ -229,15 +229,15 @@ try {
   const discoverStarted = Date.now();
   const [found, cli] = await Promise.all([
     discover({
-      dataDir: path.join(home, ".superhive-desktop"),
+      dataDir: path.join(home, ".styxroom-desktop"),
       preferredPort: port,
       devMarker: () => readMarker(),
       onDevWait: (value) => {
         waits.push(value);
-        log(`desktop discover: waiting for the dev Hive (marker state ${value.state})`);
+        log(`desktop discover: waiting for the dev Styx (marker state ${value.state})`);
       },
     }),
-    hiveStart(port),
+    styxStart(port),
   ]);
   const discoverMs = Date.now() - discoverStarted;
   await waitStatus("ready", 2);
@@ -250,18 +250,18 @@ try {
     { kind: "existing", source: "dev" },
   );
   log(
-    `PASS desktop discover waited ${discoverMs}ms and connected to the new dev Hive (${JSON.stringify(found.kind === "existing" ? { origin: found.origin, source: found.source } : found)})`,
+    `PASS desktop discover waited ${discoverMs}ms and connected to the new dev Styx (${JSON.stringify(found.kind === "existing" ? { origin: found.origin, source: found.source } : found)})`,
   );
   assert.equal(cli.code, 1);
-  assert.match(cli.output, /归开发版 Hive.*正在重启/);
-  assert.match(cli.output, /上是开发版 Hive.*不另起一个/);
+  assert.match(cli.output, /归开发版 Styx.*正在重启/);
+  assert.match(cli.output, /上是开发版 Styx.*不另起一个/);
   assert.equal(
-    fs.existsSync(path.join(home, ".superhive/server.json")),
+    fs.existsSync(path.join(home, ".styxroom/server.json")),
     false,
-    "hive start did not start a Server",
+    "styx start did not start a Server",
   );
   log(
-    `PASS hive start waited ${cli.ms}ms, exit ${cli.code}:\n${cli.output.replace(/^/gm, "    ")}`,
+    `PASS styx start waited ${cli.ms}ms, exit ${cli.code}:\n${cli.output.replace(/^/gm, "    ")}`,
   );
 
   // ---------- 2. 开发版一直起不来：discover 等到上限后换端口，不占开发版的端口 ----------
@@ -271,7 +271,7 @@ try {
   await waitStatus("failed", 3);
   const fallbackStarted = Date.now();
   const fallback = await discover({
-    dataDir: path.join(home, ".superhive-desktop"),
+    dataDir: path.join(home, ".styxroom-desktop"),
     preferredPort: port,
     devMarker: () => readMarker(),
     devWaitMs: 4_000,
@@ -280,7 +280,7 @@ try {
   assert.ok(fallback.kind === "start" && fallback.port !== port, "never the dev port");
   assert.equal(fallback.kind === "start" && fallback.devFallback?.port, port);
   log(
-    `PASS dev Hive down for ${Date.now() - fallbackStarted}ms: discover falls back to ${JSON.stringify(fallback)}`,
+    `PASS dev Styx down for ${Date.now() - fallbackStarted}ms: discover falls back to ${JSON.stringify(fallback)}`,
   );
   fs.writeFileSync(indexFile, original);
   await waitStatus("ready", 4);
@@ -320,7 +320,7 @@ try {
   await stopRecordedProcesses();
   assert.equal(fs.existsSync(markerFile), false, "marker removed on stop");
   const afterStop = await discover({
-    dataDir: path.join(home, ".superhive-desktop"),
+    dataDir: path.join(home, ".styxroom-desktop"),
     preferredPort: port,
     devMarker: () => readMarker(),
   });

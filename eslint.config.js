@@ -73,9 +73,9 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/.astro/**",
       ".claude/**",
-      "**/.superhive-dev/**",
+      "**/.styxroom-dev/**",
       "output/**",
-      "packages/superhive/web/**",
+      "packages/styxroom/web/**",
       // 桌面端的组装目录、打包产物和测试报告
       "apps/desktop/.stage/**",
       "apps/desktop/out/**",

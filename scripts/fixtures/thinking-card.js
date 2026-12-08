@@ -17,7 +17,7 @@
 
   const pi =
     "node_modules/.pnpm/@earendil-works+pi-coding-agent@1.8.0_@modelcontextprotocol+sdk@1.24.3_zod@3.25.76/node_modules/@earendil-works/pi-coding-agent/dist";
-  const cd = `cd ~/Coding/ai-hive-wt/rd-claude4-bee-user-mcp; P=${pi};`;
+  const cd = `cd ~/Coding/ai-styx-wt/rd-claude4-bee-user-mcp; P=${pi};`;
   const tool = (id, kind, summary, from, to, name) => ({
     id,
     kind: "tool",
@@ -50,8 +50,8 @@
       300,
       296,
     ),
-    tool("r1", "read", "packages/superhive/src/pi-client.ts", 295, 294, "Read"),
-    tool("r2", "read", "packages/superhive/src/pi-runtime.ts", 294, 293, "Read"),
+    tool("r1", "read", "packages/styxroom/src/pi-client.ts", 295, 294, "Read"),
+    tool("r2", "read", "packages/styxroom/src/pi-runtime.ts", 294, 293, "Read"),
     tool("r3", "read", `${pi}/core/sdk.js`, 293, 292, "Read"),
     tool(
       "c1",
@@ -100,7 +100,7 @@
     tool("a1", "read", "apps/server/src/im/im-hub.ts", 190, 189, "Read"),
     tool("a2", "write", "apps/server/src/im/im-hub.ts", 150, 149, "Edit"),
     said("a3", "text", "改好了，跑一遍 IM 相关的测试。", 60),
-    tool("a4", "command", "pnpm --filter @superhive/server test im", 41, undefined, "Bash"),
+    tool("a4", "command", "pnpm --filter @styxroom/server test im", 41, undefined, "Bash"),
   ];
 
   const messages = [
@@ -108,7 +108,7 @@
       sender: "rd-claude",
       mentions: ["rd-claude4"],
       content:
-        "@rd-claude4 给内置 Bee 放开「用户自己装的」第三方 MCP 和 pi 扩展（rd #11443 问为什么 Bee 用不了第三方 MCP、插件）。背景（我已查过）：现在只给了它 Hive 自己那个 MCP，扩展整个关掉了……",
+        "@rd-claude4 给内置 Bee 放开「用户自己装的」第三方 MCP 和 pi 扩展（rd #11443 问为什么 Bee 用不了第三方 MCP、插件）。背景（我已查过）：现在只给了它 Styx 自己那个 MCP，扩展整个关掉了……",
       secondsAgo: 51 * 60 + 40,
     },
     {

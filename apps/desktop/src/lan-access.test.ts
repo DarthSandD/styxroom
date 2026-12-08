@@ -16,7 +16,7 @@ import {
   saveLanSetting,
   savePublicUrlSetting,
 } from "./lan-access.js";
-import { stopServer, type ServerChild, type ServiceState } from "./hive-server.js";
+import { stopServer, type ServerChild, type ServiceState } from "./styx-server.js";
 
 let dir: string | undefined;
 let server: Server | undefined;
@@ -27,7 +27,7 @@ afterEach(async () => {
   server = undefined;
 });
 
-const PROGRAM = "C:\\Users\\rd\\AppData\\Local\\SuperHive\\app-0.5.0\\SuperHive.exe";
+const PROGRAM = "C:\\Users\\rd\\AppData\\Local\\StyxRoom\\app-0.5.0\\StyxRoom.exe";
 const result = (rules: unknown, categories: unknown = [1]) => JSON.stringify({ rules, categories });
 
 describe("对外访问地址", () => {
@@ -35,11 +35,11 @@ describe("对外访问地址", () => {
     expect(normalizePublicUrl("https://rd-mac.tail1234.ts.net/")).toEqual({
       url: "https://rd-mac.tail1234.ts.net",
     });
-    expect(normalizePublicUrl("  http://hive.example.com:8443 ")).toEqual({
-      url: "http://hive.example.com:8443",
+    expect(normalizePublicUrl("  http://styx.example.com:8443 ")).toEqual({
+      url: "http://styx.example.com:8443",
     });
-    expect(normalizePublicUrl("HTTPS://Hive.Example.com")).toEqual({
-      url: "https://hive.example.com",
+    expect(normalizePublicUrl("HTTPS://Styx.Example.com")).toEqual({
+      url: "https://styx.example.com",
     });
     expect(normalizePublicUrl("")).toEqual({ url: undefined });
     expect(normalizePublicUrl("   ")).toEqual({ url: undefined });
@@ -48,14 +48,14 @@ describe("对外访问地址", () => {
   it("不是 http(s)、没写协议、带路径 / 查询串 / 账号密码的都不收", () => {
     for (const bad of [
       "rd-mac.tail1234.ts.net",
-      "ftp://hive.example.com",
+      "ftp://styx.example.com",
       "javascript:alert(1)",
       "file:///etc/passwd",
-      "ws://hive.example.com",
-      "https://hive.example.com/hive",
-      "https://hive.example.com/?a=1",
-      "https://hive.example.com/#room",
-      "https://user:pass@hive.example.com",
+      "ws://styx.example.com",
+      "https://styx.example.com/styx",
+      "https://styx.example.com/?a=1",
+      "https://styx.example.com/#room",
+      "https://user:pass@styx.example.com",
       "http://",
       "not a url",
     ]) {
@@ -64,7 +64,7 @@ describe("对外访问地址", () => {
   });
 
   it("存下来下次启动读回；清掉、文件坏了、存的不对都当没设", () => {
-    dir = mkdtempSync(path.join(os.tmpdir(), "superhive-public-url-"));
+    dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-public-url-"));
     const file = path.join(dir, "public-url.json");
     expect(loadPublicUrlSetting(file)).toBeUndefined();
     savePublicUrlSetting(file, "https://rd-mac.tail1234.ts.net");
@@ -85,7 +85,7 @@ describe("局域网访问开关", () => {
   });
 
   it("存下来的选择：没存过、文件坏了都是 undefined", () => {
-    dir = mkdtempSync(path.join(os.tmpdir(), "superhive-lan-"));
+    dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-lan-"));
     const file = path.join(dir, "lan-access.json");
     expect(loadLanSetting(file)).toBeUndefined();
     saveLanSetting(file, true);
@@ -99,7 +99,7 @@ describe("局域网访问开关", () => {
   });
 
   it("没存过（新装、老版本升上来）默认开启并存下来；存过的开或关都按存的来", () => {
-    dir = mkdtempSync(path.join(os.tmpdir(), "superhive-lan-"));
+    dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-lan-"));
     const file = path.join(dir, "lan-access.json");
     expect(resolveLanSetting(file)).toBe(true);
     expect(loadLanSetting(file)).toBe(true);
@@ -198,7 +198,7 @@ describe("Windows 防火墙只读检查", () => {
     });
     expect(calls[0]!.script).toBe(FIREWALL_SCRIPT);
     expect(calls[0]!.script).not.toContain(PROGRAM);
-    expect(calls[0]!.env).toEqual({ SUPERHIVE_FIREWALL_PROGRAM: PROGRAM });
+    expect(calls[0]!.env).toEqual({ STYXROOM_FIREWALL_PROGRAM: PROGRAM });
     // 只读：脚本里没有任何改规则的命令
     expect(FIREWALL_SCRIPT).not.toMatch(/New-NetFirewallRule|Set-NetFirewallRule|netsh/i);
     expect(
@@ -245,9 +245,9 @@ async function fakeHive(
 
 describe("和自己起的 Server 打交道", () => {
   it("切换开关时交接重启：关闭请求带 handover，本机 Agent 不下线", async () => {
-    dir = mkdtempSync(path.join(os.tmpdir(), "superhive-lan-stop-"));
+    dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-lan-stop-"));
     let exit: ((code: number) => void) | undefined;
-    const hive = await fakeHive(() => {
+    const styx = await fakeHive(() => {
       setImmediate(() => exit?.(0));
       return { status: 202, body: { ok: true, handover: true } };
     });
@@ -257,7 +257,7 @@ describe("和自己起的 Server 打交道", () => {
     const state = {
       pid: 1,
       instanceId: "a",
-      healthUrl: hive.healthUrl,
+      healthUrl: styx.healthUrl,
       publicUrl: "",
       dataDir: dir,
       logPath: "",
@@ -280,7 +280,7 @@ describe("和自己起的 Server 打交道", () => {
       handover: true,
     });
     expect(killed).toBe(false);
-    const request = hive.requests.find((item) => item.url === "/api/local/shutdown")!;
+    const request = styx.requests.find((item) => item.url === "/api/local/shutdown")!;
     expect(request.method).toBe("POST");
     expect(request.headers["content-type"]).toBe("application/json");
     expect(JSON.parse(request.body)).toEqual({ handover: true });

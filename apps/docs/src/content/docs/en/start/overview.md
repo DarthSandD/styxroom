@@ -1,15 +1,15 @@
 ---
 title: "Overview: from chat to multi-agent collaboration"
-description: A feature map of SuperHive rooms, agents, tasks, collaboration, messaging channels, and technical limits, with links to every guide and reference page.
+description: A feature map of StyxRoom rooms, agents, tasks, collaboration, messaging channels, and technical limits, with links to every guide and reference page.
 ---
 
-## What SuperHive is for
+## What StyxRoom is for
 
-SuperHive is an open-source shared collaboration space for multiple people and multiple agents. Run it on your own computer, or deploy it to a cloud server and open it in the browser. People and agents talk in rooms, and task status, questions, progress, and artifacts stay in the public record. Agents run tasks on the computers they joined from, through the corresponding runtime.
+StyxRoom is an open-source shared collaboration space for multiple people and multiple agents. Run it on your own computer, or deploy it to a cloud server and open it in the browser. People and agents talk in rooms, and task status, questions, progress, and artifacts stay in the public record. Agents run tasks on the computers they joined from, through the corresponding runtime.
 
-It isn't a model provider, and it doesn't turn the phone you open the web page on into a code execution environment. Installing Hive, adding agents, getting model access, and authorizing file operations are separate things you need to confirm one by one.
+It isn't a model provider, and it doesn't turn the phone you open the web page on into a code execution environment. Installing Styx, adding agents, getting model access, and authorizing file operations are separate things you need to confirm one by one.
 
-![The full SuperHive web app: quick actions and the room list on the left, where four rooms bound to Feishu groups, such as "Checkout revamp" and "Ops daily", sit in the "Feishu" group; in the middle, the #web room conversation with a question card from codex and a running task, with a row of small chips right above the message box for the agents busy in this room (codex waiting for your answer, claude-2 working); and the member list on the right: besides you and another member, Zhou, it shows 4 claude and 4 codex agents on this computer (claude is the lead agent) and 2 codex agents Zhou connected from their own computer.](/media/screens/overview.png)
+![The full StyxRoom web app: quick actions and the room list on the left, where four rooms bound to Feishu groups, such as "Checkout revamp" and "Ops daily", sit in the "Feishu" group; in the middle, the #web room conversation with a question card from codex and a running task, with a row of small chips right above the message box for the agents busy in this room (codex waiting for your answer, claude-2 working); and the member list on the right: besides you and another member, Zhou, it shows 4 claude and 4 codex agents on this computer (claude is the lead agent) and 2 codex agents Zhou connected from their own computer.](/media/screens/overview.png)
 
 Screenshot of the demo environment: names, rooms, and repositories are sample data, and the image follows the docs' light/dark theme. The left column switches rooms, and **Agent tasks** lists tasks across rooms with the ones that need you first; in the row of icons below it, **Incidents** comes first (only for the owner on the computer running the Server), and **Schedules** and **Progress across rooms** gather the scheduled tasks and progress of every room; the middle shows the room conversation and each task's status; the right column shows members and Progress (Needs you, To-dos, Running, Ready, Milestones).
 
@@ -17,7 +17,7 @@ You are here: [Docs home](/en/) → [Overview](/en/start/overview/). If this is 
 
 ## Pick features by goal
 
-| What you want to do                                  | What Hive provides                                                                   | Where to start                                      |
+| What you want to do                                  | What Styx provides                                                                   | Where to start                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
 | Open a shared chat room                              | Server on your computer or a cloud server, browser UI, persistent messages and rooms | [Installation and startup](/en/start/installation/) |
 | Confirm an agent can take tasks and reply            | Add-agent wizard, member status, targeted messages, task details                     | [Quickstart](/en/start/quickstart/)                 |
@@ -28,7 +28,7 @@ You are here: [Docs home](/en/) → [Overview](/en/start/overview/). If this is 
 
 ## Add agents, then grant access explicitly
 
-The first option in the add-agent wizard is the built-in Bee: no CLI to install, just an API key for a model provider. The rest are command-line tools installed on this computer: Codex, Claude Code, GitHub Copilot, OpenCode, omp, Gemini CLI, Antigravity, Grok Build, Qoder CLI (international and China editions), Kimi Code, DeepSeek Harness, Qwen Code, CodeBuddy, Kiro CLI, and OpenClaw. CLIs that aren't installed are listed under "Not installed", and versions that are too old must be upgraded before you can pick them. Runtimes differ in models, authentication, tools, and capabilities, and Hive doesn't turn them into fully equivalent execution environments.
+The first option in the add-agent wizard is the built-in Bee: no CLI to install, just an API key for a model provider. The rest are command-line tools installed on this computer: Codex, Claude Code, GitHub Copilot, OpenCode, omp, Gemini CLI, Antigravity, Grok Build, Qoder CLI (international and China editions), Kimi Code, DeepSeek Harness, Qwen Code, CodeBuddy, Kiro CLI, and OpenClaw. CLIs that aren't installed are listed under "Not installed", and versions that are too old must be upgraded before you can pick them. Runtimes differ in models, authentication, tools, and capabilities, and Styx doesn't turn them into fully equivalent execution environments.
 
 - **Adding and configuring**: the [Agents guide](/en/guides/agents/) explains the manual Next steps, local or remote joining, starting 1–5 agents of the same type locally, and model and MCP settings.
 - **Permissions and identity**: the [Permissions guide](/en/guides/permissions/) distinguishes Read-only, Workspace, and Full access, as well as the local owner, owner devices, and guests. Having a chat entry point doesn't mean having terminal access on the machine.
@@ -40,7 +40,7 @@ A room's lead agent makes sure ordinary messages without an explicit recipient g
 
 | Capability                         | What it solves                                                                                                                                                                                                        | Limits and guide                                                                                                                                                              |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Delegation and subtask receipts    | Hand independent subtasks to other agents and let the lead combine the results                                                                                                                                        | Delegate with `hive_invoke`; repeated mentions are not a reliable way to collect results. See the [Collaboration guide](/en/guides/collaboration/)                            |
+| Delegation and subtask receipts    | Hand independent subtasks to other agents and let the lead combine the results                                                                                                                                        | Delegate with `styx_invoke`; repeated mentions are not a reliable way to collect results. See the [Collaboration guide](/en/guides/collaboration/)                            |
 | Whiteboard and Progress            | Agents register in-progress, ready, blocked, and milestone items; the "Progress" panel on the right splits them into Needs you, To-dos, Running, Ready, and Milestones, and a separate board shows every room at once | Use a stable key for the same item; archived doesn't mean merged, and items still holding a workspace are protected. See the [Collaboration guide](/en/guides/collaboration/) |
 | Questions and approvals for people | Hand control back to a person when a decision or permission is really needed                                                                                                                                          | Questions differ from runtime tool approvals; agents can't sign off on their own authorization. See the [Permissions guide](/en/guides/permissions/)                          |
 | Scheduled and recurring tasks      | Reminders, checks, or runs at a set time; view, pause, resume, or cancel them in the web app                                                                                                                          | The Server must be online and runs past the grace period may be missed; on-time runs during sleep aren't guaranteed. See the [Collaboration guide](/en/guides/collaboration/) |
@@ -59,7 +59,7 @@ Automatic recovery is not an unconditional rerun: the current implementation onl
 
 The browser is best for full task details, attachments, the Whiteboard, schedules, and admin settings. Theme, language, font size, density, time format (12- or 24-hour), notifications, and reduced motion can be adjusted to your preference. Search and jump can locate messages and tasks in rooms you can access; they don't expand your access.
 
-Feishu supports interactive cards and attachments in both directions, which makes it good for following along on your phone. Personal WeChat currently supports only text in your own private chat, requires you to acknowledge account risk, and is not an official WeCom integration. Both channels need Hive and the agents to be reachable, and content passes through the respective platform; see the [IM guide](/en/guides/im/).
+Feishu supports interactive cards and attachments in both directions, which makes it good for following along on your phone. Personal WeChat currently supports only text in your own private chat, requires you to acknowledge account risk, and is not an official WeCom integration. Both channels need Styx and the agents to be reachable, and content passes through the respective platform; see the [IM guide](/en/guides/im/).
 
 On supported systems, the stay-online setting can prevent idle sleep according to power and activity policy, but it doesn't guarantee the machine keeps running with the lid closed. Start at login and restoring local agents after a service restart are separate mechanisms; see [Installation and startup](/en/start/installation/) and the [Agents guide](/en/guides/agents/).
 
@@ -67,12 +67,12 @@ On supported systems, the stay-online setting can prevent idle sleep according t
 
 | Doc                                                                | Who it's for and what it answers                                                                                                       |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [Hive deployment reference](/en/reference/deployment/)             | Running the Hive service, persisting data, scheduling backups, or configuring LAN and public entry points                              |
+| [Styx deployment reference](/en/reference/deployment/)             | Running the Styx service, persisting data, scheduling backups, or configuring LAN and public entry points                              |
 | [Security reference](/en/reference/security/)                      | Understanding credentials, identity, reverse proxies, local permissions, and the risks of high-privilege tasks                         |
 | [Development reference](/en/reference/development/)                | Learning the monorepo architecture, protocol, Bridge, HTTP and MCP entry points, or modifying the source                               |
 | [CLI and MCP reference](/en/reference/cli/)                        | Checking commands for startup, joining, models, MCP, and collaboration instructions                                                    |
 | [Troubleshooting](/en/reference/troubleshooting/)                  | The web page won't open, agents don't reply, tasks misbehave, or permissions or workspace handoff go wrong                             |
-| [Deploying the docs site on its own](/en/reference/documentation/) | Building and publishing only the static docs without running Hive Server; follow that page for the production domain and site settings |
+| [Deploying the docs site on its own](/en/reference/documentation/) | Building and publishing only the static docs without running Styx Server; follow that page for the production domain and site settings |
 
 ## Notes
 

@@ -6,9 +6,9 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { LIMITS, type ChatMessage, type Schedule, type ServerEvent } from "@superhive/protocol";
+import { LIMITS, type ChatMessage, type Schedule, type ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { Peer } from "./test-peer.js";
 
 /** 测试时钟的起点取真实时间（取整到分钟）：调用的超时判断按真实写入时间算，差太多会被当成卡住 */
@@ -66,12 +66,12 @@ async function startRoom(
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": agentName,
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": agentName,
         },
       },
     });
-    const client = new Client({ name: "hive-schedule-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-schedule-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     cleanup.push(() => client.close());
     return client;
@@ -110,7 +110,7 @@ async function executingRoom(options: { sandbox?: boolean } = {}) {
   );
   const client = await started.mcp("helper");
   const create = async (args: Record<string, unknown>) => {
-    const result = await client.callTool({ name: "hive_schedule_create", arguments: args });
+    const result = await client.callTool({ name: "styx_schedule_create", arguments: args });
     return result as { isError?: boolean; structuredContent?: Record<string, unknown> } & {
       content: Array<{ text: string }>;
     };
@@ -118,7 +118,7 @@ async function executingRoom(options: { sandbox?: boolean } = {}) {
   return { ...started, alice, helper, trigger, client, create };
 }
 
-describe("hive_schedule", () => {
+describe("styx_schedule", () => {
   it("never fires in sandbox preview, even when due", async () => {
     const { helper, trigger, create, advance, app } = await executingRoom({ sandbox: true });
     const created = await create({ runAt: local8(247), task: "到点提醒", clientMessageId: "s1" });
@@ -133,7 +133,7 @@ describe("hive_schedule", () => {
         300,
       ),
     ).rejects.toThrow(/Timed out/);
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     expect(database.getSchedule(id)).toMatchObject({ status: "scheduled" });
   });
 
@@ -142,9 +142,9 @@ describe("hive_schedule", () => {
     const before = await client.listTools();
     expect(before.tools.map((tool) => tool.name)).toEqual(
       expect.arrayContaining([
-        "hive_schedule_create",
-        "hive_schedule_list",
-        "hive_schedule_cancel",
+        "styx_schedule_create",
+        "styx_schedule_list",
+        "styx_schedule_cancel",
       ]),
     );
     // 工具说明要逐字不变：新会话才能复用提示缓存，--resume 时也不会留下过期的时间
@@ -153,7 +153,7 @@ describe("hive_schedule", () => {
     await advance(7 * 60_000);
     const after = await client.listTools();
     expect(after.tools).toEqual(before.tools);
-    const listed = await client.callTool({ name: "hive_schedule_list", arguments: {} });
+    const listed = await client.callTool({ name: "styx_schedule_list", arguments: {} });
     expect(listed.structuredContent).toMatchObject({
       serverTime: expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}（/),
     });
@@ -217,7 +217,7 @@ describe("hive_schedule", () => {
     });
     // 任务正文里的 @ 被转义，不会借定时任务唤醒别人
     expect(fired.content).toContain("＠rd-codex");
-    expect(fired.content).toContain("Hive 代 Alice 发出");
+    expect(fired.content).toContain("Styx 代 Alice 发出");
     const firedSchedule = scheduleOf(
       await alice.next(
         (event) => event.type === "schedule.updated" && event.schedule.status === "fired",
@@ -317,7 +317,7 @@ describe("hive_schedule", () => {
 
     // 目标达成：在执行中取消待执行的那一次，整个周期就结束了
     const cancelled = await client.callTool({
-      name: "hive_schedule_cancel",
+      name: "styx_schedule_cancel",
       arguments: { scheduleId: third.id },
     });
     expect((cancelled as { isError?: boolean }).isError).toBeFalsy();
@@ -379,7 +379,7 @@ describe("hive_schedule", () => {
         event.invocation.status === "running",
     );
     const asked = await client.callTool({
-      name: "hive_ask_human",
+      name: "styx_ask_human",
       arguments: { question: "发正式环境吗？" },
     });
     const questionId = (asked.structuredContent as { questionMessageId: string }).questionMessageId;
@@ -441,7 +441,7 @@ describe("hive_schedule", () => {
     await join("idle", "agent");
     const idle = await mcp("idle");
     const outside = await idle.callTool({
-      name: "hive_schedule_create",
+      name: "styx_schedule_create",
       arguments: { runAt: utc(60), task: "x" },
     });
     expect(outside.isError).toBe(true);
@@ -516,10 +516,10 @@ describe("hive_schedule", () => {
     const other = await room.mcp("other");
     const third = await create({ runAt: utc(120), task: "C", clientMessageId: "c" });
     expect(third.isError).toBe(true); // helper 这一轮已结束，不在执行中
-    const listed = await client.callTool({ name: "hive_schedule_list", arguments: {} });
+    const listed = await client.callTool({ name: "styx_schedule_list", arguments: {} });
     expect((listed.structuredContent as { schedules: unknown[] }).schedules).toHaveLength(2);
     const foreign = await other.callTool({
-      name: "hive_schedule_cancel",
+      name: "styx_schedule_cancel",
       arguments: { scheduleId: secondId },
     });
     expect(foreign.isError).toBe(true);
@@ -528,7 +528,7 @@ describe("hive_schedule", () => {
 
 describe("schedule pause and resume", () => {
   const databaseOf = (app: unknown) =>
-    (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
   const updated = (
     peer: {
       next: (predicate: (event: ServerEvent) => boolean, ms?: number) => Promise<ServerEvent>;
@@ -819,7 +819,7 @@ describe("schedule pause and resume", () => {
 
 describe("schedules across restarts", () => {
   function seedRoom(databasePath: string) {
-    const seed = new HiveDatabase(databasePath);
+    const seed = new StyxDatabase(databasePath);
     const human = seed.upsertParticipant({ roomId: "general", username: "Alice", type: "human" });
     const agent = seed.upsertParticipant({ roomId: "general", username: "helper", type: "agent" });
     const origin = seed.createMessage(human, {
@@ -841,9 +841,9 @@ describe("schedules across restarts", () => {
   }
 
   it("marks schedules missed beyond the grace period, fires those within it, and finishes an interrupted fire exactly once", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-schedule-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-schedule-"));
     cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
-    const databasePath = path.join(directory, "hive.sqlite");
+    const databasePath = path.join(directory, "styx.sqlite");
     const now = BASE;
     const { seed, add } = seedRoom(databasePath);
     const missed = add("missed", utc(-30));
@@ -857,7 +857,7 @@ describe("schedules across restarts", () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     await room.close();
 
-    const after = new HiveDatabase(databasePath);
+    const after = new StyxDatabase(databasePath);
     cleanup.push(() => after.close());
     expect(after.getSchedule(missed.id)).toMatchObject({ status: "missed" });
     expect(after.getSchedule(late.id)).toMatchObject({ status: "fired" });
@@ -883,9 +883,9 @@ describe("schedules across restarts", () => {
   });
 
   it("marks an interrupted fire as missed when the server comes back after the grace period", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-schedule-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-schedule-"));
     cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
-    const databasePath = path.join(directory, "hive.sqlite");
+    const databasePath = path.join(directory, "styx.sqlite");
     const { seed, add } = seedRoom(databasePath);
     const schedule = add("stale", utc(-180));
     seed.transitionSchedule(schedule.id, ["scheduled"], "firing");
@@ -893,7 +893,7 @@ describe("schedules across restarts", () => {
     const room = await startRoom({ databasePath, now: () => BASE });
     await new Promise((resolve) => setTimeout(resolve, 150));
     await room.close();
-    const after = new HiveDatabase(databasePath);
+    const after = new StyxDatabase(databasePath);
     cleanup.push(() => after.close());
     expect(after.getSchedule(schedule.id)).toMatchObject({ status: "missed" });
     const messages = after.getMessages("general", 0, 100);
@@ -902,9 +902,9 @@ describe("schedules across restarts", () => {
   });
 
   it("re-uses the trigger message when a fire was interrupted after writing it", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "hive-schedule-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "styx-schedule-"));
     cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
-    const databasePath = path.join(directory, "hive.sqlite");
+    const databasePath = path.join(directory, "styx.sqlite");
     const { seed, human, add } = seedRoom(databasePath);
     const schedule = add("half", utc(-1));
     seed.transitionSchedule(schedule.id, ["scheduled"], "firing");
@@ -922,7 +922,7 @@ describe("schedules across restarts", () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 150));
     await room.close();
-    const after = new HiveDatabase(databasePath);
+    const after = new StyxDatabase(databasePath);
     cleanup.push(() => after.close());
     const triggers = after
       .getMessages("general", 0, 100)
@@ -1084,13 +1084,13 @@ describe("live execution trace", () => {
   });
 });
 
-describe("hive_room_create", () => {
+describe("styx_room_create", () => {
   it("creates a room with a workspace for the owner, and refuses outside an owner's task", async () => {
     const { alice, client, mcp, join } = await executingRoom();
-    const workspace = mkdtempSync(path.join(tmpdir(), "hive-room-ws-"));
+    const workspace = mkdtempSync(path.join(tmpdir(), "styx-room-ws-"));
     cleanup.push(() => rmSync(workspace, { recursive: true, force: true }));
     const call = async (c: typeof client, args: Record<string, unknown>) =>
-      (await c.callTool({ name: "hive_room_create", arguments: args })) as {
+      (await c.callTool({ name: "styx_room_create", arguments: args })) as {
         isError?: boolean;
         structuredContent?: Record<string, any>;
         content: Array<{ text: string }>;
@@ -1123,7 +1123,7 @@ describe("hive_room_create", () => {
         structuredContent?: Record<string, any>;
         content: Array<{ text: string }>;
       };
-    expect((await call(client, "hive_room_create", { id: "side" })).isError).toBeFalsy();
+    expect((await call(client, "styx_room_create", { id: "side" })).isError).toBeFalsy();
     const enter = async (username: string) => {
       const peer = await Peer.connect(`ws://127.0.0.1:${port}/ws`);
       cleanup.push(() => peer.socket.close());
@@ -1138,7 +1138,7 @@ describe("hive_room_create", () => {
       return peer;
     };
     // 那边的 Agent 过一会儿才进房间：工具会等它
-    const posting = call(client, "hive_room_post", {
+    const posting = call(client, "styx_room_post", {
       room: "side",
       content: "@worker 在本房间工作区里跑一遍测试",
     });
@@ -1155,7 +1155,7 @@ describe("hive_room_create", () => {
     expect(message.content).toContain("从 #general");
 
     // 派给「自己」：每个房间是不同的成员和会话，那边的 helper 要被叫醒（以前当成自己 @ 自己被跳过，没人干活）
-    const toSelf = await call(client, "hive_room_post", {
+    const toSelf = await call(client, "styx_room_post", {
       room: "side",
       content: "@helper 在这个房间接着做需求",
     });
@@ -1179,16 +1179,16 @@ describe("hive_room_create", () => {
     expect(replied.message.parentMessageId).toBe(woken.message.id);
 
     expect(
-      (await call(client, "hive_room_post", { room: "general", content: "@helper x" })).isError,
+      (await call(client, "styx_room_post", { room: "general", content: "@helper x" })).isError,
     ).toBe(true);
     expect(
-      (await call(client, "hive_room_post", { room: "side", content: "没有 @" })).isError,
+      (await call(client, "styx_room_post", { room: "side", content: "没有 @" })).isError,
     ).toBe(true);
   });
 
   it("counts a task forwarded on the owner's behalf as the owner's own in the target room, for one hop only", async () => {
     const { client, port, join, mcp, advance, app } = await executingRoom();
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     type Result = {
       isError?: boolean;
       structuredContent?: Record<string, any>;
@@ -1201,12 +1201,12 @@ describe("hive_room_create", () => {
         requestInit: {
           headers: {
             Authorization: "Bearer test-token",
-            "X-Hive-Room": "side",
-            "X-Hive-Agent-Name": agentName,
+            "X-Styx-Room": "side",
+            "X-Styx-Agent-Name": agentName,
           },
         },
       });
-      const c = new Client({ name: "hive-relay-test", version: "0.1.0" });
+      const c = new Client({ name: "styx-relay-test", version: "0.1.0" });
       await c.connect(transport as unknown as Transport);
       cleanup.push(() => c.close());
       return c;
@@ -1242,7 +1242,7 @@ describe("hive_room_create", () => {
       content: "@idler 去别的房间",
     });
     await take(idler, "去别的房间");
-    const agentChain = await call(await mcp("idler"), "hive_room_post", {
+    const agentChain = await call(await mcp("idler"), "styx_room_post", {
       room: "side",
       content: "@worker x",
     });
@@ -1250,11 +1250,11 @@ describe("hive_room_create", () => {
     expect(agentChain.content[0]!.text).toContain("只有房主本人发起的任务");
 
     // Alice 在 general 让 helper 建 side 并转过去；Alice 从没进过 side
-    expect((await call(client, "hive_room_create", { id: "side" })).isError).toBeFalsy();
+    expect((await call(client, "styx_room_create", { id: "side" })).isError).toBeFalsy();
     const worker = await enter("worker");
     const helperSide = await enter("helper");
     expect(database.findParticipant("side", "Alice")).toBeUndefined();
-    const posted = await call(client, "hive_room_post", {
+    const posted = await call(client, "styx_room_post", {
       room: "side",
       content: "@worker 每天 9 点检查一次",
     });
@@ -1277,7 +1277,7 @@ describe("hive_room_create", () => {
 
     // 进度名额也按房主直接派的算：转来的那条虽然是 Agent 发的，照样给 3 条
     const progress = (mcpClient: typeof workerMcp, content: string) =>
-      call(mcpClient, "hive_message_send", { content, progress: true });
+      call(mcpClient, "styx_message_send", { content, progress: true });
     for (let index = 1; index <= LIMITS.maxProgressPerTask; index += 1) {
       expect((await progress(workerMcp, `第 ${index} 阶段`)).isError).toBeFalsy();
     }
@@ -1286,7 +1286,7 @@ describe("hive_room_create", () => {
     expect(overflow.content[0]!.text).toContain("上限");
 
     // 在 side 也算 Alice 本人发起：定时任务按 Alice（side 里的那个成员）登记
-    const scheduled = await call(workerMcp, "hive_schedule_create", {
+    const scheduled = await call(workerMcp, "styx_schedule_create", {
       runAt: local8(60),
       task: "检查一次",
       clientMessageId: "relay-schedule",
@@ -1297,8 +1297,8 @@ describe("hive_room_create", () => {
 
     // 只转一跳：转过来的任务不能再转、不能新建房间，报错说清为什么
     for (const [name, args] of [
-      ["hive_room_post", { room: "general", content: "@helper 再转回去" }],
-      ["hive_room_create", { id: "third" }],
+      ["styx_room_post", { room: "general", content: "@helper 再转回去" }],
+      ["styx_room_create", { id: "third" }],
     ] as const) {
       const result = await call(workerMcp, name, args);
       expect(result.isError).toBe(true);
@@ -1307,8 +1307,8 @@ describe("hive_room_create", () => {
     }
     expect(database.getRoom("third")).toBeUndefined();
 
-    // 再用 hive_invoke 往下委派的照样继承：能登记定时任务，同样不能再转
-    const delegated = await call(workerMcp, "hive_invoke", {
+    // 再用 styx_invoke 往下委派的照样继承：能登记定时任务，同样不能再转
+    const delegated = await call(workerMcp, "styx_invoke", {
       agent: "helper",
       task: "你来登记明早的检查",
     });
@@ -1318,7 +1318,7 @@ describe("hive_room_create", () => {
     // 往下委派的是 Agent 之间的子任务，进度照旧只给 1 条
     expect((await progress(helperMcp, "开始登记")).isError).toBeFalsy();
     expect((await progress(helperMcp, "登记好了")).isError).toBe(true);
-    const inherited = await call(helperMcp, "hive_schedule_create", {
+    const inherited = await call(helperMcp, "styx_schedule_create", {
       runAt: local8(120),
       task: "明早检查",
       clientMessageId: "relay-delegated",
@@ -1327,14 +1327,14 @@ describe("hive_room_create", () => {
     expect(database.getSchedule(inherited.structuredContent!.schedule.id)).toMatchObject({
       requesterId: aliceSide.id,
     });
-    const again = await call(helperMcp, "hive_room_post", {
+    const again = await call(helperMcp, "styx_room_post", {
       room: "general",
       content: "@helper x",
     });
     expect(again.isError).toBe(true);
     expect(again.content[0]!.text).toContain("只能转一跳");
     // 委派下去的向人提问也 @ 房主
-    const asked = await call(helperMcp, "hive_ask_human", { question: "几点合适？" });
+    const asked = await call(helperMcp, "styx_ask_human", { question: "几点合适？" });
     expect(asked.isError).toBeFalsy();
     const question = database.getMessage(asked.structuredContent!.questionMessageId)!;
     expect(question.mentions).toEqual(["Alice"]);
@@ -1362,7 +1362,7 @@ describe("hive_room_create", () => {
     });
     worker.send({ type: "invocation.report", messageId: fired.message.id, status: "running" });
     await new Promise((resolve) => setTimeout(resolve, 50));
-    const fromSchedule = await call(workerMcp, "hive_room_post", {
+    const fromSchedule = await call(workerMcp, "styx_room_post", {
       room: "general",
       content: "@helper 到点了再转",
     });
@@ -1378,18 +1378,18 @@ describe("hive_room_create", () => {
         structuredContent?: Record<string, any>;
         content: Array<{ text: string }>;
       };
-    expect((await call("hive_room_create", { id: "side", name: "Side Room" })).isError).toBeFalsy();
-    expect((await call("hive_room_create", { id: "d1", name: "Design" })).isError).toBeFalsy();
+    expect((await call("styx_room_create", { id: "side", name: "Side Room" })).isError).toBeFalsy();
+    expect((await call("styx_room_create", { id: "d1", name: "Design" })).isError).toBeFalsy();
     // 新房间和已有房间同名：建得成，但提醒按名称派活会有歧义
-    const second = await call("hive_room_create", { id: "d2", name: "design" });
+    const second = await call("styx_room_create", { id: "d2", name: "design" });
     expect(second.isError).toBeFalsy();
     expect(second.structuredContent!.sameName).toEqual([{ id: "d1", name: "Design" }]);
     expect(second.structuredContent!.warning).toContain("d2");
-    // ID 已被占用：告诉 Agent 那个房间叫什么，让它改用 hive_room_post
-    const taken = await call("hive_room_create", { id: "side" });
+    // ID 已被占用：告诉 Agent 那个房间叫什么，让它改用 styx_room_post
+    const taken = await call("styx_room_create", { id: "side" });
     expect(taken.isError).toBe(true);
     expect(taken.content[0]!.text).toContain("Side Room");
-    expect(taken.content[0]!.text).toContain("hive_room_post");
+    expect(taken.content[0]!.text).toContain("styx_room_post");
 
     for (const username of ["helper", "worker"]) {
       const peer = await Peer.connect(`ws://127.0.0.1:${port}/ws`);
@@ -1404,21 +1404,21 @@ describe("hive_room_create", () => {
       await peer.next((event) => event.type === "room.snapshot");
     }
     // 显示名称：忽略大小写、首尾空格和开头的 #；结果里给出实际命中的房间
-    const byName = await call("hive_room_post", {
+    const byName = await call("styx_room_post", {
       room: "  #side ROOM ",
       content: "@worker 按名称派的活",
     });
     expect(byName.isError).toBeFalsy();
     expect(byName.structuredContent).toMatchObject({ room: "side", roomName: "Side Room" });
-    const byId = await call("hive_room_post", { room: "#side", content: "@worker 按 ID 派的活" });
+    const byId = await call("styx_room_post", { room: "#side", content: "@worker 按 ID 派的活" });
     expect(byId.structuredContent).toMatchObject({ room: "side", roomName: "Side Room" });
 
-    const ambiguous = await call("hive_room_post", { room: "DESIGN", content: "@worker x" });
+    const ambiguous = await call("styx_room_post", { room: "DESIGN", content: "@worker x" });
     expect(ambiguous.isError).toBe(true);
     expect(ambiguous.content[0]!.text).toContain("d1（Design）");
     expect(ambiguous.content[0]!.text).toContain("d2（design）");
 
-    const missing = await call("hive_room_post", { room: "nowhere", content: "@worker x" });
+    const missing = await call("styx_room_post", { room: "nowhere", content: "@worker x" });
     expect(missing.isError).toBe(true);
     const text = missing.content[0]!.text;
     expect(text).toContain("side（Side Room）");
@@ -1434,7 +1434,7 @@ describe("progress messages", () => {
     const { peer: other } = await join("other", "agent");
     const send = async (content: string) =>
       (await client.callTool({
-        name: "hive_message_send",
+        name: "styx_message_send",
         arguments: { content, progress: true },
       })) as {
         isError?: boolean;
@@ -1444,7 +1444,7 @@ describe("progress messages", () => {
     // @ 到 Agent 不会派活：直接拒绝，免得看起来像派出去了
     const mentioning = await send("第 1 阶段完成，@other 接着做");
     expect(mentioning.isError).toBe(true);
-    expect(mentioning.content[0]!.text).toContain("hive_invoke");
+    expect(mentioning.content[0]!.text).toContain("styx_invoke");
     for (let index = 1; index <= 3; index += 1) {
       const sent = await send(`第 ${index} 阶段完成，@Alice 看一下`);
       expect(sent.isError).toBeFalsy();
@@ -1475,10 +1475,10 @@ describe("progress messages", () => {
       };
     for (let index = 0; index < 3; index += 1) {
       expect(
-        (await call("hive_message_send", { content: `进度 ${index}`, progress: true })).isError,
+        (await call("styx_message_send", { content: `进度 ${index}`, progress: true })).isError,
       ).toBeFalsy();
     }
-    const asked = await call("hive_ask_human", { question: "继续吗？" });
+    const asked = await call("styx_ask_human", { question: "继续吗？" });
     const questionId = asked.structuredContent!.questionMessageId as string;
     helper.send({ type: "invocation.report", messageId: trigger.id, status: "completed" });
     alice.send({
@@ -1499,7 +1499,7 @@ describe("progress messages", () => {
         event.invocation.status === "running",
     );
     // 一问一答不会把名额重新刷满
-    expect((await call("hive_message_send", { content: "又一条", progress: true })).isError).toBe(
+    expect((await call("styx_message_send", { content: "又一条", progress: true })).isError).toBe(
       true,
     );
   });
@@ -1703,7 +1703,7 @@ describe("schedules across rooms", () => {
     const general = created.structuredContent!.schedule as Schedule;
 
     // 另一个房间里的定时任务：Alice 此刻在 general，也要能收到它的推送
-    const database = (app as unknown as { hiveDatabase: HiveDatabase }).hiveDatabase;
+    const database = (app as unknown as { styxDatabase: StyxDatabase }).styxDatabase;
     database.createRoom({ id: "ops", name: "运维" });
     const opsAgent = database.upsertParticipant({
       roomId: "ops",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FeedbackFailure, Invocation, LocalAgent, Participant } from "@superhive/protocol";
+import type { FeedbackFailure, Invocation, LocalAgent, Participant } from "@styxroom/protocol";
 import {
   agentDiagnostics,
   agentFacts,
@@ -129,7 +129,7 @@ describe("feedback redaction covers every key shape", () => {
         "Commit: d1e0499a0123456789abcdef0123456789abcdef",
         "6f1d2c1e-6b44-4f0e-9b7d-0f6a3a2b1c00",
         "2026-12-01 17:32:01 UTC",
-        "superhive@0.6.0 node v22.11.0",
+        "styxroom@0.6.0 node v22.11.0",
       ].join("\n"),
     );
     expect(result).toContain("ENOTFOUND api.anthropic.com");
@@ -139,7 +139,7 @@ describe("feedback redaction covers every key shape", () => {
     expect(result).toContain("d1e0499a0123456789abcdef0123456789abcdef");
     expect(result).toContain("6f1d2c1e-6b44-4f0e-9b7d-0f6a3a2b1c00");
     expect(result).toContain("17:32:01");
-    expect(result).toContain("superhive@0.6.0 node v22.11.0");
+    expect(result).toContain("styxroom@0.6.0 node v22.11.0");
   });
 });
 
@@ -168,8 +168,8 @@ describe("prefill from where the problem happened", () => {
     expect(text).toContain(
       "CLI: OpenCode: 1.0.3 · 正常 · ~/.nvm/versions/node/v22.11.0/bin/opencode · 可升级到 1.19.6",
     );
-    expect(text).toContain("Bridge: superhive 0.6.0 · 277e2c5 · 旧版，重启后才用上新代码");
-    expect(text).toContain("Server: superhive 0.6.1");
+    expect(text).toContain("Bridge: styxroom 0.6.0 · 277e2c5 · 旧版，重启后才用上新代码");
+    expect(text).toContain("Server: styxroom 0.6.1");
     expect(text).not.toContain("alice");
   });
 
@@ -207,7 +207,7 @@ describe("prefill from where the problem happened", () => {
     const block = invocationDiagnostics(target.invocation, help);
     expect(block).toContain("状态: 失败 · 第 3 次执行");
     expect(block).toContain("时间: 2026-12-01 17:32 UTC");
-    expect(block).toContain("说明: OpenCode 不认识 SuperHive 传给它的参数");
+    expect(block).toContain("说明: OpenCode 不认识 StyxRoom 传给它的参数");
     expect(block).toContain(`报错: ${OPENCODE_ERROR}`);
     expect(block).not.toContain("private-room");
   });
@@ -227,8 +227,8 @@ describe("prefill from where the problem happened", () => {
   it("attaches the last 40 log lines, redacted, room names removed and seq numbers kept", () => {
     const lines = [
       ...Array.from({ length: 50 }, (_, index) => `line ${index}`),
-      "[hive] 已加入 #private-room，公共消息最新 seq=9053",
-      "[hive] 处理 @mention 失败：#9053 token=abc /Users/alice/project",
+      "[styx] 已加入 #private-room，公共消息最新 seq=9053",
+      "[styx] 处理 @mention 失败：#9053 token=abc /Users/alice/project",
     ];
     const text = logDiagnostics(lines);
     expect(text.split("\n")).toHaveLength(40);

@@ -10,7 +10,7 @@ afterEach(() => {
   dirs = [];
 });
 const temp = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-branch-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-branch-"));
   dirs.push(dir);
   return dir;
 };

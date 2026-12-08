@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 
-const START = "__SUPERHIVE_PATH_START__";
-const END = "__SUPERHIVE_PATH_END__";
+const START = "__STYXROOM_PATH_START__";
+const END = "__STYXROOM_PATH_END__";
 
 /** 从登录 shell 里要带回来的变量：PATH，以及代理（终端里能翻墙、客户端里的 Agent 却连不上，多半是这个） */
 export const LOGIN_SHELL_KEYS = [

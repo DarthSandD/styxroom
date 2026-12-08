@@ -11,7 +11,7 @@ import {
   type ServerText,
   type WireServerText,
   isViteDevNoise,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 
 /**
  * 失败归类：先判断是谁的问题，再按指纹合并。
@@ -329,9 +329,9 @@ const SECRET_PATTERNS: Array<[RegExp, string]> = [
     /([?&#;][\w.-]*?(?:token|key|secret|password|passwd|auth|signature|sig)[\w.-]*=)[^&#\s"'`]+/gi,
     `$1${SECRET}`,
   ],
-  // 键值写法："token": "…"、x-hive-owner: …、password=…
+  // 键值写法："token": "…"、x-styx-owner: …、password=…
   [
-    /((?:["']?)[\w-]*(?:token|secret|password|passwd|api[_-]?key|apikey|authorization|x-hive-owner|cookie)[\w-]*["']?\s*[:=]\s*["']?)(?!<secret>)[^\s"',;}&]+/gi,
+    /((?:["']?)[\w-]*(?:token|secret|password|passwd|api[_-]?key|apikey|authorization|x-styx-owner|cookie)[\w-]*["']?\s*[:=]\s*["']?)(?!<secret>)[^\s"',;}&]+/gi,
     `$1${SECRET}`,
   ],
 ];

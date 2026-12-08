@@ -71,11 +71,11 @@
 - `room` 档位下，非群里发起的消息如果已经按私聊档位推给房主，就不再推进群（群里也看不到房主私聊推过的那条，不会骚扰两次）；没推私聊的才合并进群。
 - 需要房主操作的（失败重试、等批准、轮数用完、权限申请）只推房主私聊、带按钮；群里只收一句不带按钮的状态说明。
 
-### Agent 照房主要求发进群（`hive_message_send` 的 `toImGroup`）
+### Agent 照房主要求发进群（`styx_message_send` 的 `toImGroup`）
 
-档位只管自动推送。房主在网页、私聊里要 Agent「发到群里」时，Agent 调 `hive_message_send` 带 `toImGroup: true`：这条照常发到房间，同时推进房间绑定的每个群（`status=bound`），不看档位，作为群里的新消息（不回复哪条、不 @ 谁），走和群推送同一套卡片（`richMessage` + `forChat` 去票据、路径和房主按钮）；`attachmentIds` 可以带上房间里已经发出的附件，图片放进卡片，多了收进「还有 N 张图」折叠面板（飞书客户端本地展开，不回调服务）。
+档位只管自动推送。房主在网页、私聊里要 Agent「发到群里」时，Agent 调 `styx_message_send` 带 `toImGroup: true`：这条照常发到房间，同时推进房间绑定的每个群（`status=bound`），不看档位，作为群里的新消息（不回复哪条、不 @ 谁），走和群推送同一套卡片（`richMessage` + `forChat` 去票据、路径和房主按钮）；`attachmentIds` 可以带上房间里已经发出的附件，图片放进卡片，多了收进「还有 N 张图」折叠面板（飞书客户端本地展开，不回调服务）。
 
-- 门禁：沿用 `ownerTask`，只认房主本人发起的任务（定时任务按登记它的人算，别的房间用 `hive_room_post` 替房主转来的也算）；访客、群成员发起的、没有人发起的 Agent 对话都拒绝。房间没绑群、群已解绑或被移出、连接暂停或断开时报错，房间里也不发这条。
+- 门禁：沿用 `ownerTask`，只认房主本人发起的任务（定时任务按登记它的人算，别的房间用 `styx_room_post` 替房主转来的也算）；访客、群成员发起的、没有人发起的 Agent 对话都拒绝。房间没绑群、群已解绑或被移出、连接暂停或断开时报错，房间里也不发这条。
 - 去重：沿用自动推送的键。自动推送已经排上的（群里发起的任务用 `msg:<id>`，`room` 档合并推送用 `g:<群>:msg:<id>`）改成马上发、不合并；没排上的用 `g:<群>:msg:<id>` 新排一条，之后的自动推送也认这个键。同一个机器人还没发出的私聊推送（`msg:<id>`）不再发。
 - 结果：发送一律经 `pump`，工具最多等 30 秒拿到每个群第一次发送的结果（`sent` / `already_sent` / `sending` / `failed` + 原因）。失败的不再自动重试，原因交还给 Agent；Agent 用同一个 `clientMessageId` 重试时房间里不多一条，发出过的群不再发。
 - 审计：每个群记一条 `im_audit`，`action=agent_group_post`，detail 带房间、群名、消息、Agent、发起人和结果。
@@ -104,9 +104,9 @@
 - **判断**（protocol 的 `groupChatterOf`，只在记进房间时算一次，之后各处只认存下的标记 `isGroupChatter`）：房主发的、群里别的机器人（智能体，`via.bot`）发的、@ 了房主（按飞书 `mentions` 里的 open_id 认；正文里直接写房主在房间里的名字、@所有人 也算）、@ 了房间里的 Agent（正文里写的名字）或群里别的机器人（`mentions` 里 `mentioned_type` 是 bot、又不是这个机器人自己）、回复的是房间里不算闲聊的那条（`quotedMessageId` 指向的消息），都不算闲聊；其余都算。
 - **网页**：`chatter-fold.ts` 把时间线里连续的闲聊并成一段（被不是闲聊的消息、撤回、跨天隔开），折成一行「群聊 N 条 · 张三、李四等 5 人 · 14:02–14:10」，就地展开、收起；展开状态按段里的消息 id 记在 App 里，换房间回来还在，刷新后收起。跳转（搜索、引用、`#message/…`）指到折起来的消息时，`jumpToMessage` 先展开那一段。渲染窗口按行数：一段闲聊算一行，最近 25 条全是闲聊时也露得出前面的消息。
 - **未读**：闲聊不算未读，不让房间在侧栏变粗、排到前面，不响提示音、不弹通知、不计「↓ N 条新消息」。Server 的 `countsAsUnreadSql`（`unreadSeq`、`lastActivityAt`）和网页的 `countsAsNewMessage` 都按 protocol 的 `countsAsUnread`。
-- **Agent**：工具结果附带的「处理期间的新消息」（`inbox.ts` 的 `pickInbox`）先列不是闲聊的，最多 20 条；还有空位时附最近 5 条闲聊，其余写「另有 N 条群聊没列出」，游标照样推过去。每一轮的公共上下文（superhive `selectPublicContext`）闲聊最后装，只用剩下的预算、最多占四分之一，装不下的不列索引、只写一句有几条。
-- **升级前的旧消息**：启动时 `HiveDatabase.backfillGroupChatter()` 按同一套规则补一次标记（`meta` 里记 `group_chatter_backfilled`，只补一次）。旧消息只剩 @ 的名字、没有 open_id：@ 的名字不是房间里的访客时（多半是房主在飞书里的名字、别的机器人）按不是闲聊算，宁可少折。
-- 不改的：「同步群里全部消息」开关照旧；passive 消息照样全部记进房间，Agent 需要时用 `hive_room_read` 读得到；没有加新的房间设置。
+- **Agent**：工具结果附带的「处理期间的新消息」（`inbox.ts` 的 `pickInbox`）先列不是闲聊的，最多 20 条；还有空位时附最近 5 条闲聊，其余写「另有 N 条群聊没列出」，游标照样推过去。每一轮的公共上下文（styxroom `selectPublicContext`）闲聊最后装，只用剩下的预算、最多占四分之一，装不下的不列索引、只写一句有几条。
+- **升级前的旧消息**：启动时 `StyxDatabase.backfillGroupChatter()` 按同一套规则补一次标记（`meta` 里记 `group_chatter_backfilled`，只补一次）。旧消息只剩 @ 的名字、没有 open_id：@ 的名字不是房间里的访客时（多半是房主在飞书里的名字、别的机器人）按不是闲聊算，宁可少折。
+- 不改的：「同步群里全部消息」开关照旧；passive 消息照样全部记进房间，Agent 需要时用 `styx_room_read` 读得到；没有加新的房间设置。
 
 ## 网页
 

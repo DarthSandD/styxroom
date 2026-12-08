@@ -7,7 +7,7 @@ import type {
   NpmUpdateChoice,
   NpmUpdateInfo,
   NpmUpdateJob,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { AppDialog } from "./app-dialog";
 import { Icon } from "./app-icons";
 import { Button, buttonClass } from "./button";
@@ -95,8 +95,8 @@ export function npmCheckNotice(
   value: NpmUpdateCheckResponse,
 ): { tone: "ok" | "info" | "danger"; text: string } | undefined {
   if (value.unavailable === "desktop")
-    return { tone: "info", text: t("这个 Hive 由桌面客户端运行，请在客户端里检查更新。") };
-  if (value.unavailable) return { tone: "info", text: t("这个 Hive 不在网页里检查更新。") };
+    return { tone: "info", text: t("这个 Styx 由桌面客户端运行，请在客户端里检查更新。") };
+  if (value.unavailable) return { tone: "info", text: t("这个 Styx 不在网页里检查更新。") };
   if (value.blocker === "source")
     return { tone: "info", text: t("当前从源码运行，不检查更新。拉取代码后重新构建即可。") };
   if (value.update) return undefined;
@@ -114,7 +114,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
   const [choice, setChoice] = useState<NpmUpdateChoice>("wait");
   const [error, setError] = useState<string>();
   const [restoring, setRestoring] = useState(false);
-  const storageKey = `superhive.npm-update:${base}`;
+  const storageKey = `styxroom.npm-update:${base}`;
   const desktop = Boolean(desktopBridge());
 
   const ownerHeaders = async (): Promise<Record<string, string> | undefined> => {
@@ -128,7 +128,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
     if (session.mode === "device")
       return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
     if (!session.ownerToken) return undefined;
-    return { "X-Hive-Owner": session.ownerToken, "Content-Type": "application/json" };
+    return { "X-Styx-Owner": session.ownerToken, "Content-Type": "application/json" };
   };
 
   useEffect(() => {
@@ -238,7 +238,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
         if (value.update) setInfo(summaryInfo(value.update));
         await latestRef.current?.show();
       } catch {
-        showUpdateNotice("danger", t("没能检查更新：连不上 Hive Server，稍后再试。"));
+        showUpdateNotice("danger", t("没能检查更新：连不上 Styx Server，稍后再试。"));
       }
     });
   }, [base, token, desktop]);
@@ -277,7 +277,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
     setError(undefined);
     try {
       const headers = await ownerHeaders();
-      if (!headers) throw new Error(t("只有本机房主能更新，请在运行 Hive 的电脑上打开网页。"));
+      if (!headers) throw new Error(t("只有本机房主能更新，请在运行 Styx 的电脑上打开网页。"));
       const response = await fetch(`${base}/api/local/update`, {
         method: "POST",
         headers,
@@ -455,7 +455,7 @@ export function NpmUpdateEntry({ base, token }: { base: string; token: string })
                   {job?.rolledBack
                     ? t("已恢复旧包并重启旧版本。")
                     : t(
-                        "如果安装失败，旧 Server 不受影响；若无法重连，请在终端检查 hive 状态和更新日志。",
+                        "如果安装失败，旧 Server 不受影响；若无法重连，请在终端检查 styx 状态和更新日志。",
                       )}
                 </p>
               </div>

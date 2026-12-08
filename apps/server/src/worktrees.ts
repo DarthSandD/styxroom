@@ -17,8 +17,8 @@ import {
   type WorktreeDependencies,
   type WorktreeDiscardPreview,
   type WorktreeStatus,
-} from "@superhive/protocol";
-import { HiveDatabase, HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxDatabase, StyxError } from "./database.js";
 import { gitOperationName, slowOps } from "./slow-ops.js";
 import {
   dependencyPlan,
@@ -35,7 +35,7 @@ type GitResult = { code: number; stdout: string; stderr: string };
  * 任务目录和登记的对不上。switched：同一个 checkout，只是被人切到了另一条（有名字的）分支，
  * 这种情况房主可以就地修好（切回或按当前分支重新登记）。
  */
-export class WorktreeIdentityError extends HiveError {
+export class WorktreeIdentityError extends StyxError {
   constructor(
     text: ServerText,
     readonly switched?: { registered: string; current: string },
@@ -60,8 +60,8 @@ const OPERATION_TEXT = {
 } as const satisfies Record<GitOperation, ServerTextKey>;
 
 /** 正在变基、二分的任务目录不能清理或丢弃：说清楚是哪一种、怎么收尾 */
-function operationInProgress(directory: string, operation: GitOperation): HiveError {
-  return new HiveError(
+function operationInProgress(directory: string, operation: GitOperation): StyxError {
+  return new StyxError(
     "WORKTREE_UNSAFE",
     serverText(OPERATION_TEXT[operation], { path: directory }),
   );
@@ -125,7 +125,7 @@ type RemovedWorktree = ManagedWorktree & { removed: true };
 export type DependencySettings = {
   /** 测试注入；默认按锁文件安装，失败退回软链主目录 */
   prepare?: typeof prepareDependencies;
-  /** hive_worktree_create 最多等多久；没装完就转后台，Agent 之后用 hive_worktree_list 查 */
+  /** styx_worktree_create 最多等多久；没装完就转后台，Agent 之后用 styx_worktree_list 查 */
   waitMs?: number;
   /** 安装命令的总时限 */
   timeoutMs?: number;
@@ -148,7 +148,7 @@ const GIT_TIMEOUT_MS = 20_000;
 
 /**
  * Bridge 查任务目录（开工前选目录、一轮跑完复核）整个请求的时限：排队等仓库锁加上里面所有 git 命令。
- * Bridge 每次只等 17 秒（packages/superhive 的 task-workspace.ts），Server 得比它先放弃、回 503 和原因，
+ * Bridge 每次只等 17 秒（packages/styxroom 的 task-workspace.ts），Server 得比它先放弃、回 503 和原因，
  * 不然 Bridge 只看得到自己的超时。留 7 秒给负载高时请求排队进来、计时器晚触发和回包
  * （故障单 3493d392 那次，同一时刻 ls 都要 12 秒）；正常一次查询的 git 只要几十毫秒。
  */
@@ -157,8 +157,8 @@ export const LOOKUP_DEADLINE_MS = 10_000;
 /** 查任务目录这一次请求的截止时间（performance.now()）：这次查询里起的 git 都不许超过它，建、删任务目录不受影响 */
 const lookupDeadline = new AsyncLocalStorage<{ at: number; ms: number }>();
 
-function lookupTimeout(ms: number): HiveError {
-  return new HiveError(
+function lookupTimeout(ms: number): StyxError {
+  return new StyxError(
     "WORKTREE_GIT_LIMIT",
     serverText("error.worktree.lookupTimeout", { seconds: String(Math.round(ms / 1000)) }),
   );
@@ -269,7 +269,7 @@ function spawnGitPipe(
       reject(
         timedOut && deadline && limitMs < GIT_TIMEOUT_MS
           ? lookupTimeout(deadline.ms)
-          : new HiveError(
+          : new StyxError(
               "WORKTREE_GIT_LIMIT",
               serverText("error.worktree.operation", { reason: "Git timeout/output limit" }),
             ),
@@ -340,7 +340,7 @@ async function gitPipe(
 
 function gitOutput(result: GitResult): string {
   if (result.code !== 0) {
-    throw new HiveError(
+    throw new StyxError(
       "WORKTREE_GIT_FAILED",
       serverText("error.worktree.operation", {
         reason: result.stderr.trim().slice(0, 1000) || `Git exit ${result.code}`,
@@ -383,7 +383,7 @@ async function validateBranch(repo: string, branch: string): Promise<void> {
     branch === "HEAD" ||
     (await worktreeGit(repo, ["check-ref-format", `refs/heads/${branch}`])).code !== 0
   ) {
-    throw new HiveError(
+    throw new StyxError(
       "WORKTREE_INVALID_REF",
       serverText("error.worktree.invalidRef", { ref: branch }),
     );
@@ -392,7 +392,7 @@ async function validateBranch(repo: string, branch: string): Promise<void> {
 
 async function commit(repo: string, ref: string): Promise<string> {
   if (ref.startsWith("-") || /[\0\r\n]/.test(ref)) {
-    throw new HiveError("WORKTREE_INVALID_REF", serverText("error.worktree.invalidRef", { ref }));
+    throw new StyxError("WORKTREE_INVALID_REF", serverText("error.worktree.invalidRef", { ref }));
   }
   return (await git(repo, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`])).trim();
 }
@@ -437,8 +437,8 @@ export async function worktreeRepository(workspace: string): Promise<Repository>
     return { repo, commonDir, target };
   } catch (error) {
     // git 超时只说明机器忙，不说明仓库有问题：原样抛出，调用方据此判断可以稍后重试
-    if (error instanceof HiveError && error.code === "WORKTREE_GIT_LIMIT") throw error;
-    throw new HiveError(
+    if (error instanceof StyxError && error.code === "WORKTREE_GIT_LIMIT") throw error;
+    throw new StyxError(
       "WORKTREE_REPOSITORY_INVALID",
       serverText("error.worktree.repository", {
         reason: error instanceof Error ? error.message : String(error),
@@ -487,7 +487,7 @@ function disposableIgnored(entry: string): boolean {
 
 /**
  * 截图目录：仓库根下的 `output/`（`pnpm screenshot` 的默认输出位置）。里面全是图片、录屏时，
- * 交付时已经作为附件上传到 Hive，合入后能随任务目录一起删；混进了报告、日志、脚本等别的文件，
+ * 交付时已经作为附件上传到 Styx，合入后能随任务目录一起删；混进了报告、日志、脚本等别的文件，
  * 就把那些文件逐个列出来挡住清理。软链、读不了的条目和太多的文件一律算挡住，宁可不删。
  */
 export const SCREENSHOT_DIRECTORY = "output/";
@@ -624,7 +624,7 @@ export class WorktreeManager {
 
   constructor(
     private readonly options: {
-      database: HiveDatabase;
+      database: StyxDatabase;
       activeInvocations: (worktree: ManagedWorktree) => string[];
       onBoardChanged?: (roomId: string) => void;
       /**
@@ -935,7 +935,7 @@ export class WorktreeManager {
       });
     } catch (error) {
       // 扫描期间已被别的清理删掉的，不用再提
-      if (error instanceof HiveError && error.code === "WORKTREE_UNREGISTERED") return;
+      if (error instanceof StyxError && error.code === "WORKTREE_UNREGISTERED") return;
       const reason = error instanceof Error ? error.message : String(error);
       // 每次扫描都会重试，同样的原因只记一次
       if (this.resumeFailures.get(record.id) === reason) return;
@@ -971,7 +971,7 @@ export class WorktreeManager {
 
   /**
    * 建好（或复用）任务线后准备依赖，不占仓库写锁。最多等 waitMs，没装完就返回「准备中」，
-   * 后台接着装，结果之后在 hive_worktree_list 里看。
+   * 后台接着装，结果之后在 styx_worktree_list 里看。
    */
   private async prepareDependenciesFor(
     record: ManagedWorktree,
@@ -1085,7 +1085,7 @@ export class WorktreeManager {
 
   private assertWritable(): void {
     if (this.options.readOnly)
-      throw new HiveError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"));
+      throw new StyxError("SANDBOX_DISABLED", serverText("error.sandbox.disabled"));
   }
 
   async close(): Promise<void> {
@@ -1460,7 +1460,7 @@ export class WorktreeManager {
           )
             continue;
           if (task.selected)
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_IDENTITY",
               serverText("error.worktree.mismatch", { path: task.selected.worktree_id }),
             );
@@ -1509,7 +1509,7 @@ export class WorktreeManager {
             });
             continue;
           }
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_UNSAFE",
             serverText("error.worktree.otherTask", {
               path: record.path,
@@ -1533,14 +1533,14 @@ export class WorktreeManager {
               .activeInvocations(record)
               .some((id) => !tasks.some((task) => task.invocationId === id))
           )
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_UNSAFE",
               serverText("error.worktree.vanishedInUse", { path: record.path }),
             );
           missing.add(record);
         } else {
           if (record.phase !== "ready") {
-            const error = new HiveError(
+            const error = new StyxError(
               "WORKTREE_UNSAFE",
               serverText("error.worktree.unfinished", { path: record.path }),
             );
@@ -1574,7 +1574,7 @@ export class WorktreeManager {
               .activeInvocations(record)
               .some((id) => !tasks.some((task) => task.invocationId === id))
           )
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_IDENTITY",
               serverText("error.worktree.mismatch", { path: record.path }),
             );
@@ -1676,7 +1676,7 @@ export class WorktreeManager {
           (input.branch && existing.branch !== input.branch) ||
           (input.base && existing.base !== input.base)
         ) {
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_CONFLICT",
             serverText("error.worktree.conflict", { path: existing.path }),
           );
@@ -1721,7 +1721,7 @@ export class WorktreeManager {
         .replace(/[^\p{L}\p{N}_.-]/gu, "-")
         .replace(/^-+|-+$/g, "");
       if (!agentSlug)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_INVALID_REF",
           serverText("error.worktree.invalidRef", { ref: actor.username }),
         );
@@ -1735,7 +1735,7 @@ export class WorktreeManager {
       const root = path.join(path.dirname(repository.repo), `${path.basename(repository.repo)}-wt`);
       await mkdir(root, { recursive: true });
       if ((await realpath(root)) !== root)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_IDENTITY",
           serverText("error.worktree.identity", { path: root }),
         );
@@ -1748,7 +1748,7 @@ export class WorktreeManager {
         },
       );
       if (present || (await branchExists(repository.repo, branch))) {
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_CONFLICT",
           serverText("error.worktree.conflict", { path: worktreePath }),
         );
@@ -1857,7 +1857,7 @@ export class WorktreeManager {
       })
       .catch((error: unknown) => {
         // 机器忙（git 超时）照旧抛出，可以稍后重试；目录里根本不是 Git 仓库就是被换掉了
-        if (error instanceof HiveError && error.code === "WORKTREE_GIT_LIMIT") throw error;
+        if (error instanceof StyxError && error.code === "WORKTREE_GIT_LIMIT") throw error;
         throw new WorktreeIdentityError(serverText("error.worktree.replaced", params));
       });
     if (commonDir !== record.commonDir)
@@ -1894,7 +1894,7 @@ export class WorktreeManager {
       repository.target !== expectedTarget ||
       record.target !== expectedTarget
     )
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_IDENTITY",
         serverText("error.worktree.identity", { path: record.path }),
       );
@@ -2152,7 +2152,7 @@ export class WorktreeManager {
     const activeInvocationIds = this.options.activeInvocations(record);
     try {
       if (record.target !== expectedTarget)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_IDENTITY",
           serverText("error.worktree.identity", { path: record.path }),
         );
@@ -2461,7 +2461,7 @@ export class WorktreeManager {
     return this.serial(repository.repo, `repair ${action}`, async () => {
       const record = this.records(repository.repo).find((item) => item.id === id);
       if (!record)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_UNREGISTERED",
           serverText("error.worktree.unregistered", { path: id }),
         );
@@ -2469,20 +2469,20 @@ export class WorktreeManager {
         const status = await this.status(record, repository.target);
         const switched = status.branchSwitched;
         if (!switched)
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_NOT_SWITCHED",
             serverText("error.worktree.notSwitched", { path: record.path }),
           );
         const active = this.options.activeInvocations(record);
         if (active.length)
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_BUSY",
             serverText("error.worktree.repairBusy", { path: record.path, count: active.length }),
           );
         if (action === "restore") {
           const changes = await this.changes(record.path);
           if (changes.dirty || changes.untracked)
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_DIRTY",
               serverText("error.worktree.restoreDirty", {
                 path: record.path,
@@ -2493,7 +2493,7 @@ export class WorktreeManager {
             (item) => item.branch === record.branch && item.path !== record.path,
           );
           if (elsewhere || !(await branchExists(record.repo, record.branch)))
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_BRANCH_GONE",
               serverText("error.worktree.restoreBranchGone", { branch: record.branch }),
             );
@@ -2507,7 +2507,7 @@ export class WorktreeManager {
             (item) => item.id !== record.id && item.branch === branch,
           );
           if (taken)
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_CLAIM_CONFLICT",
               serverText("error.worktree.adoptTaken", { branch, path: record.path }),
             );
@@ -2523,7 +2523,7 @@ export class WorktreeManager {
               )?.id,
             );
           } catch {
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_CLAIM_CONFLICT",
               serverText("error.worktree.adoptTaken", { branch, path: record.path }),
             );
@@ -2559,7 +2559,7 @@ export class WorktreeManager {
     return this.serial(repository.repo, "remove", async () => {
       const record = this.records(repository.repo).find((item) => item.path === input.path);
       if (!record)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_UNREGISTERED",
           serverText("error.worktree.unregistered", { path: input.path }),
         );
@@ -2567,7 +2567,7 @@ export class WorktreeManager {
         const status = await this.status(record, repository.target);
         if (status.operation) throw operationInProgress(record.path, status.operation);
         if (!status.removable || this.dependencyJobs.has(record.id))
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_UNSAFE",
             serverText("error.worktree.unsafe", { path: input.path }),
           );
@@ -2577,7 +2577,7 @@ export class WorktreeManager {
             !(await this.missingCheckout(record, repository.target)) ||
             this.options.activeInvocations(record).length
           )
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_UNSAFE",
               serverText("error.worktree.unsafe", { path: record.path }),
             );
@@ -2586,13 +2586,13 @@ export class WorktreeManager {
         }
         const tip = await commit(record.repo, `refs/heads/${record.branch}`);
         if (input.expectedCommit && tip !== input.expectedCommit)
-          throw new HiveError(
+          throw new StyxError(
             "WORKTREE_UNSAFE",
             serverText("error.worktree.unsafe", { path: record.path }),
           );
         const resuming = unfinished(record);
         const phase = record.phase;
-        let started: HiveError | undefined;
+        let started: StyxError | undefined;
         record.phase = "removing";
         this.save(record);
         try {
@@ -2602,7 +2602,7 @@ export class WorktreeManager {
             this.options.activeInvocations(record).length !== 0 ||
             (await commit(record.repo, `refs/heads/${record.branch}`)) !== tip
           ) {
-            throw new HiveError(
+            throw new StyxError(
               "WORKTREE_UNSAFE",
               serverText("error.worktree.unsafe", { path: record.path }),
             );
@@ -2655,7 +2655,7 @@ export class WorktreeManager {
     const repository = await worktreeRepository(workspace);
     const record = this.records(repository.repo).find((item) => item.path === path);
     if (!record)
-      throw new HiveError(
+      throw new StyxError(
         "WORKTREE_UNREGISTERED",
         serverText("error.worktree.unregistered", { path }),
       );
@@ -2711,12 +2711,12 @@ export class WorktreeManager {
     return this.serial(repository.repo, "discard", async () => {
       const record = this.records(repository.repo).find((item) => item.path === input.path);
       if (!record)
-        throw new HiveError(
+        throw new StyxError(
           "WORKTREE_UNREGISTERED",
           serverText("error.worktree.unregistered", { path: input.path }),
         );
       const unsafe = () =>
-        new HiveError(
+        new StyxError(
           "WORKTREE_UNSAFE",
           serverText("error.worktree.discardUnsafe", { path: record.path }),
         );
@@ -2728,7 +2728,7 @@ export class WorktreeManager {
         const { commits } = await this.unmergedCommits(record, tip);
         const discarded = commits.map((item) => item.hash);
         const phase = record.phase;
-        let started: HiveError | undefined;
+        let started: StyxError | undefined;
         record.phase = "removing";
         this.save(record);
         try {

@@ -533,8 +533,8 @@ export function SettingsDialog({
                   </h3>
                   <p>
                     {local.mode === "device"
-                      ? t("运行 Hive Server 的那台电脑的设置，对所有房间生效。")
-                      : t("运行 Hive Server 的这台电脑的设置，对所有房间生效。")}
+                      ? t("运行 Styx Server 的那台电脑的设置，对所有房间生效。")
+                      : t("运行 Styx Server 的这台电脑的设置，对所有房间生效。")}
                   </p>
                 </div>
                 <LocalAgentUpdatesGroup local={local} onShowAgents={openMembers} />

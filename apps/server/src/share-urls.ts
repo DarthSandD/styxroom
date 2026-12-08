@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
-import type { ShareUrl } from "@superhive/protocol";
+import type { ShareUrl } from "@styxroom/protocol";
 import { lanAddresses, VIRTUAL_INTERFACE } from "./lan-address.js";
 
 /**

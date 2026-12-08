@@ -1,12 +1,12 @@
-// 旧文档地址的跳转页。文档站从 GitHub Pages（wangrongding.github.io/SuperHive/）搬到了 superhive.dev，
+// 旧文档地址的跳转页。文档站从 GitHub Pages（https://DarthSandD.github.io/styxroom/）搬到了 DarthSandD.github.io/styxroom，
 // 0.6.1 及更早的安装包、npm 上的 README 和外部文章里还是旧链接，所以 GitHub Pages 继续发布，只是内容换成这里生成的跳转页。
 //
 // 拿构建好的 dist，按同样的路径给每个 HTML 页面生成一个跳转页，再生成一个兜底的 404.html：
-//   start/installation/index.html → 跳到 https://superhive.dev/start/installation/
-//   dist 里没有的 /SuperHive/xxx    → 404.html 去掉前缀后跳到 https://superhive.dev/xxx
+//   start/installation/index.html → 跳到 https://DarthSandD.github.io/styxroom/start/installation/
+//   dist 里没有的 /StyxRoom/xxx    → 404.html 去掉前缀后跳到 https://DarthSandD.github.io/styxroom/xxx
 // 地址里的查询参数和 #锚点（README 里有 #安装客户端 这种）原样带过去。只生成 HTML，图片、css 这些不复制。
 //
-// 用法：node scripts/legacy-redirects.mjs <dist 目录> <输出目录> --target https://superhive.dev/ --legacy-base /SuperHive/
+// 用法：node scripts/legacy-redirects.mjs <dist 目录> <输出目录> --target https://DarthSandD.github.io/styxroom/ --legacy-base /StyxRoom/
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +34,7 @@ export function checkTarget(target) {
 
 export function checkLegacyBase(legacyBase) {
   if (!/^\/(?:[\w-]+\/)+$/.test(legacyBase)) {
-    throw new Error(`--legacy-base must look like /SuperHive/, received ${legacyBase}`);
+    throw new Error(`--legacy-base must look like /StyxRoom/, received ${legacyBase}`);
   }
   return legacyBase;
 }
@@ -47,12 +47,12 @@ export function routeOf(file) {
 
 const TEXT = {
   "zh-CN": {
-    title: "SuperHive 文档已搬到 superhive.dev",
-    moved: "SuperHive 文档已搬到新地址：",
+    title: "StyxRoom 文档已搬到 DarthSandD.github.io/styxroom",
+    moved: "StyxRoom 文档已搬到新地址：",
   },
   en: {
-    title: "SuperHive docs have moved to superhive.dev",
-    moved: "The SuperHive documentation has moved to ",
+    title: "StyxRoom docs have moved to DarthSandD.github.io/styxroom",
+    moved: "The StyxRoom documentation has moved to ",
   },
 };
 
@@ -82,7 +82,7 @@ export function redirectPage(target, lang = "zh-CN") {
 `;
 }
 
-/** 兜底页：GitHub Pages 对不存在的 /SuperHive/xxx 返回它，去掉前缀后跳到新域名的同一路径 */
+/** 兜底页：GitHub Pages 对不存在的 /StyxRoom/xxx 返回它，去掉前缀后跳到新域名的同一路径 */
 export function notFoundPage(target, legacyBase) {
   const href = escapeHtml(target);
   return `<!doctype html>
@@ -168,7 +168,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { positional, flags } = parseArguments(process.argv.slice(2));
   if (positional.length !== 2 || !flags.target || !flags["legacy-base"]) {
     console.error(
-      "Usage: node scripts/legacy-redirects.mjs <dist> <out> --target https://superhive.dev/ --legacy-base /SuperHive/",
+      "Usage: node scripts/legacy-redirects.mjs <dist> <out> --target https://DarthSandD.github.io/styxroom/ --legacy-base /StyxRoom/",
     );
     process.exit(2);
   }

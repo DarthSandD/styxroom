@@ -8,7 +8,7 @@
 >
   <title id="title">Your first Agent task in four steps</title>
   <desc id="desc">
-    Start Hive Server, open a demo room on this machine, click Next manually to add a Read-only
+    Start Styx Server, open a demo room on this machine, click Next manually to add a Read-only
     Agent, then send a targeted message and read the reply. Diagram, not a real UI screenshot.
   </desc>
   <defs>
@@ -43,8 +43,8 @@
     />
     <circle cx="80" cy="170" r="24" fill="#0d0d0d" />
     <text x="80" y="179" font-size="26" text-anchor="middle" fill="#ffffff">1</text>
-    <text x="120" y="179" font-size="28" font-weight="700">Start Hive Server</text>
-    <text x="64" y="223" font-size="25">npm i -g superhive → hive</text>
+    <text x="120" y="179" font-size="28" font-weight="700">Start Styx Server</text>
+    <text x="64" y="223" font-size="25">npm i -g styxroom → styx</text>
     <path
       d="M 380 270 V 296"
       fill="none"

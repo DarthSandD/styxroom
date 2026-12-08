@@ -12,8 +12,8 @@ import {
   type ServerText,
   type ServerTextKey,
   type UpdateIncidentSettingsRequest,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { redact, type IncidentOccurrence } from "./incidents.js";
 import type { IncidentStore } from "./incident-store.js";
 
@@ -270,7 +270,7 @@ export class IncidentDesk {
     const blocked = this.blocker(incident, manual);
     if (blocked) {
       if (manual) {
-        throw new HiveError(
+        throw new StyxError(
           "INCIDENT_NOT_DISPATCHABLE",
           serverText("error.incident.notDispatchable", { reason: blocked }),
         );
@@ -379,7 +379,7 @@ export class IncidentDesk {
     });
   }
 
-  /** 修的 Agent 回报结果（hive_incident_report） */
+  /** 修的 Agent 回报结果（styx_incident_report） */
   async report(
     caller: { roomId: string; agentName: string },
     incidentId: string,
@@ -387,7 +387,7 @@ export class IncidentDesk {
   ): Promise<{ incident: Incident; protectedFiles?: string[]; modifiedTests?: string[] }> {
     const incident = this.deps.store.get(incidentId);
     if (!incident) {
-      throw new HiveError("INCIDENT_NOT_FOUND", serverText("error.incident.notFound"));
+      throw new StyxError("INCIDENT_NOT_FOUND", serverText("error.incident.notFound"));
     }
     const dispatch = incident.dispatches.find(
       (item) =>
@@ -396,7 +396,7 @@ export class IncidentDesk {
         item.agentName.toLocaleLowerCase() === caller.agentName.toLocaleLowerCase(),
     );
     if (!dispatch) {
-      throw new HiveError("INCIDENT_NOT_ASSIGNED", serverText("error.incident.notAssigned"));
+      throw new StyxError("INCIDENT_NOT_ASSIGNED", serverText("error.incident.notAssigned"));
     }
     if (report.status === "failed") {
       this.deps.store.updateDispatch(dispatch.id, { outcome: "failed", reason: report.reason });
@@ -411,7 +411,7 @@ export class IncidentDesk {
     }
     const changes = await this.deps.git.changedFiles(report.commit);
     if (!changes) {
-      throw new HiveError("INCIDENT_COMMIT_UNKNOWN", serverText("error.incident.commitUnknown"));
+      throw new StyxError("INCIDENT_COMMIT_UNKNOWN", serverText("error.incident.commitUnknown"));
     }
     const files = changes.map((change) => change.file);
     const protectedFiles = protectedChanges(files);
@@ -550,7 +550,7 @@ export class IncidentDesk {
   /** 房主在页面上处理一张单 */
   act(id: string, action: "ignore" | "reopen" | "resolve" | "dispatch"): Incident {
     const incident = this.deps.store.get(id);
-    if (!incident) throw new HiveError("INCIDENT_NOT_FOUND", serverText("error.incident.notFound"));
+    if (!incident) throw new StyxError("INCIDENT_NOT_FOUND", serverText("error.incident.notFound"));
     let next: Incident;
     if (action === "dispatch") {
       next = this.maybeDispatch(incident, true) ?? incident;
@@ -613,7 +613,7 @@ export class IncidentDesk {
   ): RuleProposal {
     const pending = this.deps.store.proposals().filter((proposal) => proposal.status === "pending");
     if (pending.length >= 20) {
-      throw new HiveError("RULE_PROPOSALS_FULL", serverText("error.ruleProposal.full"));
+      throw new StyxError("RULE_PROPOSALS_FULL", serverText("error.ruleProposal.full"));
     }
     const proposal = this.deps.store.addProposal({ ...caller, text, reason });
     this.deps.changed();
@@ -623,12 +623,12 @@ export class IncidentDesk {
   decide(id: string, decision: "approve" | "reject" | "retire", by: string): RuleProposal {
     const proposal = this.deps.store.getProposal(id);
     if (!proposal) {
-      throw new HiveError("RULE_PROPOSAL_NOT_FOUND", serverText("error.ruleProposal.notFound"));
+      throw new StyxError("RULE_PROPOSAL_NOT_FOUND", serverText("error.ruleProposal.notFound"));
     }
     const allowed =
       decision === "retire" ? proposal.status === "approved" : proposal.status === "pending";
     if (!allowed) {
-      throw new HiveError("RULE_PROPOSAL_DECIDED", serverText("error.ruleProposal.decided"));
+      throw new StyxError("RULE_PROPOSAL_DECIDED", serverText("error.ruleProposal.decided"));
     }
     const next = this.deps.store.decideProposal(
       id,

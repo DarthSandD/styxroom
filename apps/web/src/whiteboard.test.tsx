@@ -3,7 +3,7 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { WhiteboardEntry } from "@superhive/protocol";
+import type { WhiteboardEntry } from "@styxroom/protocol";
 import { WhiteboardPanel, upsertWhiteboardEntry } from "./whiteboard";
 
 const entry = (key: string, extra: Partial<WhiteboardEntry> = {}): WhiteboardEntry => ({

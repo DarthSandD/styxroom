@@ -4,10 +4,10 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import WebSocket from "ws";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { SlicedQueue } from "./sliced-queue.js";
 
 /**
@@ -154,10 +154,10 @@ describe("reconnect storm after a Server swap", () => {
 
   it("does not block the event loop while hundreds of joins arrive at once", async () => {
     // 真实库里每个房间都有上百条消息、几百条调用，单个加入要算好几毫秒：先在库里造这样的数据
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-storm-"));
-    const databasePath = path.join(dir, "hive.sqlite");
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-storm-"));
+    const databasePath = path.join(dir, "styx.sqlite");
     const rooms = Array.from({ length: 12 }, (_, index) => `room-${index}`);
-    const seed = new HiveDatabase(databasePath);
+    const seed = new StyxDatabase(databasePath);
     for (const room of rooms) {
       seed.ensureRoom(room, "alice");
       const alice = seed.upsertParticipant({ roomId: room, username: "alice", type: "human" });
@@ -189,10 +189,10 @@ describe("reconnect storm after a Server swap", () => {
       };
       setImmediate(tick);
       const perTurn = new Map<number, number>();
-      const original = HiveDatabase.prototype.getRecentMessages;
+      const original = StyxDatabase.prototype.getRecentMessages;
       const spy = vi
-        .spyOn(HiveDatabase.prototype, "getRecentMessages")
-        .mockImplementation(function (this: HiveDatabase, ...args) {
+        .spyOn(StyxDatabase.prototype, "getRecentMessages")
+        .mockImplementation(function (this: StyxDatabase, ...args) {
           perTurn.set(turn, (perTurn.get(turn) ?? 0) + 1);
           return original.apply(this, args);
         });
@@ -262,7 +262,7 @@ describe("reconnect storm after a Server swap", () => {
 
 describe("single-room summary", () => {
   it("matches the room list for online count, latest seq and last activity", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     database.ensureRoom("a", "alice");
     database.ensureRoom("b", "bob");
     const alice = database.setParticipantStatus(

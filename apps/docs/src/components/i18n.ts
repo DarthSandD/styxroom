@@ -19,8 +19,8 @@ export const ui = {
     themeHeading: "外观",
     themeAuto: "跟随系统",
     langHeading: "语言",
-    ogImageAlt: "SuperHive 图文文档：人类与多个 Agent 的协作指南",
-    siteName: "SuperHive 文档",
+    ogImageAlt: "StyxRoom 图文文档：人类与多个 Agent 的协作指南",
+    siteName: "StyxRoom 文档",
     groups: { start: "开始使用", guides: "使用指南", reference: "部署与参考" },
   },
   en: {
@@ -28,8 +28,8 @@ export const ui = {
     themeHeading: "Appearance",
     themeAuto: "Match system",
     langHeading: "Language",
-    ogImageAlt: "SuperHive docs: an illustrated guide to people and agents working together",
-    siteName: "SuperHive Docs",
+    ogImageAlt: "StyxRoom docs: an illustrated guide to people and agents working together",
+    siteName: "StyxRoom Docs",
     groups: { start: "Getting started", guides: "Guides", reference: "Deploy & reference" },
   },
 } as const;

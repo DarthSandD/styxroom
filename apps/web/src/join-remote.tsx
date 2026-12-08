@@ -1,12 +1,12 @@
 /**
  * 加入别人的房间：
- * - 侧栏「加入别人的房间」按钮、桌面端菜单、superhive:// 链接都会打开同一个对话框；
+ * - 侧栏「加入别人的房间」按钮、桌面端菜单、styxroom:// 链接都会打开同一个对话框；
  * - 粘贴邀请链接：客户端里在单独的窗口打开对方的房间（浏览器里开新标签页）；
- * - 粘贴接入命令或 superhive://agent-join：选一个本机 Agent，由本机 Hive 在后台把它带进去；
+ * - 粘贴接入命令或 styxroom://agent-join：选一个本机 Agent，由本机 Styx 在后台把它带进去；
  * - 桌面端侧栏列出打开过的别人的服务器和里面的房间（remote-servers-list.tsx），点一下切过去。
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { LocalAgent } from "@superhive/protocol";
+import type { LocalAgent } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Button, IconButton } from "./button";
 import { Icon } from "./app-icons";
@@ -31,7 +31,7 @@ export function openJoinDialog(initial?: string): void {
 function fromDesktop(request: DesktopJoinRequest): DialogState | undefined {
   if (request.kind === "room") return { kind: "paste" };
   const target = parseJoinInput(
-    `superhive://agent-join?${new URLSearchParams({
+    `styxroom://agent-join?${new URLSearchParams({
       server: request.server,
       ...(request.roomId ? { room: request.roomId } : {}),
       name: request.name,
@@ -271,7 +271,7 @@ function AgentJoinDialog({
     void refreshProviders().catch(() => undefined);
   }, [enabled, refreshAgents, refreshProviders]);
 
-  const command = `npx --yes superhive@latest join --server ${target.server}${
+  const command = `npx --yes styxroom@latest join --server ${target.server}${
     target.roomId ? ` --room ${target.roomId}` : ""
   } --name ${target.name} --token ${target.token}`;
 
@@ -351,7 +351,7 @@ function AgentJoinDialog({
             </div>
             {!canManage && local.enabled !== undefined && (
               <p className="room-dialog-error" role="alert">
-                {local.reason ?? t("只有在 Hive 所在的电脑上才能带本机 Agent 加入。")}
+                {local.reason ?? t("只有在 Styx 所在的电脑上才能带本机 Agent 加入。")}
               </p>
             )}
           </>
@@ -363,7 +363,7 @@ function AgentJoinDialog({
         )}
         {fallback && (
           <div className="invite-created" role="status">
-            <strong>{t("本机 Hive 版本较旧，不能在后台加入。可以在终端里运行：")}</strong>
+            <strong>{t("本机 Styx 版本较旧，不能在后台加入。可以在终端里运行：")}</strong>
             <code>{command}</code>
             <Button
               size="sm"

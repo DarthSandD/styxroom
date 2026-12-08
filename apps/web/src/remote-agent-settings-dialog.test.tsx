@@ -2,10 +2,10 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LocalAgentModelsResponse, RemoteAgentState } from "@superhive/protocol";
+import type { LocalAgentModelsResponse, RemoteAgentState } from "@styxroom/protocol";
 import { RemoteAgentSettingsDialog } from "./remote-agent-settings-dialog";
 
-/** 房主自己用 hive join 接进来的 Agent：网页上改模型、思考强度，旧版 Bridge、不在线都说清楚 */
+/** 房主自己用 styx join 接进来的 Agent：网页上改模型、思考强度，旧版 Bridge、不在线都说清楚 */
 
 const online: RemoteAgentState = {
   name: "rd-remote",
@@ -47,7 +47,7 @@ function setup(state: RemoteAgentState) {
   return { local, onClose };
 }
 
-describe("hive join 接进来的 Agent 的设置", () => {
+describe("styx join 接进来的 Agent 的设置", () => {
   afterEach(() => cleanup());
 
   it("在线、Bridge 是新版：列它那台电脑上的模型，选了就存，下一次回复起生效", async () => {
@@ -55,7 +55,7 @@ describe("hive join 接进来的 Agent 的设置", () => {
     const picker = await screen.findByRole("combobox", { name: "模型" });
     await waitFor(() => expect(picker.textContent).toContain("按启动命令"));
     expect(
-      screen.getByText(/在线 · Claude Code · 用 hive join 接入 · Bridge 0\.9\.0/),
+      screen.getByText(/在线 · Claude Code · 用 styx join 接入 · Bridge 0\.9\.0/),
     ).toBeTruthy();
     expect(local.remoteAgentModels).toHaveBeenCalledWith("general", "rd-remote", false);
     fireEvent.click(picker);
@@ -95,10 +95,10 @@ describe("hive join 接进来的 Agent 的设置", () => {
     const { local } = setup({ ...online, online: false, supported: null });
     const notice = (await screen.findByText(/^它现在不在线/)).closest("p")!;
     expect(notice.textContent).toBe(
-      "它现在不在线：改了以后，它下次接入时用上。到它那台电脑上运行这条命令就能连回来：npx superhive agents start rd-remote",
+      "它现在不在线：改了以后，它下次接入时用上。到它那台电脑上运行这条命令就能连回来：npx styxroom agents start rd-remote",
     );
     // 命令单独成块，好复制
-    expect(notice.querySelector("code")?.textContent).toBe("npx superhive agents start rd-remote");
+    expect(notice.querySelector("code")?.textContent).toBe("npx styxroom agents start rd-remote");
     await waitFor(() =>
       expect((screen.getByRole("combobox", { name: "模型" }) as HTMLButtonElement).disabled).toBe(
         false,

@@ -5,7 +5,7 @@ import { z } from "zod";
  * npm 安装只有包版本；源码运行（仓库里 tsx）另带启动时的 HEAD 提交和 Agent 代码的 git 树指纹。
  */
 export const agentCodeVersionSchema = z.object({
-  /** superhive 包版本（package.json） */
+  /** styxroom 包版本（package.json） */
   package: z.string().min(1).max(64),
   /** 源码运行：启动时仓库的 HEAD 提交 */
   commit: z
@@ -13,7 +13,7 @@ export const agentCodeVersionSchema = z.object({
     .regex(/^[0-9a-f]{7,64}$/)
     .optional(),
   /**
-   * 源码运行：启动时 packages/superhive 与 packages/protocol 两个目录的 git 树对象。
+   * 源码运行：启动时 packages/styxroom 与 packages/protocol 两个目录的 git 树对象。
    * 只有 Agent 会加载的代码变了它才变，只改网页、文档的提交不会让 Agent 算作旧版本。
    */
   fingerprint: z.string().min(1).max(128).optional(),

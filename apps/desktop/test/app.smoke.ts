@@ -1,5 +1,5 @@
 /**
- * 开发版冒烟：用 Playwright 的 _electron 启动 .stage/app，独立的数据目录和端口，不碰 ~/.superhive。
+ * 开发版冒烟：用 Playwright 的 _electron 启动 .stage/app，独立的数据目录和端口，不碰 ~/.styxroom。
  */
 import {
   _electron as electron,
@@ -37,13 +37,13 @@ async function mainWindow(application: ElectronApplication): Promise<Page> {
 }
 
 test.beforeAll(async () => {
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "superhive-desktop-smoke-"));
+  dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-smoke-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
     env: {
       ...process.env,
-      SUPERHIVE_DESKTOP_DATA_DIR: dataDir,
-      SUPERHIVE_DESKTOP_PORT: String(port),
+      STYXROOM_DESKTOP_DATA_DIR: dataDir,
+      STYXROOM_DESKTOP_PORT: String(port),
       HIVE_NO_OPEN: "1",
     } as Record<string, string>,
   });
@@ -58,7 +58,7 @@ test.afterAll(async () => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-test("starts its own Hive and loads the web UI on loopback", async () => {
+test("starts its own Styx and loads the web UI on loopback", async () => {
   expect(new URL(page.url()).origin).toBe(`http://127.0.0.1:${port}`);
   const health = await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json());
   expect(health.status).toBe("ok");
@@ -218,7 +218,7 @@ test("local agents launch through the app binary, not a separate Node", async ()
 
 test("attach button opens the system file dialog in the room workspace", async () => {
   await enterRoom(page);
-  const workspace = realpathSync(mkdtempSync(path.join(os.tmpdir(), "superhive-attach-ws-")));
+  const workspace = realpathSync(mkdtempSync(path.join(os.tmpdir(), "styxroom-attach-ws-")));
   const picked = path.join(workspace, "picked-note.txt");
   writeFileSync(picked, "hello from the workspace");
   try {
@@ -309,7 +309,7 @@ test("renderer is locked down", async () => {
   );
   expect(
     await page.evaluate(() =>
-      Object.keys((window as unknown as { superhiveDesktop: object }).superhiveDesktop).sort(),
+      Object.keys((window as unknown as { styxroomDesktop: object }).styxroomDesktop).sort(),
     ),
   ).toEqual([
     "files",
@@ -329,7 +329,7 @@ test("renderer is locked down", async () => {
     await page.evaluate(async () => {
       const updates = (
         window as unknown as {
-          superhiveDesktop: {
+          styxroomDesktop: {
             updates: {
               get(): Promise<unknown>;
               open(target: string): Promise<boolean>;
@@ -338,7 +338,7 @@ test("renderer is locked down", async () => {
             };
           };
         }
-      ).superhiveDesktop.updates;
+      ).styxroomDesktop.updates;
       return [
         await updates.get(),
         await updates.open("download"),
@@ -355,13 +355,13 @@ test("renderer is locked down", async () => {
     frame.src = "/health";
     document.body.appendChild(frame);
     await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
-    const value = typeof (frame.contentWindow as unknown as { superhiveDesktop?: unknown })
-      .superhiveDesktop;
+    const value = typeof (frame.contentWindow as unknown as { styxroomDesktop?: unknown })
+      .styxroomDesktop;
     frame.remove();
     return value;
   });
   expect(inFrame).toBe("undefined");
-  // 跳去别的地方会被拦下，页面留在本机 Hive（用 file: 地址，免得测试时真的打开系统浏览器）
+  // 跳去别的地方会被拦下，页面留在本机 Styx（用 file: 地址，免得测试时真的打开系统浏览器）
   await page.evaluate(() => {
     window.location.href = "file:///etc/hosts";
   });

@@ -1,4 +1,4 @@
-import type { RuntimeEvent, RuntimeObservation } from "@superhive/protocol";
+import type { RuntimeEvent, RuntimeObservation } from "@styxroom/protocol";
 
 /** Server timestamps are authoritative. A heartbeat never clears a provider error. */
 export function observeRuntime(

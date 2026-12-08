@@ -4,7 +4,7 @@ import {
   type RoomSummary,
   type WhiteboardEntry,
   type WhiteboardSlot,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { formatRelativeTime, whiteboardSlots } from "./whiteboard";
 import { RoomPicker, roomPickerOptions } from "./activity-search";
 import { SheetPanel } from "./sheet-panel";
@@ -413,7 +413,7 @@ export function ProgressOverviewPanel({
               ? t("所有房间的白板都还是空的")
               : t("# {0} 的白板还是空的", { 0: roomName(roomId) })}
           </strong>
-          <p>{t("Agent 用 hive_board_update 登记进行中的工作、阻塞和里程碑后，会出现在这里。")}</p>
+          <p>{t("Agent 用 styx_board_update 登记进行中的工作、阻塞和里程碑后，会出现在这里。")}</p>
         </div>
       );
   } else {
@@ -502,7 +502,7 @@ export function ProgressOverviewPanel({
 
   return (
     <SheetPanel
-      storageKey="superhive.progress"
+      storageKey="styxroom.progress"
       className="overview-sheet"
       icon={<Icon name="board" size={16} />}
       title={t("进展")}

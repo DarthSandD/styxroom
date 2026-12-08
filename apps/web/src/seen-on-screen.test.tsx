@@ -3,7 +3,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { useRef, type MutableRefObject } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Invocation } from "@superhive/protocol";
+import type { Invocation } from "@styxroom/protocol";
 import { useAttention } from "./attention-alerts";
 import { seenDwellMs, useSeenOnScreen } from "./seen-on-screen";
 

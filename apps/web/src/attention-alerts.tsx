@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ChatMessage, Invocation } from "@superhive/protocol";
+import type { ChatMessage, Invocation } from "@styxroom/protocol";
 import {
   attentionByRoom,
   attentionKind,
@@ -74,7 +74,7 @@ const waitingOrder: Partial<Record<AttentionKind, number>> = {
 };
 
 function unseenStorageKey(username: string): string {
-  return `superhive.attention-unseen.${username.toLocaleLowerCase()}`;
+  return `styxroom.attention-unseen.${username.toLocaleLowerCase()}`;
 }
 
 function loadUnseen(username: string): Map<string, Invocation> {
@@ -117,7 +117,7 @@ export function alertKey(kind: AttentionKind, invocation: Invocation): string {
 }
 
 function dismissedStorageKey(username: string): string {
-  return `superhive.attention-dismissed.${username.toLocaleLowerCase()}`;
+  return `styxroom.attention-dismissed.${username.toLocaleLowerCase()}`;
 }
 
 function loadDismissed(username: string): Set<string> {
@@ -330,7 +330,7 @@ export function useAttention({
     [username, isOwner, selectedAgent],
   );
   /**
-   * 侧栏「需要你处理」、房间行上的数字、标签页角标：房主管整个 Hive，照旧列出所有待处理的
+   * 侧栏「需要你处理」、房间行上的数字、标签页角标：房主管整个 Styx，照旧列出所有待处理的
    * （成员、访客的任务，子任务失败），和「Agent 任务」弹窗同一个口径；
    * 访客和成员只列和自己有关的（concernsMe），别人的待答事项留在「进展」「Agent 任务」里看。
    * 选了 Agent 时两种身份都再按它筛（见下面的 items）
@@ -508,7 +508,7 @@ export function useAttention({
           // 停下来等人的一直留在通知中心，直到点开、关掉或状态过去了由这里收掉
           const notification = new Notification(title, {
             body,
-            tag: `superhive-attention-${invocation.id}`,
+            tag: `styxroom-attention-${invocation.id}`,
             ...(waiting ? { requireInteraction: true } : {}),
           });
           notificationsRef.current.set(invocation.id, { kind, notification });
@@ -798,7 +798,7 @@ export type AttentionGroupFilter = {
   agent: string;
   /** 被筛掉的条数：别的 Agent 的任务；分组开着时再加上别的 Agent 的规则提议和故障单 */
   hidden: number;
-  /** 其中故障单几张：故障单是 Hive 自己出的错，不属于哪个 Agent，筛选时整个藏起来 */
+  /** 其中故障单几张：故障单是 Styx 自己出的错，不属于哪个 Agent，筛选时整个藏起来 */
   hiddenIncidents: number;
   /** 清除筛选，回到「全部 Agent」 */
   onClear: () => void;

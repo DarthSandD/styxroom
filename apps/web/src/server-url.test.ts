@@ -7,7 +7,7 @@ import {
 } from "./server-url";
 
 describe("resolveServerBase", () => {
-  it("uses the Hive Server on 8787 for any Vite development port", () => {
+  it("uses the Styx Server on 8787 for any Vite development port", () => {
     expect(
       resolveServerBase({
         configured: undefined,
@@ -50,7 +50,7 @@ describe("resolveWebSocketUrl", () => {
     ["http://127.0.0.1:8787", "ws://127.0.0.1:8787/ws"],
     ["http://192.168.1.110:8787", "ws://192.168.1.110:8787/ws"],
     ["http://[::1]:8787", "ws://[::1]:8787/ws"],
-    ["https://dev.example.com/hive/", "wss://dev.example.com/hive/ws"],
+    ["https://dev.example.com/styx/", "wss://dev.example.com/styx/ws"],
   ])(
     "uses the resolved dev endpoint %s even when metadata advertises an old IP",
     (serverBase, expected) => {
@@ -67,18 +67,18 @@ describe("resolveWebSocketUrl", () => {
   it("keeps the advertised production path when it is on the page's own host", () => {
     expect(
       resolveWebSocketUrl({
-        serverBase: "https://hive.example.com",
+        serverBase: "https://styx.example.com",
         development: false,
-        advertisedUrl: "wss://hive.example.com/custom/ws",
+        advertisedUrl: "wss://styx.example.com/custom/ws",
       }),
-    ).toBe("wss://hive.example.com/custom/ws");
+    ).toBe("wss://styx.example.com/custom/ws");
   });
 
   it.each([
     // Windows 上本机用 localhost 打开，Server 公布的是局域网 IP：连公布地址会被 CSP 拦掉
     ["http://127.0.0.1:8787", "ws://127.0.0.1:8787/ws"],
     ["http://localhost:8787", "ws://localhost:8787/ws"],
-    ["https://hive.example.com/team", "wss://hive.example.com/team/ws"],
+    ["https://styx.example.com/team", "wss://styx.example.com/team/ws"],
   ])(
     "uses the page's own endpoint %s in production when the advertised host differs",
     (serverBase, expected) => {
@@ -127,9 +127,9 @@ describe("resolveShareBase", () => {
       resolveShareBase({
         development: false,
         location: location("localhost"),
-        advertisedUrl: "https://hive.example.com/",
+        advertisedUrl: "https://styx.example.com/",
       }),
-    ).toBe("https://hive.example.com");
+    ).toBe("https://styx.example.com");
   });
 });
 
@@ -139,7 +139,7 @@ describe("isLoopbackUrl", () => {
     expect(isLoopbackUrl("http://localhost:8799/")).toBe(true);
     expect(isLoopbackUrl("http://[::1]:8799")).toBe(true);
     expect(isLoopbackUrl("http://192.168.1.5:8799")).toBe(false);
-    expect(isLoopbackUrl("https://hive.example.com")).toBe(false);
+    expect(isLoopbackUrl("https://styx.example.com")).toBe(false);
     expect(isLoopbackUrl("not a url")).toBe(false);
     expect(isLoopbackUrl(undefined)).toBe(false);
   });

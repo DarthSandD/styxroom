@@ -6,7 +6,7 @@
  * 一层里多个候选就交给人点选，不猜。
  */
 
-import { maskNonMentionText } from "@superhive/protocol";
+import { maskNonMentionText } from "@styxroom/protocol";
 
 export type AliasResult =
   | { kind: "none" }

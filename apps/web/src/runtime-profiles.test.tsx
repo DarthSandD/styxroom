@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RuntimeConfig, RuntimeProfiles } from "@superhive/protocol";
+import type { RuntimeConfig, RuntimeProfiles } from "@styxroom/protocol";
 import type { RuntimeProfilesResult } from "./local-agents";
 import { ProfilesSection, type RuntimeProfilesApi } from "./runtime-profiles";
 
@@ -17,7 +17,7 @@ const profiles = (overrides: Partial<RuntimeProfiles> = {}): RuntimeProfiles => 
       baseUrl: "https://api.••••.com/…",
       apiKey: "sk-k••••ijkl",
       active: true,
-      source: "hive",
+      source: "styx",
       updatedAt: "2026-11-27T00:00:00.000Z",
     },
     {

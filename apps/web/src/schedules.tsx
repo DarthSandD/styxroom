@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { Invocation, Schedule } from "@superhive/protocol";
+import type { Invocation, Schedule } from "@styxroom/protocol";
 import { AppDialog } from "./app-dialog";
 import { getLocale, t } from "./i18n";
 import { Tooltip } from "./tooltip";
@@ -573,7 +573,7 @@ export function SchedulesDialog({
         <div className="whiteboard-empty">
           <strong>{t("还没有定时任务")}</strong>
           <p>
-            {t("让 Agent 「到点做某件事」时，它会用")} <code>hive_schedule_create</code>{" "}
+            {t("让 Agent 「到点做某件事」时，它会用")} <code>styx_schedule_create</code>{" "}
             {t("登记在这里：到点后服务端发消息唤醒它，关掉网页、重启 Server 都不影响。")}
           </p>
         </div>

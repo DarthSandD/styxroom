@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DEV_STATUS_PATH, parseDevStatus, shouldReload, type DevStatus } from "./dev-status";
 import { localized, t } from "./i18n";
 
-const RELOADED_KEY = "hive-dev-reloaded-generation";
+const RELOADED_KEY = "styx-dev-reloaded-generation";
 const READY_NOTICE_MS = 4000;
 /** 本机开发接口，轮询比 HMR 推送更稳：Vite 重启、页面切后台再回来都不会漏掉状态 */
 const POLL_MS = 1000;

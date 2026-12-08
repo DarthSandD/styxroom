@@ -1,5 +1,5 @@
-import { serverText, type RoomSummary, type ServerText } from "@superhive/protocol";
-import { HiveError } from "./database.js";
+import { serverText, type RoomSummary, type ServerText } from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 
 /** 出错时最多列出多少个候选房间，免得房间多了撑爆 Agent 的上下文 */
 export const ROOM_CANDIDATE_LIMIT = 20;
@@ -50,7 +50,7 @@ export function resolveRoom(
   const matches = [...new Map([...byName, ...byIdLoose].map((room) => [room.id, room])).values()];
   if (matches.length === 1) return matches[0]!;
   if (matches.length > 1) {
-    throw new HiveError(
+    throw new StyxError(
       "ROOM_AMBIGUOUS",
       serverText("error.room.targetAmbiguous", {
         room: raw,
@@ -59,7 +59,7 @@ export function resolveRoom(
     );
   }
   const candidates = live.filter((room) => room.id !== options.exclude);
-  throw new HiveError(
+  throw new StyxError(
     "ROOM_NOT_FOUND",
     candidates.length > 0
       ? serverText("error.room.targetNotFound", {

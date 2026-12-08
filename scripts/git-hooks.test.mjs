@@ -16,7 +16,7 @@ import {
 const workspace = path.resolve(import.meta.dirname, "..");
 
 function repository() {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hive-hooks-")));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "styx-hooks-")));
   const git = (...args) =>
     execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   git("init", "-q", "-b", "main");
@@ -92,7 +92,7 @@ test("已有自己的钩子或 core.hooksPath 时不覆盖", (t) => {
 });
 
 test("不在 Git 仓库里（比如从压缩包安装）时什么都不做", (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hive-hooks-plain-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "styx-hooks-plain-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   assert.equal(installHooks(dir), "not-a-repository");
 });
@@ -120,7 +120,7 @@ test("pre-push 只管推到 main 的更新，删除 main 不算", () => {
 
 test("TS 源码、tsconfig、package.json 算影响类型检查，文档不算", () => {
   for (const file of [
-    "packages/superhive/src/hive-protocol.ts",
+    "packages/styxroom/src/styx-protocol.ts",
     "apps/web/src/App.tsx",
     "apps/web/tsconfig.json",
     "tsconfig.base.json",

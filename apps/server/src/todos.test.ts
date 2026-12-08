@@ -6,9 +6,9 @@ import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { LIMITS, todoInputSchema, type Todo } from "@superhive/protocol";
+import { LIMITS, todoInputSchema, type Todo } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { Peer } from "./test-peer.js";
 
 const OWNER = { authorization: "Bearer test-token" };
@@ -59,7 +59,7 @@ async function start() {
 
 describe("room to-dos", () => {
   it("enforces the per-room cap without affecting other rooms", () => {
-    const db = new HiveDatabase(":memory:");
+    const db = new StyxDatabase(":memory:");
     try {
       const human = db.upsertParticipant({ roomId: "general", username: "owner", type: "human" });
       for (let index = 0; index < LIMITS.maxTodosPerRoom; index += 1)
@@ -74,9 +74,9 @@ describe("room to-dos", () => {
     }
   });
   it("persists across reopening and keeps completion timestamps and room isolation", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "hive-todos-"));
-    const filename = path.join(dir, "hive.sqlite");
-    let db = new HiveDatabase(filename);
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-todos-"));
+    const filename = path.join(dir, "styx.sqlite");
+    let db = new StyxDatabase(filename);
     try {
       const human = db.upsertParticipant({ roomId: "general", username: "owner", type: "human" });
       const todo = db.addTodo(human, todoInputSchema.parse({ title: "later" }));
@@ -91,7 +91,7 @@ describe("room to-dos", () => {
       }).message;
       expect(db.moveTodo("general", todo.id, "up")).toHaveLength(2);
       db.close();
-      db = new HiveDatabase(filename);
+      db = new StyxDatabase(filename);
       expect(db.listTodos("general").map((item) => item.id)).toEqual([todo.id, second.id]);
       expect(db.getMessage(message.id)?.todoHandoff).toEqual({
         todoId: todo.id,
@@ -307,24 +307,24 @@ describe("room to-dos", () => {
       requestInit: {
         headers: {
           authorization: `Bearer ${created.token}`,
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": "guest-bot",
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": "guest-bot",
         },
       },
     });
     try {
       await client.connect(transport as unknown as Transport);
-      const listed = await client.callTool({ name: "hive_todo_list", arguments: {} });
+      const listed = await client.callTool({ name: "styx_todo_list", arguments: {} });
       expect(listed.isError).not.toBe(true);
       expect(JSON.stringify(listed.content)).toContain(todo.id);
       expect(
-        (await client.callTool({ name: "hive_todo_add", arguments: { title: "forbidden" } }))
+        (await client.callTool({ name: "styx_todo_add", arguments: { title: "forbidden" } }))
           .isError,
       ).toBe(true);
       expect(
         (
           await client.callTool({
-            name: "hive_todo_update",
+            name: "styx_todo_update",
             arguments: { todoId: todo.id, completed: true },
           })
         ).isError,
@@ -362,7 +362,7 @@ describe("room to-dos", () => {
     });
     expect(payload.message.content).toBe("@worker Please handle this to-do: Review ＠second");
     expect(payload.message.content).not.toContain(todo.id);
-    expect(payload.message.content).not.toContain("hive_todo_update");
+    expect(payload.message.content).not.toContain("styx_todo_update");
     expect(payload.message.todoHandoff).toEqual({
       todoId: todo.id,
       notes: "Ask @second about this",
@@ -379,13 +379,13 @@ describe("room to-dos", () => {
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
         requestInit: {
-          headers: { ...OWNER, "X-Hive-Room": "general", "X-Hive-Agent-Name": agent.self.username },
+          headers: { ...OWNER, "X-Styx-Room": "general", "X-Styx-Agent-Name": agent.self.username },
         },
       }) as unknown as Transport,
     );
     try {
       const completed = await client.callTool({
-        name: "hive_todo_update",
+        name: "styx_todo_update",
         arguments: { todoId: delivered.message.todoHandoff?.todoId, completed: true },
       });
       expect(completed.structuredContent).toMatchObject({ todo: { id: todo.id, completed: true } });
@@ -401,25 +401,25 @@ describe("room to-dos", () => {
     const client = new Client({ name: "todo-test", version: "1" });
     const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
       requestInit: {
-        headers: { ...OWNER, "X-Hive-Room": "general", "X-Hive-Agent-Name": agent.self.username },
+        headers: { ...OWNER, "X-Styx-Room": "general", "X-Styx-Agent-Name": agent.self.username },
       },
     });
     try {
       await client.connect(transport as unknown as Transport);
       const tools = await client.listTools();
       expect(tools.tools.map((tool) => tool.name)).toEqual(
-        expect.arrayContaining(["hive_todo_list", "hive_todo_add", "hive_todo_update"]),
+        expect.arrayContaining(["styx_todo_list", "styx_todo_add", "styx_todo_update"]),
       );
-      const added = await client.callTool({ name: "hive_todo_add", arguments: { title: "later" } });
+      const added = await client.callTool({ name: "styx_todo_add", arguments: { title: "later" } });
       const todo = (added.structuredContent as { todo: Todo }).todo;
       expect(todo.creatorName).toBe("worker");
       const changed = await client.callTool({
-        name: "hive_todo_update",
+        name: "styx_todo_update",
         arguments: { todoId: todo.id, completed: true },
       });
       expect(changed.structuredContent).toMatchObject({ todo: { id: todo.id, completed: true } });
       const listed = await client.callTool({
-        name: "hive_todo_list",
+        name: "styx_todo_list",
         arguments: { completed: false },
       });
       expect(listed.structuredContent).toMatchObject({ todos: [] });

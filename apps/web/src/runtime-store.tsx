@@ -16,7 +16,7 @@ import type {
   RuntimeInstallPlan,
   RuntimeInstallResult,
   RuntimeOverview,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { Button, IconButton } from "./button";
 import { getLocale, t } from "./i18n";
 import { LocalApiError, type LocalAgentsState } from "./local-agents";
@@ -259,7 +259,7 @@ export function McpStore({ api }: { api: RuntimeStoreApi }) {
       )}
       <p className="runtime-store-foot">
         {t(
-          "这些都是常用、可靠的 MCP，版本跟着 Hive 一起更新。装好后和手动添加的一样，可以在「已安装」里开关。",
+          "这些都是常用、可靠的 MCP，版本跟着 Styx 一起更新。装好后和手动添加的一样，可以在「已安装」里开关。",
         )}
       </p>
       {open && (
@@ -496,7 +496,7 @@ export function InstallDrawer({
                 {entry.signIn === "browser" ? (
                   <p className="runtime-drawer-nothing">
                     {t(
-                      "不用填。装好后在每个 CLI 里用浏览器登录一次你的 {0} 账号，登录信息由 CLI 自己保存，Hive 不经手。",
+                      "不用填。装好后在每个 CLI 里用浏览器登录一次你的 {0} 账号，登录信息由 CLI 自己保存，Styx 不经手。",
                       { 0: entry.publisher },
                     )}
                   </p>
@@ -593,7 +593,7 @@ export function InstallDrawer({
             <>
               {hasSecret && (
                 <p className="runtime-drawer-note">
-                  {t("密钥会按各 CLI 自己的方式存进它们的配置文件，Hive 不会另外保存。")}
+                  {t("密钥会按各 CLI 自己的方式存进它们的配置文件，Styx 不会另外保存。")}
                 </p>
               )}
               <Button

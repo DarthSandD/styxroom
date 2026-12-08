@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { Incident, LocalAgent, Participant } from "@superhive/protocol";
+import type { Incident, LocalAgent, Participant } from "@styxroom/protocol";
 import { setLocalePreference } from "./i18n";
 import {
   buildContributionTask,
@@ -47,7 +47,7 @@ describe("public feedback redaction", () => {
       "github_pat_abcdef",
       "hvi_inviteabcdef",
       "#private-room?invite=hvi_inviteabcdef",
-      "superhive://join?server=secret-host&token=private",
+      "styxroom://join?server=secret-host&token=private",
       "eyJabcd.abcdef.abcdef",
       "http://10.2.3.4:8787/#private?invite=hvi_abcdef",
       "https://example.org/?token=private",
@@ -180,11 +180,11 @@ describe("public feedback redaction", () => {
 
 describe("GitHub form handoff", () => {
   it("uses the public repository and encoded form field IDs, not just ignored body", () => {
-    const report = buildFeedbackReport(input, "SuperHive: 0.4.8", "web: 3");
+    const report = buildFeedbackReport(input, "StyxRoom: 0.4.8", "web: 3");
     const link = feedbackIssueLink(report);
     const url = new URL(link.url);
     expect(link.needsClipboard).toBe(false);
-    expect(url.origin + url.pathname).toBe("https://github.com/wangrongding/SuperHive/issues/new");
+    expect(url.origin + url.pathname).toBe("https://github.com/DarthSandD/styxroom/issues/new");
     expect(url.searchParams.get("title")).toBe(input.title);
     expect(url.searchParams.get("template")).toBe("bug_report.yml");
     expect(url.searchParams.get("body")).toBe(report.body);
@@ -244,13 +244,13 @@ describe("approved local contribution task", () => {
     expect(contributionAgents(local, participants).map((agent) => agent.name)).toEqual(["local"]);
   });
 
-  it("only accepts existing SuperHive issue links", () => {
-    expect(contributionIssue("https://github.com/wangrongding/SuperHive/issues/123")).toBeTruthy();
+  it("only accepts existing StyxRoom issue links", () => {
+    expect(contributionIssue("https://github.com/DarthSandD/styxroom/issues/123")).toBeTruthy();
     for (const value of [
-      "http://github.com/wangrongding/SuperHive/issues/123",
+      "http://github.com/DarthSandD/styxroom/issues/123",
       "https://github.com/other/project/issues/123",
-      "https://github.com/wangrongding/SuperHive/issues/new",
-      "https://github.com/wangrongding/SuperHive/issues/123?token=secret",
+      "https://github.com/DarthSandD/styxroom/issues/new",
+      "https://github.com/DarthSandD/styxroom/issues/123?token=secret",
     ])
       expect(contributionIssue(value)).toBeUndefined();
   });
@@ -262,9 +262,9 @@ describe("approved local contribution task", () => {
       const task = buildContributionTask(
         report,
         "/Users/alice/@other-agent/$(danger)",
-        "https://github.com/wangrongding/SuperHive/issues/123",
+        "https://github.com/DarthSandD/styxroom/issues/123",
       );
-      expect(task).toContain("hive_ask_human");
+      expect(task).toContain("styx_ask_human");
       expect(task).toContain("gh --version");
       expect(task).toContain("gh auth status");
       expect(task).toContain("CONTRIBUTING.md");

@@ -290,7 +290,7 @@ kbd {
 }
 
 /* 品牌标识 */
-.hive-logo {
+.styx-logo {
   display: inline-grid;
   width: 40px;
   height: 40px;
@@ -298,12 +298,12 @@ kbd {
   color: var(--text);
 }
 
-.hive-logo.compact {
+.styx-logo.compact {
   width: 24px;
   height: 24px;
 }
 
-.hive-logo svg {
+.styx-logo svg {
   width: 100%;
   height: 100%;
   stroke: currentColor;
@@ -311,11 +311,11 @@ kbd {
   stroke-linejoin: round;
 }
 
-.hive-logo svg path:nth-child(2) {
+.styx-logo svg path:nth-child(2) {
   opacity: 0.45;
 }
 
-.hive-logo svg circle {
+.styx-logo svg circle {
   fill: currentColor;
   stroke: none;
 }

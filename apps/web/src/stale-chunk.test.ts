@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ClientErrorReport } from "@superhive/protocol";
+import type { ClientErrorReport } from "@styxroom/protocol";
 import { DEV_RELOAD_GRACE_MS, installErrorReporter, isDevNoise } from "./error-report";
 import {
   STALE_CHUNK_RELOAD_KEY,

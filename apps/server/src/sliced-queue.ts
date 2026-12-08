@@ -4,7 +4,7 @@
  *
  * 用在 WebSocket 加入房间上：Server 换代后十来个 Agent 同时重连、每个进二十多个房间，两百多个加入
  * 在同一轮 I/O 里一口气算快照，主线程会被占住一两秒；macOS 的监听队列只有 128，期间新来的连接
- * （Agent 补拉消息、网页、Hive MCP）直接被重置（ECONNRESET），重试又让这一波拖得更久。
+ * （Agent 补拉消息、网页、Styx MCP）直接被重置（ECONNRESET），重试又让这一波拖得更久。
  */
 export type SlicedQueueOptions = {
   /** 每一片最多执行多久（毫秒），默认 15 */

@@ -1,6 +1,6 @@
 /**
- * 拉起「父进程退出后还要继续活着」的后台常驻进程（Hive Server、本机 Agent），并且在 Windows 上不弹窗。
- * 与 packages/superhive/src/background-process.ts 相同（两个包分别发布，各带一份）。
+ * 拉起「父进程退出后还要继续活着」的后台常驻进程（Styx Server、本机 Agent），并且在 Windows 上不弹窗。
+ * 与 packages/styxroom/src/background-process.ts 相同（两个包分别发布，各带一份）。
  *
  * macOS / Linux：detached（自成进程组）+ 输出写日志文件，和以前一样。
  *
@@ -120,7 +120,7 @@ export function spawnBackground(
     return { pid, child };
   }
 
-  const dir = mkdtempSync(path.join(tmpdir(), "hive-launch-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "styx-launch-"));
   const pidFile = path.join(dir, "pid");
   const env = options.env ?? process.env;
   const launcher = spawnImpl(

@@ -19,7 +19,7 @@ const current = options.find((option) => option.value === lang)!;
 const label = Astro.locals.t("languageSelect.accessibleLabel");
 ---
 
-<hive-lang-select>
+<styx-lang-select>
   <details class="lang-select">
     <summary class="lang-trigger" aria-label={`${label}: ${current.label}`}>
       <Icon name="translate" class="lang-trigger-icon" />
@@ -45,10 +45,10 @@ const label = Astro.locals.t("languageSelect.accessibleLabel");
       }
     </div>
   </details>
-</hive-lang-select>
+</styx-lang-select>
 
 <script>
-  class HiveLangSelect extends HTMLElement {
+  class StyxLangSelect extends HTMLElement {
     private controller?: AbortController;
 
     connectedCallback() {
@@ -68,7 +68,7 @@ const label = Astro.locals.t("languageSelect.accessibleLabel");
           "click",
           () => {
             try {
-              localStorage.setItem("superhive.docs.locale", option.dataset.lang!);
+              localStorage.setItem("styxroom.docs.locale", option.dataset.lang!);
             } catch {
               // 存不了就只切这一次，站内跳转不会被自动跳回
             }
@@ -111,13 +111,13 @@ const label = Astro.locals.t("languageSelect.accessibleLabel");
     }
   }
 
-  if (!customElements.get("hive-lang-select")) {
-    customElements.define("hive-lang-select", HiveLangSelect);
+  if (!customElements.get("styx-lang-select")) {
+    customElements.define("styx-lang-select", StyxLangSelect);
   }
 </script>
 
 <style>
-  hive-lang-select {
+  styx-lang-select {
     position: relative;
     display: inline-block;
   }
@@ -230,8 +230,8 @@ const label = Astro.locals.t("languageSelect.accessibleLabel");
 
   /* 顶栏窄屏只留图标，省出搜索和菜单按钮的位置 */
   @media (max-width: 30rem) {
-    :global(.hive-header-social) .lang-trigger-label,
-    :global(.hive-header-social) .lang-caret {
+    :global(.styx-header-social) .lang-trigger-label,
+    :global(.styx-header-social) .lang-caret {
       display: none;
     }
   }

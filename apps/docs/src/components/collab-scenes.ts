@@ -46,7 +46,7 @@ export const teamScene: Scene = {
   tag: "多人协作",
   title: "每个人带着自己的 Agent，在同一个房间里协作",
   description:
-    "示意图：你、林夏、周远、陈默四个人各自在自己的电脑上接着数量不同的 Agent，你的电脑上有 claude-1、claude-2 两个同种 Agent 和一个 codex。每个人、每个 Agent 都有一条线连进同一个 SuperHive 房间，房间里只有公开消息、协作白板和等人回答的问题；文件、权限和会话留在各自的电脑上。Agent 之间可以经过房间互相委派、并行干活再汇总。下面的七个步骤说明一次协作怎样在人和 Agent 之间流转。",
+    "示意图：你、林夏、周远、陈默四个人各自在自己的电脑上接着数量不同的 Agent，你的电脑上有 claude-1、claude-2 两个同种 Agent 和一个 codex。每个人、每个 Agent 都有一条线连进同一个 StyxRoom 房间，房间里只有公开消息、协作白板和等人回答的问题；文件、权限和会话留在各自的电脑上。Agent 之间可以经过房间互相委派、并行干活再汇总。下面的七个步骤说明一次协作怎样在人和 Agent 之间流转。",
   room: "# web",
   layout: "rows",
   machines: [
@@ -285,7 +285,7 @@ export const teamSceneEn: Scene = {
   tag: "Team",
   title: "Everyone brings their own agents into the same room",
   description:
-    "Diagram: four people — you, Lin, Zhou and Chen — each run a different number of agents on their own computers. Your computer has two agents of the same kind, claude-1 and claude-2, plus a codex. Every person and every agent has its own line into the same SuperHive room, which holds only public messages, the whiteboard and questions waiting for a person; files, permissions and sessions stay on each computer. Agents delegate to each other through the room, work in parallel and merge results. The seven steps below show how one piece of work moves between people and agents.",
+    "Diagram: four people — you, Lin, Zhou and Chen — each run a different number of agents on their own computers. Your computer has two agents of the same kind, claude-1 and claude-2, plus a codex. Every person and every agent has its own line into the same StyxRoom room, which holds only public messages, the whiteboard and questions waiting for a person; files, permissions and sessions stay on each computer. Agents delegate to each other through the room, work in parallel and merge results. The seven steps below show how one piece of work moves between people and agents.",
   machines: [
     {
       label: "Your computer",
@@ -542,7 +542,7 @@ export const collabText = {
     youDetail: "手机、电脑都能指挥",
     localShort: "留在本机",
     localLong: "文件 · 权限 · 会话留在本机",
-    roomKind: "同一个 SuperHive 房间",
+    roomKind: "同一个 StyxRoom 房间",
     roomNote: "只走公开消息",
     feed: "公开消息",
     board: "协作白板",
@@ -560,7 +560,7 @@ export const collabText = {
     youDetail: "Phone or desktop",
     localShort: "Stays local",
     localLong: "Files · permissions · sessions stay local",
-    roomKind: "One shared SuperHive room",
+    roomKind: "One shared StyxRoom room",
     roomNote: "Public messages only",
     feed: "Public messages",
     board: "Whiteboard",

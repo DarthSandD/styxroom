@@ -1,4 +1,4 @@
-import type { Participant } from "@superhive/protocol";
+import type { Participant } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { MemberBadge } from "./member-badge";
 

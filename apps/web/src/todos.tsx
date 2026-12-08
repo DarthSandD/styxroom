@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { LIMITS, type Todo, type TodoInput, type Participant } from "@superhive/protocol";
+import { LIMITS, type Todo, type TodoInput, type Participant } from "@styxroom/protocol";
 import { Button, IconButton } from "./button";
 import { Icon } from "./app-icons";
 import { t } from "./i18n";

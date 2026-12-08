@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { normalizePublicUrl, type PublicUrlState, type ShareUrl } from "@superhive/protocol";
+import { normalizePublicUrl, type PublicUrlState, type ShareUrl } from "@styxroom/protocol";
 import { act, cleanup, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -48,7 +48,7 @@ function okJson(body: unknown) {
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
-  delete window.superhiveDesktop;
+  delete window.styxroomDesktop;
   vi.unstubAllGlobals();
 });
 
@@ -171,7 +171,7 @@ describe("地址选择", () => {
     // 选了 Tailscale：带一个「怎么共享」，链到远程访问指南的第一步
     const share = within(hint).getByRole("link", { name: /怎么共享/ });
     expect(share.getAttribute("href")).toBe(
-      `https://superhive.dev/guides/remote-access/#${encodeURIComponent("第一步把伙伴接进来")}`,
+      `https://DarthSandD.github.io/styxroom/guides/remote-access/#${encodeURIComponent("第一步把伙伴接进来")}`,
     );
     expect(share.getAttribute("target")).toBe("_blank");
 
@@ -198,7 +198,7 @@ describe("地址选择", () => {
   it("只有局域网时给一行 Tailscale 提示；有别的地址、访客（没有候选）都不给", () => {
     const { rerender } = render(<ShareAddressTailscaleTip />, { wrapper: wrap(address([LAN])) });
     const link = screen.getByRole("link", { name: /用 Tailscale/ });
-    expect(link.getAttribute("href")).toBe("https://superhive.dev/guides/remote-access/");
+    expect(link.getAttribute("href")).toBe("https://DarthSandD.github.io/styxroom/guides/remote-access/");
     expect(link.closest(".share-address-tip")?.textContent).toContain("不在同一局域网？");
     for (const urls of [
       [LAN, PUBLIC],
@@ -351,18 +351,18 @@ describe("选了地址后链接和命令用它", () => {
 
   it("接入 Agent 的命令把 --server 换成挑的地址", () => {
     const meta = {
-      name: "SuperHive",
+      name: "StyxRoom",
       roomId: "general",
       httpUrl: "http://192.168.1.110:8787",
       wsUrl: "ws://192.168.1.110:8787/ws",
       mcpUrl: "http://192.168.1.110:8787/mcp",
       joinToken: "join-token",
       agentCommand:
-        "npx --yes superhive@latest join --server http://192.168.1.110:8787 --name my-agent --token join-token",
+        "npx --yes styxroom@latest join --server http://192.168.1.110:8787 --name my-agent --token join-token",
     };
     const command = agentCommandFor(meta, "claude", "rd", "full");
     expect(withServerUrl(command, meta.httpUrl, "http://rd-mac.tail1234.ts.net:8787")).toBe(
-      "npx --yes superhive@latest join --provider claude --server http://rd-mac.tail1234.ts.net:8787 --name rd-claude --token join-token --access full --cwd .",
+      "npx --yes styxroom@latest join --provider claude --server http://rd-mac.tail1234.ts.net:8787 --name rd-claude --token join-token --access full --cwd .",
     );
     // 没挑、还没取到候选：原样
     expect(withServerUrl(command, meta.httpUrl, undefined)).toBe(command);
@@ -512,7 +512,7 @@ describe("对外访问地址", () => {
           ? {}
           : { setPublicUrl }),
     };
-    window.superhiveDesktop = { version: 1, platform: "darwin", terminal, lan };
+    window.styxroomDesktop = { version: 1, platform: "darwin", terminal, lan };
     return lan;
   }
 
@@ -534,7 +534,7 @@ describe("对外访问地址", () => {
       "rd-mac.tail1234.ts.net",
       "ftp://x.example.com",
       "javascript:alert(1)",
-      "https://x.example.com/hive",
+      "https://x.example.com/styx",
       "https://x.example.com/?a=1",
       "https://u:p@x.example.com",
     ]) {
@@ -617,7 +617,7 @@ describe("对外访问地址", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "保存" })).toBeNull());
     expect((input as HTMLInputElement).value).toBe("https://rd-mac.tail1234.ts.net");
     // jsdom 里 DEV 为 true：提醒对外地址打开的是打包好的网页
-    expect(screen.getByText(/pnpm --filter @superhive\/web build/)).toBeTruthy();
+    expect(screen.getByText(/pnpm --filter @styxroom\/web build/)).toBeTruthy();
     // 清空保存就是去掉
     await user.clear(input);
     await user.click(screen.getByRole("button", { name: "保存" }));
@@ -635,7 +635,7 @@ describe("对外访问地址", () => {
     );
     render(<OwnerDevicesPanel local={runtimeLocal({}, update)} showPublicUrl />);
     const input = screen.getByRole("textbox", { name: "对外访问地址" });
-    await user.type(input, "https://hive.example.com{Enter}");
+    await user.type(input, "https://styx.example.com{Enter}");
     expect((input as HTMLInputElement).disabled).toBe(true);
     act(() => reject(new Error("对外访问地址存不下来：EACCES")));
     expect(await screen.findByText("对外访问地址存不下来：EACCES")).toBeTruthy();
@@ -645,12 +645,12 @@ describe("对外访问地址", () => {
   it("启动参数设的、桌面端管的：只显示，写明在哪改，没有输入框", () => {
     const { rerender } = render(
       <OwnerDevicesPanel
-        local={runtimeLocal({ url: "https://hive.example.com", locked: "launch" })}
+        local={runtimeLocal({ url: "https://styx.example.com", locked: "launch" })}
         showPublicUrl
       />,
     );
     expect(screen.queryByRole("textbox", { name: "对外访问地址" })).toBeNull();
-    expect(screen.getByText("https://hive.example.com")).toBeTruthy();
+    expect(screen.getByText("https://styx.example.com")).toBeTruthy();
     expect(screen.getByText(/HIVE_PUBLIC_URL 或 --public-url 设的/)).toBeTruthy();
     // 在浏览器里打开桌面端起的 Server（没有桌面端的设置可改）
     rerender(<OwnerDevicesPanel local={runtimeLocal({ locked: "host" })} showPublicUrl />);
@@ -668,7 +668,7 @@ describe("对外访问地址", () => {
     expect(screen.queryByText(/由桌面端管/)).toBeNull();
     expect(lan.setPublicUrl).toBeDefined();
     unmount();
-    delete window.superhiveDesktop;
+    delete window.styxroomDesktop;
     for (const [value, menu, shown] of [
       // 房主设备和本机同等：桌面端管的地址只在那台电脑的客户端里改，设备上照样走 Server 接口改
       [{ ...runtimeLocal({}), mode: "device" }, false, 1],

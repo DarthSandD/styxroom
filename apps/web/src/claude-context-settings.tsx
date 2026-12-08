@@ -7,7 +7,7 @@ import {
   type ClaudeCacheTtl,
   type ClaudeCompactWindow,
   type LocalAgent,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { getLocale, t } from "./i18n";
 import { Input } from "./input";
 import { Select, type SelectOption } from "./select";

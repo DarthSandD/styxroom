@@ -65,13 +65,13 @@ export function scrubSandboxDatabase(file) {
   }
 }
 
-/** 找到数据库文件：传数据目录（里面有 hive.sqlite）或直接传 .sqlite 文件 */
+/** 找到数据库文件：传数据目录（里面有 styx.sqlite）或直接传 .sqlite 文件 */
 export function resolveSourceDatabase(from) {
   const resolved = path.resolve(from);
   const stat = fs.statSync(resolved, { throwIfNoEntry: false });
   if (!stat) throw new Error(`找不到数据目录：${resolved}`);
-  const file = stat.isDirectory() ? path.join(resolved, "hive.sqlite") : resolved;
-  if (!fs.existsSync(file)) throw new Error(`数据目录里没有 hive.sqlite：${resolved}`);
+  const file = stat.isDirectory() ? path.join(resolved, "styx.sqlite") : resolved;
+  if (!fs.existsSync(file)) throw new Error(`数据目录里没有 styx.sqlite：${resolved}`);
   return file;
 }
 
@@ -93,7 +93,7 @@ function copyTree(source, target) {
  */
 export function prepareSandboxData({ from, dir, attachments = true }) {
   const source = resolveSourceDatabase(from);
-  const target = path.join(dir, "hive.sqlite");
+  const target = path.join(dir, "styx.sqlite");
   if (path.resolve(path.dirname(source)) === path.resolve(dir))
     throw new Error("沙箱数据目录不能和原数据目录相同");
   fs.mkdirSync(dir, { recursive: true });

@@ -15,8 +15,8 @@ import {
   type AgentCliTool,
   type AgentCliUpdatePlan,
   type ServerText,
-} from "@superhive/protocol";
-import { HiveError } from "./database.js";
+} from "@styxroom/protocol";
+import { StyxError } from "./database.js";
 import { applyProxyEnv, type ProxyEnvPatch } from "./network-proxy.js";
 import { limiter, type Limiter } from "./limiter.js";
 import { slowOps } from "./slow-ops.js";
@@ -45,7 +45,7 @@ type ToolSpec = {
   prefersOfficial?: boolean;
   /** npm i -g 时追加的参数：放行包自己的 postinstall 与平台 optional 依赖 */
   npmArgs?: string;
-  /** 内置的 Bee：随 Hive 一起装好，不在 PATH 上找、不给安装和升级 */
+  /** 内置的 Bee：随 Styx 一起装好，不在 PATH 上找、不给安装和升级 */
   builtin?: true;
   /** 命令名和工具 ID 不一样时写上（Qoder 国际版的命令是 qodercli） */
   command?: string;
@@ -84,7 +84,7 @@ export const TOOLS: Record<AgentCliTool, ToolSpec> = {
   gemini: { name: "Gemini CLI", package: "@google/gemini-cli" },
   // agy 不在 npm 上：官方脚本装单个原生程序到 ~/.local/bin，`agy update` 自升级
   agy: { name: "Antigravity CLI", officialUpdate: "update", prefersOfficial: true },
-  // 内置的 Bee：包在 superhive 里（跑在 dist/vendor/pi 的 pi bundle 上），跟着 Hive 升级，没有自己的 npm 包；
+  // 内置的 Bee：包在 styxroom 里（跑在 dist/vendor/pi 的 pi bundle 上），跟着 Styx 升级，没有自己的 npm 包；
   // 用户自己装的 pi 命令和它无关
   bee: { name: "Bee", builtin: true },
   // grok：官方脚本装原生程序到 ~/.grok/downloads、软链进 ~/.grok/bin，`grok update` 自升级；
@@ -563,7 +563,7 @@ export function nodeRangeSatisfied(range: string, version: string): boolean | un
 }
 
 /**
- * 桌面端自带的 Node 和 npm（环境变量 SUPERHIVE_BUNDLED_NODE / SUPERHIVE_AGENT_CLIS_DIR，见 apps/desktop/src/bundled-node.ts）。
+ * 桌面端自带的 Node 和 npm（环境变量 STYXROOM_BUNDLED_NODE / STYXROOM_AGENT_CLIS_DIR，见 apps/desktop/src/bundled-node.ts）。
  * 用它装的 CLI 一律装进 prefix（<userData>/agent-clis）：不用管理员权限，也不写进安装包或系统目录。
  */
 /* ---------------- nvm 的兜底目录：default 那个版本排第一 ---------------- */
@@ -1396,9 +1396,9 @@ export type AgentCliManagerOptions = {
   maxConcurrent?: number;
   /** 同时最多跑几个探测（`--version` 等）；默认 PROBE_CONCURRENCY */
   probeConcurrency?: number;
-  /** 桌面端自带的 node；默认读 SUPERHIVE_BUNDLED_NODE */
+  /** 桌面端自带的 node；默认读 STYXROOM_BUNDLED_NODE */
   bundledNode?: string | undefined;
-  /** 用自带 npm 安装时的全局前缀；默认读 SUPERHIVE_AGENT_CLIS_DIR */
+  /** 用自带 npm 安装时的全局前缀；默认读 STYXROOM_AGENT_CLIS_DIR */
   agentClisDir?: string | undefined;
   /** 内置 Bee 的状态；不给时列表里不出现 Bee（沙箱预览、没有本机 Agent 时） */
   builtinBee?: () => Promise<BuiltinBeeStatus>;
@@ -1532,14 +1532,14 @@ export class AgentCliManager {
   }
 
   private bundledNodePath(): string | undefined {
-    const node = this.options.bundledNode ?? this.env.SUPERHIVE_BUNDLED_NODE;
+    const node = this.options.bundledNode ?? this.env.STYXROOM_BUNDLED_NODE;
     return node && (this.platform === "win32" ? path.win32 : path.posix).isAbsolute(node)
       ? node
       : undefined;
   }
 
   private agentClisDir(): string | undefined {
-    const dir = this.options.agentClisDir ?? this.env.SUPERHIVE_AGENT_CLIS_DIR;
+    const dir = this.options.agentClisDir ?? this.env.STYXROOM_AGENT_CLIS_DIR;
     return dir && (this.platform === "win32" ? path.win32 : path.posix).isAbsolute(dir)
       ? dir
       : undefined;
@@ -1974,7 +1974,7 @@ export class AgentCliManager {
     if (status === "notInstalled") return this.installInfo(tool, base, loginPath, refresh);
     const latest = await this.latest(tool, refresh);
     const newer = latest && version ? (compareVersions(latest, version) ?? 0) > 0 : false;
-    // 比 Hive 要求的最低版本还旧：能跑也接不进来，要先升级（Kiro 不在 npm 上，查不到最新版也给升级）
+    // 比 Styx 要求的最低版本还旧：能跑也接不进来，要先升级（Kiro 不在 npm 上，查不到最新版也给升级）
     const tooOld = status === "ok" ? agentCliVersionGap(tool, version) : undefined;
     const updateAvailable = (Boolean(latest) && (newer || status === "broken")) || Boolean(tooOld);
     const plan = this.planFor(tool, detected, loginPath);
@@ -2022,7 +2022,7 @@ export class AgentCliManager {
   }
 
   /**
-   * 内置的 Bee：没有安装位置，版本是随包带的 pi 的，不查 npm 最新版、不给安装和升级（跟着 Hive 一起升级）。
+   * 内置的 Bee：没有安装位置，版本是随包带的 pi 的，不查 npm 最新版、不给安装和升级（跟着 Styx 一起升级）。
    * 包里缺了它算 broken；跑 Agent 的 Node 太旧时带 nodeGap
    */
   private async builtinBeeInfo(): Promise<AgentCliInfo | undefined> {
@@ -2074,7 +2074,7 @@ export class AgentCliManager {
   async start(tool: AgentCliTool, action: AgentCliAction, confirmed: string): Promise<AgentCliJob> {
     const spec = TOOLS[tool];
     if (spec.builtin) {
-      throw new HiveError(
+      throw new StyxError(
         action === "install" ? "AGENT_CLI_NOT_INSTALLABLE" : "AGENT_CLI_NOT_UPGRADABLE",
         serverText(
           action === "install" ? "error.agentCli.notInstallable" : "error.agentCli.notUpgradable",
@@ -2083,7 +2083,7 @@ export class AgentCliManager {
       );
     }
     if (this.active.has(tool)) {
-      throw new HiveError("AGENT_CLI_BUSY", serverText("error.agentCli.busy", { tool: spec.name }));
+      throw new StyxError("AGENT_CLI_BUSY", serverText("error.agentCli.busy", { tool: spec.name }));
     }
     // 先占住并登记，免得两个请求同时探测完都去执行；核对期间刷新页面也能看到它在进行
     const job: AgentCliJob = {
@@ -2102,7 +2102,7 @@ export class AgentCliManager {
       const detected = await this.detectTool(tool, loginPath);
       const info = await this.info(tool, detected, loginPath, true);
       if (action === "install" && info.status !== "notInstalled") {
-        throw new HiveError(
+        throw new StyxError(
           "AGENT_CLI_ALREADY_INSTALLED",
           serverText("error.agentCli.alreadyInstalled", { tool: spec.name }),
         );
@@ -2117,7 +2117,7 @@ export class AgentCliManager {
           plan?.kind === "manual"
             ? plan.reason
             : zhText(serverText("agentCli.manual.notOnPath", { tool: spec.name }));
-        throw new HiveError(
+        throw new StyxError(
           action === "install" ? "AGENT_CLI_NOT_INSTALLABLE" : "AGENT_CLI_NOT_UPGRADABLE",
           serverText(
             action === "install" ? "error.agentCli.notInstallable" : "error.agentCli.notUpgradable",
@@ -2126,19 +2126,19 @@ export class AgentCliManager {
         );
       }
       if (plan.command !== confirmed) {
-        throw new HiveError(
+        throw new StyxError(
           "AGENT_CLI_PLAN_CHANGED",
           serverText("error.agentCli.planChanged", { tool: spec.name }),
         );
       }
       if (action === "upgrade" && info.latest && !info.updateAvailable && info.version) {
-        throw new HiveError(
+        throw new StyxError(
           "AGENT_CLI_UP_TO_DATE",
           serverText("error.agentCli.upToDate", { tool: spec.name, version: info.version }),
         );
       }
       if (info.nodeGap && info.latest) {
-        throw new HiveError(
+        throw new StyxError(
           "AGENT_CLI_NODE_TOO_OLD",
           serverText("error.agentCli.nodeTooOld", {
             tool: spec.name,

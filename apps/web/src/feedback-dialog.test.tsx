@@ -123,11 +123,11 @@ describe("feedback dialog", () => {
     const preview = screen.getByRole("region", { name: "最终正文预览" });
     expect(preview.textContent).not.toContain("secret");
     expect(preview.textContent).not.toContain("alice");
-    expect(preview.textContent).not.toContain("SuperHive:");
+    expect(preview.textContent).not.toContain("StyxRoom:");
     expect(preview.textContent).not.toContain("Codex: 0.100.0");
     fireEvent.click(screen.getByRole("button", { name: "去 GitHub 确认提交" }));
     expect(open).toHaveBeenCalledWith(
-      expect.stringContaining("https://github.com/wangrongding/SuperHive/issues/new?"),
+      expect.stringContaining("https://github.com/DarthSandD/styxroom/issues/new?"),
       "_blank",
       "noopener,noreferrer",
     );
@@ -151,7 +151,7 @@ describe("feedback dialog", () => {
       },
     ] as unknown as LocalAgentsState["agents"];
     local.logs = vi.fn(async () => [
-      "[hive] 已加入 #private-room",
+      "[styx] 已加入 #private-room",
       "OpenCode 意外退出（code=1）：ERROR Unrecognized flag: --cwd token=abc /Users/alice/x",
     ]);
     local.agentClis = vi.fn(async () => ({
@@ -213,7 +213,7 @@ describe("feedback dialog", () => {
       "Unrecognized flag: --cwd",
     );
     // 出问题的那次调用和那个 Agent 先展开
-    expect(screen.getByText(/OpenCode 不认识 SuperHive 传给它的参数/)).toBeTruthy();
+    expect(screen.getByText(/OpenCode 不认识 StyxRoom 传给它的参数/)).toBeTruthy();
     await runtimesLoaded();
     await waitFor(() => expect(screen.queryByText("正在读取日志…")).toBeNull());
     await waitFor(() => expect(screen.queryByText("正在读取…")).toBeNull());
@@ -279,7 +279,7 @@ describe("feedback dialog", () => {
     fireEvent.click(screen.getByRole("combobox", { name: "本机 Agent" }));
     fireEvent.click(screen.getByRole("option", { name: "local-agent" }));
     fireEvent.change(screen.getByLabelText("贡献目录"), {
-      target: { value: "/tmp/superhive-contribution" },
+      target: { value: "/tmp/styxroom-contribution" },
     });
     const send = screen.getByRole("button", { name: "确认交给 Agent" });
     fireEvent.click(send);
@@ -287,7 +287,7 @@ describe("feedback dialog", () => {
     expect(onContribute).toHaveBeenCalledTimes(1);
     expect(onContribute).toHaveBeenCalledWith(
       "local-agent",
-      expect.stringContaining("hive_ask_human"),
+      expect.stringContaining("styx_ask_human"),
     );
     await act(async () => finish(false));
     expect(screen.getByRole("status").textContent).toContain("未收到回执");

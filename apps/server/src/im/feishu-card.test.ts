@@ -59,7 +59,7 @@ describe("飞书卡片", () => {
         { key: "B", label: "正式环境" },
       ],
       note: "回复这张卡片作答",
-      link: { label: "在网页查看 #12", url: "http://hive.test/?room=general" },
+      link: { label: "在网页查看 #12", url: "http://styx.test/?room=general" },
       summary: "helper：发到哪个环境？",
     }) as any;
     expect(card.schema).toBe("2.0");
@@ -105,7 +105,7 @@ describe("飞书卡片", () => {
       text: { content: "网页" },
       type: "text",
       icon: { token: "link-copy_outlined" },
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/?room=general" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/?room=general" }],
     });
     expect(buttonsOf(card)).toEqual([]);
     // 卡片 JSON 要能序列化发送
@@ -223,7 +223,7 @@ describe("飞书卡片", () => {
       pending: {
         text: "还有 2 件等你处理",
         action: { label: "放到下面", value: { do: "resurface" } },
-        link: { label: "去网页看", url: "https://hive.test/#build?login=t1" },
+        link: { label: "去网页看", url: "https://styx.test/#build?login=t1" },
       },
       summary: "rd-claude：好了",
     };
@@ -235,10 +235,10 @@ describe("飞书卡片", () => {
     expect(row.tag).toBe("column_set");
     expect(JSON.stringify(row.columns[0])).toContain("还有 2 件等你处理");
     expect(JSON.stringify(row.columns[0])).toContain(
-      "[去网页看](https://hive.test/#build?login=t1)",
+      "[去网页看](https://styx.test/#build?login=t1)",
     );
     expect(buttonsOf(card)).toEqual([["放到下面", "default", "resurface"]]);
-    expect(row.columns[1].elements[0].behaviors[0].value).toEqual({ hive: "1", do: "resurface" });
+    expect(row.columns[1].elements[0].behaviors[0].value).toEqual({ styx: "1", do: "resurface" });
     fits(card);
 
     const textOnly = renderFeishuCard({
@@ -257,8 +257,8 @@ describe("飞书卡片", () => {
     const card = renderFeishuCard({ ...question, choice: { multiple: false } }) as any;
     const boxes = card.body.elements.filter((item: any) => item.tag === "interactive_container");
     expect(boxes.map((item: any) => [item.elements[0].content, item.behaviors[0].value])).toEqual([
-      ["<font color='violet'>**A**</font>　测试", { hive: "1", do: "answer", key: "A" }],
-      ["<font color='violet'>**B**</font>　产品", { hive: "1", do: "answer", key: "B" }],
+      ["<font color='violet'>**A**</font>　测试", { styx: "1", do: "answer", key: "A" }],
+      ["<font color='violet'>**B**</font>　产品", { styx: "1", do: "answer", key: "B" }],
     ]);
     expect(boxes[0]).toMatchObject({ padding: "9px 12px 9px 12px", border_color: "grey" });
     const form = card.body.elements.find((item: any) => item.tag === "form");
@@ -356,13 +356,13 @@ describe("飞书卡片", () => {
       normalizeCardAction({
         context: { open_message_id: "om_1", open_chat_id: "oc_1" },
         operator: { open_id: "ou_1" },
-        action: { value: { hive: "1", do: "retry" }, tag: "button" },
+        action: { value: { styx: "1", do: "retry" }, tag: "button" },
       }),
     ).toEqual({
       externalId: "om_1",
       chatId: "oc_1",
       operatorId: "ou_1",
-      value: { hive: "1", do: "retry" },
+      value: { styx: "1", do: "retry" },
     });
     expect(
       normalizeCardAction({
@@ -397,7 +397,7 @@ describe("飞书卡片", () => {
         { label: "菜单", value: { do: "menu" } },
       ],
       footer: "当前：z-code → rd-claude",
-      link: { label: "网页查看", url: "http://hive.test/?login=x#z-code" },
+      link: { label: "网页查看", url: "http://styx.test/?login=x#z-code" },
       summary: "x",
     }) as any;
     // 标题不再带「房间｜」，房间挪到副标题最前
@@ -417,7 +417,7 @@ describe("飞书卡片", () => {
       ["切到 #Dev 继续", "default", "goto"],
     ]);
     const [menu] = overflowOf(card);
-    expect(menu.behaviors).toEqual([{ type: "callback", value: { hive: "1", do: "more" } }]);
+    expect(menu.behaviors).toEqual([{ type: "callback", value: { styx: "1", do: "more" } }]);
     expect(
       menu.options.map((option: any) => [option.text.content, JSON.parse(option.value)]),
     ).toEqual([
@@ -429,7 +429,7 @@ describe("飞书卡片", () => {
     expect(elements.at(-1)).toEqual({
       tag: "markdown",
       content:
-        "<font color='grey'>当前：z-code → rd-claude</font><font color='grey'> · </font>[网页查看](http://hive.test/?login=x#z-code)",
+        "<font color='grey'>当前：z-code → rd-claude</font><font color='grey'> · </font>[网页查看](http://styx.test/?login=x#z-code)",
       text_size: "notation",
     });
 
@@ -482,7 +482,7 @@ describe("飞书卡片", () => {
       ],
       menu: [{ label: "切换对象", value: { do: "to" } }],
       footer: "当前：build → rd-claude",
-      link: { label: "网页查看", url: "http://hive.test/#build" },
+      link: { label: "网页查看", url: "http://styx.test/#build" },
       otherRoom: { id: "dev", name: "Dev" },
       summary: "x",
     };
@@ -520,7 +520,7 @@ describe("飞书卡片", () => {
     });
     expect(footer.columns[2].elements[0]).toMatchObject({
       text: { content: "网页" },
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/#build" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/#build" }],
     });
     // 别的操作（切到别的房间）收进「…」，排在次要操作前面
     expect(footer.columns[3].elements[0].options.map((option: any) => option.text.content)).toEqual(
@@ -540,7 +540,7 @@ describe("飞书卡片", () => {
     const noCallbacks = renderFeishuCard(noCallbackRich) as any;
     expect(noCallbacks.body.elements.at(-1)).toEqual({
       tag: "markdown",
-      content: "[网页查看](http://hive.test/#build)",
+      content: "[网页查看](http://styx.test/#build)",
       text_size: "notation",
     });
   });
@@ -561,7 +561,7 @@ describe("飞书卡片", () => {
       actions: [
         { label: "重试", value: { do: "retry" }, style: "primary", icon: "replace_outlined" },
       ],
-      link: { label: "到网页处理", url: "http://hive.test/#build" },
+      link: { label: "到网页处理", url: "http://styx.test/#build" },
       note: "重试会把原任务再派一次",
       summary: "x",
     };
@@ -608,7 +608,7 @@ describe("飞书卡片", () => {
     expect(row.columns[2].elements[0]).toMatchObject({
       text: { content: "到网页处理" },
       type: "text",
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/#build" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/#build" }],
     });
     expect(note).toMatchObject({ text_size: "notation" });
     expect(note.content).toContain("重试会把原任务再派一次");
@@ -638,7 +638,7 @@ describe("飞书卡片", () => {
     }) as any;
     const tail = crowded.body.elements.at(-1);
     expect(tail).toMatchObject({ tag: "markdown", text_size: "notation" });
-    expect(tail.content).toContain("[到网页处理](http://hive.test/#build)");
+    expect(tail.content).toContain("[到网页处理](http://styx.test/#build)");
     expect(buttonsOf(crowded).map(([label]) => label)).toEqual([
       "批准并且派给它",
       "拒绝这条消息",
@@ -665,7 +665,7 @@ describe("飞书卡片", () => {
       sections: [section(1, "img_a"), section(2)],
       footer: "当前：build → agent-2",
       menu: [{ label: "菜单", value: { do: "menu" } }],
-      link: { label: "网页查看", url: "http://hive.test/#build" },
+      link: { label: "网页查看", url: "http://styx.test/#build" },
       summary: "x",
     };
     const card = renderFeishuCard(rich) as any;
@@ -694,7 +694,7 @@ describe("飞书卡片", () => {
     expect(foot.columns[0].elements[0].content).toContain("当前：build → agent-2");
     expect(foot.columns[1].elements[0]).toMatchObject({
       text: { content: "网页查看" },
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/#build" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/#build" }],
     });
     expect(foot.columns[2].elements[0].tag).toBe("overflow");
 
@@ -724,7 +724,7 @@ describe("飞书卡片", () => {
       },
       body: "done",
       actions: [{ label: "Ask again", value: { do: "follow", agent: "helper" } }],
-      link: { label: "View on web", url: "http://hive.test/#build" },
+      link: { label: "View on web", url: "http://styx.test/#build" },
       locale: "en",
       summary: "x",
     }) as any;
@@ -774,17 +774,17 @@ describe("飞书卡片", () => {
 
   it("这张卡片就是为了打开网页时，链接是主按钮", () => {
     const card = renderFeishuCard({
-      title: "在网页上打开 Hive",
+      title: "在网页上打开 Styx",
       tone: "reply",
       body: "点下面的按钮",
-      link: { label: "在网页打开", url: "http://hive.test/", button: true },
+      link: { label: "在网页打开", url: "http://styx.test/", button: true },
       summary: "x",
     }) as any;
     const all = flatten(card.body.elements);
     expect(all.find((item) => item.tag === "button")).toMatchObject({
       type: "primary_filled",
       size: "small",
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/" }],
     });
     expect(JSON.stringify(card)).not.toContain("](http");
   });
@@ -798,7 +798,7 @@ describe("飞书卡片", () => {
       more: { placeholder: "更多", actions: [{ label: "x", value: { do: "x" } }] },
       footer: "当前：general → helper",
       note: "rd 在飞书上点了重试",
-      link: { label: "到网页处理 #3", url: "http://hive.test/" },
+      link: { label: "到网页处理 #3", url: "http://styx.test/" },
       resolved: { text: "已重试", ok: true },
       summary: "x",
     }) as any;
@@ -819,7 +819,7 @@ describe("飞书卡片", () => {
     expect(row.columns[1].elements[0]).toMatchObject({
       tag: "button",
       text: { content: "网页查看" },
-      behaviors: [{ type: "open_url", default_url: "http://hive.test/" }],
+      behaviors: [{ type: "open_url", default_url: "http://styx.test/" }],
     });
     // 不是成功的结论：灰色、灰色的勾
     const dismissed = renderFeishuCard({
@@ -939,13 +939,13 @@ describe("飞书卡片", () => {
       tone: "reply",
       body: "很长的中文回复。".repeat(1500),
       note: "正文太长已截断，全文见网页 #1",
-      link: { label: "网页查看", url: "http://hive.test/" },
+      link: { label: "网页查看", url: "http://styx.test/" },
       summary: "x",
     });
     fits(card);
     const text = JSON.stringify(card);
     expect(text).toContain("内容太长，卡片里只放得下前面一部分，全文到网页看");
-    expect(text).toContain("[网页查看](http://hive.test/)");
+    expect(text).toContain("[网页查看](http://styx.test/)");
   });
 
   it("提问选项不管长短都是每项一行可点的框，整句看得全", () => {
@@ -967,18 +967,18 @@ describe("飞书卡片", () => {
     expect(boxes.map((box: any) => [box.elements[0].content, box.behaviors[0].value])).toEqual([
       [
         "<font color='violet'>**A**</font>　先在测试环境跑一遍完整的回归，再发正式环境",
-        { hive: "1", do: "answer", key: "A" },
+        { styx: "1", do: "answer", key: "A" },
       ],
-      ["<font color='violet'>**B**</font>　直接发", { hive: "1", do: "answer", key: "B" }],
+      ["<font color='violet'>**B**</font>　直接发", { styx: "1", do: "answer", key: "B" }],
     ]);
     // 点框和点按钮回调一样
     expect(
       normalizeCardAction({
         context: { open_message_id: "om_1", open_chat_id: "oc_1" },
         operator: { open_id: "ou_1" },
-        action: { value: { hive: "1", do: "answer", key: "A" }, tag: "interactive_container" },
+        action: { value: { styx: "1", do: "answer", key: "A" }, tag: "interactive_container" },
       })!.value,
-    ).toEqual({ hive: "1", do: "answer", key: "A" });
+    ).toEqual({ styx: "1", do: "answer", key: "A" });
   });
 
   it("按钮太多时其余收进下拉框；房间再多也不超出飞书的 200 个元素和 30KB", () => {
@@ -1016,7 +1016,7 @@ describe("飞书卡片", () => {
         tag: "select_static",
         width: "fill",
         placeholder: { content: `其余 ${total - 6} 个房间，点开选` },
-        behaviors: [{ type: "callback", value: { hive: "1", do: "more" } }],
+        behaviors: [{ type: "callback", value: { styx: "1", do: "more" } }],
       });
       expect(select.options).toHaveLength(Math.min(total - 6, FEISHU_SELECT_MAX_OPTIONS));
       expect(JSON.parse(select.options[0].value)).toEqual(all[6]!.value);
@@ -1042,18 +1042,18 @@ describe("飞书卡片", () => {
       normalizeCardAction({
         context: { open_message_id: "om_1", open_chat_id: "oc_1" },
         operator: { open_id: "ou_1" },
-        action: { value: { hive: "1", do: "more" }, tag, option },
+        action: { value: { styx: "1", do: "more" }, tag, option },
       });
     // 「…」（overflow）的回调：action.value 是 behaviors 里的值，action.option 是选中那项的 value
-    expect(pick(JSON.stringify({ do: "to" }), "overflow")!.value).toEqual({ hive: "1", do: "to" });
+    expect(pick(JSON.stringify({ do: "to" }), "overflow")!.value).toEqual({ styx: "1", do: "to" });
     expect(pick(JSON.stringify({ do: "room", room: "build" }))).toEqual({
       externalId: "om_1",
       chatId: "oc_1",
       operatorId: "ou_1",
-      value: { hive: "1", do: "room", room: "build" },
+      value: { styx: "1", do: "room", room: "build" },
     });
-    expect(pick(JSON.stringify({ do: "target", agent: "", hive: "0" }))!.value).toEqual({
-      hive: "1",
+    expect(pick(JSON.stringify({ do: "target", agent: "", styx: "0" }))!.value).toEqual({
+      styx: "1",
       do: "target",
       agent: "",
     });

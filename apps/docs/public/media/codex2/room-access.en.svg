@@ -8,7 +8,7 @@
 >
   <title id="title">Room and identity access boundaries</title>
   <desc id="desc">
-    The local owner can manage the computer running Hive. Owner devices sign in with a one-time
+    The local owner can manage the computer running Styx. Owner devices sign in with a one-time
     ticket valid for five minutes; managing that computer still needs approval. Guests use a
     time-limited, multi-use invite, can only access the invited room, and dispatching the owner's
     Agents needs approval by default. Diagram, not a real UI screenshot.

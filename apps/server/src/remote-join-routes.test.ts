@@ -12,7 +12,7 @@ describe("/api/local/remote-joins", () => {
   let dir: string;
   let closeApp: (() => Promise<void>) | undefined;
   beforeEach(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "hive-remote-join-routes-"));
+    dir = mkdtempSync(path.join(tmpdir(), "styx-remote-join-routes-"));
   });
   afterEach(async () => {
     await closeApp?.();
@@ -52,7 +52,7 @@ describe("/api/local/remote-joins", () => {
       staticDir: "/definitely-not-present",
       remoteJoins: { dir, ...(runJoinCli ? { runJoinCli } : {}) },
       localAgents: {
-        cli: { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] },
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
         serverUrl: "http://127.0.0.1:8787",
         spawn: vi.fn(),
         probe: async () => ({ installed: false, version: null }),
@@ -62,7 +62,7 @@ describe("/api/local/remote-joins", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken?: string;
     };
-    return { app, owner: { "x-hive-owner": session.ownerToken ?? "" } };
+    return { app, owner: { "x-styx-owner": session.ownerToken ?? "" } };
   }
 
   it("lists the shared registry and needs the owner", async () => {
@@ -86,7 +86,7 @@ describe("/api/local/remote-joins", () => {
     expect(listed.body).not.toContain("secret-token");
   });
 
-  it("brings an agent in through hive join --background, token in the environment only", async () => {
+  it("brings an agent in through styx join --background, token in the environment only", async () => {
     const runJoinCli = vi.fn<RunJoinCli>(async () => {
       writeRecord(dir, record({ access: "workspace", cwd: "/work" }));
       return { ok: true };
@@ -125,7 +125,7 @@ describe("/api/local/remote-joins", () => {
     const [command, args, env] = runJoinCli.mock.calls[0]!;
     expect(command).toBe("/usr/bin/node");
     expect(args).toEqual([
-      "/opt/superhive/dist/cli.js",
+      "/opt/styxroom/dist/cli.js",
       "join",
       `--server=${SERVER}`,
       "--name=win-claude",

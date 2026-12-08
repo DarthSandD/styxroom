@@ -12,7 +12,7 @@ import {
   type RuntimeMcpServer,
   type RuntimeMcpServerInput,
   type ServerText,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import {
   appendToml,
   parseJsonc,
@@ -24,7 +24,7 @@ import {
   setYamlString,
   yamlUnsafe,
 } from "./config-edit.js";
-import { HiveError } from "./database.js";
+import { StyxError } from "./database.js";
 import { BEE_PROVIDER_CHOICES } from "./bee-config.js";
 import type { RuntimeCredentialContext, RuntimeCredentialStore } from "./runtime-credentials.js";
 import { RUNTIME_LABELS } from "./runtime-skills.js";
@@ -86,7 +86,7 @@ type McpSpec = {
     transport: RuntimeMcpServer["transport"],
     others: string[],
   ) => ServerText | undefined;
-  /** 支持 MCP 时也要给人看的说明（Bee：hive 名字保留、只读档每次要批、改了下一轮生效） */
+  /** 支持 MCP 时也要给人看的说明（Bee：styx 名字保留、只读档每次要批、改了下一轮生效） */
   note?: ServerText;
   /** 能「检查连接」（Bee：跑 pi 自己的 mcp list，见 LocalAgentSupervisor.beeMcpStatus） */
   checkable?: true;
@@ -106,7 +106,7 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
 /**
  * Bee（pi 1.8.0）认的 MCP 名字和传输方式，照 pi 自己的校验（@earendil-works/pi-mcp 的 validateMcpServerConfig、
  * pi 的 loadMcpConfig）：名字只能是字母、数字、_ 和 -；不支持老式 SSE；- 和 _ 算同一个名字（工具名前缀
- * mcp__<名字> 里 - 换成 _）；hive 留给 Hive 自己的协作工具（Bee 加载时会跳过并在 mcp.log 里写原因）
+ * mcp__<名字> 里 - 换成 _）；styx 留给 Styx 自己的协作工具（Bee 加载时会跳过并在 mcp.log 里写原因）
  */
 function beeMcpCheck(
   name: string,
@@ -114,7 +114,7 @@ function beeMcpCheck(
   others: string[],
 ): ServerText | undefined {
   const namespace = (value: string) => value.replace(/-/g, "_");
-  if (namespace(name) === "hive") return serverText("runtimeConfig.error.beeMcpReserved");
+  if (namespace(name) === "styx") return serverText("runtimeConfig.error.beeMcpReserved");
   if (!/^[A-Za-z0-9_-]+$/.test(name)) return serverText("runtimeConfig.error.beeMcpName");
   if (transport === "sse") return serverText("runtimeConfig.error.beeMcpSse");
   const other = others.find((item) => item !== name && namespace(item) === namespace(name));
@@ -165,8 +165,8 @@ export function parseFormat(format: Format, content: string): Record<string, unk
   return record(parseJsonc(content));
 }
 
-export function invalid(reason: string): HiveError {
-  return new HiveError(
+export function invalid(reason: string): StyxError {
+  return new StyxError(
     "RUNTIME_CONFIG_INVALID",
     serverText("error.runtimeConfig.invalid", { reason }),
   );
@@ -552,7 +552,7 @@ export class RuntimeConfigStore {
       if (!field) throw invalid(id);
       const info = this.readField(provider, field);
       if (!info.editable) {
-        throw new HiveError(
+        throw new StyxError(
           "RUNTIME_CREDENTIALS_NOT_EDITABLE",
           serverText("error.runtimeCredentials.notEditable", {
             field: id,
@@ -609,7 +609,7 @@ export class RuntimeConfigStore {
       }
       return setJsoncValue(content, field.path, value === null ? undefined : value);
     } catch {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_UNREADABLE",
         serverText("error.runtimeCredentials.unreadable", {
           file: this.display(field.file),
@@ -828,7 +828,7 @@ export class RuntimeConfigStore {
     ];
     for (const [field, value] of values) if (refers(value)) blocked.push(field);
     if (blocked.length) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_NOT_EDITABLE",
         serverText("error.runtimeSkills.mcpNotPortable", {
           name,
@@ -874,7 +874,7 @@ export class RuntimeConfigStore {
     const spec = this.spec(target);
     const mcp = this.readMcp(spec);
     if (!mcp.supported || !spec.mcp) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_NOT_EDITABLE",
         serverText("error.runtimeCredentials.notEditable", {
           field: "MCP",
@@ -883,7 +883,7 @@ export class RuntimeConfigStore {
       );
     }
     if (mcp.servers.some((item) => item.name === name)) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_SKILL_EXISTS",
         serverText("error.runtimeSkills.exists", { target: RUNTIME_LABELS[target], name }),
       );
@@ -949,7 +949,7 @@ export class RuntimeConfigStore {
         content = setJsoncValue(content, [this.mcpRoot(kind), name], entry);
       }
     } catch (error) {
-      if (error instanceof HiveError) throw error;
+      if (error instanceof StyxError) throw error;
       throw this.mcpUnreadable(file, format);
     }
     this.credentials.writeFiles([{ file, content }]);
@@ -976,7 +976,7 @@ export class RuntimeConfigStore {
     const spec = this.requireMcp(provider);
     const { file, format, kind } = spec;
     if (kind === "mcpServers" && !spec.toggle) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_NOT_EDITABLE",
         serverText("error.runtimeCredentials.notEditable", {
           field: name,
@@ -1054,7 +1054,7 @@ export class RuntimeConfigStore {
   private requireMcp(provider: RuntimeCredentialProvider): McpSpec {
     const spec = this.spec(provider);
     if (!spec.mcp) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CREDENTIALS_NOT_EDITABLE",
         serverText("error.runtimeCredentials.notEditable", {
           field: "MCP",
@@ -1073,11 +1073,11 @@ export class RuntimeConfigStore {
     others: string[],
   ) {
     const reason = spec.check?.(name, transport, others);
-    if (reason) throw new HiveError("RUNTIME_CREDENTIALS_NOT_EDITABLE", reason);
+    if (reason) throw new StyxError("RUNTIME_CREDENTIALS_NOT_EDITABLE", reason);
   }
 
   private mcpUnreadable(file: string, format: Format) {
-    return new HiveError(
+    return new StyxError(
       "RUNTIME_CREDENTIALS_UNREADABLE",
       serverText("error.runtimeCredentials.unreadable", {
         file: this.display(file),
@@ -1177,7 +1177,7 @@ export class RuntimeConfigStore {
     const { file, format } = this.fileSpec(provider, id);
     const current = readText(file);
     if (contentHash(current) !== baseHash) {
-      throw new HiveError(
+      throw new StyxError(
         "RUNTIME_CONFIG_CHANGED",
         serverText("error.runtimeConfig.changed", { file: this.display(file) }),
       );

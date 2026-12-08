@@ -52,7 +52,7 @@
       url: "http://10.0.0.2:8787/#kx001",
       lastOpenedAt: minutesAgo(2),
       open: true,
-      name: "小明的 Hive",
+      name: "小明的 Styx",
       // 窗口开着：对方页面安静了一个多小时也没再汇报，不算旧数据，组头不出小时钟
       reportedAt: minutesAgo(70),
       rooms: [
@@ -73,7 +73,7 @@
   ];
   let joins = [
     join("j-review", "http://10.0.0.2:8787", "kx003", "review-bot", "online"),
-    join("j-ops", "https://hive.example.com", "ops", "ops-bot", "stopped"),
+    join("j-ops", "https://styx.example.com", "ops", "ops-bot", "stopped"),
   ];
   if (mode === "many") {
     servers = [
@@ -83,7 +83,7 @@
         url: "http://10.0.0.2:8787/",
         lastOpenedAt: minutesAgo(1),
         open: true,
-        name: "一个名字特别特别特别长的 Hive —— 用来省略号的",
+        name: "一个名字特别特别特别长的 Styx —— 用来省略号的",
         reportedAt: new Date(now - 3_000).toISOString(),
         rooms: Array.from({ length: 20 }, (_, index) =>
           room(
@@ -109,10 +109,10 @@
     for (const listener of listeners) listener(servers);
   };
   // ?narrow=1 把左侧栏拉到最窄（260px），看挤不挤
-  if (params.get("narrow") === "1") localStorage.setItem("superhive.rooms-width", "260");
+  if (params.get("narrow") === "1") localStorage.setItem("styxroom.rooms-width", "260");
   if (params.has("collapsed"))
-    localStorage.setItem("superhive.remote-groups-collapsed", JSON.stringify([servers[0].origin]));
-  window.superhiveDesktop = Object.freeze({
+    localStorage.setItem("styxroom.remote-groups-collapsed", JSON.stringify([servers[0].origin]));
+  window.styxroomDesktop = Object.freeze({
     version: 1,
     platform: "darwin",
     terminal: {

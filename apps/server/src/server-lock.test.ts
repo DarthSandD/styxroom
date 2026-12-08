@@ -8,7 +8,7 @@ import { holdServerLock, ServerLockBusyError } from "./server-lock.js";
 
 const dirs: string[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "hive-server-lock-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "styx-server-lock-"));
   dirs.push(dir);
   return dir;
 }

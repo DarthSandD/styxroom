@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { resolveCliEffort } from "@superhive/protocol";
+import { resolveCliEffort } from "@styxroom/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   readClaudeEffort,
@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function sandbox() {
-  const root = mkdtempSync(path.join(tmpdir(), "hive-cli-effort-"));
+  const root = mkdtempSync(path.join(tmpdir(), "styx-cli-effort-"));
   roots.push(root);
   const home = path.join(root, "home");
   const cwd = path.join(root, "project");

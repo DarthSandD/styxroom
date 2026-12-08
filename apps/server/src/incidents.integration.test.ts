@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { ServerEvent } from "@superhive/protocol";
+import type { ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
 import type { IncidentDesk } from "./incident-desk.js";
 import { Peer } from "./test-peer.js";
@@ -25,7 +25,7 @@ function git(cwd: string, args: string[]): string {
 
 /** 一个最小的 git 仓库，当作 Server 自己的源码仓库 */
 function sourceRepo(): { repo: string; head: string } {
-  const repo = mkdtempSync(path.join(tmpdir(), "hive-incident-repo-"));
+  const repo = mkdtempSync(path.join(tmpdir(), "styx-incident-repo-"));
   cleanup.push(() => rmSync(repo, { recursive: true, force: true }));
   git(repo, ["init", "-q", "-b", "main"]);
   git(repo, ["config", "user.email", "test@example.com"]);
@@ -66,12 +66,12 @@ async function startRoom(options: { incidentRepo?: string | false } = {}) {
       requestInit: {
         headers: {
           Authorization: "Bearer test-token",
-          "X-Hive-Room": "general",
-          "X-Hive-Agent-Name": agentName,
+          "X-Styx-Room": "general",
+          "X-Styx-Agent-Name": agentName,
         },
       },
     });
-    const client = new Client({ name: "hive-incident-test", version: "0.1.0" });
+    const client = new Client({ name: "styx-incident-test", version: "0.1.0" });
     await client.connect(transport as unknown as Transport);
     cleanup.push(() => client.close());
     return client;
@@ -237,7 +237,7 @@ describe("incidents in the running server", () => {
       headers: {
         "content-type": "application/json",
         Authorization: "Bearer test-token",
-        "X-Hive-Room": "general",
+        "X-Styx-Room": "general",
       },
       body: JSON.stringify(report),
     });
@@ -283,19 +283,19 @@ describe("incidents in the running server", () => {
     // 别的 Agent 不能替它回报
     const other = await mcp("worker");
     const denied = await other.callTool({
-      name: "hive_incident_report",
+      name: "styx_incident_report",
       arguments: { incidentId: incident.id, status: "failed", reason: "x" },
     });
     expect(denied.isError).toBe(true);
 
     const client = await mcp("fixer");
     const missing = await client.callTool({
-      name: "hive_incident_report",
+      name: "styx_incident_report",
       arguments: { incidentId: incident.id, status: "fixed", commit },
     });
     expect(missing.isError).toBe(true);
     const reported = await client.callTool({
-      name: "hive_incident_report",
+      name: "styx_incident_report",
       arguments: {
         incidentId: incident.id,
         status: "fixed",
@@ -319,7 +319,7 @@ describe("incidents in the running server", () => {
     await join("worker", "agent");
     const client = await mcp("worker");
     const proposed = await client.callTool({
-      name: "hive_rule_propose",
+      name: "styx_rule_propose",
       arguments: { text: "合入前先跑五个包的全量测试", reason: "这次漏跑了 docs 的测试" },
     });
     expect(proposed.isError).toBeFalsy();

@@ -20,7 +20,7 @@ describe("worktree dependencies", () => {
   let worktree: string;
 
   beforeEach(() => {
-    root = realpathSync(mkdtempSync(path.join(tmpdir(), "hive-deps-")));
+    root = realpathSync(mkdtempSync(path.join(tmpdir(), "styx-deps-")));
     primary = path.join(root, "repo");
     worktree = path.join(root, "repo-wt", "agent-task");
     for (const base of [primary, worktree]) {
@@ -36,11 +36,11 @@ describe("worktree dependencies", () => {
     });
     symlinkSync(".pnpm/left-pad@1.0.0/node_modules/left-pad", path.join(modules, "left-pad"));
     mkdirSync(path.join(modules, "@types", "node"), { recursive: true });
-    mkdirSync(path.join(modules, "@superhive"), { recursive: true });
-    symlinkSync("../../packages/protocol", path.join(modules, "@superhive", "protocol"));
+    mkdirSync(path.join(modules, "@styxroom"), { recursive: true });
+    symlinkSync("../../packages/protocol", path.join(modules, "@styxroom", "protocol"));
     mkdirSync(path.join(modules, ".bin"));
     writeFileSync(path.join(modules, ".modules.yaml"), "layoutVersion: 5\n");
-    const server = path.join(primary, "apps", "server", "node_modules", "@superhive");
+    const server = path.join(primary, "apps", "server", "node_modules", "@styxroom");
     mkdirSync(server, { recursive: true });
     symlinkSync("../../../../packages/protocol", path.join(server, "protocol"));
   });
@@ -109,17 +109,17 @@ describe("worktree dependencies", () => {
       path.join(primary, "node_modules", ".modules.yaml"),
     );
     // workspace 包指回本任务线，而不是主目录的旧代码
-    expect(realpathSync(path.join(modules, "@superhive", "protocol"))).toBe(
+    expect(realpathSync(path.join(modules, "@styxroom", "protocol"))).toBe(
       path.join(worktree, "packages", "protocol"),
     );
-    expect(readlinkSync(path.join(modules, "@superhive", "protocol"))).toBe(
+    expect(readlinkSync(path.join(modules, "@styxroom", "protocol"))).toBe(
       path.join("..", "..", "packages", "protocol"),
     );
     expect(
-      realpathSync(path.join(worktree, "apps", "server", "node_modules", "@superhive", "protocol")),
+      realpathSync(path.join(worktree, "apps", "server", "node_modules", "@styxroom", "protocol")),
     ).toBe(path.join(worktree, "packages", "protocol"));
     // 主目录一个字节都没动
-    expect(readlinkSync(path.join(primary, "node_modules", "@superhive", "protocol"))).toBe(
+    expect(readlinkSync(path.join(primary, "node_modules", "@styxroom", "protocol"))).toBe(
       "../../packages/protocol",
     );
   });
@@ -186,7 +186,7 @@ describe("worktree dependencies", () => {
     );
     expect(slow).toMatchObject({ code: null, timedOut: true });
     const missing = await runInstall(
-      { manager: "pnpm", command: "hive-no-such-package-manager", args: [] },
+      { manager: "pnpm", command: "styx-no-such-package-manager", args: [] },
       worktree,
       5000,
     );

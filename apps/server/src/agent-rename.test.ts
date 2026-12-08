@@ -1,8 +1,8 @@
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Participant, ServerEvent } from "@superhive/protocol";
+import type { ChatMessage, Participant, ServerEvent } from "@styxroom/protocol";
 import { buildApp } from "./app.js";
-import { HiveDatabase } from "./database.js";
+import { StyxDatabase } from "./database.js";
 import { LocalAgentSupervisor, type ChildHandle, type SpawnAgent } from "./local-agents.js";
 import { Peer } from "./test-peer.js";
 
@@ -28,7 +28,7 @@ class FakeChild implements ChildHandle {
   }
 }
 
-const cli = { command: "/usr/bin/node", args: ["/opt/superhive/dist/cli.js"] };
+const cli = { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] };
 const probe = async () => ({ installed: true, version: null });
 const nameOf = (child: FakeChild | undefined) =>
   child?.args.find((arg) => arg.startsWith("--name="));
@@ -42,7 +42,7 @@ afterEach(async () => {
 });
 
 function supervisorSetup() {
-  const database = new HiveDatabase(":memory:");
+  const database = new StyxDatabase(":memory:");
   const children: FakeChild[] = [];
   const spawn = vi.fn<SpawnAgent>((_command, args, options) => {
     const child = new FakeChild(4000 + children.length, args, options.env);
@@ -74,7 +74,7 @@ function supervisorSetup() {
 
 describe("renaming a local agent", () => {
   it("moves everything keyed by the old name in one go and keeps member ids", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     cleanup.push(() => database.close());
     const agent = database.createLocalAgent({
       provider: "claude",
@@ -166,7 +166,7 @@ describe("renaming a local agent", () => {
   });
 
   it("rejects a name any member, local agent or old member record already uses", () => {
-    const database = new HiveDatabase(":memory:");
+    const database = new StyxDatabase(":memory:");
     cleanup.push(() => database.close());
     const agent = database.createLocalAgent({
       provider: "claude",
@@ -308,7 +308,7 @@ describe("renaming over the local route", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const created = (
       await app.inject({
         method: "POST",

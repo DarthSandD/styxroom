@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { formatAgentVersion, type LocalAgent, type Participant } from "@superhive/protocol";
+import { formatAgentVersion, type LocalAgent, type Participant } from "@styxroom/protocol";
 import { ConfirmPopover } from "./confirm-popover";
 import { t } from "./i18n";
 import { MemberBadge } from "./member-badge";

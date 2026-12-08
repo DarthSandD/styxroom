@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 /**
- * 与 packages/superhive/src/windows-command.ts 相同（两个包分别发布，各带一份）。
+ * 与 packages/styxroom/src/windows-command.ts 相同（两个包分别发布，各带一份）。
  * Windows 上把命令名解析成可以直接 spawn 的程序。
  *
  * npm 全局安装的 CLI（claude、codex、copilot…）在 Windows 上是 .cmd 垫片：Node 不能不经 shell
@@ -20,9 +20,9 @@ export type ResolveOptions = {
   env?: Env;
   /** 运行 .js 目标时用的 node；垫片旁边有 node.exe 时优先用那个 */
   nodePath?: string;
-  /** 桌面端自带的 node.exe；默认读环境变量 SUPERHIVE_BUNDLED_NODE（桌面端启动 Server 时设置） */
+  /** 桌面端自带的 node.exe；默认读环境变量 STYXROOM_BUNDLED_NODE（桌面端启动 Server 时设置） */
   bundledNode?: string;
-  /** 桌面端用自带 npm 装 CLI 的目录；默认读环境变量 SUPERHIVE_AGENT_CLIS_DIR */
+  /** 桌面端用自带 npm 装 CLI 的目录；默认读环境变量 STYXROOM_AGENT_CLIS_DIR */
   agentClisDir?: string;
   isElectron?: boolean;
   /** 测试注入 */
@@ -113,10 +113,10 @@ export function resolveCommand(command: string, options: ResolveOptions = {}): R
   return { command: resolved, args: [] };
 }
 
-/** 环境变量 SUPERHIVE_BUNDLED_NODE：桌面端自带的 Node（打包进 resources/node） */
-export const BUNDLED_NODE_ENV = "SUPERHIVE_BUNDLED_NODE";
-/** 环境变量 SUPERHIVE_AGENT_CLIS_DIR：桌面端用自带 npm 装 CLI 的全局前缀（<userData>/agent-clis） */
-export const AGENT_CLIS_DIR_ENV = "SUPERHIVE_AGENT_CLIS_DIR";
+/** 环境变量 STYXROOM_BUNDLED_NODE：桌面端自带的 Node（打包进 resources/node） */
+export const BUNDLED_NODE_ENV = "STYXROOM_BUNDLED_NODE";
+/** 环境变量 STYXROOM_AGENT_CLIS_DIR：桌面端用自带 npm 装 CLI 的全局前缀（<userData>/agent-clis） */
+export const AGENT_CLIS_DIR_ENV = "STYXROOM_AGENT_CLIS_DIR";
 
 function sameWindowsDir(a: string, b: string): boolean {
   const norm = (dir: string) => path.win32.resolve(dir).replace(/\\+$/, "").toLowerCase();
@@ -126,7 +126,7 @@ function sameWindowsDir(a: string, b: string): boolean {
 /**
  * 运行 npm 垫片背后的 .js 用哪个 node，按顺序：
  * ① 垫片旁边的 node.exe（和这个 CLI 一起装的那份，nvm 的目录就是这样）；② 调用方指定的；
- * ③ 垫片在桌面端的 agent-clis 目录里（SuperHive 用自带 npm 装的）：用自带的 node，就是装它的那份；
+ * ③ 垫片在桌面端的 agent-clis 目录里（StyxRoom 用自带 npm 装的）：用自带的 node，就是装它的那份；
  * ④ 不在桌面端里时用当前进程的 node；在桌面端里 process.execPath 是 Electron 本身（RunAsNode 已关，不能跑 JS），
  *    去 PATH 找真的 node.exe——用户自己装的 Node 优先（官方安装包把 node.exe 放在 Program Files，
  *    npm 全局命令却在 %APPDATA%\npm，垫片旁边没有 node.exe）；⑤ PATH 里没有才用自带的；⑥ 都没有就报错。
@@ -156,7 +156,7 @@ function nodeFor(
   if (bundled && hasBundled) return bundled;
   if (bundled) {
     throw new Error(
-      `运行 ${found} 需要 Node.js，但桌面端自带的 Node.js 不见了（${bundled}），PATH 里也没有 node.exe；请重新安装 SuperHive 桌面端。`,
+      `运行 ${found} 需要 Node.js，但桌面端自带的 Node.js 不见了（${bundled}），PATH 里也没有 node.exe；请重新安装 StyxRoom 桌面端。`,
     );
   }
   throw new Error(

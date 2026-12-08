@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, MetaResponse, Participant, RoomSummary } from "@superhive/protocol";
+import type { ChatMessage, MetaResponse, Participant, RoomSummary } from "@styxroom/protocol";
 import { useRoomConnection } from "./use-room-connection";
 import { useRoomData } from "./use-room-data";
 import { RoomCache } from "./room-cache";

@@ -31,7 +31,7 @@ async function until(predicate, timeout = 5_000) {
   }
 }
 function directory(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hive-self-reload-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "styx-self-reload-"));
   // Windows 上目录还被刚结束的子进程占着时删除会 EBUSY，稍等重试
   t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   return root;
@@ -112,8 +112,8 @@ test("control snapshot includes imports, workspace package manifests, lock and w
     // 不是 workspace 包的 package.json（嵌套目录、组装/打包产物）pnpm install 不读
     "packages/nested/pkg/package.json",
     "apps/desktop/.stage/app/package.json",
-    "apps/desktop/out/SuperHive-darwin-arm64/app/package.json",
-    ".superhive-dev/status.json",
+    "apps/desktop/out/StyxRoom-darwin-arm64/app/package.json",
+    ".styxroom-dev/status.json",
   ])
     put(root, file, "ignored");
   const after = reloadSnapshot(root);
@@ -174,21 +174,21 @@ test("only pnpm workspace manifests are dependency inputs, never staged or packa
     ].join("\n"),
   );
   put(root, "package.json", manifest("root"));
-  for (const pkg of ["apps/desktop", "packages/superhive", "tools/cli", "apps/legacy", "esbuild"])
+  for (const pkg of ["apps/desktop", "packages/styxroom", "tools/cli", "apps/legacy", "esbuild"])
     put(root, `${pkg}/package.json`, manifest(pkg));
   const before = reloadSnapshot(root);
   assert.deepEqual([...before.keys()].filter((file) => file.endsWith("package.json")).sort(), [
     "apps/desktop/package.json",
     "package.json",
-    "packages/superhive/package.json",
+    "packages/styxroom/package.json",
     "tools/cli/package.json",
   ]);
   // 打 Mac 包：stage.mjs 组装 .stage/app，forge 写 out/，里面都有 package.json（rd #11847）
   for (const file of [
     "apps/desktop/.stage/app/package.json",
-    "apps/desktop/.stage/app/superhive/package.json",
-    "apps/desktop/out/SuperHive-darwin-arm64/SuperHive.app/Contents/Resources/app/package.json",
-    "packages/superhive/dist/vendor/pi/package.json",
+    "apps/desktop/.stage/app/styxroom/package.json",
+    "apps/desktop/out/StyxRoom-darwin-arm64/StyxRoom.app/Contents/Resources/app/package.json",
+    "packages/styxroom/dist/vendor/pi/package.json",
     "apps/desktop/test/fixtures/package.json",
     "apps/.cache/package.json",
   ])
@@ -201,25 +201,25 @@ test("only pnpm workspace manifests are dependency inputs, never staged or packa
 test("a version-only release bump neither installs nor restarts the supervisor", (t) => {
   const root = directory(t);
   put(root, "package.json", manifest("root"));
-  put(root, "apps/desktop/package.json", manifest("@superhive/desktop"));
-  put(root, "packages/superhive/package.json", manifest("superhive"));
+  put(root, "apps/desktop/package.json", manifest("@styxroom/desktop"));
+  put(root, "packages/styxroom/package.json", manifest("styxroom"));
   const before = reloadSnapshot(root);
   // 9dc9c452 只把两个 version 从 0.6.1 改成 0.7.0
   for (const [file, name] of [
-    ["apps/desktop/package.json", "@superhive/desktop"],
-    ["packages/superhive/package.json", "superhive"],
+    ["apps/desktop/package.json", "@styxroom/desktop"],
+    ["packages/styxroom/package.json", "styxroom"],
   ])
     put(root, file, manifest(name).replace('"0.6.1"', '"0.7.0"'));
   assert.deepEqual(changedInputs(before, reloadSnapshot(root)), []);
-  put(root, "packages/superhive/package.json", manifest("superhive", { bin: { hive: "cli.js" } }));
+  put(root, "packages/styxroom/package.json", manifest("styxroom", { bin: { styx: "cli.js" } }));
   assert.deepEqual(changedInputs(before, reloadSnapshot(root)), [
-    "packages/superhive/package.json",
+    "packages/styxroom/package.json",
   ]);
   // 写坏了照样算改动：去安装、把错误报出来
-  put(root, "apps/desktop/package.json", '{ "name": "@superhive/desktop", ');
+  put(root, "apps/desktop/package.json", '{ "name": "@styxroom/desktop", ');
   assert.deepEqual(changedInputs(before, reloadSnapshot(root)), [
     "apps/desktop/package.json",
-    "packages/superhive/package.json",
+    "packages/styxroom/package.json",
   ]);
 });
 
@@ -437,7 +437,7 @@ test(
     put(
       root,
       "package.json",
-      JSON.stringify({ name: "hive-dev-install-test", version: "1.0.0", private: true }),
+      JSON.stringify({ name: "styx-dev-install-test", version: "1.0.0", private: true }),
     );
     await runCheck(
       process.platform === "win32" ? "pnpm.cmd" : "pnpm",
@@ -473,9 +473,9 @@ test(
     const root = launcherFixture(
       t,
       `import fs from 'node:fs';
-    fs.mkdirSync('.superhive-dev',{recursive:true});
-    let count=0;try{count=Number(fs.readFileSync('.superhive-dev/count','utf8'))}catch{}
-    fs.writeFileSync('.superhive-dev/count',String(++count));
+    fs.mkdirSync('.styxroom-dev',{recursive:true});
+    let count=0;try{count=Number(fs.readFileSync('.styxroom-dev/count','utf8'))}catch{}
+    fs.writeFileSync('.styxroom-dev/count',String(++count));
     if(count<3)process.exit(75);else setInterval(()=>{},1000);`,
     );
     const processHandle = startProcess(process.execPath, [path.join(root, "scripts/dev.mjs")], {
@@ -485,7 +485,7 @@ test(
     t.after(() => processHandle.stop());
     const count = () => {
       try {
-        return Number(fs.readFileSync(path.join(root, ".superhive-dev/count"), "utf8"));
+        return Number(fs.readFileSync(path.join(root, ".styxroom-dev/count"), "utf8"));
       } catch {
         return 0;
       }
@@ -503,7 +503,7 @@ test(
   { timeout: 10_000 },
   async (t) => {
     const root = launcherFixture(t, "const = broken syntax;");
-    const statusPath = path.join(root, ".superhive-dev/status.json");
+    const statusPath = path.join(root, ".styxroom-dev/status.json");
     writeStatus(statusPath, { generation: 41, state: "restarting", updatedAt: "now" });
     const processHandle = startProcess(process.execPath, [path.join(root, "scripts/dev.mjs")], {
       cwd: root,
@@ -531,7 +531,7 @@ test(
       root,
       "scripts/dev-supervisor.mjs",
       `import fs from 'node:fs';
-    const p='.superhive-dev/status.json';const old=JSON.parse(fs.readFileSync(p,'utf8'));
+    const p='.styxroom-dev/status.json';const old=JSON.parse(fs.readFileSync(p,'utf8'));
     fs.writeFileSync(p+'.tmp',JSON.stringify({...old,generation:old.generation+1,state:'ready'}));fs.renameSync(p+'.tmp',p);setInterval(()=>{},1000);`,
     );
     // 替身 supervisor 跟真的一样先写临时文件再改名：直接 writeFileSync 是先清空再写，
@@ -579,7 +579,7 @@ test("self-reload waits for an in-flight source check and does not publish it", 
   let building = false;
   let published = false;
   const source = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     debounceMs: 1,
     build: async () => {
       building = true;
@@ -662,7 +662,7 @@ for (const failure of ["install", "checkScripts"]) {
     let builds = 0;
     let starts = 0;
     const source = new DevSupervisor({
-      statusPath: path.join(root, ".superhive-dev/status.json"),
+      statusPath: path.join(root, ".styxroom-dev/status.json"),
       debounceMs: 1,
       build: async () => {
         builds += 1;
@@ -705,7 +705,7 @@ test("source edits queued during a failed install resume immediately afterwards"
   const gate = deferred();
   let builds = 0;
   const source = new DevSupervisor({
-    statusPath: path.join(root, ".superhive-dev/status.json"),
+    statusPath: path.join(root, ".styxroom-dev/status.json"),
     debounceMs: 10_000,
     build: async () => {
       builds += 1;
@@ -725,7 +725,7 @@ test("source edits queued during a failed install resume immediately afterwards"
   });
   f.reloader.changed(["package.json"]);
   await until(() => f.reloader.installing);
-  source.changed(["packages/superhive/src/bridge.ts"]);
+  source.changed(["packages/styxroom/src/bridge.ts"]);
   assert.equal(builds, 0);
   gate.resolve();
   await until(() => builds === 1);

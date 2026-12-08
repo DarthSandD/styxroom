@@ -3,7 +3,7 @@ title: "Outside your LAN: Tailscale and more"
 description: Let partners outside your LAN join via Tailscale device sharing, pick the Tailscale address for invites, and use tailscale serve for HTTPS.
 ---
 
-Hive runs on your own computer, and partners in another city or on another network can still use it with you: a mesh network such as [Tailscale](https://tailscale.com/) connects their computers to yours, with no router port forwarding and no public IP. Browsers and Agents only need to reach the Hive Server; partners don't need to reach each other.
+Styx runs on your own computer, and partners in another city or on another network can still use it with you: a mesh network such as [Tailscale](https://tailscale.com/) connects their computers to yours, with no router port forwarding and no public IP. Browsers and Agents only need to reach the Styx Server; partners don't need to reach each other.
 
 ## Step 1: Bring your partners in
 
@@ -12,7 +12,7 @@ Install Tailscale and sign in on the owner's computer and on every partner's com
 - **Share the device** (recommended): on the Machines page of the Tailscale admin console, find this computer and use Share to send an invite. Once a partner accepts with their own Tailscale account, they see only this computer, not the other devices in your tailnet. See [Sharing your machines](https://tailscale.com/kb/1084/sharing).
 - **Add them to your tailnet**: partners become members. Tailscale's default access rules let all members reach each other, so tighten them yourself.
 
-Then use access rules to allow only Hive's port. For example, shared users may only reach 8787 (with `tailscale serve` below, allow 443 instead):
+Then use access rules to allow only Styx's port. For example, shared users may only reach 8787 (with `tailscale serve` below, allow 443 instead):
 
 ```json
 "grants": [{ "src": ["autogroup:shared"], "dst": ["*"], "ip": ["8787"] }]
@@ -20,11 +20,11 @@ Then use access rules to allow only Hive's port. For example, shared users may o
 
 Follow Tailscale's [Grants documentation](https://tailscale.com/kb/1324/grants) for the exact syntax.
 
-The Hive Server must listen on all interfaces: keep "Allow devices on your network" on in the desktop app (on by default); `hive start` does this by default.
+The Styx Server must listen on all interfaces: keep "Allow devices on your network" on in the desktop app (on by default); `styx start` does this by default.
 
 ## Step 2: Pick the Tailscale address when you share links
 
-When Hive sees Tailscale running on this computer, an "Address" choice appears in these places. Pick **Tailscale**, then copy:
+When Styx sees Tailscale running on this computer, an "Address" choice appears in these places. Pick **Tailscale**, then copy:
 
 - Invite members
 - The command in the "Add agent" dialog
@@ -51,12 +51,12 @@ tailscale serve --bg 8787
 
 It forwards `https://machine.tailnet-name.ts.net` to port 8787 on this computer, reachable only from your tailnet (including people you shared the device with). Serve needs HTTPS certificates for your tailnet; if they aren't on yet, the command gives you a web page to approve enabling them. Check with `tailscale serve status`; clear with `tailscale serve reset`. Follow the [tailscale serve documentation](https://tailscale.com/kb/1242/tailscale-serve) for the commands.
 
-Then tell Hive about the address:
+Then tell Styx about the address:
 
 - Settings → Devices → "Public URL": enter `https://machine.tailnet-name.ts.net`, then press Enter or click "Save". Only `http://` or `https://` addresses without a path are accepted.
   - Desktop app: the Server restarts smoothly and Agents stay connected.
-  - npm (`hive start`) and development mode (`pnpm dev`): it takes effect as soon as it's saved, no restart needed. Only the owner on the Server's computer can change it.
-- Command line: `hive restart --public-url https://machine.tailnet-name.ts.net`. A URL set by this option (or `HIVE_PUBLIC_URL`) takes precedence and is read-only in Settings.
+  - npm (`styx start`) and development mode (`pnpm dev`): it takes effect as soon as it's saved, no restart needed. Only the owner on the Server's computer can change it.
+- Command line: `styx restart --public-url https://machine.tailnet-name.ts.net`. A URL set by this option (or `HIVE_PUBLIC_URL`) takes precedence and is read-only in Settings.
 
 With Serve, the Server can listen on this computer only (turn off "Allow devices on your network"); other devices then reach it only through Serve. Requests forwarded by Serve carry forwarding headers and a Host that isn't a local address, so they are never treated as the owner on this computer; on other devices the owner signs in as usual with the owner password or a QR code.
 
@@ -68,7 +68,7 @@ With Serve, the Server can listen on this computer only (turn off "Allow devices
 
 Partners can open an https address without installing anything.
 
-- `cloudflared tunnel --url http://localhost:8787` starts a quick tunnel with a random `trycloudflare.com` address: anyone with the address can open it, the address changes every time, and it doesn't support SSE (Agents' Hive tools won't work). Use it only to try things out.
+- `cloudflared tunnel --url http://localhost:8787` starts a quick tunnel with a random `trycloudflare.com` address: anyone with the address can open it, the address changes every time, and it doesn't support SSE (Agents' Styx tools won't work). Use it only to try things out.
 - For long-term use, create a named tunnel with access policies following Cloudflare's documentation, and enter its address as the "Public URL" or `--public-url` as well.
 
 ## Notes

@@ -6,7 +6,7 @@ import {
   mcpCatalogSchema,
   runtimeMcpNameSchema,
   type RuntimeCredentialProvider,
-} from "@superhive/protocol";
+} from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
 import { parseToml } from "./config-edit.js";
@@ -177,7 +177,7 @@ describe("resolveRecipe", () => {
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "hive-install-"));
+  const home = mkdtempSync(path.join(tmpdir(), "styx-install-"));
   dirs.push(home);
   const claudeDir = path.join(home, ".claude");
   const codexHome = path.join(home, ".codex");
@@ -219,7 +219,7 @@ async function start(credentials: RuntimeCredentialStore) {
   const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
     ownerToken: string;
   };
-  const owner = { "x-hive-owner": session.ownerToken };
+  const owner = { "x-styx-owner": session.ownerToken };
   const post = (url: string, payload: Record<string, unknown>) =>
     app.inject({
       method: "POST",
@@ -469,7 +469,7 @@ describe("verifying an installed MCP", () => {
     const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
       ownerToken: string;
     };
-    const owner = { "x-hive-owner": session.ownerToken };
+    const owner = { "x-styx-owner": session.ownerToken };
     const install = async (body: Record<string, unknown>) => {
       const preview = await app.inject({
         method: "POST",
@@ -515,7 +515,7 @@ describe("verifying an installed MCP", () => {
     measurement: { ok: false, problem: "auth", error: "服务要求登录或密钥（HTTP 401）" },
   })}\n`;
 
-  it("asks each CLI whether it has signed in to a browser sign-in service, instead of trusting Hive's own 401", async () => {
+  it("asks each CLI whether it has signed in to a browser sign-in service, instead of trusting Styx's own 401", async () => {
     const { credentials } = setup();
     const asked: string[] = [];
     const states: Record<string, unknown> = {
@@ -576,8 +576,8 @@ describe("verifying an installed MCP", () => {
         { provider: "claude", state: "failed", reason: expect.stringContaining("boom") },
       ]);
 
-      // 输出读不懂（比如老版本的 hive 只打印用法）：看不到状态，不算问题
-      checkMcpSignIn.mockImplementation(async () => "用法：hive mcp list …\n");
+      // 输出读不懂（比如老版本的 styx 只打印用法）：看不到状态，不算问题
+      checkMcpSignIn.mockImplementation(async () => "用法：styx mcp list …\n");
       const old = (await verify({ name: "notion" })).json();
       expect(old.signIn.providers).toEqual([{ provider: "claude", state: "unknown" }]);
     } finally {
@@ -678,7 +678,7 @@ describe("verifying an installed MCP", () => {
       const row = (await overview()).mcp.find((item) => item.name === "github");
       expect(row?.health).toMatchObject({ ok: false, problem: "auth" });
 
-      // 在 Hive 外改了配置（换了密钥）：旧结果对不上，不再显示
+      // 在 Styx 外改了配置（换了密钥）：旧结果对不上，不再显示
       const file = path.join(home, ".claude.json");
       const claude = JSON.parse(readFileSync(file, "utf8"));
       claude.mcpServers.github.headers.Authorization = "Bearer ghp_new";
