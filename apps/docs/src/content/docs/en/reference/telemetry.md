@@ -42,7 +42,7 @@ It looks like this:
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/heartbeat",
       "language": "zh-CN",
       "timestamp": 1795838400,
@@ -65,7 +65,7 @@ It looks like this:
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/heartbeat",
       "name": "heartbeat",
       "language": "zh-CN",
@@ -89,7 +89,7 @@ It looks like this:
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/daily_usage",
       "name": "daily_usage",
       "language": "zh-CN",
@@ -140,7 +140,7 @@ Every event carries these (an `identify` only has `website`, `timestamp` and `id
 | `payload.timestamp` | When the event happened (Unix seconds), rounded down to the hour (UTC)                                                                       |
 | `payload.name`      | The event name, see "Events" below; the extra pageview sent with `heartbeat` leaves it out. `payload.url` is `/` followed by the event name  |
 | `payload.language`  | Interface language: `zh-CN` or `en`; left out for other languages                                                                            |
-| `payload.website`   | Fixed: the ID of the StyxRoom site in the statistics service; `payload.hostname` is always `DarthSandD.github.io/styxroom` as well                          |
+| `payload.website`   | Fixed: the ID of the StyxRoom site in the statistics service; `payload.hostname` is always `DarthSandD.github.io` as well                          |
 | `data.schema`       | Data format version, currently `1`                                                                                                           |
 | `data.version`      | StyxRoom version, such as `0.4.9`                                                                                                           |
 | `data.runMode`      | How it runs: `npm` (global npm install), `desktop` (desktop app) or `source` (from source)                                                   |
@@ -239,9 +239,9 @@ This doesn't rely on being careful about what to send. Only a whitelist is accep
 
 ## Visit statistics on this docs site
 
-This docs site (`DarthSandD.github.io/styxroom`) counts visits with the same self-hosted Umami, so we know which pages people read and what to improve first.
+This docs site (`DarthSandD.github.io`) counts visits with the same self-hosted Umami, so we know which pages people read and what to improve first.
 
 - What it records: which page was viewed, which site the visit came from, country and region, browser, operating system, screen size and language.
 - No cookies and no cross-site tracking. The IP address is only used to estimate country and region and is not stored. Nothing is recorded when the browser has Do Not Track turned on.
 - It is a separate site with separate data from the StyxRoom app's usage statistics above, and the two are not linked: the docs site doesn't know whether you installed StyxRoom, and the app's install ID never shows up on the docs site.
-- Only the official site `https://DarthSandD.github.io/styxroom` records anything; local previews and copies deployed by others don't.
+- Only the official site `https://DarthSandD.github.io` records anything; local previews and copies deployed by others don't.

@@ -42,7 +42,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/heartbeat",
       "language": "zh-CN",
       "timestamp": 1795838400,
@@ -65,7 +65,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/heartbeat",
       "name": "heartbeat",
       "language": "zh-CN",
@@ -89,7 +89,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
     "type": "event",
     "payload": {
       "website": "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-      "hostname": "DarthSandD.github.io/styxroom",
+      "hostname": "DarthSandD.github.io",
       "url": "/daily_usage",
       "name": "daily_usage",
       "language": "zh-CN",
@@ -140,7 +140,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 | `payload.timestamp` | 事件发生的时间（Unix 秒），只精确到小时（UTC）                                                  |
 | `payload.name`      | 事件名，见下面「事件」；`heartbeat` 多发的那条页面浏览不带这一项。`payload.url` 是 `/` 加事件名 |
 | `payload.language`  | 界面语言：`zh-CN` 或 `en`，其它语言不带这一项                                                   |
-| `payload.website`   | 固定值：统计服务里 StyxRoom 这个站点的 ID；`payload.hostname` 也是固定的 `DarthSandD.github.io/styxroom`       |
+| `payload.website`   | 固定值：统计服务里 StyxRoom 这个站点的 ID；`payload.hostname` 也是固定的 `DarthSandD.github.io`       |
 | `data.schema`       | 数据格式版本，现在是 `1`                                                                        |
 | `data.version`      | StyxRoom 版本号，例如 `0.4.9`                                                                  |
 | `data.runMode`      | 运行方式：`npm`（npm 全局安装）、`desktop`（桌面端）、`source`（源码）                          |
@@ -239,9 +239,9 @@ StyxRoom 开过的一天（UTC）过完以后一条，说的是那天这台电�
 
 ## 文档站的访问统计
 
-这个文档站（`DarthSandD.github.io/styxroom`）也用同一台自部署的 Umami 统计访问，用来知道哪些文档有人看、该先补哪里。
+这个文档站（`DarthSandD.github.io`）也用同一台自部署的 Umami 统计访问，用来知道哪些文档有人看、该先补哪里。
 
 - 记的是：看了哪一页、从哪个网站点过来、国家和地区、浏览器、系统、屏幕大小、界面语言。
 - 不用 Cookie，不跨网站跟踪。IP 只用来粗算国家和地区，不存下来。浏览器开了「请勿跟踪」（Do Not Track）时一条都不记。
 - 和上面 StyxRoom 应用的使用统计是两个站点、两份数据，互不关联：文档站不知道你有没有装 StyxRoom，应用的安装 ID 也不会出现在文档站。
-- 只在正式站 `https://DarthSandD.github.io/styxroom` 上记，本机预览和别人部署的副本都不记。
+- 只在正式站 `https://DarthSandD.github.io` 上记，本机预览和别人部署的副本都不记。

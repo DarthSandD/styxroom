@@ -108,7 +108,7 @@ describe("styx telemetry", () => {
         type: "event",
         payload: {
           website: "b2d13ec6-3fa6-47bf-9cbd-7317357517fc",
-          hostname: "DarthSandD.github.io/styxroom",
+          hostname: "DarthSandD.github.io",
           url: "/feature_first_used",
           name: "feature_first_used",
           language: "en",
