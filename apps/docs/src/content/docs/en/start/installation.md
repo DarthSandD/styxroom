@@ -20,11 +20,11 @@ For most people the app is all you need: double-click it and it starts Styx on t
 
 <a href="https://github.com/DarthSandD/styxroom/releases/latest"><strong>Download the latest app from GitHub Releases →</strong></a>
 
-| System  | Installer                               | Notes                                   |
-| ------- | --------------------------------------- | --------------------------------------- |
+| System  | Installer                              | Notes                                   |
+| ------- | -------------------------------------- | --------------------------------------- |
 | macOS   | `StyxRoom-<version>-arm64.dmg`         | Apple silicon only (M1, M2, M3, M4, …)  |
 | Windows | `StyxRoom-<version>-win-x64-Setup.exe` | 64-bit Windows (x64)                    |
-| Linux   | Not available yet                       | Use [Install the CLI](#install-the-cli) |
+| Linux   | Not available yet                      | Use [Install the CLI](#install-the-cli) |
 
 There's no installer for Intel Macs or Windows on ARM yet; use the CLI there too.
 

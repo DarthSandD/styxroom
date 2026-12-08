@@ -9,9 +9,7 @@ describe("agentCliOverride", () => {
 
   it("splits the JSON array into command and fixed args", () => {
     expect(
-      agentCliOverride(
-        '["/Applications/StyxRoom.app/Contents/MacOS/StyxRoom","--styxroom-cli"]',
-      ),
+      agentCliOverride('["/Applications/StyxRoom.app/Contents/MacOS/StyxRoom","--styxroom-cli"]'),
     ).toEqual({
       command: "/Applications/StyxRoom.app/Contents/MacOS/StyxRoom",
       args: ["--styxroom-cli"],

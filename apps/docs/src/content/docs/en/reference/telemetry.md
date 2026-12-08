@@ -140,9 +140,9 @@ Every event carries these (an `identify` only has `website`, `timestamp` and `id
 | `payload.timestamp` | When the event happened (Unix seconds), rounded down to the hour (UTC)                                                                       |
 | `payload.name`      | The event name, see "Events" below; the extra pageview sent with `heartbeat` leaves it out. `payload.url` is `/` followed by the event name  |
 | `payload.language`  | Interface language: `zh-CN` or `en`; left out for other languages                                                                            |
-| `payload.website`   | Fixed: the ID of the StyxRoom site in the statistics service; `payload.hostname` is always `DarthSandD.github.io` as well                          |
+| `payload.website`   | Fixed: the ID of the StyxRoom site in the statistics service; `payload.hostname` is always `DarthSandD.github.io` as well                    |
 | `data.schema`       | Data format version, currently `1`                                                                                                           |
-| `data.version`      | StyxRoom version, such as `0.4.9`                                                                                                           |
+| `data.version`      | StyxRoom version, such as `0.4.9`                                                                                                            |
 | `data.runMode`      | How it runs: `npm` (global npm install), `desktop` (desktop app) or `source` (from source)                                                   |
 | `data.os`           | Operating system: `darwin`, `win32`, `linux` or `other`                                                                                      |
 | `data.arch`         | CPU architecture: `x64`, `arm64` or `other`                                                                                                  |

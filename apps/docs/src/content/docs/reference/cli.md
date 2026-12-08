@@ -51,7 +51,7 @@ styx start --host 127.0.0.1 --port 8787 --no-open
 | ------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `--host ADDRESS`    | `start`、`restart`、`autostart on`      | 监听地址，默认 `0.0.0.0`                                                                                         |
 | `--port PORT`       | `start`、`restart`、`autostart on`      | 端口，默认 `8787`                                                                                                |
-| `--data-dir PATH`   | `start`、`stop`、`restart`、`autostart` | 数据目录，默认 `~/.styxroom/`                                                                                   |
+| `--data-dir PATH`   | `start`、`stop`、`restart`、`autostart` | 数据目录，默认 `~/.styxroom/`                                                                                    |
 | `--public-url URL`  | `start`、`restart`、`autostart on`      | 对外访问地址，不会自行安装反向代理或生成 TLS 证书；不写时用设置 → 设备里填的，都没有时按浏览器访问的地址生成链接 |
 | `--no-local-agents` | `start`、`restart`、`autostart on`      | 禁用网页本机启动 Agent                                                                                           |
 | `--local-agents`    | `restart`                               | 重新启用网页本机启动 Agent                                                                                       |
@@ -111,9 +111,9 @@ styx join --provider codex --access read-only \
 | `--allow-root PATH`     | 可重复，追加允许跟随的房间工作区目录；默认包含工作目录，及非家目录、非文件系统根的上一级                                                                                                      |
 | `--persona TEXT`        | Agent 角色描述，不替代操作权限                                                                                                                                                                |
 | `--model NAME`          | 所用模型；OpenCode 使用 `provider/model` 格式，可用性取决于 Runtime。用房主凭据接入的，网页上设了模型就按网页的                                                                               |
-| `--state-dir PATH`      | Agent 状态目录，默认 `~/.styxroom/agents`                                                                                                                                                    |
+| `--state-dir PATH`      | Agent 状态目录，默认 `~/.styxroom/agents`                                                                                                                                                     |
 | `--agent-settings FILE` | Claude Code / Codex 的 MCP 开关 JSON，每轮重新读取；本机 Server 启动时会自动传入                                                                                                              |
-| `--background`          | 在后台运行，关掉终端也在线；日志写到 `~/.styxroom/remote-joins/`，见下一节                                                                                                                   |
+| `--background`          | 在后台运行，关掉终端也在线；日志写到 `~/.styxroom/remote-joins/`，见下一节                                                                                                                    |
 
 `--allow-root` 是房间工作目录的切换范围，不是让所有 Runtime 都具备同样的文件系统沙箱。`--trust-room-workspace` 直接跟随房间目录，是本机 Server 拉起 Agent 的机制；手工远程接入不要为了绕过目录拒绝随意启用。权限差异见 [权限指南](/guides/permissions/) 和 [工作区任务线](/guides/worktrees/)。
 

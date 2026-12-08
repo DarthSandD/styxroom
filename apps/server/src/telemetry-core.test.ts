@@ -187,9 +187,9 @@ describe("telemetryRunMode", () => {
 describe("telemetrySite", () => {
   it("uses the built-in Umami site unless a valid website ID is given", () => {
     expect(telemetrySite({})).toBe(DEFAULT_TELEMETRY_SITE);
-    expect(
-      telemetrySite({ STYXROOM_TELEMETRY_SITE: "0F8C2A4E-1B3D-4E5F-8A9B-0C1D2E3F4A5B" }),
-    ).toBe("0f8c2a4e-1b3d-4e5f-8a9b-0c1d2e3f4a5b");
+    expect(telemetrySite({ STYXROOM_TELEMETRY_SITE: "0F8C2A4E-1B3D-4E5F-8A9B-0C1D2E3F4A5B" })).toBe(
+      "0f8c2a4e-1b3d-4e5f-8a9b-0c1d2e3f4a5b",
+    );
     expect(telemetrySite({ STYXROOM_TELEMETRY_SITE: "my site" })).toBe(DEFAULT_TELEMETRY_SITE);
   });
 });

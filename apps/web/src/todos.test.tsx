@@ -3,12 +3,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  todoInputSchema,
-  type Todo,
-  type Participant,
-  type ChatMessage,
-} from "@styxroom/protocol";
+import { todoInputSchema, type Todo, type Participant, type ChatMessage } from "@styxroom/protocol";
 import { TodoPanel } from "./todos";
 import { todoApi, todoFromMessage } from "./todo-api";
 

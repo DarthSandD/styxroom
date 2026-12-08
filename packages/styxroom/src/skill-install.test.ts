@@ -18,8 +18,7 @@ import { skillInstallCommand, skillStatusCommand, skillUninstallCommand } from "
 
 const execFileAsync = promisify(execFile);
 const cliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
-const SKILL_TEXT =
-  '---\nname: styxroom\ndescription: "测试用"\n---\n\n# StyxRoom\n\n说明正文。\n';
+const SKILL_TEXT = '---\nname: styxroom\ndescription: "测试用"\n---\n\n# StyxRoom\n\n说明正文。\n';
 
 function tempHome(): string {
   return mkdtempSync(path.join(tmpdir(), "styx-skill-test-"));

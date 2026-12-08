@@ -86,7 +86,10 @@ test("a redirect page carries meta refresh and canonical, no noindex, and keeps 
   );
   assert.equal(runRedirect(html), target);
   assert.equal(
-    attribute(redirectPage("https://darthsandd.github.io/styxroom/en/", "en"), /<html lang="([^"]+)"/),
+    attribute(
+      redirectPage("https://darthsandd.github.io/styxroom/en/", "en"),
+      /<html lang="([^"]+)"/,
+    ),
     "en",
   );
 });
@@ -103,8 +106,14 @@ test("the 404 page strips the old prefix and sends any path to the new domain", 
     "https://darthsandd.github.io/styxroom/en/gone/page?q=1",
   );
   assert.equal(runRedirect(html, { pathname: "/StyxRoom/" }), TARGET);
-  assert.equal(runRedirect(html, { pathname: "/styxroom/en/" }), "https://darthsandd.github.io/styxroom/en/");
-  assert.equal(runRedirect(html, { pathname: "/StyxRoom//x" }), "https://darthsandd.github.io/styxroom/x");
+  assert.equal(
+    runRedirect(html, { pathname: "/styxroom/en/" }),
+    "https://darthsandd.github.io/styxroom/en/",
+  );
+  assert.equal(
+    runRedirect(html, { pathname: "/StyxRoom//x" }),
+    "https://darthsandd.github.io/styxroom/x",
+  );
   // 不在旧前缀下的路径一律去首页，不把任意路径拼过去
   assert.equal(runRedirect(html, { pathname: "/elsewhere/" }), TARGET);
   // 没有脚本时只在 noscript 里回首页，开着脚本时不和 location.replace 抢
@@ -164,7 +173,8 @@ test("refuses unsafe inputs", (t) => {
     /https/,
   );
   assert.throws(
-    () => buildLegacyRedirects({ ...options, target: "https://darthsandd.github.io/styxroom/docs" }),
+    () =>
+      buildLegacyRedirects({ ...options, target: "https://darthsandd.github.io/styxroom/docs" }),
     /ending with/,
   );
   assert.throws(() => buildLegacyRedirects({ ...options, legacyBase: "StyxRoom" }), /legacy-base/);

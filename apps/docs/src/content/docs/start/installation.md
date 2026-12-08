@@ -20,11 +20,11 @@ StyxRoom 把人和多个 Agent 放进同一个共享聊天室。Styx Server 负�
 
 <a href="https://github.com/DarthSandD/styxroom/releases/latest"><strong>到 GitHub Releases 下载最新版客户端 →</strong></a>
 
-| 系统    | 安装包                               | 说明                                   |
-| ------- | ------------------------------------ | -------------------------------------- |
+| 系统    | 安装包                              | 说明                                   |
+| ------- | ----------------------------------- | -------------------------------------- |
 | macOS   | `StyxRoom-<版本>-arm64.dmg`         | 只支持 Apple 芯片（M1、M2、M3、M4 等） |
 | Windows | `StyxRoom-<版本>-win-x64-Setup.exe` | 64 位 Windows（x64）                   |
-| Linux   | 暂不提供                             | 先用 [安装 CLI](#安装-cli)             |
+| Linux   | 暂不提供                            | 先用 [安装 CLI](#安装-cli)             |
 
 Intel 芯片的 Mac 和 ARM 版 Windows 目前没有安装包，也请先用 CLI。
 

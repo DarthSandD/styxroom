@@ -11,10 +11,7 @@ import { styxPrecompress } from "./compress-plugin";
 
 const version = (
   JSON.parse(
-    readFileSync(
-      path.resolve(import.meta.dirname, "../../packages/styxroom/package.json"),
-      "utf8",
-    ),
+    readFileSync(path.resolve(import.meta.dirname, "../../packages/styxroom/package.json"), "utf8"),
   ) as { version: string }
 ).version;
 let commit: string | undefined;

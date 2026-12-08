@@ -212,9 +212,7 @@ test("a version-only release bump neither installs nor restarts the supervisor",
     put(root, file, manifest(name).replace('"0.6.1"', '"0.7.0"'));
   assert.deepEqual(changedInputs(before, reloadSnapshot(root)), []);
   put(root, "packages/styxroom/package.json", manifest("styxroom", { bin: { styx: "cli.js" } }));
-  assert.deepEqual(changedInputs(before, reloadSnapshot(root)), [
-    "packages/styxroom/package.json",
-  ]);
+  assert.deepEqual(changedInputs(before, reloadSnapshot(root)), ["packages/styxroom/package.json"]);
   // 写坏了照样算改动：去安装、把错误报出来
   put(root, "apps/desktop/package.json", '{ "name": "@styxroom/desktop", ');
   assert.deepEqual(changedInputs(before, reloadSnapshot(root)), [

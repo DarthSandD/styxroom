@@ -15,16 +15,16 @@ description: 了解 StyxRoom monorepo 的协议、网页、服务端、Agent Bri
 
 ## Monorepo 目录
 
-| 目录                 | 职责                                   | 运行时关系                            |
-| -------------------- | -------------------------------------- | ------------------------------------- |
-| `packages/protocol`  | 共用类型、Schema、限制和服务端文案     | 网页、Server、Bridge 使用同一协议     |
+| 目录                | 职责                                   | 运行时关系                            |
+| ------------------- | -------------------------------------- | ------------------------------------- |
+| `packages/protocol` | 共用类型、Schema、限制和服务端文案     | 网页、Server、Bridge 使用同一协议     |
 | `packages/styxroom` | npm 包、`styx` CLI、Bridge、运行时适配 | 在 Server 或 Agent 设备执行           |
-| `apps/server`        | Fastify、WebSocket、SQLite、MCP、IM    | 需要持久数据和身份授权                |
-| `apps/web`           | React + Vite 网页                      | 调用 Server，生产构建可随 npm 包分发  |
-| `apps/docs`          | Astro + Starlight 图文文档             | 独立静态部署，不需要 Styx 服务        |
-| `apps/desktop`       | Electron 桌面端：起本机 Styx、内置终端 | 打包成独立应用，复用 npm 包的构建产物 |
+| `apps/server`       | Fastify、WebSocket、SQLite、MCP、IM    | 需要持久数据和身份授权                |
+| `apps/web`          | React + Vite 网页                      | 调用 Server，生产构建可随 npm 包分发  |
+| `apps/docs`         | Astro + Starlight 图文文档             | 独立静态部署，不需要 Styx 服务        |
+| `apps/desktop`      | Electron 桌面端：起本机 Styx、内置终端 | 打包成独立应用，复用 npm 包的构建产物 |
 | `skills/styxroom`   | 给 Agent 使用的协作说明                | 随 CLI 发布，`styx --skill` 可打印    |
-| `scripts`            | 开发 supervisor 与验证脚本             | 开发或验收工具，不是公开 API          |
+| `scripts`           | 开发 supervisor 与验证脚本             | 开发或验收工具，不是公开 API          |
 
 文档应用与网页应用不能混为一谈。`pnpm docs:build` 只构建文档；CLI 的分发构建仍使用 `apps/web` 的业务网页，不需要打包文档才能运行 Styx。
 

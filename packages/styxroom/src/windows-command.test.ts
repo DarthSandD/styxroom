@@ -174,8 +174,7 @@ describe.each([
   });
 
   describe("node lookup order in the desktop app: adjacent → agent-clis → PATH → bundled → error", () => {
-    const bundled =
-      "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.5.0\\resources\\node\\node.exe";
+    const bundled = "C:\\Users\\me\\AppData\\Local\\StyxRoom\\app-0.5.0\\resources\\node\\node.exe";
     const pathNode = "C:\\Program Files\\nodejs\\node.exe";
     const clis = "C:\\Users\\me\\AppData\\Roaming\\StyxRoom\\agent-clis";
     const pathEnv = {

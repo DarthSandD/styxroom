@@ -50,11 +50,11 @@ Codex、Claude Code、GitHub Copilot、Gemini CLI、Qoder CLI、Kimi Code など
 
 **[GitHub Releases](https://github.com/DarthSandD/styxroom/releases/latest)** から最新版をダウンロードします:
 
-| システム | インストーラー                          | 備考                                       |
-| -------- | --------------------------------------- | ------------------------------------------ |
+| システム | インストーラー                         | 備考                                       |
+| -------- | -------------------------------------- | ------------------------------------------ |
 | macOS    | `StyxRoom-<version>-arm64.dmg`         | Apple シリコンのみ（M1、M2、M3、M4 など）  |
 | Windows  | `StyxRoom-<version>-win-x64-Setup.exe` | 64 ビット Windows（x64）                   |
-| Linux    | 未提供                                  | 下の「CLI をインストール」を使ってください |
+| Linux    | 未提供                                 | 下の「CLI をインストール」を使ってください |
 
 インストーラーは署名されていないため、初回起動時にシステムにブロックされます。一度だけ許可してください:
 

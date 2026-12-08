@@ -58,16 +58,16 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
 }
 ```
 
-| Field                    | Meaning                                                                                                                                                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | Lowercase letters, digits, dots, and hyphens, 3–64 characters. Must match the folder name                                                                                                                         |
-| `version`                | `x.y.z`                                                                                                                                                                                                           |
-| `engines.styxroom`      | Compatible StyxRoom versions. Supports `*`, `x.y.z`, `>=`, `<`, `^`, and `~`; separate parts with spaces to require all of them. Ranges it doesn't understand count as incompatible, and the plugin isn't loaded |
-| `permissions`            | Requested permissions, listed below. Leave it out for no permissions                                                                                                                                              |
-| `guests`                 | Whether guests (people who joined by invite) can see the panels and commands. Defaults to `false`                                                                                                                 |
-| `contributes.panels`     | Up to 4. `entry` is a relative path to an `.html` file in the plugin folder                                                                                                                                       |
-| `contributes.commands`   | Up to 16. `name` has no slash; `panel` is the panel that handles it                                                                                                                                               |
-| `contributes.mcpServers` | Up to 4, stdio only                                                                                                                                                                                               |
+| Field                    | Meaning                                                                                                                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                     | Lowercase letters, digits, dots, and hyphens, 3–64 characters. Must match the folder name                                                                                                                        |
+| `version`                | `x.y.z`                                                                                                                                                                                                          |
+| `engines.styxroom`       | Compatible StyxRoom versions. Supports `*`, `x.y.z`, `>=`, `<`, `^`, and `~`; separate parts with spaces to require all of them. Ranges it doesn't understand count as incompatible, and the plugin isn't loaded |
+| `permissions`            | Requested permissions, listed below. Leave it out for no permissions                                                                                                                                             |
+| `guests`                 | Whether guests (people who joined by invite) can see the panels and commands. Defaults to `false`                                                                                                                |
+| `contributes.panels`     | Up to 4. `entry` is a relative path to an `.html` file in the plugin folder                                                                                                                                      |
+| `contributes.commands`   | Up to 16. `name` has no slash; `panel` is the panel that handles it                                                                                                                                              |
+| `contributes.mcpServers` | Up to 4, stdio only                                                                                                                                                                                              |
 
 If the manifest is wrong, the settings page shows **Can't load** and the reason.
 

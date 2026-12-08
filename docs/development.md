@@ -32,15 +32,15 @@ Server 只保存公共消息、成员状态和房间数据；Provider 的私有�
 
 仓库结构：
 
-| 目录                 | 内容                                                                         |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `packages/protocol`  | 前后端共用的类型、zod schema 和 `LIMITS`                                     |
-| `packages/styxroom` | npm 包 `styxroom`：CLI（`styx`）、Bridge、各 Provider 适配器                |
-| `apps/server`        | Styx Server（Fastify + WebSocket + SQLite + MCP + IM 接入）                  |
-| `apps/web`           | 网页（React + Vite）                                                         |
-| `apps/docs`          | 独立静态图文文档（Astro + Starlight），无需 Styx Server 即可部署             |
+| 目录                | 内容                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `packages/protocol` | 前后端共用的类型、zod schema 和 `LIMITS`                                     |
+| `packages/styxroom` | npm 包 `styxroom`：CLI（`styx`）、Bridge、各 Provider 适配器                 |
+| `apps/server`       | Styx Server（Fastify + WebSocket + SQLite + MCP + IM 接入）                  |
+| `apps/web`          | 网页（React + Vite）                                                         |
+| `apps/docs`         | 独立静态图文文档（Astro + Starlight），无需 Styx Server 即可部署             |
 | `skills/styxroom`   | 给 Agent 读的协作说明 SKILL.md，随 npm 包发布，`styx --skill` 打印           |
-| `scripts`            | `pnpm dev` 的开发 supervisor（见 [scripts/README.md](../scripts/README.md)） |
+| `scripts`           | `pnpm dev` 的开发 supervisor（见 [scripts/README.md](../scripts/README.md)） |
 
 ## 从仓库运行
 

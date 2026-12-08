@@ -702,9 +702,9 @@ describe("被 GitHub 限流", () => {
       `${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`,
     ]);
     expect(env.headersFor(LATEST_RELEASE_PAGE)).toMatchObject({ Accept: "application/json" });
-    expect(
-      env.headersFor(`${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`),
-    ).toMatchObject({ Range: "bytes=0-0" });
+    expect(env.headersFor(`${BASE}/download/v0.4.8/StyxRoom-darwin-arm64-0.4.8.zip`)).toMatchObject(
+      { Range: "bytes=0-0" },
+    );
     // 存下来（没有 ETag，下次 API 能用时整份重拿），存的东西重新读回来也能用
     const saved = env.cache();
     expect(saved.etag).toBeUndefined();

@@ -230,9 +230,7 @@ describe("paths and origins", () => {
     expect(styxroomHome({}, "/h", exists([]))).toBe("/h/.styxroom");
     expect(styxroomHome({}, "/h", exists(["/h/.ai-styx"]))).toBe("/h/.ai-styx");
     expect(styxroomHome({}, "/h", exists(["/h/.ai-styx", "/h/.styxroom"]))).toBe("/h/.styxroom");
-    expect(styxroomHome({ STYXROOM_DESKTOP_DATA_DIR: "/tmp/x" }, "/h", exists([]))).toBe(
-      "/tmp/x",
-    );
+    expect(styxroomHome({ STYXROOM_DESKTOP_DATA_DIR: "/tmp/x" }, "/h", exists([]))).toBe("/tmp/x");
   });
 
   it("always opens the window on loopback", () => {

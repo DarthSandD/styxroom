@@ -31,13 +31,13 @@ pnpm --filter @styxroom/docs build:deploy
 
 将生成的 `apps/docs/dist/` 上传到静态托管平台即可。这个目录已经包含正文、图片、样式和搜索索引，无需一起上传 Styx Server。
 
-| 发布配置 | 内容                                                      |
-| -------- | --------------------------------------------------------- |
-| 根目录   | monorepo 仓库根目录                                       |
+| 发布配置 | 内容                                                     |
+| -------- | -------------------------------------------------------- |
+| 根目录   | monorepo 仓库根目录                                      |
 | 安装命令 | `pnpm install --filter @styxroom/docs --frozen-lockfile` |
 | 构建命令 | `pnpm --filter @styxroom/docs build:deploy`              |
-| 发布目录 | `apps/docs/dist`                                          |
-| 环境变量 | `DOCS_SITE_URL` 设置为真实 HTTPS origin                   |
+| 发布目录 | `apps/docs/dist`                                         |
+| 环境变量 | `DOCS_SITE_URL` 设置为真实 HTTPS origin                  |
 
 普通 `build` 没有设置域名时只生成不可索引预览，防止测试站误入搜索结果。正式构建会拒绝未配置 HTTPS 地址或设置了 `DOCS_NOINDEX=true` 的发布。
 

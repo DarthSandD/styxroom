@@ -23,7 +23,15 @@
 //   require the copyright and license text to be preserved verbatim.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, readdirSync, rmdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  renameSync,
+  existsSync,
+  readdirSync,
+  rmdirSync,
+} from "node:fs";
 import { join, dirname, basename, extname } from "node:path";
 
 const [repoArg, modeArg, ...rest] = process.argv.slice(2);
@@ -137,13 +145,47 @@ const CODE = {
 
 const DISPLAY_EXT = new Set([".md", ".mdx", ".txt", ".adoc"]);
 const TEXT_EXT = new Set([
-  ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".md", ".mdx", ".txt",
-  ".html", ".css", ".scss", ".yml", ".yaml", ".sh", ".bash", ".py", ".svg",
-  ".toml", ".example", ".env", ".nvmrc", ".npmrc", ".gitignore", ".dockerignore",
-  ".prettierignore", ".gitattributes", ".sql", ".graphql", ".astro", ".vue",
-  ".svelte", ".ini", ".conf", ".properties", ".xml", ".lock",
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".ts",
+  ".tsx",
+  ".jsx",
+  ".json",
+  ".md",
+  ".mdx",
+  ".txt",
+  ".html",
+  ".css",
+  ".scss",
+  ".yml",
+  ".yaml",
+  ".sh",
+  ".bash",
+  ".py",
+  ".svg",
+  ".toml",
+  ".example",
+  ".env",
+  ".nvmrc",
+  ".npmrc",
+  ".gitignore",
+  ".dockerignore",
+  ".prettierignore",
+  ".gitattributes",
+  ".sql",
+  ".graphql",
+  ".astro",
+  ".vue",
+  ".svelte",
+  ".ini",
+  ".conf",
+  ".properties",
+  ".xml",
+  ".lock",
   // Snapshot/expected-output files and Windows scripts also carry branding.
-  ".snap", ".ps1",
+  ".snap",
+  ".ps1",
 ]);
 
 function isI18nLiteral(p) {
@@ -176,9 +218,15 @@ const FIXUPS = {
     [/\bstyx-router\.com\b/g, "localhost:20128"],
   ],
   room: [
-    [/(?:https?:\/\/)?wangrongding\.github\.io\/StyxRoom(?![A-Za-z])/g, "https://DarthSandD.github.io/styxroom"],
+    [
+      /(?:https?:\/\/)?wangrongding\.github\.io\/StyxRoom(?![A-Za-z])/g,
+      "https://DarthSandD.github.io/styxroom",
+    ],
     [/wangrongding\/StyxRoom/gi, "DarthSandD/styxroom"],
-    [/(?:https?:\/\/)?(?:docs|preview)\.styxroom\.(?:dev|org)\b/g, "https://DarthSandD.github.io/styxroom"],
+    [
+      /(?:https?:\/\/)?(?:docs|preview)\.styxroom\.(?:dev|org)\b/g,
+      "https://DarthSandD.github.io/styxroom",
+    ],
     [/https?:\/\/styxroom\.dev/g, "https://DarthSandD.github.io/styxroom"],
     [/\bstyxroom\.dev\b/g, "DarthSandD.github.io/styxroom"],
   ],
@@ -219,18 +267,25 @@ function auditResiduals() {
   const rx = RESIDUAL[MODE];
   const findings = [];
   const files = execFileSync("git", ["-C", REPO, "ls-files", "-z"], { encoding: "utf8" })
-    .split("\0").filter(Boolean);
+    .split("\0")
+    .filter(Boolean);
   for (const rel of files) {
     if (isExempt(rel)) continue;
     if (rx.test(rel)) findings.push(`path: ${rel}`);
     let buf;
-    try { buf = readFileSync(join(REPO, rel)); } catch { continue; }
+    try {
+      buf = readFileSync(join(REPO, rel));
+    } catch {
+      continue;
+    }
     if (buf.subarray(0, 8000).includes(0)) continue;
     const text = buf.toString("utf8");
     const m = text.match(rx);
     if (m) {
       const i = text.search(rx);
-      findings.push(`content: ${rel} :: ...${text.slice(Math.max(0, i - 40), i + 30).replace(/\n/g, " ")}...`);
+      findings.push(
+        `content: ${rel} :: ...${text.slice(Math.max(0, i - 40), i + 30).replace(/\n/g, " ")}...`,
+      );
     }
   }
   return findings;
@@ -253,16 +308,20 @@ for (const rel of files) {
 
   // Path rename from code-mode rules, per segment. This runs for every file,
   // including a license under an upstream-named directory (packages/superhive).
-  const newRel = rel.split("/").map((seg) => applyRules(seg, MODE, false)).join("/");
+  const newRel = rel
+    .split("/")
+    .map((seg) => applyRules(seg, MODE, false))
+    .join("/");
   if (newRel !== rel) renamedPaths.push([rel, newRel]);
 
   // A license file's body is legal text and must not be rewritten, but a fork
   // owns its copyright line: name the fork as holder, leave the granted terms.
   if (isExempt(rel)) {
     const lic = readFileSync(abs, "utf8");
-    const owned = MODE === "router"
-      ? lic.replace(/\b9Router Contributors\b/g, "Styx Router contributors")
-      : lic.replace(/\bSuperHive\b/g, "StyxRoom").replace(/\bsuperhive\b/g, "styxroom");
+    const owned =
+      MODE === "router"
+        ? lic.replace(/\b9Router Contributors\b/g, "Styx Router contributors")
+        : lic.replace(/\bSuperHive\b/g, "StyxRoom").replace(/\bsuperhive\b/g, "styxroom");
     if (owned !== lic) {
       contentChanged.push(rel);
       if (APPLY) writeFileSync(abs, owned);
@@ -272,8 +331,15 @@ for (const rel of files) {
 
   if (!isLikelyText(rel)) continue;
   let buf;
-  try { buf = readFileSync(abs); } catch { continue; }
-  if (buf.subarray(0, 8000).includes(0)) { skippedBinary++; continue; }
+  try {
+    buf = readFileSync(abs);
+  } catch {
+    continue;
+  }
+  if (buf.subarray(0, 8000).includes(0)) {
+    skippedBinary++;
+    continue;
+  }
   const text = buf.toString("utf8");
   const display = isDisplayFile(rel);
   const next = applyRules(text, MODE, display);
@@ -299,13 +365,21 @@ if (APPLY) {
   const emptyUpstreamDirs = [];
   (function scan(dir) {
     let entries;
-    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
     for (const e of entries) {
       if (!e.isDirectory() || e.name === ".git" || e.name === "node_modules") continue;
       const child = join(dir, e.name);
       scan(child);
       let rest;
-      try { rest = readdirSync(child); } catch { return; }
+      try {
+        rest = readdirSync(child);
+      } catch {
+        return;
+      }
       if (rest.length === 0) {
         const relName = child.slice(REPO.length + 1);
         if (/9router|nine.?router|superhive|(^|\/)hive\b/i.test(relName)) {
@@ -315,7 +389,11 @@ if (APPLY) {
     }
   })(REPO);
   for (const d of emptyUpstreamDirs.sort((a, b) => b.length - a.length)) {
-    try { rmdirSync(d); } catch { /* already gone */ }
+    try {
+      rmdirSync(d);
+    } catch {
+      /* already gone */
+    }
   }
 }
 

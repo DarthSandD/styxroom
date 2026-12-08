@@ -1213,13 +1213,17 @@ export async function modelsCommand(argv: string[]): Promise<void> {
   }
   if (result.error) console.log(`Failed to fetch the model list: ${result.error}`);
   if (result.presetReason === "oauth")
-    console.log("(Claude is signed in with an account, no API key, so the full list cannot be shown; below are common options, you can also type one by hand)");
+    console.log(
+      "(Claude is signed in with an account, no API key, so the full list cannot be shown; below are common options, you can also type one by hand)",
+    );
   else if (result.presetReason === "cloud")
     console.log(
       "(Claude runs on Bedrock / Vertex or another cloud platform, so the full list cannot be shown; below are common options, you can also type one by hand)",
     );
   else if (result.source === "preset")
-    console.log("(There is no command to list models at runtime; below are common options, you can also type one by hand)");
+    console.log(
+      "(There is no command to list models at runtime; below are common options, you can also type one by hand)",
+    );
   for (const model of result.models) {
     console.log(
       `${model.id}${model.label ? `  ${model.label}` : ""}${

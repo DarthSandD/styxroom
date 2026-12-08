@@ -272,7 +272,8 @@
       from: "Cloudflare <noreply@notify.cloudflare.com>",
       forged: "",
       subject: "DarthSandD.github.io 的 SSL 证书已续期",
-      snippet: "\n\nYour SSL/TLS certificate for DarthSandD.github.io has been renewed and is now active.",
+      snippet:
+        "\n\nYour SSL/TLS certificate for DarthSandD.github.io has been renewed and is now active.",
     };
     push(
       {

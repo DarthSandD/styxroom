@@ -7,11 +7,7 @@
  *   （/api/meta 的 telemetry）才交给自己的 Server，由它按白名单校验、统一上报，网页从不直接往外发。
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type {
-  TelemetryBlocker,
-  TelemetryClientRequest,
-  TelemetryStatus,
-} from "@styxroom/protocol";
+import type { TelemetryBlocker, TelemetryClientRequest, TelemetryStatus } from "@styxroom/protocol";
 import { Icon } from "./app-icons";
 import { Button } from "./button";
 import { DocsLink } from "./docs-link";

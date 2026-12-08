@@ -17,7 +17,8 @@ test("unconfigured previews cannot be indexed", () => {
 test("HTTPS production origin enables indexing, explicit noindex disables it", () => {
   assert.equal(getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io" }).indexable, true);
   assert.equal(
-    getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io", DOCS_NOINDEX: "true" }).indexable,
+    getSiteConfig({ DOCS_SITE_URL: "https://DarthSandD.github.io", DOCS_NOINDEX: "true" })
+      .indexable,
     false,
   );
   assert.equal(getSiteConfig({ DOCS_SITE_URL: "http://localhost:4321" }).indexable, false);

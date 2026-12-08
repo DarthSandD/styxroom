@@ -304,9 +304,7 @@ function printStarted(state: ServiceState, alreadyRunning = false): void {
     state.dataDir === defaultDataDir ? "" : ` --data-dir ${shellQuote(state.dataDir)}`;
   const restartCommand = `npx styxroom restart${dataDirArgument}`;
   const stopCommand =
-    state.dataDir === defaultDataDir
-      ? "npx styxroom stop"
-      : `npx styxroom stop${dataDirArgument}`;
+    state.dataDir === defaultDataDir ? "npx styxroom stop" : `npx styxroom stop${dataDirArgument}`;
   console.log(`[styx] ${alreadyRunning ? "服务已经在运行" : "服务已启动"}（PID ${state.pid}）`);
   console.log(`[styx] Web UI：${state.publicUrl}`);
   console.log(`[styx] 日志：${state.logPath}`);

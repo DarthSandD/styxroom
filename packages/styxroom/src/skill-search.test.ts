@@ -57,7 +57,7 @@ describe("styx skill search", () => {
     });
     expect(net.calls).toEqual(["https://skills.sh/api/search?q=pdf&owner=anthropics"]);
     const lines = out.split("\n");
-    expect(lines[0]).toBe("Results for \"pdf\" on skills.sh (2, sorted by installs):");
+    expect(lines[0]).toBe('Results for "pdf" on skills.sh (2, sorted by installs):');
     expect(lines[1]).toMatch(/^anthropics\/skills\/pdf\s+238.4K installs {2}popular source$/);
     expect(lines[2]).toMatch(/^someone\/skills\/pdf-tool\s+120 installs$/);
     expect(out).toContain("MCP & Skills → Discover / Install → Skills");

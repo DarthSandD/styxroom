@@ -66,11 +66,11 @@ Either way, the built-in **Bee** agent works right away: pick a model provider a
 
 Download the latest version from **[GitHub Releases](https://github.com/DarthSandD/styxroom/releases/latest)**:
 
-| System  | Installer                               | Notes                                  |
-| ------- | --------------------------------------- | ---------------------------------------- |
+| System  | Installer                              | Notes                                  |
+| ------- | -------------------------------------- | -------------------------------------- |
 | macOS   | `StyxRoom-<version>-arm64.dmg`         | Apple silicon only (M1, M2, M3, M4, …) |
 | Windows | `StyxRoom-<version>-win-x64-Setup.exe` | 64-bit Windows (x64)                   |
-| Linux   | Not available yet                       | Use "Install the CLI" below              |
+| Linux   | Not available yet                      | Use "Install the CLI" below            |
 
 We haven't paid for an Apple Developer account or a Windows code-signing certificate, so the installers are unsigned. Your system blocks the first launch, and you have to allow it once:
 

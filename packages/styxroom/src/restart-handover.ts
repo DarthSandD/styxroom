@@ -136,7 +136,9 @@ export async function askBusyChoice(busy: string[], reason: string): Promise<Bus
       `[styx] ${busy.length} local Agent(s) working: ${busy.join(", ")}. Restarting now would interrupt their tasks.`,
     );
     const answer = (
-      await rl.question("[styx] Enter = wait for them to finish then restart; f = restart now (interrupts tasks); n = cancel: ")
+      await rl.question(
+        "[styx] Enter = wait for them to finish then restart; f = restart now (interrupts tasks); n = cancel: ",
+      )
     )
       .trim()
       .toLowerCase();

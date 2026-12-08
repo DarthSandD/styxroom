@@ -20,7 +20,10 @@ Options:
 /** 在终端里读一行，不回显（密码） */
 async function promptHidden(question: string): Promise<string> {
   const input = process.stdin;
-  if (!input.isTTY) throw new Error("No interactive terminal; in scripts pass the password with --stdin from standard input.");
+  if (!input.isTTY)
+    throw new Error(
+      "No interactive terminal; in scripts pass the password with --stdin from standard input.",
+    );
   process.stdout.write(question);
   input.setRawMode(true);
   input.resume();

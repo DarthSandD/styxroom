@@ -1752,9 +1752,7 @@ function runApp(): void {
         if (watch !== goneWatch || quitting || booting || owned) return;
         if (successor) {
           // 同一份数据上的新 Styx：窗口自己连回去，不打扰人
-          console.log(
-            `[styxroom-desktop] ${t("connectedExisting", { origin: successor.origin })}`,
-          );
+          console.log(`[styxroom-desktop] ${t("connectedExisting", { origin: successor.origin })}`);
           // 现在连的不是自己起的了：「允许局域网访问」交给起它的程序管，状态栏「来源」也跟着改
           serverInfo = { kind: "connected", origin: successor.origin, via: successor.source };
           pushLan();

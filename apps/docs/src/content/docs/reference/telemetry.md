@@ -140,9 +140,9 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 | `payload.timestamp` | 事件发生的时间（Unix 秒），只精确到小时（UTC）                                                  |
 | `payload.name`      | 事件名，见下面「事件」；`heartbeat` 多发的那条页面浏览不带这一项。`payload.url` 是 `/` 加事件名 |
 | `payload.language`  | 界面语言：`zh-CN` 或 `en`，其它语言不带这一项                                                   |
-| `payload.website`   | 固定值：统计服务里 StyxRoom 这个站点的 ID；`payload.hostname` 也是固定的 `DarthSandD.github.io`       |
+| `payload.website`   | 固定值：统计服务里 StyxRoom 这个站点的 ID；`payload.hostname` 也是固定的 `DarthSandD.github.io` |
 | `data.schema`       | 数据格式版本，现在是 `1`                                                                        |
-| `data.version`      | StyxRoom 版本号，例如 `0.4.9`                                                                  |
+| `data.version`      | StyxRoom 版本号，例如 `0.4.9`                                                                   |
 | `data.runMode`      | 运行方式：`npm`（npm 全局安装）、`desktop`（桌面端）、`source`（源码）                          |
 | `data.os`           | 操作系统：`darwin`、`win32`、`linux`、`other`                                                   |
 | `data.arch`         | CPU 架构：`x64`、`arm64`、`other`                                                               |

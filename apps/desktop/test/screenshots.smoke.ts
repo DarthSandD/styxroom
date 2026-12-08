@@ -15,10 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { desktopDir, enterRoom, shotDir } from "./flows.js";
 
-test.skip(
-  !process.env.STYXROOM_DESKTOP_SHOTS,
-  "set STYXROOM_DESKTOP_SHOTS=1 to take screenshots",
-);
+test.skip(!process.env.STYXROOM_DESKTOP_SHOTS, "set STYXROOM_DESKTOP_SHOTS=1 to take screenshots");
 
 const repoRoot = path.resolve(desktopDir, "../..");
 const cjkSample = path.join(desktopDir, "test/fixtures/cjk-sample.sh");

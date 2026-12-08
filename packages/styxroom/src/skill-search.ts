@@ -107,7 +107,10 @@ export async function searchSkills(
       `skills.sh 暂时连不上（${(error as Error).name || "network error"}），稍后再试。`,
     );
   }
-  if (!response.ok) throw new Error(`skills.sh is unreachable right now (HTTP ${response.status}), try again later.`);
+  if (!response.ok)
+    throw new Error(
+      `skills.sh is unreachable right now (HTTP ${response.status}), try again later.`,
+    );
   return normalizeSkillSearch(await response.json().catch(() => ({})));
 }
 
@@ -123,7 +126,7 @@ export function formatSkillResults(items: SkillSearchItem[], query: string): str
     `Results for "${query}" on skills.sh (${items.length}, sorted by installs):`,
     ...lines,
     "",
-    "To install: open \"MCP & Skills → Discover / Install → Skills\" on the web page, search the same word, preview, then pick which CLIs to install to.",
+    'To install: open "MCP & Skills → Discover / Install → Skills" on the web page, search the same word, preview, then pick which CLIs to install to.',
     "",
   ].join("\n");
 }

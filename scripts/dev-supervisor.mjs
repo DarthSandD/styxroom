@@ -40,9 +40,7 @@ export {
 export const SOURCE_ROOTS = ["apps/server/src", "packages/protocol/src", "packages/styxroom/src"];
 const CONFIG_FILES = [
   "tsconfig.base.json",
-  ...["apps/server", "packages/protocol", "packages/styxroom"].map(
-    (dir) => `${dir}/tsconfig.json`,
-  ),
+  ...["apps/server", "packages/protocol", "packages/styxroom"].map((dir) => `${dir}/tsconfig.json`),
 ];
 const IGNORED = new Set([
   "node_modules",

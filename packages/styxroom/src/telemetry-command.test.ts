@@ -48,7 +48,9 @@ describe("styx telemetry", () => {
     for (const runMode of ["npm", "desktop"] as const) {
       const { text } = run(["status"], {}, tempDir(), runMode);
       expect(text).toContain("Anonymous usage stats: on\n");
-      expect(text).toContain("Reporting to: https://60.205.92.58 (self-hosted Umami, at most once a day)");
+      expect(text).toContain(
+        "Reporting to: https://60.205.92.58 (self-hosted Umami, at most once a day)",
+      );
       expect(text).toContain("styx telemetry off");
     }
   });
@@ -59,13 +61,15 @@ describe("styx telemetry", () => {
       "Anonymous usage stats: on (running from source does not report by default: only recorded locally, nothing is sent; to send, set STYXROOM_TELEMETRY_URL)",
     );
     expect(text).not.toContain("Reporting to");
-    expect(
-      run(["status"], { STYXROOM_TELEMETRY_URL: "https://stats.example.com" }).text,
-    ).toContain("Reporting to: https://stats.example.com (self-hosted Umami, at most once a day)");
+    expect(run(["status"], { STYXROOM_TELEMETRY_URL: "https://stats.example.com" }).text).toContain(
+      "Reporting to: https://stats.example.com (self-hosted Umami, at most once a day)",
+    );
     // 设错了不退回内置地址
     expect(
       run(["status"], { STYXROOM_TELEMETRY_URL: "stats.example.com" }, tempDir(), "npm").text,
-    ).toContain("STYXROOM_TELEMETRY_URL is not an http(s) address: only recorded locally, nothing is sent");
+    ).toContain(
+      "STYXROOM_TELEMETRY_URL is not an http(s) address: only recorded locally, nothing is sent",
+    );
   });
 
   it("works out the run mode from where this copy of styxroom lives", () => {

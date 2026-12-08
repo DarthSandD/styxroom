@@ -31,13 +31,13 @@ pnpm --filter @styxroom/docs build:deploy
 
 Upload the generated `apps/docs/dist/` to any static hosting platform. It already contains the content, images, styles, and search index; there's no need to upload the Styx Server alongside it.
 
-| Setting               | Value                                                     |
-| --------------------- | --------------------------------------------------------- |
-| Root directory        | The monorepo root                                         |
+| Setting               | Value                                                    |
+| --------------------- | -------------------------------------------------------- |
+| Root directory        | The monorepo root                                        |
 | Install command       | `pnpm install --filter @styxroom/docs --frozen-lockfile` |
 | Build command         | `pnpm --filter @styxroom/docs build:deploy`              |
-| Publish directory     | `apps/docs/dist`                                          |
-| Environment variables | Set `DOCS_SITE_URL` to the real HTTPS origin              |
+| Publish directory     | `apps/docs/dist`                                         |
+| Environment variables | Set `DOCS_SITE_URL` to the real HTTPS origin             |
 
 A plain `build` without a domain produces a non-indexable preview, so test sites don't end up in search results. The production build refuses to publish if no HTTPS URL is configured or `DOCS_NOINDEX=true` is set.
 

@@ -169,9 +169,7 @@ describe("AccessGate", () => {
       }),
     );
     render(<AccessGate />);
-    await vi.waitFor(() =>
-      expect(localStorage.getItem("styxroom.owner-token")).toBe("hod_device"),
-    );
+    await vi.waitFor(() => expect(localStorage.getItem("styxroom.owner-token")).toBe("hod_device"));
     expect(window.location.search).toBe("");
     expect(window.location.hash).toBe("#build");
     expect(calls.filter((url) => url.endsWith("/api/owner-login"))).toHaveLength(1);

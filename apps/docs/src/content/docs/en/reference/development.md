@@ -15,16 +15,16 @@ This diagram shows how the code and runtime pieces relate; it is not a screensho
 
 ## Monorepo layout
 
-| Directory            | Responsibility                                         | Runtime relationship                                              |
-| -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
-| `packages/protocol`  | Shared types, schemas, limits, and server text         | The web app, Server, and Bridge use the same protocol             |
+| Directory           | Responsibility                                         | Runtime relationship                                              |
+| ------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `packages/protocol` | Shared types, schemas, limits, and server text         | The web app, Server, and Bridge use the same protocol             |
 | `packages/styxroom` | npm package, `styx` CLI, Bridge, runtime adapters      | Runs on the Server or agent machines                              |
-| `apps/server`        | Fastify, WebSocket, SQLite, MCP, IM                    | Needs persistent data and identity authorization                  |
-| `apps/web`           | React + Vite web app                                   | Calls the Server; the production build ships with the npm package |
-| `apps/docs`          | Astro + Starlight illustrated docs                     | Deployed as a standalone static site; no Styx service needed      |
-| `apps/desktop`       | Electron desktop app: local Styx and built-in terminal | Packaged as a standalone app, reuses the npm package build        |
+| `apps/server`       | Fastify, WebSocket, SQLite, MCP, IM                    | Needs persistent data and identity authorization                  |
+| `apps/web`          | React + Vite web app                                   | Calls the Server; the production build ships with the npm package |
+| `apps/docs`         | Astro + Starlight illustrated docs                     | Deployed as a standalone static site; no Styx service needed      |
+| `apps/desktop`      | Electron desktop app: local Styx and built-in terminal | Packaged as a standalone app, reuses the npm package build        |
 | `skills/styxroom`   | Collaboration instructions for agents                  | Published with the CLI; printable with `styx --skill`             |
-| `scripts`            | Dev supervisor and verification scripts                | Development or acceptance tooling, not a public API               |
+| `scripts`           | Dev supervisor and verification scripts                | Development or acceptance tooling, not a public API               |
 
 Don't confuse the docs app with the web app. `pnpm docs:build` only builds the docs; the CLI's distribution build still uses the `apps/web` application, and running Styx doesn't require building the docs.
 

@@ -79,14 +79,14 @@ DOCS_SITE_URL=https://docs.your-domain.com pnpm --filter @styxroom/docs build:de
 
 适用于 Cloudflare Pages、Netlify、Vercel 的静态托管，或任意支持目录形式 HTML 的对象存储 CDN：
 
-| 配置         | 值                                                        |
-| ------------ | --------------------------------------------------------- |
-| 项目根目录   | 仓库根目录                                                |
+| 配置         | 值                                                       |
+| ------------ | -------------------------------------------------------- |
+| 项目根目录   | 仓库根目录                                               |
 | 安装命令     | `pnpm install --filter @styxroom/docs --frozen-lockfile` |
 | 构建命令     | `pnpm --filter @styxroom/docs build:deploy`              |
-| 发布目录     | `apps/docs/dist`                                          |
-| 构建环境变量 | `DOCS_SITE_URL=https://你的真实文档域名`                  |
-| Node 版本    | 22.12+                                                    |
+| 发布目录     | `apps/docs/dist`                                         |
+| 构建环境变量 | `DOCS_SITE_URL=https://你的真实文档域名`                 |
+| Node 版本    | 22.12+                                                   |
 
 托管平台应将 `/guides/agents/` 映射到对应 `index.html`；不存在的路径要返回 **HTTP 404** 并展示 `404.html`，不要配置 SPA 的“全部返回首页 200”。平台自动预览建议用普通 `build` 加 `DOCS_NOINDEX=true`，正式分支才用 `build:deploy`。
 

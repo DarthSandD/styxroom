@@ -2,12 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type {
-  AgentCliJob,
-  ImConnection,
-  NetworkProxyState,
-  Participant,
-} from "@styxroom/protocol";
+import type { AgentCliJob, ImConnection, NetworkProxyState, Participant } from "@styxroom/protocol";
 import type { AgentCliWithAgents, LocalAgentsState, OwnerPasswordStatus } from "./local-agents";
 import { JOB_POLL_MS } from "./agent-clis";
 import {

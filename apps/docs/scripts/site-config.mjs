@@ -46,7 +46,9 @@ export function analyticsFor(site) {
   // docsAnalytics.domain may include a project subpath (DarthSandD.github.io/styxroom);
   // the hostname of a URL is compared here, the path is part of the deployed site.
   const host = docsAnalytics.domain.split("/")[0].toLowerCase();
-  return url.protocol === "https:" && url.hostname.toLowerCase() === host ? docsAnalytics : undefined;
+  return url.protocol === "https:" && url.hostname.toLowerCase() === host
+    ? docsAnalytics
+    : undefined;
 }
 
 export function withBase(pathname, base) {

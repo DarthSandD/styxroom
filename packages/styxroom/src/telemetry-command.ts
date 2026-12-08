@@ -80,10 +80,14 @@ export function telemetryStatusText(
     lines.push(
       `  Data waiting to send: ${telemetryOutbox(dir, state).length} items (view with styx telemetry preview)`,
     );
-    lines.push("  Turn off: styx telemetry off, or set the environment variable STYXROOM_TELEMETRY=0");
+    lines.push(
+      "  Turn off: styx telemetry off, or set the environment variable STYXROOM_TELEMETRY=0",
+    );
   }
   if (stored)
-    lines.push(`  Install ID: ${state.installId} (randomly generated, styx telemetry reset changes it)`);
+    lines.push(
+      `  Install ID: ${state.installId} (randomly generated, styx telemetry reset changes it)`,
+    );
   lines.push(`  What is and is not collected: ${TELEMETRY_DOCS_URL}`);
   return lines.join("\n");
 }
@@ -109,7 +113,8 @@ export function telemetryCommand(args: string[], options: TelemetryCommandOption
         : "Anonymous usage stats turned off, and data not yet sent has been deleted.",
     );
     const blocker = telemetryBlocker(env);
-    if (sub === "on" && blocker) write(`But ${BLOCKER_TEXT[blocker]}, so nothing is recorded right now.`);
+    if (sub === "on" && blocker)
+      write(`But ${BLOCKER_TEXT[blocker]}, so nothing is recorded right now.`);
     return;
   }
   if (sub === "preview") {
@@ -135,7 +140,9 @@ export function telemetryCommand(args: string[], options: TelemetryCommandOption
   }
   if (sub === "reset") {
     const state = resetTelemetryId(dir);
-    write(`Switched to a new install ID: ${state.installId}, and data not yet sent has been deleted.`);
+    write(
+      `Switched to a new install ID: ${state.installId}, and data not yet sent has been deleted.`,
+    );
     return;
   }
   throw new Error(`未知的子命令：“telemetry ${sub}”。\n${usage}`);

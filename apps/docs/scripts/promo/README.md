@@ -15,16 +15,16 @@ pnpm --filter @styxroom/docs promo --only delegate,im  # 只重录这几个镜�
 
 都在仓库根的 `output/promo/` 下，这个目录已被 `.gitignore` 忽略，不会提交：
 
-| 文件                               | 说明                                     |
-| ---------------------------------- | ---------------------------------------- |
+| 文件                              | 说明                                     |
+| --------------------------------- | ---------------------------------------- |
 | `styxroom-promo.mp4`              | 主版，1920×1080，60fps，无音轨           |
 | `styxroom-promo-silent-audio.mp4` | 主版，带一条静音音轨，配乐时直接替换音轨 |
 | `styxroom-promo-share.mp4`        | 主版的压缩版（30fps），聊天里发附件用    |
 | `styxroom-promo-30s.mp4`          | 约 30 秒的精简版，用于社交平台           |
 | `styxroom-promo-30s-vertical.mp4` | 精简版的 9:16 竖版，1080×1920            |
-| `storyboard.md`                    | 分镜表：每个镜头在成片里的起止时间和字幕 |
-| `frames/`                          | 主版每个镜头中间的一帧                   |
-| `clips/`                           | 原始录屏帧，`--skip-record` 时会复用     |
+| `storyboard.md`                   | 分镜表：每个镜头在成片里的起止时间和字幕 |
+| `frames/`                         | 主版每个镜头中间的一帧                   |
+| `clips/`                          | 原始录屏帧，`--skip-record` 时会复用     |
 
 ## 文件
 
