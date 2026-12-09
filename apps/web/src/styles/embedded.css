@@ -1,0 +1,14 @@
+/*
+ * This page is embedded in someone else's desktop main window (see embed-mode.ts): the sidebar is
+ * that side's local room list, so this page does not draw its own (the narrow-window drawer does
+ * not appear either); the top bar "Collapse sidebar" toggles that side's sidebar and stays visible
+ * in narrow windows too (it opens that side's room drawer), while this page's own room-drawer
+ * button is not rendered
+ */
+:root[data-embedded] .rooms-panel {
+  display: none !important;
+}
+
+:root[data-embedded] .header-button.rooms-toggle.host-rooms {
+  display: inline-flex !important;
+}

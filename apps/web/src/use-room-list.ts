@@ -18,10 +18,21 @@ import {
 import { serverError } from "./server-text";
 import type { ReadStateApi } from "./read-state";
 import { sortRooms } from "./rooms";
-import { applyPinOrder, sidebarEntries } from "./room-groups";
+import { applyPinOrder, roomGroupOf, sidebarEntries } from "./room-groups";
+import { mergeSidebarEntries } from "./sidebar-remote-rooms";
+import type { RemoteGuestRoom } from "./remote-servers-model";
 import { t } from "./i18n";
 
-/** 房间列表：各房间摘要、已读位置、侧栏排序与置顶 */
+/** No rooms from other servers (opened in a browser, or never joined any) */
+const NO_REMOTE: readonly RemoteGuestRoom[] = [];
+
+/**
+ * The room list: per-room summaries, read positions, sidebar sorting and pinning.
+ * @param remote rooms you can enter on other people's servers: merged into the room list, sorting
+ * with local rooms by most recent activity (see sidebar-remote-rooms.ts)
+ * @param remoteReady whether the other-servers part has arrived; while it has not, the mouse
+ * entering the list does not freeze the order — freeze only once both parts are here (see freezeRoomList)
+ */
 export function useRoomList({
   base,
   authToken,
@@ -31,6 +42,8 @@ export function useRoomList({
   latestSeqRef,
   readState,
   setError,
+  remote = NO_REMOTE,
+  remoteReady = true,
 }: {
   base: string;
   authToken: string | undefined;
@@ -40,14 +53,33 @@ export function useRoomList({
   latestSeqRef: RefObject<number>;
   readState: ReadStateApi;
   setError: Dispatch<SetStateAction<string | undefined>>;
+  remote?: readonly RemoteGuestRoom[] | undefined;
+  remoteReady?: boolean | undefined;
 }) {
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
+  /** Local rooms have arrived once (fetched, or the server pushed the whole set after a reconnect; having no rooms at all still counts, an empty list counts as arrived) */
+  const [roomsLoaded, setRoomsLoaded] = useState(false);
+  /**
+   * The setRooms handed to the connection. Only a whole set (a value) counts as arrived; stray events
+   * in the connection (room.activity, room.deleted) are functional updates. As soon as the page
+   * connects, its own online status brings a room.activity; if that beats the /api/rooms response,
+   * the list is still empty, so it cannot count as arrived
+   */
+  const setRoomsFromServer = useCallback<Dispatch<SetStateAction<RoomSummary[]>>>((value) => {
+    setRooms(value);
+    if (typeof value !== "function") setRoomsLoaded(true);
+  }, []);
   const { readSeqs, advance: advanceReadSeqs, sync: syncReadState } = readState;
   const [showArchivedRooms, setShowArchivedRooms] = useState(false);
   // 房间顺序：置顶的在最前（顺序存在服务端，跟着房主走），其余按最近活跃倒序。
   // 鼠标停在列表上或焦点在列表里时，不置顶区暂停重排，免得正要点的房间被新消息顶走
-  // 冻结的是不单独置顶的房间一个个的先后（含整组置顶的组里那些），组的位置跟着组里最前的房间走，所以组也一起不动
+  // What freezes is the order of the rooms not pinned on their own, one by one (including those inside a group pinned as a whole); a group's position follows its first room, so groups stay put too;
+  // Merged-in rooms from other servers (see sidebar-remote-rooms.ts) are recorded in it too, so while the mouse hovers they are not pushed aside by new messages either.
+  // On open or refresh the mouse may already be hovering the list while local rooms and other servers have not all arrived: the half that is here must not be recorded as the frozen order
+  // (later arrivals would land in a batch at the end, only recovering on mouse-out), so record "wants to freeze" first and freeze once both parts are here; if the mouse leaves before then, do not freeze
   const [roomListFrozen, setRoomListFrozen] = useState<string[]>();
+  const [freezeWanted, setFreezeWanted] = useState(false);
+  const ready = roomsLoaded && remoteReady;
   const orderedRooms = useMemo(() => {
     const sorted = sortRoomsForSidebar(
       rooms
@@ -65,18 +97,42 @@ export function useRoomList({
       ? { pinned: sorted.pinned, others: orderRooms(sorted.others, roomListFrozen) }
       : sorted;
   }, [isOwner, roomListFrozen, rooms, showArchivedRooms]);
-  /** 侧栏的一项项：房间，或绑了飞书群的房间合成的一组（见 sidebarEntries） */
-  const sidebarRooms = useMemo(() => sidebarEntries(orderedRooms), [orderedRooms]);
+  /** The sidebar's items, one by one: rooms, or a group formed from rooms bound to a Feishu group (see sidebarEntries), plus rooms you can enter on other people's servers */
+  const sidebarRooms = useMemo(
+    () => mergeSidebarEntries(sidebarEntries(orderedRooms), remote, roomListFrozen),
+    [orderedRooms, remote, roomListFrozen],
+  );
   /** 置顶区里的先后：房间 ID 和整组置顶的组（group:feishu）排在一起，拖动、上移下移都按它 */
   const pinnedIds = useMemo(
     () => sidebarRooms.pinned.map((entry) => entry.id),
     [sidebarRooms.pinned],
   );
-  const freezeRoomList = () =>
-    setRoomListFrozen((current) => current ?? orderedRooms.others.map((room) => room.id));
+  const frozenIds = useCallback(
+    () => [
+      // The merged items (local rooms, Feishu groups, other people's rooms)
+      ...sidebarRooms.others.map((entry) => entry.id),
+      // Rooms inside a Feishu group need their order fixed too: the group as a whole is recorded above, so record them again here by room ID (orderRooms recognises room IDs)
+      ...orderedRooms.others.filter((room) => roomGroupOf(room)).map((room) => room.id),
+    ],
+    [orderedRooms.others, sidebarRooms.others],
+  );
+  const freezeRoomList = () => {
+    if (!ready) {
+      setFreezeWanted(true);
+      return;
+    }
+    setRoomListFrozen((current) => current ?? frozenIds());
+  };
+  // When the data completes and the mouse is still in the list (moving away clears the "wants to freeze" via thawRoomList): freeze now
+  useEffect(() => {
+    if (!freezeWanted || !ready) return;
+    setRoomListFrozen((current) => current ?? frozenIds());
+    setFreezeWanted(false);
+  }, [freezeWanted, frozenIds, ready]);
   const thawRoomList = (element: HTMLElement) => {
     if (element.matches(":hover") || element.contains(document.activeElement)) return;
     setRoomListFrozen(undefined);
+    setFreezeWanted(false);
   };
   const refreshRoomsRef = useRef<() => Promise<unknown>>(undefined);
   /**
@@ -150,6 +206,7 @@ export function useRoomList({
     if (!response.ok) throw new Error(t("房间列表拉取失败 ({0})", { 0: response.status }));
     const payload = (await response.json()) as RoomsResponse;
     setRooms(sortRooms(payload.rooms));
+    setRoomsLoaded(true);
     // 已读位置和 Server 对齐（打开页面、重连时）；对不上只影响未读标记，不报错
     void syncReadState(payload.rooms.map((room) => room.id)).catch(() => undefined);
   }, [authToken, base, meta, syncReadState]);
@@ -169,7 +226,7 @@ export function useRoomList({
 
   return {
     rooms,
-    setRooms,
+    setRooms: setRoomsFromServer,
     readSeqs,
     showArchivedRooms,
     setShowArchivedRooms,

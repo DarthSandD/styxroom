@@ -38,6 +38,7 @@ import { Pressable } from "./pressable";
 export function ChatHeader({
   roomsCollapsed,
   setRoomsCollapsed,
+  hostRooms,
   mobilePanel,
   openMobilePanel,
   currentRoomName,
@@ -72,6 +73,13 @@ export function ChatHeader({
 }: {
   roomsCollapsed: boolean;
   setRoomsCollapsed: Dispatch<SetStateAction<boolean>>;
+  /**
+   * This page is embedded in someone else's desktop main window (see embed-mode.ts): the sidebar is
+   * that side's, and "Collapse sidebar" toggles that side's (in a narrow window it is the same button,
+   * opening that side's room drawer), with the pressed look following that side; this page's own room
+   * drawer button is not shown
+   */
+  hostRooms?: { collapsed: boolean; toggle: () => void };
   mobilePanel: MobilePanel | undefined;
   openMobilePanel: (panel: MobilePanel, trigger: HTMLButtonElement) => void;
   currentRoomName: string;
@@ -111,7 +119,8 @@ export function ChatHeader({
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   // 菜单开着时按「更多」：菜单先因为点了外面自己关掉，这次点击不能再把它打开
   const moreWasOpen = useRef(false);
-  const roomsLabel = roomsCollapsed ? t("显示房间列表") : t("隐藏房间列表");
+  const sidebarCollapsed = hostRooms ? hostRooms.collapsed : roomsCollapsed;
+  const roomsLabel = sidebarCollapsed ? t("显示房间列表") : t("隐藏房间列表");
   const rightPanelLabel = previewDocked
     ? t("收起右侧栏")
     : membersCollapsed
@@ -143,29 +152,33 @@ export function ChatHeader({
     <header ref={headerRef} className="chat-header">
       <Tooltip content={roomsLabel}>
         <Pressable
-          className="header-button rooms-toggle"
+          className={`header-button rooms-toggle ${hostRooms ? "host-rooms" : ""}`}
           aria-label={roomsLabel}
-          aria-pressed={!roomsCollapsed}
+          aria-pressed={!sidebarCollapsed}
           onClick={() =>
-            animateLayout(() =>
-              setRoomsCollapsed((current) => {
-                localStorage.setItem(storedRoomsCollapsedKey, String(!current));
-                return !current;
-              }),
-            )
+            hostRooms
+              ? hostRooms.toggle()
+              : animateLayout(() =>
+                  setRoomsCollapsed((current) => {
+                    localStorage.setItem(storedRoomsCollapsedKey, String(!current));
+                    return !current;
+                  }),
+                )
           }
         >
           <Icon name="panel-left" size={17} />
         </Pressable>
       </Tooltip>
-      <Pressable
-        className="header-button mobile-only"
-        aria-label={t("打开房间列表")}
-        aria-expanded={mobilePanel === "rooms"}
-        onClick={(event) => openMobilePanel("rooms", event.currentTarget)}
-      >
-        <Icon name="hash" size={17} />
-      </Pressable>
+      {!hostRooms && (
+        <Pressable
+          className="header-button mobile-only"
+          aria-label={t("打开房间列表")}
+          aria-expanded={mobilePanel === "rooms"}
+          onClick={(event) => openMobilePanel("rooms", event.currentTarget)}
+        >
+          <Icon name="hash" size={17} />
+        </Pressable>
+      )}
       <div className="chat-title">
         <h1>{currentRoomName}</h1>
         <span className="chat-title-meta">
@@ -330,6 +343,7 @@ export function ChatHeader({
                 align: "end",
                 x: rect.right,
                 y: rect.bottom + 4,
+                anchor: event.currentTarget,
                 // 收起哪几个由样式按顶栏宽度决定；万一一个都没收（样式没加载），就全列出来
                 items: (collapsed.length ? collapsed : buttons).map(
                   (el) => overflowItems[el.dataset.overflow!]!,

@@ -51,6 +51,17 @@ export const IPC = {
   remoteOpen: "styxroom:remote:open",
   /** 忘掉一个服务器（关窗口、清掉访客凭证） */
   remoteRemove: "styxroom:remote:remove",
+  /**
+   * Show someone else's room on the right of the main window (the sidebar stays put), or switch back
+   * to a local room (null). When that server has a standalone window open, switch to that window as before
+   */
+  remoteShow: "styxroom:remote:show",
+  /** The position of the block the local page left on its right for someone else's room (see remote-embed.ts' EmbedFrame); send null when it is gone */
+  remoteFrame: "styxroom:remote:frame",
+  /** Right-click "Open in new window": open in a standalone window (the page embedded in the main window is closed) */
+  remoteOpenWindow: "styxroom:remote:open-window",
+  /** The other page embedded in the main window tapped "Collapse sidebar": the local page toggles its own sidebar */
+  remoteSidebarToggle: "styxroom:remote:sidebar-toggle",
   /** 服务器列表或窗口开关变了 */
   remoteChanged: "styxroom:remote:changed",
   /** 「允许局域网设备访问」开关：读、改（改了会重启内置 Server）、状态变了时推给页面 */
@@ -125,8 +136,14 @@ export type RemoteServerView = {
   host: string;
   url: string;
   lastOpenedAt: string;
-  /** 窗口现在开着 */
+  /** The other side's page is open right now (a standalone window, or embedded in the main window): the rooms are freshly reported, not last recorded */
   open: boolean;
+  /** A standalone window is open (the small dot on the sidebar tag only marks this). Always included: old desktop versions lack this field, and the web page treats open as a window */
+  window: boolean;
+  /** Currently shown on the right of the main window */
+  shown?: boolean;
+  /** When shown on the right of the main window, which room is displayed (from the other page's URL; absent when sitting on the login page or similar) */
+  shownRoom?: string;
   /** 对方 Styx 的名字（对方页面汇报的）；没有就只显示地址 */
   name?: string;
   /** 对方页面上次汇报的房间（你去过的、有访客身份的）：窗口没开时是上次的 */

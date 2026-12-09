@@ -117,8 +117,42 @@ if (allowedOrigin && window.location.origin === allowedOrigin && window.top === 
     remote: {
       /** 打开过的别人的服务器（最近打开的在前） */
       list: (): Promise<RemoteServerView[]> => ipcRenderer.invoke(IPC.remoteList),
-      /** 在单独的窗口里打开别人的邀请链接或服务器地址；地址不对时返回 false */
+      /**
+       * Open someone else's invite link or server address: when the local page has reported the position
+       * of the block on its right (see frame), it goes on the right of the main window; otherwise (an old
+       * web page) it goes in a standalone window; a bad address returns false
+       */
       open: (url: string): Promise<boolean> => ipcRenderer.invoke(IPC.remoteOpen, String(url)),
+      /**
+       * Show this room of someone else's on the right of the main window (the sidebar stays put); null
+       * switches back to a local room. Answers "embedded" (placed in the main window), "window" (that
+       * server has a standalone window open, switched to it), "local"; an unknown server returns false
+       */
+      show: (
+        target: { origin: string; roomId?: string } | null,
+      ): Promise<"embedded" | "window" | "local" | false> =>
+        ipcRenderer.invoke(
+          IPC.remoteShow,
+          target === null
+            ? null
+            : {
+                origin: String(target.origin),
+                ...(target.roomId === undefined ? {} : { roomId: String(target.roomId) }),
+              },
+        ),
+      /** The position of the block left on the right for someone else's room (the local page's CSS pixels) and the items the room-to-make needs; pass null when it is gone */
+      frame: (frame: unknown): void => {
+        ipcRenderer.send(IPC.remoteFrame, frame === null ? null : frame);
+      },
+      /** Right-click "Open in new window": open in a standalone window (the page embedded in the main window is closed) */
+      openWindow: (url: string): Promise<boolean> =>
+        ipcRenderer.invoke(IPC.remoteOpenWindow, String(url)),
+      /** The embedded other page tapped "Collapse sidebar" */
+      onSidebarToggle: (listener: () => void): (() => void) => {
+        const handler = () => listener();
+        ipcRenderer.on(IPC.remoteSidebarToggle, handler);
+        return () => ipcRenderer.removeListener(IPC.remoteSidebarToggle, handler);
+      },
       /** 忘掉这个服务器：关窗口、从列表删掉、清掉在它那里的访客身份 */
       remove: (origin: string): Promise<boolean> =>
         ipcRenderer.invoke(IPC.remoteRemove, String(origin)),

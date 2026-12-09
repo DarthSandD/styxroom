@@ -1,0 +1,49 @@
+/*
+ * Someone else's room sits on the right of the desktop main window (the local page, see
+ * remote-room-frame.tsx): the sidebar stays local, and the chat area and right sidebar are hidden
+ * but not unmounted (terminal, scroll position and drafts stay, exactly as they were when switching
+ * back); the block is taken by .remote-room-frame, and the desktop places the other side's page on
+ * top of it. The block itself is empty: when the desktop temporarily hides the other page (a local
+ * dialog covers this spot) the background colour shows through
+ */
+.workspace.remote-shown {
+  position: relative;
+}
+
+.workspace.remote-shown > :is(.chat-panel, .members-panel) {
+  visibility: hidden;
+}
+
+.remote-room-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
+  background: var(--bg-main);
+}
+
+/* Sidebar collapsed: the block starts at the far left of the window */
+.workspace.rooms-collapsed > .remote-room-frame {
+  left: 0;
+}
+
+/*
+ * Bottom-right notifications and update cards move to the sidebar at the bottom left: the other
+ * page is a native layer that always sits above the local web page, so left at the bottom right
+ * they would be covered by it. Width never exceeds the sidebar (--dock-width is set by the page
+ * from the sidebar width)
+ */
+.corner-dock.beside-remote {
+  right: auto;
+  bottom: 72px;
+  left: 12px;
+  width: min(360px, var(--dock-width));
+}
+
+/* Narrow window: the sidebar is a drawer, so the block takes the full width */
+@media (max-width: 720px) {
+  .remote-room-frame {
+    left: 0;
+  }
+}

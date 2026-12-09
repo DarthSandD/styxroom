@@ -1,41 +1,73 @@
 /**
- * 本机侧栏「别人的服务器」那一组的数据：桌面端记着的服务器（你去过、有访客身份的房间）加上本机 Styx 记着的
- * 「带到别处的 Agent」（只有你的 Agent 在的房间），按服务器合成一组组的。纯函数，组件和测试共用。
+ * Other people's rooms in the local sidebar: the servers the desktop remembers (rooms you have
+ * visited, with a guest identity) plus the "agents taken elsewhere" the local Styx remembers (rooms
+ * where only your agent is), grouped by server. Pure functions, shared by components and tests.
+ *
+ * These rooms live in two places in the sidebar:
+ * - ones you have entered yourself (with a guest identity) merge into the "Room list" and sort with
+ *   local rooms by most recent activity (see sidebar-remote-rooms.ts), with a small tag right of the
+ *   name carrying the other Styx's name; the group only keeps its data (guest) and does not show it.
+ * - ones where only your agent is (brought in with a join command) stay at the bottom in "Other
+ *   people's servers", grouped by server, one room per row in the group.
  */
 import type { RemoteJoin } from "@styxroom/protocol";
 import type { DesktopRemoteRoom, DesktopRemoteServer } from "./desktop-bridge";
 import { getLocale, t } from "./i18n";
 
 /**
- * 显示的是旧的数的两种情况：窗口没开着；或者窗口开着但这次页面载入后还没汇报过房间
- * （刷新中、停在登录页、老版本网页）。对方页面安静多久都不算旧——它的房间没变就不用再报
+ * Two cases where the numbers shown are stale: the other side's page is not open (no standalone
+ * window, and not placed in the main window either); or it is open but has not reported rooms since
+ * this page load (still refreshing, sitting on the login page, an old web version). A quiet other
+ * page never counts as stale by itself — unchanged rooms need no fresh report
  */
 export type RemoteStaleKind = "closed" | "silent";
 
-export type RemoteRoomRow =
-  /**
-   * 你自己进去过的房间：点一下切到那个窗口并打开它。你的 Agent 也在这个房间时带上 agents，
-   * 写在房间名下面（你进得去，就不另列一行只有 Agent 的）
-   */
-  | { kind: "room"; key: string; room: DesktopRemoteRoom; agents?: readonly RemoteJoin[] }
-  /** 只有你的 Agent 在的房间（你本人没有访客身份）：点一下打开设置里对应那一行 */
-  | { kind: "agent"; key: string; roomId: string | null; agents: readonly RemoteJoin[] };
+/** A room on someone else's server that you can enter: one item in the room list (see sidebar-remote-rooms.ts) */
+export type RemoteGuestRoom = {
+  kind: "remote";
+  /** remote:<origin>#<roomId>; local room IDs have no colon, so they never collide */
+  id: string;
+  origin: string;
+  host: string;
+  /** What the tag says: the other Styx's name, or its address when it has none */
+  serverName: string;
+  /** The other side's page is open right now (a standalone window, or placed on the right of the main window) */
+  open: boolean;
+  /** A standalone window is open */
+  window: boolean;
+  reportedAt: string | undefined;
+  /** The numbers shown are stale (see RemoteStaleKind); not stale once the other window is open and has reported since this load */
+  stale: RemoteStaleKind | undefined;
+  room: DesktopRemoteRoom;
+  /** Your agent is also in this room: written under the room name (since you can enter it, no separate agent-only row) */
+  agents?: readonly RemoteJoin[];
+};
+
+/** A room where only your agent is (you have no guest identity yourself): stays at the bottom; tapping it opens the matching row in settings */
+export type RemoteAgentRoom = {
+  key: string;
+  roomId: string | null;
+  agents: readonly RemoteJoin[];
+};
 
 export type RemoteServerGroup = {
   origin: string;
   host: string;
-  /** 组头写的名字：对方 Styx 的名字，没有就是地址 */
+  /** The name on the group header: the other Styx's name, or its address when it has none */
   name: string;
-  /** 桌面端记着这个服务器（打开过窗口）：组头能忘掉；只有 Agent 在的服务器不算 */
+  /** The desktop remembers this server (a window was opened): the group header can be forgotten; a server with only agents does not count */
   known: boolean;
-  /** 窗口现在开着 */
+  /** The other side's page is open right now (a standalone window, or placed on the right of the main window) */
   open: boolean;
+  /** A standalone window is open: the group header carries a small dot */
+  window: boolean;
   reportedAt: string | undefined;
-  /** 显示的是旧的数（见 RemoteStaleKind）；对方窗口开着、这次载入后汇报过就不旧 */
+  /** The numbers shown are stale (see RemoteStaleKind); not stale once the other window is open and has reported since this load */
   stale: RemoteStaleKind | undefined;
-  rooms: RemoteRoomRow[];
-  /** 组里的房间合起来：有未读的房间数、有人 @ 你的房间数、等你处理的条数 */
-  summary: { unread: number; mention: number; attention: number };
+  /** Rooms you can enter: merged into the room list, not shown in this group */
+  guest: RemoteGuestRoom[];
+  /** Rooms where only your agent is: one row each in this group */
+  agents: RemoteAgentRoom[];
 };
 
 /** 接入命令里的服务器地址 → 规范的 origin；不是 http(s) 的不要 */
@@ -53,11 +85,16 @@ export function remoteRoomUrl(origin: string, roomId: string): string {
   return `${origin}/#${roomId}`;
 }
 
+/** This item's ID in the room list (the frozen order recognises it while the mouse hovers the list) */
+export function remoteGuestRoomId(origin: string, roomId: string): string {
+  return `remote:${origin}#${roomId}`;
+}
+
 export function buildRemoteGroups(
   servers: readonly DesktopRemoteServer[],
   joins: readonly RemoteJoin[] | undefined,
 ): RemoteServerGroup[] {
-  /** 只带 Agent 进的服务器按 origin 归在一起 */
+  /** Servers that only took an agent in are grouped by origin */
   const agentsByServer = new Map<string, RemoteJoin[]>();
   for (const join of joins ?? []) {
     const origin = remoteJoinOrigin(join.server);
@@ -67,17 +104,8 @@ export function buildRemoteGroups(
     else agentsByServer.set(origin, [join]);
   }
 
-  const summarize = (rooms: readonly RemoteRoomRow[]): RemoteServerGroup["summary"] => {
-    const summary = { unread: 0, mention: 0, attention: 0 };
-    for (const row of rooms) {
-      if (row.kind !== "room") continue;
-      if (row.room.unread) summary.unread += 1;
-      if (row.room.mention) summary.mention += 1;
-      summary.attention += row.room.attention;
-    }
-    return summary;
-  };
-  const agentRows = (origin: string): RemoteRoomRow[] => {
+  /** The rooms on this server where your agent is, one row each (sorted by room ID; agents within a row sorted by name) */
+  const agentRooms = (origin: string): RemoteAgentRoom[] => {
     const byRoom = new Map<string, RemoteJoin[]>();
     for (const join of agentsByServer.get(origin) ?? []) {
       const key = join.roomId ?? "";
@@ -88,7 +116,6 @@ export function buildRemoteGroups(
     return [...byRoom]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([roomId, agents]) => ({
-        kind: "agent" as const,
         key: `${origin}#${roomId}`,
         roomId: roomId || null,
         agents: [...agents].sort((a, b) => a.name.localeCompare(b.name)),
@@ -96,32 +123,35 @@ export function buildRemoteGroups(
   };
 
   const groups: RemoteServerGroup[] = servers.map((server) => {
-    // 你的 Agent 也在你去过的房间里：并到那一行上，剩下的才是「只有 Agent 在」的
-    const agents = agentRows(server.origin);
-    const inRoom = (roomId: string) =>
-      agents.flatMap((row) => (row.kind === "agent" && row.roomId === roomId ? row.agents : []));
-    const rooms: RemoteRoomRow[] = [
-      ...(server.rooms ?? []).map((room) => ({
-        kind: "room" as const,
-        key: `${server.origin}#${room.id}`,
+    const agents = agentRooms(server.origin);
+    // Your agent is also in a room you have visited: merge it onto that row; only what is left counts as "only the agent is there"
+    const guest: RemoteGuestRoom[] = (server.rooms ?? []).map((room) => {
+      const inRoom = agents.find((row) => row.roomId === room.id);
+      return {
+        kind: "remote",
+        id: remoteGuestRoomId(server.origin, room.id),
+        origin: server.origin,
+        host: server.host,
+        serverName: displayName(server.name, server.host),
+        open: server.open,
+        window: server.window === true,
+        reportedAt: server.reportedAt,
+        stale: staleKind(server.open, server.reportedAt),
         room,
-        ...(inRoom(room.id).length ? { agents: inRoom(room.id) } : {}),
-      })),
-      ...agents.filter(
-        (row) =>
-          row.kind === "agent" && !(server.rooms ?? []).some((room) => room.id === row.roomId),
-      ),
-    ];
+        ...(inRoom ? { agents: inRoom.agents } : {}),
+      };
+    });
     return {
       origin: server.origin,
       host: server.host,
       name: displayName(server.name, server.host),
       known: true,
       open: server.open,
+      window: server.window === true,
       reportedAt: server.reportedAt,
       stale: staleKind(server.open, server.reportedAt),
-      rooms,
-      summary: summarize(rooms),
+      guest,
+      agents: agents.filter((row) => !(server.rooms ?? []).some((room) => room.id === row.roomId)),
     };
   });
   const listed = new Set(servers.map((server) => server.origin));
@@ -129,25 +159,36 @@ export function buildRemoteGroups(
     .filter(([origin]) => !listed.has(origin))
     .sort(([, a], [, b]) => (b[0]?.startedAt ?? "").localeCompare(a[0]?.startedAt ?? ""))
     .map(([origin]) => {
-      const rooms = agentRows(origin);
+      const rooms = agentRooms(origin);
       return {
         origin,
         host: hostOf(origin),
         name: hostOf(origin),
         known: false,
         open: false,
+        window: false,
         reportedAt: undefined,
         stale: undefined,
-        rooms,
-        summary: summarize(rooms),
+        guest: [],
+        agents: rooms,
       };
     });
   return [...groups, ...agentOnly];
 }
 
-/** 组头的名字：对方 Styx 的名字；没起过名字的都叫 StyxRoom 或 StyxRoom（默认名），几个放在一起分不清，就写地址 */
+/** Merged into the room list: every room you can enter on any server, in the order the servers remember, then the order the rooms remember */
+export function remoteGuestRooms(groups: readonly RemoteServerGroup[]): RemoteGuestRoom[] {
+  return groups.flatMap((group) => group.guest);
+}
+
+/** What is left in the groups at the bottom: rooms where only your agent is (rooms you can enter are all merged into the room list; servers with none are not listed) */
+export function remoteAgentGroups(groups: readonly RemoteServerGroup[]): RemoteServerGroup[] {
+  return groups.filter((group) => group.agents.length > 0);
+}
+
+/** The group header's name: the other Styx's name; ones never named are all called StyxRoom (the default name), and when several of those together cannot be told apart, the address is written instead */
 function displayName(name: string | undefined, host: string): string {
-  return name && name !== "StyxRoom" && name !== "StyxRoom" ? name : host;
+  return name && name !== "StyxRoom" ? name : host;
 }
 
 function hostOf(origin: string): string {
@@ -158,15 +199,15 @@ function hostOf(origin: string): string {
   }
 }
 
-/** 窗口没开着是 closed；开着但桌面端说这次页面载入后还没汇报过是 silent；否则不旧 */
+/** closed when the other side's page is not open (no window, and not placed in the main window); silent when it is open but the desktop says it has not reported since this page load; otherwise not stale */
 function staleKind(open: boolean, reportedAt: string | undefined): RemoteStaleKind | undefined {
   if (!open) return "closed";
   return reportedAt ? undefined : "silent";
 }
 
 /**
- * 旧数据的说明，组头上跟在一个小时钟后面：「刚刚」「5 分钟前」「14:05」「昨天 14:05」「11/25」。
- * 写短是因为组头一行里还有服务器名字；时间按界面语言排
+ * The stale-data note, following a small clock: "just now", "5 minutes ago", "14:05", "yesterday 14:05",
+ * "11/25". Kept short because the row also carries the server name; times follow the UI language
  */
 export function reportedTimeText(reportedAt: string | undefined, now: number): string {
   if (!reportedAt) return t("没汇报过");

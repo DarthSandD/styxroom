@@ -5,10 +5,13 @@
  * console.debug 一行 `[styxroom-rooms] {...}`，主进程只认自己开的远程窗口主框架打出的这种行
  * （见 apps/desktop/src/remote-rooms.ts）。在浏览器里打开时没有人听，这一行也只在 DevTools 的
  * verbose 级别里才看得到。汇报的只有显示要用的几项：房间名、有没有未读、有没有人 @ 我、等你处理的条数
- * （按这个页面登录的身份算，和它自己侧栏房间行上的数一样）、当前开着的房间；没有消息内容。
+ * (counted for the identity this page logged in as, the same as the numbers on its own sidebar room
+ * rows), the room currently open, and the time of the latest message (the other side's local sidebar
+ * sorts its own rooms together with these); no message content.
  */
 import { useEffect, useMemo, useRef } from "react";
 import { roomHasUnread } from "./read-state";
+import { roomActivity } from "./room-reorder";
 
 /** 和 apps/desktop/src/remote-rooms.ts 的 ROOMS_PREFIX 一致 */
 export const ROOMS_PREFIX = "[styxroom-rooms]";
@@ -23,6 +26,8 @@ export type RoomsReportRoom = {
   attention: number;
   running: number;
   current: boolean;
+  /** The most recent activity time (see buildRoomsReport); omitted when it cannot be computed */
+  lastActivityAt?: string;
 };
 
 export type RoomsReport = { name?: string; rooms: RoomsReportRoom[] };
@@ -36,6 +41,9 @@ export type RoomsReportInput = {
     archivedAt?: string;
     latestSeq: number;
     unreadSeq?: number;
+    /** The time of the latest message; a room with no messages uses its creation time (the same measure as the local sidebar sort, see roomActivity) */
+    lastActivityAt?: string;
+    createdAt?: string;
   }[];
   currentRoomId: string;
   readSeqs: Readonly<Record<string, number>>;
@@ -60,6 +68,10 @@ export function buildRoomsReport(input: RoomsReportInput): RoomsReport {
   const rooms: RoomsReportRoom[] = [];
   for (const room of input.rooms) {
     if (room.archivedAt) continue;
+    const activity = roomActivity({
+      lastActivityAt: room.lastActivityAt,
+      createdAt: room.createdAt ?? "",
+    });
     rooms.push({
       id: room.id,
       name: room.name,
@@ -68,6 +80,8 @@ export function buildRoomsReport(input: RoomsReportInput): RoomsReport {
       attention: input.attentionCounts.get(room.id)?.count ?? 0,
       running: input.taskCounts.get(room.id)?.running ?? 0,
       current: room.id === input.currentRoomId,
+      // The same measure as the local sidebar room rows: the time of the latest message, or the creation time when there is none
+      ...(activity > 0 ? { lastActivityAt: new Date(activity).toISOString() } : {}),
     });
     if (rooms.length >= ROOMS_MAX) break;
   }
@@ -80,7 +94,8 @@ export function roomsMessage(
   payload:
     | ({ kind: "rooms" } & RoomsReport)
     | { kind: "open"; roomId: string }
-    | { kind: "notify"; roomId: string },
+    | { kind: "notify"; roomId: string }
+    | { kind: "sidebar" },
 ): string {
   return `${ROOMS_PREFIX} ${JSON.stringify(payload)}`;
 }
@@ -99,6 +114,11 @@ export function announceOpenRoom(roomId: string): void {
 export function announceNotification(roomId: string): void {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(roomId)) return;
   console.debug(roomsMessage({ kind: "notify", roomId }));
+}
+
+/** When embedded in someone else's desktop main window, the top bar "Collapse sidebar" toggles the main window's sidebar: tell the desktop (see embed-mode.ts) */
+export function announceSidebarToggle(): void {
+  console.debug(roomsMessage({ kind: "sidebar" }));
 }
 
 /** 汇报节奏：连续变化（未读、@ 我接连到了）合成一次，不一条消息打一行 */

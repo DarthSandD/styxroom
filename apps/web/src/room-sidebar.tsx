@@ -42,7 +42,14 @@ import { desktopBridge } from "./desktop-bridge";
 import { STYXROOM_REPOSITORY } from "./feedback";
 import { returnFocus } from "./focus-return";
 import { openJoinDialog } from "./join-remote";
-import { RemoteServerList, type RemoteServerListProps } from "./remote-servers-list";
+import {
+  RemoteRoomRow,
+  RemoteServerList,
+  type RemoteServerListProps,
+  type RemoteServersState,
+} from "./remote-servers-list";
+import type { SidebarListEntry } from "./sidebar-remote-rooms";
+import type { RemoteGuestRoom } from "./remote-servers-model";
 import { FeishuLogo } from "./feishu-logo";
 import { Chevron } from "./select";
 import { useLongPress } from "./long-press";
@@ -97,8 +104,9 @@ export function RoomSidebar({
   roomReorder,
   roomStatusOf,
   roomsCloseRef,
-  remoteJoins,
+  remote,
   openRemoteJoins,
+  openRemoteRoomMenu,
   scheduleCounts,
   progressCounts = { blocked: 0, inProgress: 0 },
   openSchedules,
@@ -167,10 +175,17 @@ export function RoomSidebar({
   /** 房间行右边的状态（和 renderRoomItem 同一个口径）：分组折叠后在组头上汇总 */
   roomStatusOf: (room: RoomSummary) => RoomRowStatus;
   roomsCloseRef: RefObject<HTMLButtonElement | null>;
-  /** 「别人的服务器」里只有 Agent 在的房间：本机 Agent 管家的清单；不是本机房主时没有 */
-  remoteJoins?: RemoteServerListProps["local"];
+  /**
+   * Rooms on other people's servers: ones you can enter are already merged into sidebarRooms, only
+   * the agent-only ones stay at the bottom; absent when opened in a browser
+   */
+  remote?: RemoteServersState | undefined;
   /** 点了只有 Agent 在的房间：打开设置 → 这台电脑 → 带到别处的 Agent，定位到那一行 */
   openRemoteJoins?: RemoteServerListProps["openRemoteJoins"];
+  /** The right-click menu for someone else's room merged into the room list (touch: "..." and long press): open in new window, forget this server */
+  openRemoteRoomMenu?:
+    | ((event: ReactMouseEvent<HTMLElement>, entry: RemoteGuestRoom, anchor?: HTMLElement) => void)
+    | undefined;
   /** 左侧「定时任务」入口：pending 是所有房间里待执行的，attention 是上次打开面板后才失败、错过的 */
   scheduleCounts: { pending: number; attention: number };
   /** 左侧「进展」入口：所有没归档房间白板上的阻塞、进行中（见 activity-progress 的 overviewCounts） */
@@ -188,8 +203,8 @@ export function RoomSidebar({
   setUsername: Dispatch<SetStateAction<string>>;
   settingsTriggerRef: RefObject<HTMLButtonElement | null>;
   showArchivedRooms: boolean;
-  /** 置顶区和其余的一项项：房间，或绑了飞书群的房间合成的一组（见 room-groups 的 sidebarEntries） */
-  sidebarRooms: { pinned: SidebarEntry<RoomSummary>[]; others: SidebarEntry<RoomSummary>[] };
+  /** The pinned section and the rest, item by item: rooms, or a group formed from rooms bound to a Feishu group (see room-groups' sidebarEntries), plus rooms you can enter on other people's servers */
+  sidebarRooms: { pinned: SidebarEntry<RoomSummary>[]; others: SidebarListEntry<RoomSummary>[] };
   /** 「Agent 任务」弹窗每段的条数（见 activity-tasks 的 countTasks） */
   taskCounts: TaskCounts;
   thawRoomList: (element: HTMLElement) => void;
@@ -214,8 +229,21 @@ export function RoomSidebar({
       }
     },
   };
-  const renderEntry = (entry: SidebarEntry<RoomSummary>, index: number, pinned: boolean) =>
-    entry.kind === "room" ? (
+  const renderEntry = (entry: SidebarListEntry<RoomSummary>, index: number, pinned: boolean) =>
+    entry.kind === "remote" ? (
+      <RemoteRoomRow
+        key={entry.id}
+        entry={entry}
+        active={remote?.shown?.origin === entry.origin && remote.shown.roomId === entry.room.id}
+        inWindow={!remote?.remote?.show || entry.window}
+        onOpen={(target) => {
+          remote?.openRoom(target);
+          // In a narrow window the sidebar is a drawer: collapse it once the room is placed on the right, so the room shows
+          closeMobilePanel(false);
+        }}
+        onMenu={openRemoteRoomMenu}
+      />
+    ) : entry.kind === "room" ? (
       renderRoomItem(entry.room, index, pinned)
     ) : (
       <RoomGroupSection
@@ -232,6 +260,9 @@ export function RoomSidebar({
         {...(pinned ? { pinned: { index, reorder: roomReorder, freezeProps } } : {})}
       />
     );
+  /** The count right of "Room list": unarchived local rooms, plus the merged-in rooms from other servers */
+  const listedCount =
+    activeRoomCount + sidebarRooms.others.filter((entry) => entry.kind === "remote").length;
   const search = shortcutOf("search");
   const goto = shortcutOf("goto");
   // 菜单只靠点击开关：点头像栏切换，点菜单外任何地方、按 Esc 关上
@@ -424,7 +455,7 @@ export function RoomSidebar({
         {/* 分组没开、又选了只看某个 Agent：房间行上的数字是筛过的，「只看 xx ×」挪到房间列表的标题行，
             贴着被筛的数字；不放「Agent 任务」那行，它的数字和弹窗不按 Agent 筛 */}
         {!attentionGroup && attentionFilter && <AttentionFilterChip filter={attentionFilter} />}
-        <span className="panel-meta">{activeRoomCount}</span>
+        <span className="panel-meta">{listedCount}</span>
       </div>
       {/* 置顶区和其余房间一起滚动：置顶多了也不会把下面挤得只剩一小块 */}
       <div className="room-scroll" ref={roomReorder.scrollRef}>
@@ -442,7 +473,8 @@ export function RoomSidebar({
         <div className="room-list" {...freezeProps}>
           {sidebarRooms.others.map((entry, index) => renderEntry(entry, index, false))}
         </div>
-        <RemoteServerList local={remoteJoins} openRemoteJoins={openRemoteJoins} />
+        {/* Rooms you can enter on other people's servers merge into this list and sort with local rooms by activity; agent-only rooms stay at the bottom, grouped by server */}
+        {remote && <RemoteServerList state={remote} openRemoteJoins={openRemoteJoins} />}
       </div>
       <Button
         size="sm"

@@ -72,6 +72,16 @@ import {
 import { imageContextMenu } from "./image-context-menu.js";
 import { PagePrompts } from "./page-prompts.js";
 import { parseRemoteErrorAction, remoteErrorHtml, retryTarget } from "./remote-error.js";
+import {
+  embedBounds,
+  embedHostDetail,
+  embedHostScript,
+  embedNavigateUrl,
+  embedUrl,
+  parseEmbedFrame,
+  sameRemotePage,
+  type EmbedFrame,
+} from "./remote-embed.js";
 import { keychainSwitches } from "./keychain.js";
 import { createPickFilesHandler, createWorkspaceLookup, readPickedFiles } from "./file-picker.js";
 import { createLocalHiveGet } from "./local-styx.js";
@@ -150,7 +160,7 @@ import {
 import { bundledRuntime, bundledRuntimeEnv } from "./bundled-node.js";
 
 const CLI_FLAG = "--styxroom-cli";
-const DOCS_URL = "https://DarthSandD.github.io/";
+const DOCS_URL = "https://DarthSandD.github.io/styxroom/";
 const ISSUES_URL = "https://github.com/DarthSandD/styxroom/issues";
 const RELEASES_URL = `https://github.com/${RELEASE_REPO.owner}/${RELEASE_REPO.name}/releases/`;
 /** 启动后等一会儿再查新版，不和本机 Styx 启动、网页加载抢 */
@@ -261,6 +271,19 @@ function runApp(): void {
   const t = (key: TextKey, params?: Record<string, string>) => text(lang, key, params);
 
   let mainWindow: BrowserWindow | undefined;
+  /**
+   * The main window's page; undefined once the main window is destroyed. Do not write
+   * mainWindow?.webContents directly: reading webContents after the window is destroyed throws
+   * "Object has been destroyed", and Electron pops an error box that blocks quitting (e.g. on quit the
+   * main window closes first, then a separately opened other-server window closes and pushes the room
+   * list to the main window once more)
+   */
+  function mainContents(): WebContents | undefined {
+    const window = mainWindow;
+    if (!window || window.isDestroyed()) return undefined;
+    const contents = window.webContents;
+    return contents.isDestroyed() ? undefined : contents;
+  }
   /** 启动加载画面：主窗口里盖在网页上面的一层 */
   let splash: { view: WebContentsView; controller: SplashController } | undefined;
   /** 网页加载完还没说「画好了」时的兜底计时（老版本网页没有 ready 接口） */
@@ -327,7 +350,7 @@ function runApp(): void {
   const pagePrompts = new PagePrompts({
     hasWindow: () => Boolean(mainWindow && !mainWindow.isDestroyed()),
     send: (prompt) => {
-      const contents = mainWindow?.webContents;
+      const contents = mainContents();
       if (!contents || contents.isDestroyed()) return false;
       contents.send(IPC.promptRequest, prompt);
       return true;
@@ -514,7 +537,7 @@ function runApp(): void {
     const snapshot = updateSnapshot();
     const key = JSON.stringify(snapshot);
     if (key === lastSentUpdate) return;
-    const contents = mainWindow?.webContents;
+    const contents = mainContents();
     if (!allowedOrigin || !contents || contents.isDestroyed()) return;
     lastSentUpdate = key;
     contents.send(IPC.updateChanged, snapshot);
@@ -949,6 +972,7 @@ function runApp(): void {
       if (!origin || !parsed) return;
       if (parsed.kind === "rooms") receiveRoomsReport(origin, parsed.report);
       else if (parsed.kind === "notify") noteRemoteNotification(origin, parsed.roomId);
+      else if (parsed.kind === "sidebar") requestHostSidebar(origin, contents);
       else if (openGate.takeOpen(origin, Date.now()))
         openRemoteRoom(
           origin,
@@ -996,13 +1020,48 @@ function runApp(): void {
   const isRemoteOpen = (origin: string): boolean =>
     Boolean(remoteWindows.get(origin) && !remoteWindows.get(origin)!.isDestroyed());
 
+  // ---------- Someone else's room embedded in the main window (see remote-embed.ts) ----------
+  type Embed = {
+    origin: string;
+    view: WebContentsView;
+    /** The room currently shown: from the other page's URL (follows when the page itself switches rooms) */
+    roomId?: string;
+    /** The room-to-make data last sent to the other page: not sent again while unchanged */
+    sentHost?: string;
+  };
+  /** One per server; switching back and forth in the main window only hides, never destroys, so coming back needs no reload */
+  const embeds = new Map<string, Embed>();
+  /** Which server is currently shown on the right of the main window; none means a local room */
+  let shownOrigin: string | undefined;
+  /** The position of the block the local page reported; absent while the local page is not showing someone else's room */
+  let embedFrame: EmbedFrame | undefined;
+  /**
+   * The local page has said, since this load, that it can place someone else's room on the right
+   * (it reported a position, or asked to show one). An old web page never says so, and "join someone
+   * else's room", menus and links then open standalone windows as before
+   */
+  let hostCanEmbed = false;
+  let lastSidebarAt = 0;
+  const embedOf = (contents: WebContents): Embed | undefined =>
+    [...embeds.values()].find((embed) => embed.view.webContents === contents);
+
   const remoteViews = (): RemoteServerView[] =>
     remoteServers.map((server) => ({
       origin: server.origin,
       host: new URL(server.origin).host,
       url: server.url,
       lastOpenedAt: server.lastOpenedAt,
-      open: isRemoteOpen(server.origin),
+      open: isRemoteOpen(server.origin) || embeds.has(server.origin),
+      // Always included: old desktop versions lack this field, and the web page treats an open without it as a window being open
+      window: isRemoteOpen(server.origin),
+      ...(shownOrigin === server.origin
+        ? {
+            shown: true,
+            ...(embeds.get(server.origin)?.roomId
+              ? { shownRoom: embeds.get(server.origin)!.roomId }
+              : {}),
+          }
+        : {}),
       ...(server.name ? { name: server.name } : {}),
       rooms: server.rooms ?? [],
       ...(server.reportedAt && !silentRemote.has(server.origin)
@@ -1012,7 +1071,7 @@ function runApp(): void {
 
   /** 把服务器列表（含房间）推给本机页面 */
   const pushRemoteViews = (): void => {
-    const contents = mainWindow?.webContents;
+    const contents = mainContents();
     if (contents && !contents.isDestroyed()) contents.send(IPC.remoteChanged, remoteViews());
   };
 
@@ -1098,33 +1157,298 @@ function runApp(): void {
   }
 
   /**
+   * Things shared by the other side's page (a standalone window, or embedded in the main window):
+   * mark "not yet reported" on a whole-page reload, swap in a local error page when it cannot connect
+   * ("Retry" and "Close" come back via a changed title). close is "Close" tapped on the error page;
+   * only a standalone window has setTitle
+   */
+  function watchRemotePage(
+    contents: WebContents,
+    target: { origin: string; url: string },
+    actions: { close: () => void; setTitle?: (title: string | undefined) => void },
+  ): void {
+    // Whole-page reload (refresh, swapped for an error page): the new page has not reported yet, so the previously recorded rooms show as stale numbers; switching rooms on the same page does not count
+    contents.on("did-navigate", (_event, _url, _code, isMainFrame) => {
+      if (!isMainFrame || !remoteServers.some((server) => server.origin === target.origin)) return;
+      silentRemote.add(target.origin);
+      pushRemoteViews();
+    });
+    /** The URL to reopen when "Retry" is tapped on the error page */
+    let retryUrl = target.url;
+    const showingError = () => contents.getURL().startsWith("data:");
+    contents.on("page-title-updated", (event, title) => {
+      event.preventDefault();
+      // The error page's buttons come back via a changed title; only our own error page counts — the other side's page changing to such a title does not
+      const action = showingError() ? parseRemoteErrorAction(title) : undefined;
+      if (action === "retry") void contents.loadURL(retryUrl).catch(() => undefined);
+      else if (action === "close") actions.close();
+      else actions.setTitle?.(showingError() ? undefined : title);
+    });
+    // Cannot connect: there is no usable page in this window at all, so swap in the local error page (follows the theme, can retry and close) without a system dialog
+    contents.on("did-fail-load", (_event, code, description, url, isMainFrame) => {
+      if (!isMainFrame || code === -3 || url.startsWith("data:")) return;
+      retryUrl = retryTarget(target.origin, target.url, url);
+      const html = remoteErrorHtml({
+        lang,
+        theme: splashTheme,
+        host: new URL(target.origin).host,
+        detail: `${description} (${code})`,
+      });
+      void contents
+        .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
+        .catch(() => undefined);
+    });
+  }
+
+  /** The room in the URL (the part after #); absent when there is none, or it does not look like a room ID */
+  const roomOfUrl = (origin: string, url: string): string | undefined => {
+    try {
+      return describeRoomLink({ origin, url }).roomId;
+    } catch {
+      return undefined;
+    }
+  };
+
+  /** The main window is up, the page has said it can place someone else's room, and no splash screen covers it: "open someone else's room" goes on the right of the main window */
+  const canEmbed = (): boolean => hostCanEmbed && Boolean(mainWindow && !mainWindow.isDestroyed());
+
+  /**
+   * Place every embedded page at the position the local page reported: only the one currently shown,
+   * with no local dialog or menu covering the block and no splash screen over it, is visible. When
+   * the hidden one had focus, focus goes back to the local page
+   */
+  function layoutEmbeds(): void {
+    const window = mainWindow;
+    if (!window || window.isDestroyed()) return;
+    const [width = 0, height = 0] = window.getContentSize();
+    for (const embed of embeds.values()) {
+      const contents = embed.view.webContents;
+      const visible =
+        embed.origin === shownOrigin &&
+        embedFrame !== undefined &&
+        !embedFrame.obscured &&
+        !splash &&
+        !contents.isDestroyed();
+      if (visible)
+        embed.view.setBounds(
+          embedBounds(embedFrame!, window.webContents.getZoomFactor(), { width, height }),
+        );
+      if (embed.view.getVisible() === visible) continue;
+      embed.view.setVisible(visible);
+      if (!visible && !contents.isDestroyed() && contents.isFocused()) window.webContents.focus();
+    }
+  }
+
+  /** Send the room-to-make numbers (how much on each side, sidebar collapsed or not, dark/light) to the embedded other page; not sent while unchanged */
+  function sendEmbedHost(embed: Embed): void {
+    const window = mainWindow;
+    const contents = embed.view.webContents;
+    if (!embedFrame || !window || window.isDestroyed() || contents.isDestroyed()) return;
+    const detail = embedHostDetail({
+      frame: embedFrame,
+      mode: titlebar,
+      fullscreen: window.isFullScreen(),
+      hostZoom: window.webContents.getZoomFactor(),
+      embedZoom: contents.getZoomFactor(),
+    });
+    const key = JSON.stringify(detail);
+    if (embed.sentHost === key) return;
+    embed.sentHost = key;
+    embed.view.setBackgroundColor(SPLASH_BACKGROUND[detail.theme]);
+    void contents.executeJavaScript(embedHostScript(detail)).catch(() => undefined);
+  }
+
+  /** Create a new other-side page embedded in the main window: like a standalone window it gets no preload and uses REMOTE_PARTITION, and starts hidden */
+  function createEmbed(target: { origin: string; url: string }): Embed | undefined {
+    const window = mainWindow;
+    if (!window || window.isDestroyed()) return undefined;
+    const view = new WebContentsView({
+      webPreferences: { ...popupPreferences, partition: REMOTE_PARTITION },
+    });
+    const contents = view.webContents;
+    const id = contents.id;
+    const embed: Embed = { origin: target.origin, view };
+    const roomId = roomOfUrl(target.origin, target.url);
+    if (roomId) embed.roomId = roomId;
+    remoteOrigins.set(id, target.origin);
+    embeds.set(target.origin, embed);
+    view.setBackgroundColor(backgroundColor());
+    view.setVisible(false);
+    window.contentView.addChildView(view);
+    // The splash screen must always stay on top
+    if (splash) window.contentView.addChildView(splash.view);
+    const url = embedUrl(target.url, titlebar);
+    watchRemotePage(
+      contents,
+      { origin: target.origin, url },
+      {
+        close: () => closeEmbed(target.origin),
+      },
+    );
+    // The other page switched rooms inside itself (tapped a notification, a link): the sidebar follows and marks the current room
+    contents.on("did-navigate-in-page", (_event, url, isMainFrame) => {
+      if (!isMainFrame) return;
+      const next = roomOfUrl(target.origin, url);
+      if (next === embed.roomId) return;
+      if (next) embed.roomId = next;
+      else delete embed.roomId;
+      if (shownOrigin === target.origin) pushRemoteViews();
+    });
+    contents.on("did-navigate", (_event, url) => {
+      const next = roomOfUrl(target.origin, url);
+      if (next) embed.roomId = next;
+    });
+    // After every load, tell the page again how much room to make (once up, the page reads window.__styxroomHost itself; late arrivals listen for the event)
+    contents.on("dom-ready", () => {
+      delete embed.sentHost;
+      sendEmbedHost(embed);
+    });
+    contents.once("destroyed", () => {
+      remoteOrigins.delete(id);
+      if (embeds.get(target.origin) !== embed) return;
+      // The page went away by itself (not closed by us): still take it off the main window, and switch back to a local room if it was showing
+      embeds.delete(target.origin);
+      if (shownOrigin === target.origin) shownOrigin = undefined;
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.contentView.removeChildView(view);
+      if (!isRemoteOpen(target.origin)) silentRemote.delete(target.origin);
+      notifyRemoteChanged();
+    });
+    void contents.loadURL(url).catch(() => undefined);
+    return embed;
+  }
+
+  /** Close an embedded page (forgot the server, switched to a standalone window, "Close" tapped on the error page); switch back to a local room if it was showing */
+  function destroyEmbed(origin: string): void {
+    const embed = embeds.get(origin);
+    if (!embed) return;
+    embeds.delete(origin);
+    if (shownOrigin === origin) {
+      shownOrigin = undefined;
+      const contents = mainContents();
+      if (embed.view.webContents.isFocused() && contents && !contents.isDestroyed())
+        contents.focus();
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.contentView.removeChildView(embed.view);
+    if (!embed.view.webContents.isDestroyed()) embed.view.webContents.close();
+    if (!isRemoteOpen(origin)) silentRemote.delete(origin);
+  }
+
+  function closeEmbed(origin: string): void {
+    destroyEmbed(origin);
+    notifyRemoteChanged();
+  }
+
+  /**
+   * Show this server's page on the right of the main window (create one if there is none); jump to
+   * the URL when it is not the current page. show=false only switches rooms in the background without
+   * changing what the main window shows; focus hands focus to the other page (someone tapped its room)
+   */
+  function showEmbed(
+    target: { origin: string; url: string },
+    options: { show: boolean; focus: boolean },
+  ): void {
+    let embed = embeds.get(target.origin);
+    if (!embed || embed.view.webContents.isDestroyed()) {
+      if (!options.show) return;
+      embed = createEmbed(target);
+      if (!embed) return;
+    } else {
+      const contents = embed.view.webContents;
+      // The renderer process crashed: reload
+      if (contents.isCrashed()) contents.reload();
+      else {
+        const next = embedNavigateUrl(contents.getURL(), target.url, titlebar);
+        if (next !== contents.getURL() && !sameRemotePage(next, contents.getURL()))
+          void contents.loadURL(next).catch(() => undefined);
+      }
+      const roomId = roomOfUrl(target.origin, target.url);
+      if (roomId) embed.roomId = roomId;
+    }
+    if (options.show) {
+      shownOrigin = target.origin;
+      layoutEmbeds();
+      sendEmbedHost(embed);
+      if (options.focus) embed.view.webContents.focus();
+    }
+    notifyRemoteChanged();
+  }
+
+  /** Switch the right of the main window back to a local room: the other page is only hidden, not destroyed */
+  function showLocal(): void {
+    if (shownOrigin === undefined) return;
+    shownOrigin = undefined;
+    layoutEmbeds();
+    notifyRemoteChanged();
+  }
+
+  /** "Collapse sidebar" tapped on the embedded other page's top bar: only the page that is showing and focused counts; rapid repeated taps count once */
+  function requestHostSidebar(origin: string, contents: WebContents): void {
+    const embed = embeds.get(origin);
+    if (!embed || embed.view.webContents !== contents || shownOrigin !== origin) return;
+    if (!contents.isFocused()) return;
+    const now = Date.now();
+    if (now - lastSidebarAt < 250) return;
+    lastSidebarAt = now;
+    const host = mainContents();
+    if (host && !host.isDestroyed()) host.send(IPC.remoteSidebarToggle);
+  }
+
+  /**
    * 点了系统通知、点了侧栏的房间：打开这个房间。focus=false（对方页面自己发的请求、没过闸）时只切房间，
-   * 不把窗口提到前面
+   * It does not bring the window to the front, and does not swap the right of the main window to it
    */
   function openRemoteRoom(origin: string, roomId: string, focus = true): void {
     if (!remoteServers.some((server) => server.origin === origin)) return;
     const url = `${origin}/#${roomId}`;
-    if (focus) {
-      openRemote({ origin, url });
+    const existing = remoteWindows.get(origin);
+    if (existing && !existing.isDestroyed()) {
+      if (focus) {
+        openRemote({ origin, url });
+        return;
+      }
+      remoteServers = upsertRemoteServer(remoteServers, { origin, url }, new Date());
+      if (existing.webContents.getURL() !== url) void existing.loadURL(url).catch(() => undefined);
+      pushRemoteViews();
       return;
     }
-    const existing = remoteWindows.get(origin);
-    if (!existing || existing.isDestroyed()) return;
-    remoteServers = upsertRemoteServer(remoteServers, { origin, url }, new Date());
-    if (existing.webContents.getURL() !== url) void existing.loadURL(url).catch(() => undefined);
-    pushRemoteViews();
+    if (!focus) {
+      if (!embeds.has(origin)) return;
+      remoteServers = upsertRemoteServer(remoteServers, { origin, url }, new Date());
+      showEmbed({ origin, url }, { show: false, focus: false });
+      return;
+    }
+    openRemote({ origin, url });
   }
 
-  /** 打开（或切到）别人的服务器窗口；url 带着邀请时在那个窗口里跳过去 */
+  /**
+   * Open someone else's server (join someone else's room, menu, link, tapped its room): when the
+   * local page can place it, it goes on the right of the main window; when a standalone window is
+   * open, switch to that window; a URL carrying an invite jumps to it
+   */
   function openRemote(target: { origin: string; url: string }): void {
     if (allowedOrigin && target.origin === allowedOrigin) {
       // 其实是本机 Styx 的链接：直接在主窗口里打开
+      showLocal();
       showMainWindow();
-      void mainWindow?.loadURL(target.url).catch(() => undefined);
+      void mainContents()
+        ?.loadURL(target.url)
+        .catch(() => undefined);
       return;
     }
     remoteServers = upsertRemoteServer(remoteServers, target, new Date());
     saveRemoteServers(remoteFile(), remoteServers);
+    const existing = remoteWindows.get(target.origin);
+    if (!(existing && !existing.isDestroyed()) && canEmbed()) {
+      showMainWindow();
+      showEmbed(target, { show: true, focus: true });
+      return;
+    }
+    openRemoteWindow(target);
+  }
+
+  /** Open in a standalone window (or switch to the one already open); when the same server is embedded in the main window, close that first — one page per server */
+  function openRemoteWindow(target: { origin: string; url: string }): void {
+    if (embeds.has(target.origin)) destroyEmbed(target.origin);
     const existing = remoteWindows.get(target.origin);
     if (existing && !existing.isDestroyed()) {
       withProgrammaticFocus(() => {
@@ -1156,52 +1480,26 @@ function runApp(): void {
     const id = window.webContents.id;
     remoteOrigins.set(id, target.origin);
     remoteWindows.set(target.origin, window);
-    // 页面整个重新载入（刷新、换成出错页）：新页面还没汇报，之前记着的房间当旧的数标出来；同页切房间不算
-    window.webContents.on("did-navigate", (_event, _url, _code, isMainFrame) => {
-      if (!isMainFrame || !remoteServers.some((server) => server.origin === target.origin)) return;
-      silentRemote.add(target.origin);
-      pushRemoteViews();
-    });
-    /** 出错页上点「重试」要重新打开的地址 */
-    let retryUrl = target.url;
-    const showingError = () => window.webContents.getURL().startsWith("data:");
-    window.webContents.on("page-title-updated", (event, title) => {
-      event.preventDefault();
-      // 出错页的按钮经改标题传回来；只认自己的出错页，对方的页面改成这样的标题不算
-      const action = showingError() ? parseRemoteErrorAction(title) : undefined;
-      if (action === "retry") void window.loadURL(retryUrl).catch(() => undefined);
-      else if (action === "close") window.close();
-      else window.setTitle(remoteWindowTitle(target.origin, showingError() ? undefined : title));
-    });
-    // 连不上：这个窗口里本来就没有能用的页面，换成本地的出错页（跟主题、能重试和关闭），不弹系统对话框
-    window.webContents.on("did-fail-load", (_event, code, description, url, isMainFrame) => {
-      if (!isMainFrame || code === -3 || url.startsWith("data:")) return;
-      retryUrl = retryTarget(target.origin, target.url, url);
-      const html = remoteErrorHtml({
-        lang,
-        theme: splashTheme,
-        host: new URL(target.origin).host,
-        detail: `${description} (${code})`,
-      });
-      void window
-        .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
-        .catch(() => undefined);
+    watchRemotePage(window.webContents, target, {
+      close: () => window.close(),
+      setTitle: (title) => window.setTitle(remoteWindowTitle(target.origin, title)),
     });
     window.on("closed", () => {
       remoteOrigins.delete(id);
       if (remoteWindows.get(target.origin) === window) remoteWindows.delete(target.origin);
       // 关着的窗口不是「没汇报」，是「没开着」：侧栏按上次的房间和时间显示
-      silentRemote.delete(target.origin);
+      if (!embeds.has(target.origin)) silentRemote.delete(target.origin);
       notifyRemoteChanged();
     });
     void window.loadURL(target.url).catch(() => undefined);
     notifyRemoteChanged();
   }
 
-  /** 忘掉一个服务器：关窗口、删列表、清掉这个地址下的访客凭证 */
+  /** Forget a server: close the window (an embedded one in the main window is closed too), delete it from the list, clear the guest credentials under that address */
   async function removeRemote(origin: string): Promise<void> {
     const window = remoteWindows.get(origin);
     if (window && !window.isDestroyed()) window.close();
+    destroyEmbed(origin);
     remoteServers = remoteServers.filter((server) => server.origin !== origin);
     const pending = roomsReports.get(origin);
     if (pending?.timer) clearTimeout(pending.timer);
@@ -1219,7 +1517,7 @@ function runApp(): void {
   /** 让本机页面弹出「加入别人的房间」或「带 Agent 加入」 */
   function sendJoinRequest(request: JoinRequest): void {
     showMainWindow();
-    const contents = mainWindow?.webContents;
+    const contents = mainContents();
     if (!mainPageReady || !contents || contents.isDestroyed()) {
       pendingJoin = request;
       return;
@@ -1324,6 +1622,52 @@ function runApp(): void {
     openRemote(target);
     return true;
   });
+  // The sidebar tapped someone else's room ({origin, roomId}) or a local room (null): the right of the main window switches to it.
+  // When that server has a standalone window open, switch to that window as before and answer "window"; placed in the main window, answer "embedded"
+  ipcMain.handle(IPC.remoteShow, (event, input: unknown) => {
+    if (!trusted(event)) throw new Error("Forbidden");
+    hostCanEmbed = true;
+    if (input === null) {
+      showLocal();
+      return "local";
+    }
+    if (!input || typeof input !== "object") return false;
+    const { origin, roomId } = input as { origin?: unknown; roomId?: unknown };
+    const server = remoteServers.find((item) => item.origin === origin);
+    if (!server) return false;
+    if (
+      roomId !== undefined &&
+      (typeof roomId !== "string" || !roomOfUrl(server.origin, `${server.origin}/#${roomId}`))
+    )
+      return false;
+    const target = {
+      origin: server.origin,
+      url: typeof roomId === "string" ? `${server.origin}/#${roomId}` : server.url,
+    };
+    const existing = remoteWindows.get(server.origin);
+    openRemote(target);
+    return existing && !existing.isDestroyed() ? "window" : "embedded";
+  });
+  // The block the local page left on its right for someone else's room moved, or a dialog covers it: lay it out accordingly (null: the block is gone)
+  ipcMain.on(IPC.remoteFrame, (event, input: unknown) => {
+    if (!trusted(event)) return;
+    const frame = parseEmbedFrame(input);
+    if (frame === undefined) return;
+    hostCanEmbed = true;
+    embedFrame = frame ?? undefined;
+    layoutEmbeds();
+    for (const embed of embeds.values()) sendEmbedHost(embed);
+  });
+  // Right-click "Open in new window"
+  ipcMain.handle(IPC.remoteOpenWindow, (event, input: unknown) => {
+    if (!trusted(event)) throw new Error("Forbidden");
+    const target = typeof input === "string" ? normalizeRemoteUrl(input) : undefined;
+    if (!target || (allowedOrigin && target.origin === allowedOrigin)) return false;
+    remoteServers = upsertRemoteServer(remoteServers, target, new Date());
+    saveRemoteServers(remoteFile(), remoteServers);
+    openRemoteWindow(target);
+    return true;
+  });
   ipcMain.handle(IPC.remoteRemove, async (event, origin: unknown) => {
     if (!trusted(event)) throw new Error("Forbidden");
     if (typeof origin !== "string" || !remoteServers.some((server) => server.origin === origin))
@@ -1361,6 +1705,7 @@ function runApp(): void {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.contentView.removeChildView(current.view);
       mainWindow.off("resize", fitSplash);
+      layoutEmbeds();
       // 加载层拿掉后焦点交还网页，键盘直接能用
       mainWindow.webContents.focus();
     }
@@ -1389,6 +1734,7 @@ function runApp(): void {
     window.contentView.addChildView(view);
     fitSplash();
     window.on("resize", fitSplash);
+    layoutEmbeds();
     // 按钮经改标题告诉主进程：页面本身没有任何 IPC 能力
     view.webContents.on("page-title-updated", (event, title) => {
       event.preventDefault();
@@ -1468,6 +1814,18 @@ function runApp(): void {
     };
     window.on("enter-full-screen", sendFullscreen);
     window.on("leave-full-screen", sendFullscreen);
+    // An embedded other person's room: follows a window resize at once (without waiting for the page to report its position again); the room left for the red/yellow/green buttons follows entering and leaving fullscreen
+    window.on("resize", layoutEmbeds);
+    const resendEmbedHost = () => {
+      for (const embed of embeds.values()) sendEmbedHost(embed);
+    };
+    window.on("enter-full-screen", resendEmbedHost);
+    window.on("leave-full-screen", resendEmbedHost);
+    window.on("closed", () => {
+      for (const origin of [...embeds.keys()]) destroyEmbed(origin);
+      shownOrigin = undefined;
+      embedFrame = undefined;
+    });
     window.webContents.on("dom-ready", sendFullscreen);
     // Windows / Linux：失焦时按钮图标变淡，和系统其他窗口一致
     if (titlebar === "overlay") {
@@ -1481,6 +1839,13 @@ function runApp(): void {
       if (details.isMainFrame && !details.isSameDocument) {
         terminals.detachOwner(contentsId);
         mainPageReady = false;
+        // The new page has not said yet whether it can place someone else's room, nor left a position: hide all embedded pages first (without destroying them) and return the right side to a local room
+        hostCanEmbed = false;
+        embedFrame = undefined;
+        if (shownOrigin !== undefined) {
+          shownOrigin = undefined;
+          layoutEmbeds();
+        }
         // 问到一半的等新页面画好再问一遍
         pagePrompts.reset();
       }
@@ -1502,7 +1867,10 @@ function runApp(): void {
       if (process.platform === "darwin" && !quitting) {
         event.preventDefault();
         window.hide();
+        return;
       }
+      // Really closing: close the other pages embedded on top first (as on quit, so they are not destroyed along with the window)
+      for (const origin of [...embeds.keys()]) destroyEmbed(origin);
     });
     // 网页载入完一般很快就会说「画好了」；老版本网页没有这个接口，等一会儿也收起加载画面
     window.webContents.on("did-finish-load", () => {
@@ -1575,7 +1943,7 @@ function runApp(): void {
     ...(publicUrlSetting ? { publicUrl: publicUrlSetting } : {}),
   });
   function pushLan(): void {
-    const contents = mainWindow?.webContents;
+    const contents = mainContents();
     if (contents && !contents.isDestroyed()) contents.send(IPC.lanChanged, lanState());
   }
 
@@ -1812,14 +2180,22 @@ function runApp(): void {
   // ---------- 菜单 ----------
   function sendNewTerminal(): void {
     showMainWindow();
-    const contents: WebContents | undefined = mainWindow?.webContents;
+    const contents = mainContents();
     if (contents && !contents.isDestroyed()) contents.send(IPC.terminalNewRequest);
   }
 
   function sendTerminalLayout(action: TerminalLayoutAction): void {
     showMainWindow();
-    const contents: WebContents | undefined = mainWindow?.webContents;
+    const contents = mainContents();
     if (contents && !contents.isDestroyed()) contents.send(IPC.terminalLayoutRequest, action);
+  }
+
+  /** The page with focus: the other page embedded in the main window when it has focus, otherwise the focused window's page */
+  function focusedPage(): WebContents | undefined {
+    const focused = allWebContents.getFocusedWebContents();
+    if (focused && !focused.isDestroyed() && embedOf(focused)) return focused;
+    const window = BrowserWindow.getFocusedWindow();
+    return window && !window.isDestroyed() ? window.webContents : undefined;
   }
 
   function buildMenu(): void {
@@ -1879,9 +2255,23 @@ function runApp(): void {
       {
         label: t("view"),
         submenu: [
-          { role: "reload" },
-          { role: "forceReload" },
-          { role: "toggleDevTools" },
+          // These three act on the page with focus: when someone else's room embedded on the right of the main window has focus, that is it
+          // (Electron's built-in reload role always reloads the whole main window's local page)
+          {
+            label: t("reload"),
+            accelerator: "CmdOrCtrl+R",
+            click: () => focusedPage()?.reload(),
+          },
+          {
+            label: t("forceReload"),
+            accelerator: "Shift+CmdOrCtrl+R",
+            click: () => focusedPage()?.reloadIgnoringCache(),
+          },
+          {
+            label: t("toggleDevTools"),
+            accelerator: isMac ? "Alt+Command+I" : "Ctrl+Shift+I",
+            click: () => focusedPage()?.toggleDevTools(),
+          },
           { type: "separator" },
           {
             id: "terminal-maximize",
@@ -1946,6 +2336,10 @@ function runApp(): void {
     gate?.dispose();
     pagePrompts.dispose();
     terminals.disposeAll();
+    // Close the other pages first (embedded in the main window, or standalone windows): in practice, leaving them until the actual quit moment makes
+    // the main process stall after will-quit and never quit (no quit is sent, the process stays hung)
+    for (const origin of [...embeds.keys()]) destroyEmbed(origin);
+    for (const window of [...remoteWindows.values()]) if (!window.isDestroyed()) window.destroy();
     clearTimeout(updateTimer);
     clearInterval(externalTimer);
     const server = owned;

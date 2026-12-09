@@ -192,6 +192,11 @@ export type DesktopRemoteRoom = {
   running: number;
   /** 对方窗口里正开着的房间 */
   current: boolean;
+  /**
+   * Time of the latest message (creation time when there is no message yet); merged rooms sort with local rooms by it;
+   * Absent when the other side is an old web version; those rooms sort after local rooms
+   */
+  lastActivityAt?: string;
 };
 
 /** 客户端里打开过的别人的服务器；rooms / reportedAt / name 是老版本桌面端没有的 */
@@ -200,8 +205,14 @@ export type DesktopRemoteServer = {
   host: string;
   url: string;
   lastOpenedAt: string;
-  /** 窗口现在开着 */
+  /** The other side's page is open right now (a standalone window, or embedded in the main window): the rooms are freshly reported, not last recorded */
   open: boolean;
+  /** A standalone window is open (old desktop versions lack this field; open then means a window is open) */
+  window?: boolean;
+  /** Currently shown on the right of the main window */
+  shown?: boolean;
+  /** Which room is shown on the right of the main window (from the other page's URL) */
+  shownRoom?: string;
   /** 对方 Styx 的名字；没有就只显示地址 */
   name?: string;
   /** 对方页面上次汇报的房间；窗口没开着时是上次的 */
@@ -214,13 +225,39 @@ export type DesktopRemoteServer = {
 export type DesktopJoinRequest =
   { kind: "room" } | { kind: "agent"; server: string; roomId: string; name: string; token: string };
 
-/** 别人的服务器：每个开一个单独的窗口，拿不到本机能力（老版本桌面端没有） */
+/** The block on the right of the main window left for someone else's room (the local page's CSS pixels); see EmbedFrame in apps/desktop/src/remote-embed.ts */
+export type DesktopRemoteFrame = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  /** A local dialog, menu or drawer covers this block: the desktop hides the other side's page first */
+  obscured: boolean;
+  roomsCollapsed: boolean;
+  /** The width left at the top right for the system window buttons (Windows / Linux) */
+  insetRight: number;
+  theme: "dark" | "light";
+};
+
+/**
+ * Other people's servers: no access to local capabilities (old desktop versions lack it). A new
+ * desktop shows them on the right of the main window (show / frame), and can also open them in a
+ * standalone window (openWindow); old desktop versions lack these and open one standalone window per server
+ */
 export type DesktopRemoteApi = {
   list(): Promise<DesktopRemoteServer[]>;
   open(url: string): Promise<boolean>;
   remove(origin: string): Promise<boolean>;
   onChange(listener: (servers: DesktopRemoteServer[]) => void): () => void;
   onJoinRequest(listener: (request: DesktopJoinRequest) => void): () => void;
+  show?(
+    target: { origin: string; roomId?: string } | null,
+  ): Promise<"embedded" | "window" | "local" | false>;
+  frame?(frame: DesktopRemoteFrame | null): void;
+  openWindow?(url: string): Promise<boolean>;
+  onSidebarToggle?(listener: () => void): () => void;
 };
 
 /** 「允许局域网设备访问」开关的状态 */
@@ -322,6 +359,8 @@ const TERMINAL_METHODS = [
 
 const UPDATE_METHODS = ["get", "open", "dismiss", "onChange"] as const;
 const REMOTE_METHODS = ["list", "open", "remove", "onChange", "onJoinRequest"] as const;
+/** The methods needed to place a room on the right of the main window: all present or all absent (old desktop versions) */
+const REMOTE_EMBED_METHODS = ["show", "frame", "openWindow", "onSidebarToggle"] as const;
 const LAN_METHODS = ["get", "set", "firewall", "onChange"] as const;
 
 /**
@@ -342,6 +381,16 @@ export function sanitizeRemoteServers(value: unknown): DesktopRemoteServer[] {
         url: typeof server.url === "string" ? server.url : server.origin,
         lastOpenedAt: typeof server.lastOpenedAt === "string" ? server.lastOpenedAt : "",
         open: server.open === true,
+        // Old desktop versions have no window: then open means a window is open
+        ...(server.window === true || (server.window === undefined && server.open === true)
+          ? { window: true }
+          : {}),
+        ...(server.shown === true ? { shown: true } : {}),
+        ...(server.shown === true &&
+        typeof server.shownRoom === "string" &&
+        /^[A-Za-z0-9_-]{1,64}$/.test(server.shownRoom)
+          ? { shownRoom: server.shownRoom }
+          : {}),
         ...(typeof server.name === "string" && server.name ? { name: server.name } : {}),
         ...(rooms.length ? { rooms } : {}),
         ...(typeof server.reportedAt === "string" && !Number.isNaN(Date.parse(server.reportedAt))
@@ -373,6 +422,9 @@ function sanitizeRemoteRooms(value: readonly unknown[]): DesktopRemoteRoom[] {
         ? input
         : 0;
     seen.add(room.id);
+    // A recent-activity time that does not parse as a time counts as unreported: it only affects sorting, the room is still listed
+    const lastActivityAt =
+      typeof room.lastActivityAt === "string" ? Date.parse(room.lastActivityAt) : Number.NaN;
     rooms.push({
       id: room.id,
       name: room.name,
@@ -381,6 +433,9 @@ function sanitizeRemoteRooms(value: readonly unknown[]): DesktopRemoteRoom[] {
       attention: count(room.attention),
       running: count(room.running),
       current: room.current,
+      ...(Number.isFinite(lastActivityAt)
+        ? { lastActivityAt: new Date(lastActivityAt).toISOString() }
+        : {}),
     });
     if (rooms.length >= 60) break;
   }
@@ -454,6 +509,16 @@ export function desktopBridge(
     (!remote || REMOTE_METHODS.some((name) => typeof remote[name] !== "function"))
   ) {
     return desktopBridge({ ...value, remote: undefined });
+  }
+  if (
+    remote &&
+    REMOTE_EMBED_METHODS.some((name) => name in remote) &&
+    REMOTE_EMBED_METHODS.some((name) => typeof remote[name] !== "function")
+  ) {
+    // The methods for the right of the main window must all be present together: if one is missing or wrongly shaped, drop them all and fall back to a standalone window
+    const cleaned: Partial<DesktopRemoteApi> = { ...remote };
+    for (const name of REMOTE_EMBED_METHODS) delete cleaned[name];
+    return desktopBridge({ ...value, remote: cleaned as DesktopRemoteApi });
   }
   const lan = value.lan as Partial<DesktopLanApi> | undefined;
   if (lan !== undefined && (!lan || LAN_METHODS.some((name) => typeof lan[name] !== "function"))) {
