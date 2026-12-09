@@ -2,7 +2,12 @@
 /**
  * 由 build/icon.svg 生成各平台的应用图标：icon.png（Linux）、icon.icns（macOS）、icon.ico（Windows）。
  * 图标改了才需要重跑；生成的文件随源码提交，打包时不再依赖这个脚本。
- * icns 用 macOS 自带的 sips + iconutil，只能在 macOS 上生成。
+ * icns / ico 在 macOS 上用系统自带的 sips + iconutil 生成；在 Linux 上改用
+ * scripts/icons-linux.py（python3 + Pillow），从同一张 icon.png 打包。
+ * icon.png 本身用 Electron 渲染；本机没有 Electron 时，可用仓库已有的 sharp
+ * 代替（和 apps/docs/scripts/social-image.mjs 同一套）：
+ *   node --input-type=module -e "import sharp from 'sharp'; await sharp('build/icon.svg').resize(1024,1024).png().toFile('build/icon.png')"
+ * 再跑 python3 scripts/icons-linux.py。
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -26,7 +31,15 @@ execFileSync(
 );
 
 if (process.platform !== "darwin") {
-  console.log("[icons] icon.png done; icon.icns / icon.ico need macOS (sips, iconutil)");
+  // Linux：没有 sips/iconutil，用 Pillow 从同一张 icon.png 打包 icns/ico。
+  try {
+    execFileSync("python3", [path.join(desktopDir, "scripts/icons-linux.py"), buildDir], {
+      stdio: "inherit",
+    });
+    console.log("[icons] wrote build/icon.png, icon.icns, icon.ico");
+  } catch {
+    console.log("[icons] icon.png done; icon.icns / icon.ico need macOS (sips, iconutil) or python3 + Pillow (scripts/icons-linux.py)");
+  }
   process.exit(0);
 }
 
