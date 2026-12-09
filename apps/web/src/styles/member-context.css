@@ -1,8 +1,9 @@
-/* 成员第二行里的上下文和缓存：和角色描述同一行的普通文字，快到阈值、缓存过期时用 warning 语义色 */
+/* Context and cache on the member's second line: plain text on the same line as the role description. The dot in the middle follows the surrounding grey */
 .member-context {
   cursor: default;
 }
 
-.member-context.warning {
+/* The context segment: turns orange near the compaction threshold. The cache segment only states the time left, and is hidden once expired, so it needs no warning */
+.member-context-size.warning {
   color: var(--warning);
 }

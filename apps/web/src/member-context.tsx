@@ -3,6 +3,7 @@ import type { AgentContextStatus, Participant } from "@styxroom/protocol";
 import { t } from "./i18n";
 import "./styles/member-context.css";
 import { Tooltip } from "./tooltip";
+import { stopActivationKeys } from "./ui-utils";
 import { formatTokens } from "./usage";
 
 /** 实际生效的压缩阈值：设的阈值和模型上下文取小的（模型更小时 Claude Code 按模型上限压缩） */
@@ -67,35 +68,41 @@ export function memberContextHint(context: AgentContextStatus, now: number): str
   return lines.join("\n");
 }
 
-/** 成员名旁：Agent 现在的上下文和缓存剩余时间（从上一轮的用量算，拿不准的不显示） */
+/**
+ * 成员名旁：Agent 现在的上下文和缓存剩余时间（从上一轮的用量算，拿不准的不显示）。
+ * 缓存只写还剩的时间：过期了空闲的 Agent 一排都挂着「缓存已过期」，看着像出了什么事，其实只是没人跟它说话（rd #14411）
+ */
 export function MemberContextBadge({ participant }: { participant: Participant }) {
   const context = participant.type === "agent" ? participant.context : undefined;
   const now = useMinuteClock(Boolean(context?.cacheExpiresAt));
   if (!context) return null;
   const window = effectiveCompactWindow(context);
   const minutes = cacheMinutesLeft(context, now);
+  // 上下文只在快到压缩阈值（≥80%）时提醒；缓存那段只在还剩时间时显示，不用提醒
+  const sizeWarning = window !== undefined && context.contextTokens >= window * 0.8;
   const size =
     window !== undefined
       ? `${formatTokens(context.contextTokens)}/${formatTokens(window)}`
       : formatTokens(context.contextTokens);
-  const cache =
-    minutes === undefined
-      ? undefined
-      : minutes > 0
-        ? t("缓存 {0} 分", { 0: minutes })
-        : t("缓存已过期");
+  const cache = minutes !== undefined && minutes > 0 ? t("缓存 {0} 分", { 0: minutes }) : undefined;
   const hint = memberContextHint(context, now);
-  const near = window !== undefined && context.contextTokens >= window * 0.8;
   return (
     <Tooltip content={hint}>
       <span
-        className={`member-context${near || minutes === 0 ? " warning" : ""}`}
+        className="member-context"
         tabIndex={0}
         aria-label={hint}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
+        onKeyDown={stopActivationKeys}
       >
-        {cache ? `${size} · ${cache}` : size}
+        {/* 上下文快到阈值时变橙，缓存那段不变色；中间的点留在外层，跟着第二行的灰色，不属于哪一段 */}
+        <span className={`member-context-size${sizeWarning ? " warning" : ""}`}>{size}</span>
+        {cache && (
+          <>
+            {" · "}
+            <span className="member-context-cache">{cache}</span>
+          </>
+        )}
       </span>
     </Tooltip>
   );

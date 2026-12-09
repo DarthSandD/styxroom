@@ -70,11 +70,12 @@ import { useFaviconBadge } from "./favicon-badge";
 import {
   OnboardingGuide,
   finishOnboarding,
+  finishOnboardingOnServer,
   markOnboardingIfNew,
   onboardingPending,
   type OnboardingStep,
 } from "./onboarding";
-import { useLocalAgents } from "./local-agents";
+import { useLocalAgents, type OwnerPasswordStatus } from "./local-agents";
 import type { SelectableAgentProvider } from "./agent-name";
 import { agentTaskAttention, agentTasks, isRunningTask, nextAgentTaskIndex } from "./agent-tasks";
 import { agentAvatarKey } from "./avatar";
@@ -88,6 +89,7 @@ import type { RoomRowStatus } from "./room-groups";
 import { ConnectorsDialog, useConnectorIssues } from "./connectors-dialog";
 import { MailReaderProvider } from "./mail-reader";
 import { OwnerDevicesDialog } from "./owner-devices-dialog";
+import { AgentIdentityDialog } from "./agent-identity-dialog";
 import { AgentSettingsDialog, SettingsGlyph } from "./agent-settings-dialog";
 import { RemoteAgentSettingsDialog } from "./remote-agent-settings-dialog";
 import { RetryModelDialog } from "./model-picker";
@@ -140,7 +142,12 @@ import { BrowserNotificationPermission, browserNotificationPermission } from "./
 import { AgentAccessMode, AgentSetupStep, agentCommandFor } from "./agent-setup";
 import { DragDotsGlyph, PinGlyph, Icon } from "./app-icons";
 import { serverBase } from "./server-base";
-import { lanBlocksSharing, revealLanSwitch, useDesktopLan } from "./host-settings";
+import {
+  lanBlocksSharing,
+  revealLanSwitch,
+  revealOwnerPassword,
+  useDesktopLan,
+} from "./host-settings";
 import { LoginDialog } from "./login-dialog";
 import { RoomDialog } from "./room-dialog";
 import { isAutoLead, leadChoiceOf, leadPatchOf } from "./lead-agent";
@@ -172,12 +179,18 @@ import { useMessageActions } from "./use-message-actions";
 import { TodoPanel } from "./todos";
 import { todoApi, todoFromMessage } from "./todo-api";
 import { useActivityData } from "./use-activity-data";
-import { useDesktopRoomsReport } from "./desktop-rooms-report";
+import { announceSidebarToggle, useDesktopRoomsReport } from "./desktop-rooms-report";
+import { useRemoteServers } from "./remote-servers-list";
+import { RemoteRoomFrame, remoteFrameLabel } from "./remote-room-frame";
+import { embedMode, useEmbedHost } from "./embed-mode";
+import { animateLayout } from "./ui-utils";
+import { remoteRoomUrl, type RemoteGuestRoom } from "./remote-servers-model";
 import { ChatHeader, ChatNotices } from "./chat-header";
 import { MessageList } from "./message-list";
 import { ShareBar, useShareSelection } from "./share-bar";
 import { Composer } from "./composer";
 import { RunningChips } from "./running-chips";
+import { stopActivationKeys } from "./ui-utils";
 import { Tooltip } from "./tooltip";
 import { useAppLoadingStatus, useAppReady } from "./boot-splash";
 import type { LoadingStatus } from "./loading-status";
@@ -217,6 +230,18 @@ export function App({
     return onboardingPending(localStorage);
   });
   const [onboardingOpen, setOnboardingOpen] = useState(true);
+  // Already guided on this Styx (dismissed on any device, or already had an agent / a Feishu or
+  // WeChat connection): never pops up again on a new device or browser.
+  // Whether it pops up is derived at render time from what the server says (see showOnboarding),
+  // not cleaned up afterwards by an effect: when meta is slower than the person (bad remote
+  // network, the name gets filled in first) it never flashes open and then closes. This effect
+  // only records it locally too, so the next first screen knows without waiting for the API.
+  const onboardingDoneOnServer = meta?.onboarding === "done";
+  useEffect(() => {
+    if (!onboardingDoneOnServer || !onboardingWanted) return;
+    finishOnboarding(localStorage);
+    setOnboardingWanted(false);
+  }, [onboardingDoneOnServer, onboardingWanted]);
   const [imConnected, setImConnected] = useState(false);
   const [username, setUsername] = useState(
     () => guest?.username ?? localStorage.getItem(storedUsernameKey) ?? "",
@@ -275,6 +300,19 @@ export function App({
     loadWhiteboardHistory,
     changeWhiteboardArchive,
   } = room;
+  // Whether the agent-setup wizard is open: the local agent manager wraps up when it closes; placed before the room list because both items below need the local agent manager
+  const [agentDialogOpen, setAgentDialogOpen] = useState(false);
+  // Styx Server 就在这台电脑上时，可以直接在网页上拉起 Agent
+  const local = useLocalAgents(base, agentDialogOpen, authToken);
+  // Rooms on other people's servers, inside the desktop: ones you can enter merge into the room list (passed to useRoomList below); agent-only ones stay at the bottom
+  const remote = useRemoteServers(isOwner && !guest ? local : undefined);
+  // Someone else's room is currently placed on the right of the main window (desktop): the local
+  // chat area and right sidebar are hidden (not unmounted, so switching back is unchanged), and the
+  // local current room does not count as being viewed right now — no read marks, no sidebar highlight,
+  // incoming messages still notify as usual
+  const remoteShown = remote.shown;
+  const showLocalRoom = remote.showLocal;
+  const viewingRoomId = remoteShown ? "" : currentRoomId;
   const {
     rooms,
     setRooms,
@@ -302,6 +340,8 @@ export function App({
     latestSeqRef,
     readState,
     setError,
+    remote: remote.guest,
+    remoteReady: remote.ready,
   });
   // 消息本身不带头像：按发送者名到成员表里查（服务端算好的头像，没有用 provider），离开房间的 Agent 回退为 "AI"
   const agentAvatarByName = useMemo(
@@ -385,7 +425,6 @@ export function App({
   const [agentConnected, setAgentConnected] = useState(false);
   const [agentStep, setAgentStep] = useState<AgentSetupStep>(1);
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>();
-  const [agentDialogOpen, setAgentDialogOpen] = useState(false);
   const [rejoinAgent, setRejoinAgent] = useState<
     import("@styxroom/protocol").RemovedLocalAgent & { participantId: string }
   >();
@@ -426,6 +465,8 @@ export function App({
   /** 从状态栏角标打开时要定位的 MCP */
   const [runtimeHubFocus, setRuntimeHubFocus] = useState<string>();
   const returnToAgentDialogRef = useRef(false);
+  /** The button that jumped from the agent-setup dialog to settings (CSS selector): focus returns to it when coming back to the dialog */
+  const agentDialogReturnFocusRef = useRef<string>(undefined);
   const [sendShortcut, setSendShortcut] = useState<SendShortcut>(storedSendShortcut);
   // 只用手指打字时回车换行、点按钮发送；设置里的选择照旧保留，接上实体键盘后生效
   const fingerTyping = useFingerTyping();
@@ -489,6 +530,11 @@ export function App({
   const [roomsCollapsed, setRoomsCollapsed] = useState(() =>
     storedBoolean(storedRoomsCollapsedKey, false),
   );
+  // This page is embedded in someone else's desktop main window (see embed-mode.ts): the sidebar is
+  // that side's local rooms, so this page does not draw its own; the top bar "Collapse sidebar"
+  // toggles that side's sidebar, and dark/light follows that side
+  const embedded = Boolean(embedMode());
+  const embedHost = useEmbedHost();
   const [messageSize, setMessageSize] = useState<MessageSize>(() =>
     storedChoice(storedMessageSizeKey, ["small", "standard", "large"], "standard"),
   );
@@ -521,8 +567,6 @@ export function App({
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const lastPanelTriggerRef = useRef<HTMLButtonElement>(null);
-  // Styx Server 就在这台电脑上时，可以直接在网页上拉起 Agent
-  const local = useLocalAgents(base, agentDialogOpen, authToken);
   // 最近慢操作：服务端只给这台电脑上的房主页面发（连上时 slow-op.snapshot，之后逐条 slow-op.recorded）
   const slowOpsState = useSlowOps();
   slowOpsRef.current = slowOpsState;
@@ -654,6 +698,8 @@ export function App({
   }
   /** 正在看设置的 styx join 接进来的 Agent（名字） */
   const [remoteSettingsName, setRemoteSettingsName] = useState<string | undefined>();
+  /** The agent whose identity the "Edit identity" dialog is editing */
+  const [identityTarget, setIdentityTarget] = useState<Participant>();
   /** 本机 Agent 名字旁的设置入口（悬停成员行时出现）；写成函数而非组件，避免每次渲染重建按钮 */
   function agentSettingsButton(name: string) {
     const agent = localAgentFor(name);
@@ -673,7 +719,7 @@ export function App({
                 event.stopPropagation();
                 setRemoteSettingsName(participant.username);
               }}
-              onKeyDown={(event) => event.stopPropagation()}
+              onKeyDown={stopActivationKeys}
             >
               <SettingsGlyph />
             </Pressable>
@@ -691,7 +737,7 @@ export function App({
               event.stopPropagation();
               setSettingsAgentId(agent.id);
             }}
-            onKeyDown={(event) => event.stopPropagation()}
+            onKeyDown={stopActivationKeys}
           >
             <SettingsGlyph />
           </Pressable>
@@ -733,6 +779,12 @@ export function App({
   );
   const currentRoomName = currentRoom?.name ?? currentRoomId;
   const currentRoomWorkspace = currentRoom?.workspace;
+  /** Rooms not archived: which room a remote agent is added to in Settings */
+  const liveRooms = useMemo(
+    () =>
+      rooms.filter((room) => !room.archivedAt).map((room) => ({ id: room.id, name: room.name })),
+    [rooms],
+  );
   // 桌面端内置终端；浏览器里是 undefined，不显示入口
   const desktopTerminal = useDesktopTerminal();
   const share = useShareSelection({ messages, currentRoomId, currentRoomName });
@@ -914,8 +966,14 @@ export function App({
     localStorage.setItem(storedPresenceNotificationsKey, "false");
   }, [notificationPermission]);
 
+  const hostTheme = embedHost?.theme;
   useEffect(() => {
     const root = document.documentElement;
+    // Embedded in someone else's desktop: follow that side's dark/light theme (without changing this page's stored theme setting)
+    if (hostTheme) {
+      root.dataset.theme = hostTheme;
+      return;
+    }
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
     const applyTheme = () => {
       root.dataset.theme =
@@ -924,7 +982,7 @@ export function App({
     applyTheme();
     media?.addEventListener?.("change", applyTheme);
     return () => media?.removeEventListener?.("change", applyTheme);
-  }, [themePreference]);
+  }, [hostTheme, themePreference]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -1258,6 +1316,7 @@ export function App({
   const openAgentDialog = useCallback((trigger: HTMLButtonElement) => {
     setRejoinAgent(undefined);
     agentDialogTriggerRef.current = trigger;
+    agentDialogReturnFocusRef.current = undefined;
     setAgentStep(1);
     setAgentProviderChosen(false);
     setAgentConnected(false);
@@ -1285,6 +1344,7 @@ export function App({
     const removed = removedAgentFor(participant);
     if (!removed || !local.canManage) return;
     if (trigger) agentDialogTriggerRef.current = trigger;
+    agentDialogReturnFocusRef.current = undefined;
     setRejoinAgent({ ...removed, name: participant.username, participantId: participant.id });
     setAgentProvider(removed.provider);
     setAgentProviderChosen(true);
@@ -1368,7 +1428,13 @@ export function App({
   const chooseAgentAccess = useCallback((access: AgentAccessMode) => setAgentAccess(access), []);
   useEffect(() => {
     if (!agentDialogOpen) return;
-    window.requestAnimationFrame(() => agentDialogCloseRef.current?.focus());
+    window.requestAnimationFrame(() => {
+      // Coming back from settings: focus returns to the button tapped at the time (e.g. the gear on a card); if it cannot be found, fall back to "Close"
+      const back = agentDialogReturnFocusRef.current;
+      agentDialogReturnFocusRef.current = undefined;
+      const trigger = back ? document.querySelector<HTMLElement>(`.agent-dialog ${back}`) : null;
+      (trigger ?? agentDialogCloseRef.current)?.focus();
+    });
 
     const handleDialogKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -1474,13 +1540,17 @@ export function App({
   }, []);
 
   /** 接入 Agent 弹窗里的「安装、升级或调整配置」：先收起接入弹窗，打开设置的「Agent 运行时」 */
-  const openRuntimeSettings = useCallback((provider: SelectableAgentProvider | undefined) => {
-    setAgentDialogOpen(false);
-    returnToAgentDialogRef.current = true;
-    setRuntimesFocus(provider);
-    setSettingsTab("runtimes");
-    setSettingsOpen(true);
-  }, []);
+  const openRuntimeSettings = useCallback(
+    (provider: SelectableAgentProvider | undefined, returnFocus?: string) => {
+      setAgentDialogOpen(false);
+      returnToAgentDialogRef.current = true;
+      agentDialogReturnFocusRef.current = returnFocus;
+      setRuntimesFocus(provider);
+      setSettingsTab("runtimes");
+      setSettingsOpen(true);
+    },
+    [],
+  );
 
   /** 设置里的「打开 MCP 与技能管理」：关掉设置，打开大面板 */
   const openRuntimeHub = useCallback(() => {
@@ -1595,12 +1665,14 @@ export function App({
     return () => window.removeEventListener("keydown", handleSettingsKeyDown);
   }, [closeSettings, settingsOpen]);
 
-  const switchRoom = useCallback(
+  /** Switch the local current room; when someone else's room is placed on the right of the main window, leave it there (automatic switches when a room is archived or deleted go through this) */
+  const switchRoomInPlace = useCallback(
     (roomId: string) => {
       if (roomId === currentRoomId) return;
       // 访客只能待在被邀请的房间
       if (guest && roomId !== guest.roomId) return;
-      markRoomRead(currentRoomId);
+      // While someone else's room is on the right, the local current room is not being viewed, so it does not count as read
+      if (!remoteShown) markRoomRead(currentRoomId);
       const cachedScroll = room.activateRoom(roomId, {
         scrollTop: scroll.messageListRef.current?.scrollTop ?? 0,
         nearBottom: nearBottomRef.current,
@@ -1616,15 +1688,26 @@ export function App({
       setShowJumpToBottom(false);
       setCurrentRoomId(roomId);
       closeMobilePanel(false);
+      // The context menu is about members / rooms of the room being left, so close it on switching away
+      setContextMenu(undefined);
     },
     [
       closeMobilePanel,
       currentRoomId,
       markRoomRead,
+      remoteShown,
       room.activateRoom,
       scroll.restoreRoomScroll,
       visibleLimit,
     ],
+  );
+  /** Someone tapped a local room (sidebar, search, notification): when someone else's room is on the right, switch back to local first */
+  const switchRoom = useCallback(
+    (roomId: string) => {
+      showLocalRoom();
+      switchRoomInPlace(roomId);
+    },
+    [showLocalRoom, switchRoomInPlace],
   );
 
   // 切回房间：停靠的预览按房间记着，照旧停靠在右侧栏（放大的弹窗收回侧栏，不突然盖住页面）。
@@ -1653,16 +1736,46 @@ export function App({
   }, [currentRoomId, switchRoom]);
 
   useEffect(() => {
-    if (messages.length > 0) markRoomRead(currentRoomId);
-  }, [currentRoomId, markRoomRead, messages]);
+    if (messages.length > 0 && !remoteShown) markRoomRead(currentRoomId);
+  }, [currentRoomId, markRoomRead, messages, remoteShown]);
   // 页面在后台时来的消息不算读过（见 markRoomRead），回到前台正看着这个房间时补记
   useEffect(() => {
+    if (remoteShown) return;
     const onVisible = () => {
       if (document.visibilityState === "visible") markRoomRead(currentRoomId);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [currentRoomId, markRoomRead]);
+  }, [currentRoomId, markRoomRead, remoteShown]);
+  // Switching to someone else's room on the right: panels spread over the local chat area (code,
+  // artifacts, task directory, progress overview) and the right-sidebar drawer close, otherwise they
+  // keep covering that block and the desktop has to keep the other page hidden
+  const remoteShownOrigin = remoteShown?.origin;
+  useEffect(() => {
+    if (!remoteShownOrigin) return;
+    setWorkspaceOpen(false);
+    setArtifactsOpen(false);
+    setWorktreesOpen(false);
+    setProgressPanel(undefined);
+    setMobilePanel((current) => (current === "members" ? undefined : current));
+  }, [remoteShownOrigin]);
+  // The other page's top bar "Collapse sidebar": it toggles this side's sidebar; in a narrow window the sidebar is a drawer, so open / close the drawer
+  const onRemoteSidebarToggle = remote.remote?.onSidebarToggle;
+  useEffect(() => {
+    if (!onRemoteSidebarToggle) return;
+    return onRemoteSidebarToggle(() => {
+      if (window.matchMedia?.("(max-width: 720px)").matches) {
+        setMobilePanel((current) => (current === "rooms" ? undefined : "rooms"));
+        return;
+      }
+      animateLayout(() =>
+        setRoomsCollapsed((current) => {
+          localStorage.setItem(storedRoomsCollapsedKey, String(!current));
+          return !current;
+        }),
+      );
+    });
+  }, [onRemoteSidebarToggle]);
 
   const todosApi = useMemo(
     () => todoApi(base, authToken, currentRoomId, username),
@@ -1710,7 +1823,9 @@ export function App({
     currentRoomId,
     room,
     refreshRooms,
-    switchRoom,
+    // Automatic room switch when a room is archived or deleted: do not pull someone out of someone else's room on the right; only a notification tap switches back to local
+    switchRoom: switchRoomInPlace,
+    showRoom: switchRoom,
     upsertRoom,
     setRooms,
     onAccessLost,
@@ -2028,14 +2143,16 @@ export function App({
   const attention = useAttention({
     username,
     isOwner,
-    currentRoomId,
+    // While someone else's room is on the right, the local side has no room being viewed: the current room's notifications still pop as usual
+    currentRoomId: viewingRoomId,
     activeInvocations,
     messages,
     preferences: { delivery: attentionDelivery, sound: attentionSound, agent: attentionAgent },
     roomName: roomNameOf,
     onOpen: ({ roomId, invocation }) => {
       locateAttention(invocation, taskMessageSeq(invocation));
-      if (roomId !== currentRoomId) switchRoom(roomId);
+      // The same room is not switched (switchRoom skips it itself); when someone else's room is on the right, switch back to local
+      switchRoom(roomId);
     },
     seen: readState.seenInvocations,
     onSeen: readState.markInvocationsSeen,
@@ -2066,8 +2183,11 @@ export function App({
     unseen: [...attention.unseenByRoom.values()].reduce((sum, count) => sum + count, 0),
   });
 
-  // 首次引导的「连 IM」一步：看这个房间有没有连上飞书或微信
-  const showOnboarding = onboardingWanted && isOwner && Boolean(username);
+  // The "connect IM" step of the first-use guide: whether this room has a Feishu or WeChat connection.
+  // Once the server says this Styx is done with the guide, never mount it at all (mounting and then
+  // removing it would flash); isOwner already waits for /api/meta to come back.
+  const showOnboarding =
+    onboardingWanted && isOwner && Boolean(username) && !onboardingDoneOnServer;
   useEffect(() => {
     if (!showOnboarding || !authToken || imDialogOpen) return;
     let cancelled = false;
@@ -2080,6 +2200,26 @@ export function App({
       cancelled = true;
     };
   }, [authToken, base, currentRoomId, imDialogOpen, showOnboarding]);
+
+  // The "set an owner password" step of the first-use guide: only on the Styx machine and owner
+  // devices (it cannot be changed elsewhere); re-checked when the settings dialog closes, so it
+  // gets ticked as soon as the password is set.
+  const ownerPasswordStepEnabled = Boolean(local.enabled && local.ownerPasswordStatus);
+  const { ownerPasswordStatus } = local;
+  const [ownerPassword, setOwnerPassword] = useState<OwnerPasswordStatus>();
+  useEffect(() => {
+    if (!showOnboarding || !ownerPasswordStepEnabled || settingsOpen) return;
+    let cancelled = false;
+    ownerPasswordStatus().then(
+      (next) => {
+        if (!cancelled) setOwnerPassword(next);
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerPasswordStatus, ownerPasswordStepEnabled, settingsOpen, showOnboarding]);
 
   const { count: artifactCount, setCounts: setArtifactCounts } = useArtifactCount({
     base,
@@ -2165,6 +2305,10 @@ export function App({
   function closeOnboarding() {
     finishOnboarding(localStorage);
     setOnboardingWanted(false);
+    // Also record it on Styx: no more pop-ups on other devices or browsers. Failing to record it
+    // does not affect this time (it is already recorded locally); it just pops up again once on
+    // another device.
+    if (authToken) void finishOnboardingOnServer(base, authToken).catch(() => undefined);
   }
 
   const onboardingSteps: OnboardingStep[] = [
@@ -2197,6 +2341,23 @@ export function App({
         : {}),
       onAction: () => void ensureNotificationPermission(),
     },
+    ...(ownerPasswordStepEnabled
+      ? [
+          {
+            id: "password" as const,
+            title: t("设个房主密码"),
+            description: t("手机、iPad、别的电脑打开地址输密码就能进，不用每次扫码。"),
+            action: t("去设置"),
+            done: ownerPassword?.set === true,
+            onAction: () => {
+              setOnboardingOpen(false);
+              setSettingsTab("devices");
+              setSettingsOpen(true);
+              void revealOwnerPassword();
+            },
+          },
+        ]
+      : []),
     {
       id: "im",
       title: t("连上飞书或微信"),
@@ -2320,7 +2481,7 @@ export function App({
       running: counts?.running ?? 0,
       attention: attention.byRoom.get(room.id)?.count ?? 0,
       unseenDone: attention.unseenByRoom.get(room.id) ?? 0,
-      unread: room.id !== currentRoomId && roomHasUnread(room, readSeqs),
+      unread: room.id !== viewingRoomId && roomHasUnread(room, readSeqs),
     };
   }
 
@@ -2341,7 +2502,7 @@ export function App({
         }}
         onContextMenu={(event) => openRoomMenu(event, room)}
         style={placement?.style}
-        className={`room-item ${pinned ? "pinned" : ""} ${room.id === currentRoomId ? "active" : ""} ${room.archivedAt ? "archived" : ""} ${placement?.dragging ? "dragging" : ""}`}
+        className={`room-item ${pinned ? "pinned" : ""} ${room.id === viewingRoomId ? "active" : ""} ${room.archivedAt ? "archived" : ""} ${placement?.dragging ? "dragging" : ""}`}
       >
         {pinned && (
           <span className="room-drag-handle" aria-hidden="true" data-no-long-press="">
@@ -2351,7 +2512,7 @@ export function App({
         <Tooltip content={pinned ? t("已置顶，拖动可调整顺序（Alt + ↑/↓ 也可以）") : undefined}>
           <Pressable
             className="room-item-main"
-            aria-current={room.id === currentRoomId}
+            aria-current={room.id === viewingRoomId}
             {...(pinned ? { "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown" } : {})}
             onClick={() => switchRoom(room.id)}
           >
@@ -2491,7 +2652,7 @@ export function App({
         },
         {
           label: t("标为已读"),
-          disabled: !roomHasUnread(room, readSeqs) || room.id === currentRoomId,
+          disabled: !roomHasUnread(room, readSeqs) || room.id === viewingRoomId,
           onSelect: () => markRoomReadNow(room),
         },
         "separator",
@@ -2563,6 +2724,57 @@ export function App({
   }
 
   /**
+   * The right-click menu for someone else's room in the room list (touch: "..." and long press): open
+   * in a new window (a standalone window; tapping the row places it on the right of the main window);
+   * forget this server. Mark-as-read, pin and the like belong to local rooms and are not offered for
+   * someone else's room
+   */
+  function openRemoteRoomMenu(
+    event: ReactMouseEvent<HTMLElement>,
+    entry: RemoteGuestRoom,
+    anchor?: HTMLElement,
+  ) {
+    if (isPortalBubble(event)) return;
+    event.preventDefault();
+    // Once a menu item is tapped the menu itself is gone, so after the confirm dialog closes there is nothing to return focus to: remember this row's button
+    const trigger =
+      (anchor ?? event.currentTarget)
+        .closest(".room-item")
+        ?.querySelector<HTMLElement>(".room-item-main") ?? undefined;
+    setContextMenu({
+      ...(anchor ? anchoredMenuPoint(anchor) : contextMenuPoint(event)),
+      title: `# ${entry.room.name}`,
+      items: [
+        {
+          label: t("在新窗口打开"),
+          onSelect: () => remote.openWindow(remoteRoomUrl(entry.origin, entry.room.id)),
+        },
+        "separator",
+        {
+          label: t("忘掉这个服务器…"),
+          danger: true,
+          onSelect: () => void forgetRemoteServer(entry, trigger),
+        },
+      ],
+    });
+  }
+
+  /** Forget someone else's server: close its page and clear your guest identity there (going back needs a fresh invite link); ask first */
+  async function forgetRemoteServer(entry: RemoteGuestRoom, trigger: HTMLElement | undefined) {
+    const confirmed = await confirmAction({
+      title: t("忘掉 {0}？", { 0: entry.serverName }),
+      message: t(
+        "会关掉它的页面，清掉你在那边的访客身份；要回去得重新用邀请链接加入。只有你的 Agent 还在的房间留在下面。",
+      ),
+      confirmLabel: t("忘掉"),
+      danger: true,
+    });
+    // After closing, focus returns to this row (if it really was forgotten the row is gone, so focus does nothing)
+    returnFocus(trigger);
+    if (confirmed) await remote.remote?.remove(entry.origin);
+  }
+
+  /**
    * 分组的右键菜单（触屏是组头的「⋯」和长按）：收起 / 展开、组里全部标为已读；房主还能整组置顶，
    * 置顶后和置顶的房间一样能移到最前、上移、下移（顺序和房间存在同一份置顶里）
    */
@@ -2576,7 +2788,7 @@ export function App({
     const index = pinnedIds.indexOf(group.id);
     const move = (to: number) => savePinnedRooms(moveRoom(pinnedIds, group.id, to));
     const unread = group.rooms.filter(
-      (room) => room.id !== currentRoomId && roomHasUnread(room, readSeqs),
+      (room) => room.id !== viewingRoomId && roomHasUnread(room, readSeqs),
     );
     setContextMenu({
       ...(anchor ? anchoredMenuPoint(anchor) : contextMenuPoint(event)),
@@ -2678,9 +2890,27 @@ export function App({
     }
   }
 
+  /** Owner edits an agent's identity in this room; on success the server broadcasts presence.changed and the member bar and @ completion update */
+  async function saveAgentIdentity(participant: Participant, identity: string) {
+    if (!meta) throw new Error(t("尚未连接 Styx Server。"));
+    const response = await fetch(
+      `${base}/api/rooms/${encodeURIComponent(participant.roomId)}/participants/${encodeURIComponent(participant.id)}/identity`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ identity, ownerName: username }),
+      },
+    );
+    if (!response.ok) {
+      const failure: unknown = await response.json().catch(() => ({}));
+      throw new Error(serverError(failure) ?? t("保存失败：{0}", { 0: `HTTP ${response.status}` }));
+    }
+  }
+
   /**
    * 成员的右键菜单项：成员列表和对话流里的头像、名字共用这一套。
    * 已经不在这个房间的成员（participant 为空）只给复制名字和 @ 它；@ 一个不在场的名字会交给主 Agent。
+   * The first item of an agent's menu is set / unset lead agent (only the owner sees it).
    */
   function memberMenuItems(participant: Participant | undefined, name: string): ContextMenuItem[] {
     const self = name.toLocaleLowerCase() === username.toLocaleLowerCase();
@@ -2698,7 +2928,27 @@ export function App({
       });
     const live = agent && agent.status !== "stopped" && agent.status !== "crashed";
     const removed = removedAgentFor(participant);
+    // Set / unset lead agent goes at the very top (rd #13883): the only item in the whole menu that
+    // changes room settings, so it should not hide in tasks or feedback; "Edit identity..." is also
+    // the owner changing this agent's settings in this room, so it follows it (removed agents cannot
+    // be edited)
+    const leadItems: ContextMenuItem[] =
+      participant.type === "agent" && isOwner
+        ? [
+            lead
+              ? { label: t("取消主 Agent"), onSelect: () => void setLeadAgent(null) }
+              : {
+                  label: t("设为本房间的主 Agent"),
+                  onSelect: () => void setLeadAgent(participant.username),
+                },
+            ...(!removed
+              ? [{ label: t("编辑身份…"), onSelect: () => setIdentityTarget(participant) }]
+              : []),
+            "separator",
+          ]
+        : [];
     return [
+      ...leadItems,
       ...(!self
         ? [
             {
@@ -2729,16 +2979,6 @@ export function App({
                     label: t("看它的改动"),
                     onSelect: () => openWorkspaceFor(participant.username),
                   },
-                ]
-              : []),
-            ...(isOwner
-              ? [
-                  lead
-                    ? { label: t("取消主 Agent"), onSelect: () => void setLeadAgent(null) }
-                    : {
-                        label: t("设为本房间的主 Agent"),
-                        onSelect: () => void setLeadAgent(participant.username),
-                      },
                 ]
               : []),
             ...(!agent && joinedAgent(participant)
@@ -2950,6 +3190,31 @@ export function App({
     ...(isOwner ? { retryWithModel: setRetryModelFor } : {}),
   };
 
+  /**
+   * Someone else's room is placed on the right of the main window (desktop, local page): the chat
+   * area and right sidebar hide, and that block is handed to the desktop to place the other page.
+   * An old desktop version has no frame, so it behaves as before (it opens a standalone window)
+   */
+  const remoteFrameApi = remote.remote?.frame ? remote.remote : undefined;
+  const remoteFrameEntry = remoteShown
+    ? remote.guest.find(
+        (entry) => entry.origin === remoteShown.origin && entry.room.id === remoteShown.roomId,
+      )
+    : undefined;
+  const remoteFrameServer = remoteShown
+    ? remote.groups.find((group) => group.origin === remoteShown.origin)
+    : undefined;
+  const remoteFrame =
+    remoteShown && remoteFrameApi
+      ? {
+          api: remoteFrameApi,
+          label: remoteFrameLabel(
+            remoteFrameEntry?.room.name,
+            remoteFrameServer?.name ?? remoteShown.origin,
+          ),
+        }
+      : undefined;
+
   const page = (
     <main className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -2965,7 +3230,7 @@ export function App({
       )}
 
       <section
-        className={`workspace ${membersCollapsed && !previewDocked ? "members-collapsed" : ""} ${roomsCollapsed ? "rooms-collapsed" : ""} ${previewDocked ? "preview-docked" : ""}`}
+        className={`workspace ${membersCollapsed && !previewDocked ? "members-collapsed" : ""} ${roomsCollapsed || embedded ? "rooms-collapsed" : ""} ${previewDocked ? "preview-docked" : ""} ${remoteFrame ? "remote-shown" : ""}`}
         style={
           {
             "--sidebar-width": `${panelWidths.rooms}px`,
@@ -2980,7 +3245,7 @@ export function App({
           attentionGroup={attentionGroup}
           closeMobilePanel={closeMobilePanel}
           connectionState={connectionState}
-          currentRoomId={currentRoomId}
+          currentRoomId={viewingRoomId}
           freezeRoomList={freezeRoomList}
           incidentAttention={incidentAttention}
           attentionFilter={
@@ -3045,8 +3310,9 @@ export function App({
           roomReorder={roomReorder}
           roomStatusOf={roomStatusOf}
           roomsCloseRef={roomsCloseRef}
-          remoteJoins={isOwner && !guest ? local : undefined}
+          remote={remote}
           openRemoteJoins={openRemoteJoinsSettings}
+          openRemoteRoomMenu={openRemoteRoomMenu}
           setImDialogOpen={setImDialogOpen}
           setConnectorsOpen={setConnectorsOpen}
           connectorIssues={connectorIssues}
@@ -3072,6 +3338,11 @@ export function App({
           <ChatHeader
             roomsCollapsed={roomsCollapsed}
             setRoomsCollapsed={setRoomsCollapsed}
+            hostRooms={
+              embedded
+                ? { collapsed: embedHost?.roomsCollapsed ?? false, toggle: announceSidebarToggle }
+                : undefined
+            }
             mobilePanel={mobilePanel}
             openMobilePanel={openMobilePanel}
             currentRoomName={currentRoomName}
@@ -3398,8 +3669,16 @@ export function App({
             ) : undefined
           }
         />
+        {remoteFrame && (
+          <RemoteRoomFrame
+            remote={remoteFrame.api}
+            roomsCollapsed={roomsCollapsed}
+            label={remoteFrame.label}
+          />
+        )}
       </section>
-      {statusBarVisible && (
+      {/* While someone else's room is on the right, the status bar talks about the local current room, so hide it first (the other page has its own status bar) */}
+      {statusBarVisible && !remoteFrame && (
         <StatusBar
           connectionState={connectionState}
           meta={meta}
@@ -3729,6 +4008,17 @@ export function App({
           onClose={() => setRemoteSettingsName(undefined)}
         />
       )}
+      {identityTarget && identityTarget.roomId === currentRoomId && (
+        <AgentIdentityDialog
+          key={identityTarget.id}
+          participant={
+            participants.find((participant) => participant.id === identityTarget.id) ??
+            identityTarget
+          }
+          onSave={(identity) => saveAgentIdentity(identityTarget, identity)}
+          onClose={() => setIdentityTarget(undefined)}
+        />
+      )}
       {imDialogOpen && isOwner && authToken && (
         <ImDialog
           base={base}
@@ -3844,6 +4134,7 @@ export function App({
           presenceNotifications={presenceNotifications}
           reduceMotion={reduceMotion}
           richComposer={richComposer}
+          rooms={liveRooms}
           remoteJoinFocus={remoteJoinFocus}
           clearRemoteJoinFocus={clearRemoteJoinFocus}
           runtimesFocus={runtimesFocus}
@@ -3933,7 +4224,14 @@ export function App({
         />
       )}
       {/* 右下角一列：任务提醒在上，更新的提示 / 进度卡片在下 */}
-      <div className="corner-dock">
+      <div
+        className={`corner-dock ${remoteFrame && !roomsCollapsed ? "beside-remote" : ""}`}
+        style={
+          remoteFrame && !roomsCollapsed
+            ? ({ "--dock-width": `${Math.max(0, panelWidths.rooms - 24)}px` } as CSSProperties)
+            : undefined
+        }
+      >
         <AttentionToasts
           toasts={attention.toasts}
           roomName={roomNameOf}

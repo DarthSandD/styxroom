@@ -179,6 +179,11 @@ export type StyxMcpContext = {
     clientMessageId: string;
   }) => Promise<{ message: ChatMessage; room: RoomSummary }>;
   cancelSchedule: (id: string) => Schedule;
+  /**
+   * Set or clear your own or another agent's identity in this room (what it is good at / responsible for). Omitting agent, or naming yourself, changes yourself and is always allowed;
+   * changing another agent is only allowed in a task the owner personally started. An empty identity clears it, back to the role description reported at join
+   */
+  setIdentity: (input: { agent?: string | undefined; identity: string }) => Participant;
   /** 短时等待一个调用结束；超时只说明还没结束，不改变子任务状态 */
   wait: (input: {
     invocationId: string;
@@ -415,6 +420,45 @@ export function createHiveMcpServer(context: StyxMcpContext): McpServer {
       try {
         return toolResult(
           { roomId: context.roomId, members: context.listMembers() },
+          context.takeInbox(),
+        );
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "styx_identity_set",
+    {
+      title: "Set an agent's identity",
+      description: `Set an agent's identity in room #${context.roomId}: what it is good at and responsible for, in a sentence or two. The member bar, @ completion and every agent's member list show it, so everyone can tell what to @ whom for; the agent's own prompt follows too, in its "your role description". It only applies to this room and survives reconnects. Omit agent to change yourself, any time (for example when a person puts you in charge of something, or your responsibilities change); changing another agent is only allowed in a task the owner personally started — write what the owner said, do not assign someone else's responsibilities yourself. Pass an empty identity to clear it, back to the default description from when it joined.`,
+      inputSchema: {
+        agent: z
+          .string()
+          .trim()
+          .max(32)
+          .optional()
+          .describe("Name of the agent to change, without @; omit to change yourself"),
+        identity: z
+          .string()
+          .trim()
+          .max(LIMITS.maxAgentIdentityLength)
+          .describe(
+            'Identity, e.g. "Owns the desktop app and releases; strong in Electron and packaging". Write concrete responsibilities and strengths, no pleasantries; an empty string clears it',
+          ),
+      },
+    },
+    async ({ agent, identity }) => {
+      try {
+        const updated = context.setIdentity({ agent, identity });
+        return toolResult(
+          {
+            updated: true,
+            agent: updated.username,
+            identity: updated.persona ?? "",
+            ...(updated.personaEdited ? { setBy: updated.personaEdited.by } : { cleared: true }),
+          },
           context.takeInbox(),
         );
       } catch (error) {

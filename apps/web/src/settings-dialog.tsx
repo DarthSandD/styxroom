@@ -42,6 +42,7 @@ import { LocalAgentAdvancedSettings, LocalAgentUpdatesGroup } from "./local-agen
 import { NetworkProxySettingsGroup } from "./network-proxy-settings";
 import { MailImagesSetting } from "./mail-reader";
 import { RemoteJoinsGroup } from "./remote-joins-settings";
+import { AgentTunnelsGroup } from "./agent-tunnels-settings";
 import { PluginsSettingsPanel } from "./plugins";
 import { AgentRuntimesPanel } from "./agent-runtimes-panel";
 import type { RefObject, Dispatch, SetStateAction } from "react";
@@ -74,6 +75,7 @@ export function SettingsDialog({
   presenceNotifications,
   reduceMotion,
   richComposer,
+  rooms,
   remoteJoinFocus,
   clearRemoteJoinFocus,
   runtimesFocus,
@@ -131,6 +133,8 @@ export function SettingsDialog({
   presenceNotifications: boolean;
   reduceMotion: boolean;
   richComposer: boolean;
+  /** Rooms not archived: which room a remote agent is added to */
+  rooms: readonly { id: string; name: string }[];
   /** 侧栏「别人的服务器」里点了只有 Agent 在的房间：打开设置并定位到「带到别处的 Agent」里那一行 */
   remoteJoinFocus: string | undefined;
   /** 定位完了清掉它，之后正常打开设置不再定位 */
@@ -543,6 +547,7 @@ export function SettingsDialog({
                   {...(remoteJoinFocus ? { focusId: remoteJoinFocus } : {})}
                   {...(clearRemoteJoinFocus ? { onLocated: clearRemoteJoinFocus } : {})}
                 />
+                <AgentTunnelsGroup local={local} rooms={rooms} defaultRoomId={currentRoomId} />
                 <NetworkProxySettingsGroup local={local} />
                 <DataUsageSettingsGroup local={local} />
                 <KeepAwakeSettingsGroup local={local} />
@@ -719,9 +724,14 @@ export function SettingsDialog({
               </section>
             )}
 
-            <p className="settings-local-note settings-persistence-note">
-              {t("所有偏好即时生效，并且只保存在当前浏览器中。")}
-            </p>
+            {/* Only these pages keep preferences in the browser; This computer, agent runtimes and the like change settings on the server, so that claim does not apply */}
+            {(settingsTab === "chat" ||
+              settingsTab === "notifications" ||
+              settingsTab === "appearance") && (
+              <p className="settings-local-note settings-persistence-note">
+                {t("所有偏好即时生效，并且只保存在当前浏览器中。")}
+              </p>
+            )}
           </div>
         </div>
       </div>

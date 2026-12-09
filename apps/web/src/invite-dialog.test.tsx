@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { Participant } from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { InviteDialog } from "./invite-dialog";
+import { GuestMemberActions, InviteDialog } from "./invite-dialog";
 
 afterEach(() => {
   cleanup();
@@ -165,5 +166,77 @@ describe("InviteDialog 撤销邀请", () => {
     dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "撤销" }));
     await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
+  });
+});
+
+describe('GuestMemberActions member-row guest "..." popover', () => {
+  /** An agent guest bob brought in: the popover offers pause / resume and remove */
+  function guestAgent(): Participant {
+    return {
+      id: "00000000-0000-4000-8000-000000000004",
+      roomId: "general",
+      username: "bob-codex",
+      type: "agent",
+      status: "online",
+      joinedAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      access: {
+        kind: "guest",
+        sessionId: "00000000-0000-4000-8000-0000000000e1",
+        expiresAt: null,
+        sponsorName: "bob",
+      },
+    };
+  }
+
+  it("Esc only closes this popover: it no longer bubbles to window and takes the open outer dialog with it; Enter and Space still do not reach the member row (rd #13881)", async () => {
+    const user = userEvent.setup();
+    // Outer dialogs (invite members and the like) close themselves via the window keydown; the member row is the outer layer's React onKeyDown
+    const onWindowKey = vi.fn();
+    const onRowKey = vi.fn();
+    window.addEventListener("keydown", onWindowKey);
+    try {
+      render(
+        <div onKeyDown={onRowKey}>
+          <GuestMemberActions
+            participant={guestAgent()}
+            base="http://styx"
+            adminToken="t"
+            now={Date.now()}
+            onError={() => undefined}
+          />
+        </div>,
+      );
+      const trigger = screen.getByRole("button", { name: "管理 Agent bob-codex" });
+      await user.click(trigger);
+      const popover = screen.getByRole("dialog", { name: "管理访客 bob-codex" });
+      expect(within(popover).getByRole("button", { name: "暂停" })).toBeTruthy();
+      // While the popover is open, other keys travel up as usual
+      await user.keyboard("{ArrowDown}");
+      expect(onRowKey).toHaveBeenCalledTimes(1);
+      expect(onWindowKey).toHaveBeenCalledTimes(1);
+      expect(onWindowKey.mock.calls[0]![0].key).toBe("ArrowDown");
+      // Esc: the popover closes; the member-row layer still receives it, window receives nothing
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(onRowKey).toHaveBeenCalledTimes(2);
+      expect(onRowKey.mock.calls[1]![0].key).toBe("Escape");
+      expect(onWindowKey).toHaveBeenCalledTimes(1);
+      // Once the popover is closed, Esc is no longer intercepted
+      await user.keyboard("{Escape}");
+      expect(onWindowKey).toHaveBeenCalledTimes(2);
+      expect(onWindowKey.mock.calls[1]![0].key).toBe("Escape");
+      expect(onRowKey).toHaveBeenCalledTimes(3);
+      // Enter and Space are not handed to the outer row (the member row would treat them as tapping the whole row); with the key on the "..." button, it still taps it
+      await user.click(trigger);
+      expect(screen.getByRole("dialog", { name: "管理访客 bob-codex" })).toBeTruthy();
+      await user.keyboard("{Enter}");
+      expect(screen.queryByRole("dialog")).toBeNull();
+      await user.keyboard(" ");
+      expect(screen.getByRole("dialog", { name: "管理访客 bob-codex" })).toBeTruthy();
+      expect(onRowKey).toHaveBeenCalledTimes(3);
+    } finally {
+      window.removeEventListener("keydown", onWindowKey);
+    }
   });
 });

@@ -4,19 +4,25 @@ import { t } from "./i18n";
 import { Button } from "./button";
 
 /**
- * 首次使用引导：第一次打开网页的房主，带着做完三件事——接入 Agent、开通知、连 IM。
- * 可以跳过；做完或跳过后不再出现。之前就用过的人（本机已有昵称）不显示。
+ * First-use guide: the owner opening the web UI for the first time is walked through a few
+ * things — adding an agent, turning on notifications, setting an owner password (only on the
+ * Styx machine or an owner device), connecting IM. It can be skipped; once done or skipped it
+ * never appears again. Whether it pops up is remembered by Styx (the server records it and
+ * /api/meta tells the owner): changing device, browser or clearing site data no longer brings
+ * it back, and a Styx that already has an agent or a Feishu / WeChat connection (not deleted)
+ * does not show it either. The local browser check stays as it was, so the genuine first-open
+ * experience is unchanged (the first screen does not wait for an API call).
  */
 export const ONBOARDING_STORAGE_KEY = "styxroom.onboarding";
 
-/** 页面加载时判断：本机还没有昵称，说明是第一次用，标成待引导 */
+/** Decided when the page loads: no nickname stored on this machine means first use, so mark it as awaiting the guide */
 export function markOnboardingIfNew(storage: Storage, usernameKey: string): void {
   try {
     if (!storage.getItem(usernameKey) && !storage.getItem(ONBOARDING_STORAGE_KEY)) {
       storage.setItem(ONBOARDING_STORAGE_KEY, "pending");
     }
   } catch {
-    // 存储不可用就不引导
+    // When storage is unavailable, do not guide
   }
 }
 
@@ -32,17 +38,27 @@ export function finishOnboarding(storage: Storage): void {
   try {
     storage.setItem(ONBOARDING_STORAGE_KEY, "done");
   } catch {
-    // 存不了下次还会出现，不影响使用
+    // If it cannot be saved it appears again next time; that does not affect use
   }
 }
 
+/** Tell the server the guide is done ("Start using" and "Skip" both count): it never pops up again on another device or browser. Throws on failure; the caller decides whether that matters */
+export async function finishOnboardingOnServer(base: string, token: string): Promise<void> {
+  const response = await fetch(`${base}/api/onboarding`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ state: "done" }),
+  });
+  if (!response.ok) throw new Error(t("请求失败 ({0})", { 0: response.status }));
+}
+
 export type OnboardingStep = {
-  id: "agent" | "notifications" | "im";
+  id: "agent" | "notifications" | "password" | "im";
   title: string;
   description: string;
   action: string;
   done: boolean;
-  /** 这一步当前做不了时的说明（比如浏览器不支持通知） */
+  /** Why this step cannot be done right now (e.g. the browser does not support notifications) */
   unavailable?: string;
   onAction: (trigger: HTMLButtonElement) => void;
 };
@@ -80,7 +96,7 @@ export function OnboardingGuide({
         <p className="onboarding-eyebrow">
           {t("第一次使用 · 已完成 {0}/{1}", { 0: doneCount, 1: steps.length })}
         </p>
-        <h2 id={titleId}>{t("三步开始用 StyxRoom")}</h2>
+        <h2 id={titleId}>{t("{0} 步开始用 StyxRoom", { 0: steps.length })}</h2>
         <p>{t("每一步都可以以后再做，在右侧栏和设置里都能找到。")}</p>
       </header>
       <ol className="onboarding-steps">
@@ -107,7 +123,7 @@ export function OnboardingGuide({
           </li>
         ))}
       </ol>
-      {/* 文档链接放在底部、排在按钮后面：打开时焦点仍落在要做的那一步（或「开始使用」）上，样式里反向排到左边 */}
+      {/* The docs link sits at the bottom, after the buttons: focus still lands on the step to do (or "Start using") when it opens; the styles lay it out on the left */}
       <footer>
         <Button variant={allDone ? "primary" : "secondary"} onClick={onClose}>
           {allDone ? t("开始使用") : t("跳过，以后再说")}

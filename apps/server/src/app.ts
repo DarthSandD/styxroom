@@ -33,7 +33,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { userFs, userFsPromises } from "./user-fs.js";
 import { appendVary, staticCacheControl } from "./static-web.js";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import cors from "@fastify/cors";
@@ -59,6 +59,7 @@ import {
   redeemInviteRequestSchema,
   renewAccessRequestSchema,
   startImLoginRequestSchema,
+  updateAgentIdentityRequestSchema,
   connectMailboxRequestSchema,
   MAIL_FLAGS_MAX_IDS,
   mailUidSchema,
@@ -73,6 +74,7 @@ import {
   setImAutoRouteRequestSchema,
   setImRoomRequestSchema,
   submitImLoginCodeRequestSchema,
+  updateOnboardingRequestSchema,
   type ImChannel,
   type ChatMessage,
   type ClientEvent,
@@ -167,6 +169,7 @@ import {
 import { ModelCatalog } from "./model-catalog.js";
 import { hostBypassesProxy, proxiedFetch, type ProxyTarget } from "./proxy-fetch.js";
 import { OwnerDevices, isOwnerDeviceToken } from "./owner-devices.js";
+import { Onboarding } from "./onboarding.js";
 import {
   OWNER_PASSWORD_MAX,
   OWNER_PASSWORD_MIN,
@@ -218,6 +221,7 @@ import { MailHub } from "./mail/mail-hub.js";
 import { realMailClients, replySubject, type MailClients, type MailDraft } from "./mail/mailbox.js";
 import type { StoredMailbox } from "./mail/mail-store.js";
 import type { ImChannelDriver } from "./im/types.js";
+import { AgentTunnelManager, type AgentTunnelManagerOptions } from "./agent-tunnels.js";
 
 /**
  * admin：持有共享 join token 的房主与其 Agent（房主页面只在 Server 所在电脑上拿到它）；
@@ -244,6 +248,8 @@ type Connection = {
   features?: string[] | undefined;
   /** 还在加入队列里排着的消息数：加入完成前收到的消息跟在后面按顺序处理 */
   queued?: number;
+  /** Arrived over the "Remote agents" long-lived connection: it can only join with the credentials Styx gave to this remote (tunnelSession is its session) */
+  tunnel?: { sessionId: string | undefined };
 };
 
 export type ConfiguredUrl = string | (() => string);
@@ -353,6 +359,18 @@ export type BuildAppOptions = {
    * 由 index.ts 注入
    */
   remoteJoins?: { dir: string; runJoinCli?: RunJoinCli };
+  /**
+   * Remote agents (agent-tunnels.ts, long-lived connections Styx dials out on). On by default (off in the sandbox); false disables it;
+   * tests can pass retry and timeout parameters
+   */
+  agentTunnels?:
+    | false
+    | Partial<
+        Pick<
+          AgentTunnelManagerOptions,
+          "retry" | "pairTimeoutMs" | "helloTimeoutMs" | "keepAliveMs"
+        >
+      >;
   /** 运行时全局配置里的地址和密钥；省略即不提供（测试默认关闭，免得读写真实的 ~/.claude、~/.codex），由 index.ts 注入 */
   runtimeCredentials?: RuntimeCredentialStore;
   /** 多套供应商：测试注入 cc-switch 目录、钥匙串查询等 */
@@ -544,6 +562,26 @@ export function agentCliUpdateResult(job: AgentCliJob): Record<string, string> {
 
 /** 里程碑在白板上留多久再自动归档 */
 const MILESTONE_ARCHIVE_MS = 3 * 24 * 60 * 60_000;
+
+/**
+ * Endpoints a remote agent may use over the tunnel (method + route template): exactly the ones the Bridge and Styx MCP need.
+ * Local management (/api/local/*), room creation, invites and settings are never allowed; add another endpoint here if the Bridge ever needs it
+ */
+const TUNNEL_ROUTES = new Set([
+  "GET /health",
+  "GET /agent.md",
+  "GET /ws",
+  "POST /mcp",
+  "GET /mcp",
+  "DELETE /mcp",
+  "GET /api/rooms",
+  "GET /api/rooms/:roomId/messages",
+  "GET /api/rooms/:roomId/participants",
+  "GET /api/rooms/:roomId/whiteboard",
+  "GET /api/rooms/:roomId/attachments",
+  "POST /api/rooms/:roomId/attachments",
+  "GET /api/attachments/:id",
+]);
 
 /** 「所有房间的进展」里每个房间最多带几条里程碑（最近的） */
 const OVERVIEW_MILESTONES = 10;
@@ -872,6 +910,61 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
   // 本机凭据（IM 的 App Secret、运行时供应商的 key、邮箱授权码）共用一把本机密钥加密
   const secretBox = SecretBox.open(options.imKeyPath);
+  // Remote agents: Styx connects to the remote's styx join --listen; the remote agent's requests arrive over this long-lived connection (agent-tunnels.ts)
+  const agentTunnels =
+    sandbox || options.agentTunnels === false
+      ? undefined
+      : new AgentTunnelManager({
+          db: database.connection(),
+          access,
+          secrets: secretBox,
+          ingress: (stream) => app.server.emit("connection", stream),
+          roomExists: (roomId) => Boolean(database.getRoom(roomId)),
+          // A same-named member can only keep being used when it is itself (its current session, or an offline record left by the same remote agent that was removed)
+          nameAvailable: (roomId, name, ownSessionId) => {
+            const existing = database.findParticipant(roomId, name);
+            if (!existing) return true;
+            const session = guestSessionOf(existing)?.session;
+            return Boolean(
+              session && (session.id === ownSessionId || (session.remote && session.revokedAt)),
+            );
+          },
+          endSession: (sessionId) => {
+            endSessionConnections([sessionId], "revoked");
+            refreshAccessPresence([sessionId]);
+          },
+          styx: { name: hostname(), version: feedback?.version ?? "dev" },
+          log: app.log,
+          ...(typeof options.agentTunnels === "object" ? options.agentTunnels : {}),
+        });
+  if (agentTunnels) {
+    // Requests from a tunnel: only allow endpoints an agent needs, and any credentials must be the ones Styx gave to this remote
+    app.addHook("onRequest", (request, reply, done) => {
+      const socket = request.raw.socket as { agentTunnel?: boolean } | null;
+      if (!socket?.agentTunnel) return done();
+      const tunnel = agentTunnels.tunnelOf(socket);
+      if (!tunnel || !TUNNEL_ROUTES.has(`${request.method} ${request.routeOptions.url ?? ""}`)) {
+        reply.code(403).send({
+          ...errorText(serverText("error.agentTunnel.forbidden")),
+          code: "TUNNEL_FORBIDDEN",
+        });
+        return;
+      }
+      const token = bearerToken(request);
+      if (token !== undefined && !tunnelToken(tunnel.sessionId, token)) {
+        reply
+          .code(403)
+          .send({ ...errorText(serverText("error.agentTunnel.wrongToken")), code: "TUNNEL_TOKEN" });
+        return;
+      }
+      done();
+    });
+  }
+  /** Whether the credentials used in the tunnel are the ones Styx gave to this remote */
+  function tunnelToken(sessionId: string | undefined, token: string | undefined): boolean {
+    if (!sessionId || !token || !isGuestToken(token)) return false;
+    return access.resolveToken(token, clock())?.session.id === sessionId;
+  }
   const imStore = new ImStore(database.connection(), secretBox);
   const mailStore = new MailStore(database.connection(), secretBox);
   const ownerDevices = new OwnerDevices(database.connection(), {
@@ -1751,6 +1844,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     for (const [invocationId, trace] of traces)
       if (trace.roomId === roomId) traces.delete(invocationId);
     dropRoomApprovals(roomId);
+    // A remote agent's session in this room goes away with the room: ask the remote to stop the agent and wait for the owner to pick another room
+    agentTunnels?.syncSessions();
     for (const id of participantIds) {
       agentSessions.delete(id);
       agentContexts.delete(id);
@@ -2097,6 +2192,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ...(networkProxy ? { networkProxy } : {}),
     ...(options.publicUrlSetting ? { publicUrl: options.publicUrlSetting } : {}),
     ...(options.remoteJoins && !sandbox ? { remoteJoins: options.remoteJoins } : {}),
+    ...(agentTunnels ? { agentTunnels } : {}),
     ...(telemetry ? { telemetry } : {}),
   });
 
@@ -2262,6 +2358,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         sessionId: resolved.session.id,
         expiresAt: resolved.expiresAt,
         ...(resolved.sponsor ? { sponsorName: resolved.sponsor.username } : {}),
+        ...(resolved.session.remote ? { remote: true } : {}),
         ...(resolved.state === "expired" || resolved.state === "revoked" ? { ended: true } : {}),
         ...(resolved.state === "revoked" ? { revoked: true } : {}),
         ...(resolved.state === "paused" ? { paused: true } : {}),
@@ -2272,6 +2369,22 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   /** 到期或被移除的访客留在离线列表里（带「已到期」标记），房主可续期，访客下次也可能再加入 */
   function participantsOf(roomId: string): Participant[] {
     return database.listParticipants(roomId).map(withAccess);
+  }
+
+  /**
+   * Set or clear an agent's identity in this room (what it is good at / responsible for, rd #13880): write it to the DB, replace the copy held by its live connections,
+   * and broadcast it to the room (member bar and @ completion follow). Each agent sees the new one next time it fetches the member list, and its own Bridge
+   * rebuilds the "your role description" in its prompt from its own row in that list. An empty identity clears it, back to what it reported when joining
+   */
+  function setAgentIdentity(target: Participant, identity: string, by: string): Participant {
+    if (target.type !== "agent")
+      throw new StyxError("NOT_AN_AGENT", serverText("error.identity.agentOnly"));
+    const next = database.setParticipantIdentity(target.id, identity, by);
+    for (const connection of onlineByName.get(participantKey(next.roomId, next.username)) ?? []) {
+      if (connection.participant?.id === next.id) connection.participant = next;
+    }
+    broadcast(next.roomId, { type: "presence.changed", participant: withAccess(next) });
+    return next;
   }
 
   const endedMessages = {
@@ -2302,6 +2415,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           return session ? [session.roomId] : [];
         }),
       );
+      // The owner removed a remote agent from the member list: it no longer stays in that room (the pairing is kept; another room can be picked in Settings)
+      agentTunnels?.syncSessions();
     }
   }
 
@@ -3202,10 +3317,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       if (agent.id === participant.id && !options.relay) continue;
       // 主 Agent 接手了：@ 到的离线 Agent 不再另外排队，免得它回来后把同一件事再做一遍
       if (implicit && agent.id !== implicit.id && awayAgent(agent)) continue;
+      // A guest's own agents need no approval; the owner's agents (local ones, and remote agents the owner connected) do
+      const targetGuest = guestSessionOf(agent);
       const needsApproval =
         senderGuest &&
         !senderGuest.allowAgents &&
-        !guestSessionOf(agent) &&
+        (!targetGuest || targetGuest.session.remote === true) &&
         !(answered && answered.agentId === agent.id);
       const blocked = needsApproval
         ? {
@@ -4796,6 +4913,30 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const owner = database.setParticipantStatus(created.id, "offline");
     broadcast(roomId, { type: "presence.changed", participant: withAccess(owner) });
     return owner;
+  }
+
+  /**
+   * styx_identity_set: an agent changes its own or another agent's identity in this room (rd #13880). Changing its own is always allowed, the same as writing
+   * --persona when joining (guest-brought agents included); changing another agent is only allowed in a task the owner personally started, because the identity goes into that agent's prompt
+   * and must not let guests, or agent-to-agent conversations with no human behind them, redefine each other. A task relayed from another room on the owner's behalf counts too; only members of this room are changed
+   */
+  function setIdentityForAgent(
+    agent: Participant,
+    input: { agent?: string | undefined; identity: string },
+  ): Participant {
+    const name = input.agent?.trim().replace(/^@/, "") ?? "";
+    const self = !name || name.toLocaleLowerCase() === agent.username.toLocaleLowerCase();
+    if (!self) ownerTask(agent, serverText("action.setIdentity"));
+    const target = self
+      ? database.getParticipant(agent.id)
+      : database.findParticipant(agent.roomId, name);
+    if (!target || target.type !== "agent") {
+      throw new StyxError(
+        "AGENT_NOT_FOUND",
+        serverText("error.identity.agentNotFound", { name: name || agent.username }),
+      );
+    }
+    return setAgentIdentity(target, input.identity, agent.username);
   }
 
   /**
@@ -6442,6 +6583,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ...(options.now ? { now: options.now } : {}),
   });
 
+  /** The first-use guide is remembered by Styx: once the owner dismissed it, or has already had an agent / a Feishu or WeChat connection, it never pops up again (see onboarding.ts) */
+  const onboarding = new Onboarding({
+    database,
+    hasImConnections: () => imHub.listAll().length > 0,
+  });
+
   /* ---------- 邮箱连接器：Agent 读邮件、代发邮件，新邮件提醒房主 ---------- */
 
   const mailClients = options.mail?.clients ?? realMailClients;
@@ -7318,6 +7465,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             const token = ownerTokenFor(request);
             return {
               joinToken: token,
+              // Whether the first-use guide should appear: remembered by Styx, so signing in on another device does not bring it back
+              onboarding: onboarding.state(),
               // 其他设备上的登录只拿到自己的设备令牌；接入 Agent 的命令要在 Server 所在电脑上复制
               ...(token === joinToken
                 ? {
@@ -7328,6 +7477,18 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           })()
         : {}),
     };
+  });
+
+  /**
+   * The owner dismissed the first-use guide ("Start using" and "Skip" both count): recorded on Styx, so it never pops up again on another device or browser.
+   * Owner only (this machine or a signed-in owner device); sending it twice is harmless
+   */
+  app.put("/api/onboarding", async (request, reply) => {
+    if (!adminOnly(request, reply)) return reply;
+    const parsed = updateOnboardingRequestSchema.safeParse(request.body);
+    if (!parsed.success)
+      return reply.code(400).send({ ...errorText(serverText("error.request.invalid")) });
+    return { onboarding: onboarding.finish() };
   });
 
   /**
@@ -8326,6 +8487,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       cancelSchedule: (id) => changeSchedule(participant, id, "cancel"),
       createRoom: (input) => createRoomForAgent(participant, input),
       postToRoom: (input) => postToRoomForAgent(participant, input),
+      setIdentity: (input) => setIdentityForAgent(participant, input),
       formatScheduleTime,
       wait: (input) => waitForInvocation(participant, input),
       readAttachment: (input) => readAttachmentForAgent(participant, input),
@@ -9082,6 +9244,41 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     },
   );
 
+  /** The owner changes an agent's identity in this room (rd #13880); an empty identity clears it */
+  app.put<{ Params: { roomId: string; participantId: string } }>(
+    "/api/rooms/:roomId/participants/:participantId/identity",
+    async (request, reply) => {
+      const params = roomParamsSchema.safeParse(request.params);
+      const participantId = z.string().uuid().safeParse(request.params.participantId);
+      const body = updateAgentIdentityRequestSchema.safeParse(request.body);
+      if (!params.success || !participantId.success || !body.success)
+        return reply.code(400).send({ ...errorText(serverText("error.request.invalid")) });
+      if (!adminOnly(request, reply)) return reply;
+      const target = database.getParticipant(participantId.data);
+      if (!target || target.roomId !== params.data.roomId) {
+        return reply.code(404).send({
+          ...errorText(serverText("error.member.notFound")),
+          code: "PARTICIPANT_NOT_FOUND",
+        });
+      }
+      // Recorded as changed by: the owner's own name in this room (a guest cannot impersonate the owner with the owner's password; same check as connecting IM)
+      const owner = database.findParticipant(params.data.roomId, body.data.ownerName);
+      if (!owner || owner.type !== "human" || guestSessionOf(owner)) {
+        return reply
+          .code(400)
+          .send({ ...errorText(serverText("error.im.ownerIdentity")), code: "NOT_A_MEMBER" });
+      }
+      try {
+        return {
+          participant: withAccess(setAgentIdentity(target, body.data.identity, owner.username)),
+        };
+      } catch (error) {
+        if (error instanceof StyxError) return reply.code(400).send(styxErrorBody(error));
+        throw error;
+      }
+    },
+  );
+
   /** 工作区文件与 git 变更的只读浏览：房主可看；访客要房主在房间设置里打开 */
   registerWorkspaceFileRoutes(app, {
     room: (roomId) => database.getRoom(roomId),
@@ -9460,10 +9657,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   app.get("/ws", { websocket: true }, (socket, request) => {
+    const tunnel = agentTunnels?.tunnelOf(request.raw.socket);
     const connection: Connection = {
       socket,
       lastHeartbeat: Date.now(),
       local: isLocal(request).local,
+      ...(tunnel ? { tunnel: { sessionId: tunnel.sessionId } } : {}),
     };
     connections.add(connection);
 
@@ -9603,6 +9802,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           return;
         }
         const principal = principalForToken(event.token);
+        // A tunneled connection only accepts the credentials Styx gave to this remote (owner tokens and other guests' tokens do not work)
+        if (connection.tunnel && !tunnelToken(connection.tunnel.sessionId, event.token)) {
+          send(socket, {
+            type: "error",
+            code: "TUNNEL_TOKEN",
+            ...wsText(serverText("error.agentTunnel.wrongToken")),
+          });
+          socket.close(1008, "Forbidden");
+          return;
+        }
         if (!principal) {
           // 区分「从没被邀请」和「访问已到期 / 被移除」，后者给出明确原因
           const ended = isGuestToken(event.token)
@@ -10270,6 +10479,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       void keepAwake?.start();
       archiveStaleMilestones();
       await localAgents?.start();
+      agentTunnels?.start();
       if (!sandbox) imHub.start();
       mailHub.start();
       supersedeStale();
@@ -10302,6 +10512,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
     await imHub.close();
     await mailHub.close();
+    await agentTunnels?.close();
     clearInterval(heartbeatTimer);
     clearInterval(invocationTimer);
     clearInterval(branchTimer);

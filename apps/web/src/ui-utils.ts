@@ -74,3 +74,33 @@ export function moveRadioSelection(
   select(next);
   radios[next]?.focus();
 }
+
+/**
+ * Whether node sits inside ancestor (across shadow roots too). Popovers use it to tell whether
+ * the container that is scrolling is the one they hang from: context menus and hover tips only
+ * close when their own container scrolls away; the chat scrolling to the bottom on a new message
+ * or another panel refreshing leaves them alone.
+ */
+export function containsAcrossShadow(
+  ancestor: EventTarget | null,
+  node: Node | null | undefined,
+): boolean {
+  for (let current: Node | null | undefined = node; current;) {
+    if (current === ancestor || (ancestor instanceof Node && ancestor.contains(current)))
+      return true;
+    const root = current.getRootNode();
+    current = root instanceof ShadowRoot ? root.host : undefined;
+  }
+  return false;
+}
+
+/**
+ * Small buttons nested inside a clickable row (the gear, @ and tags on a member row, the "..."
+ * on a guest row in the invite dialog): Enter and Space must not reach the outer row, which
+ * would treat the keypress as a click on the whole row; other keys keep bubbling. Do not stop
+ * propagation entirely: Esc has to reach window / document, where open dialogs listen to close
+ * themselves — blocking it makes Esc unable to close anything (rd #13881).
+ */
+export function stopActivationKeys(event: ReactKeyboardEvent<HTMLElement>) {
+  if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+}

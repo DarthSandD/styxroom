@@ -2,9 +2,10 @@ import { Fragment } from "react";
 import { t } from "./i18n";
 import { PanelResizer, type ResizablePanel } from "./panel-resizer";
 import { FilePreview } from "./attachments";
-import { fitSideTabs } from "./ui-utils";
+import { fitSideTabs, stopActivationKeys } from "./ui-utils";
 import { sidePanelTabs, type MobilePanel, type SidePanelTab } from "./app-storage";
 import { Icon } from "./app-icons";
+import { customPersona } from "./persona";
 import { Tooltip } from "./tooltip";
 import {
   ProgressPanel,
@@ -16,13 +17,13 @@ import { WhiteboardPanel } from "./whiteboard";
 import { avatarHueStyle, AvatarGlyph } from "./avatar";
 import { OutdatedBadge } from "./local-agent-updates";
 import { MemberWorkspaceBadge, memberWorkspaceCwdHint } from "./member-workspace";
-import { LeadMark, MemberElapsed, MemberName, MemberNameRow } from "./member-badge";
+import { LeadMark, MemberBusyDot, MemberElapsed, MemberName, MemberNameRow } from "./member-badge";
 import { MemberHiveToolsBadge } from "./member-styx-tools";
 import { MemberContextBadge } from "./member-context";
 import { memberModel, useRuntimeModels, type RuntimeModelLists } from "./agent-models";
 import { MemberSandboxBadge } from "./member-sandbox";
 import { GuestMemberActions, GuestAccessBadge } from "./invite-dialog";
-import { agentProviderLabel, participantStatusLabel } from "./agent-setup";
+import { agentProviderLabel } from "./agent-setup";
 import type { Participant, WhiteboardEntry } from "@styxroom/protocol";
 import type {
   Dispatch,
@@ -396,6 +397,8 @@ export function SidePanel({
                                 hint={memberWorkspaceCwdHint(participant, roomWorkspace)}
                               />
                               {isLeadAgent(participant) && <LeadMark />}
+                              {/* The busy dot sits next to the timer; idle draws nothing, and this row no longer leaves a gap on the far right */}
+                              {participant.status === "busy" && <MemberBusyDot />}
                               {task?.runningSince && <MemberElapsed since={task.runningSince} />}
                               {/* 只放需要人看一眼的标签；正常状态什么都不挂。放不下时先藏计时、再收成小圆标，名字优先 */}
                               <span className="member-badges">
@@ -419,7 +422,7 @@ export function SidePanel({
                                       closeMobilePanel(false);
                                       appendMention(participant.username);
                                     }}
-                                    onKeyDown={(event) => event.stopPropagation()}
+                                    onKeyDown={stopActivationKeys}
                                   >
                                     @
                                   </Pressable>
@@ -472,7 +475,7 @@ export function SidePanel({
                                     participant.context ? (
                                       <MemberContextBadge key="context" participant={participant} />
                                     ) : undefined,
-                                    customPersona(participant.persona),
+                                    memberPersonaLabel(participant),
                                   ])}
                                 </>
                               ) : (
@@ -480,12 +483,6 @@ export function SidePanel({
                               )}
                             </small>
                           </span>
-                          <Tooltip content={participantStatusLabel(participant.status)}>
-                            <span
-                              className={`status-dot ${participant.status}`}
-                              aria-label={participantStatusLabel(participant.status)}
-                            />
-                          </Tooltip>
                         </div>
                       </Tooltip>
                       {memberMoreButton(participant)}
@@ -529,6 +526,8 @@ export function SidePanel({
                                   <strong className="member-name-row">
                                     <MemberName name={participant.username} />
                                     {isLeadAgent(participant) && <LeadMark />}
+                                    {/* The busy dot sits next to the timer; idle draws nothing, and this row no longer leaves a gap on the far right */}
+                                    {participant.status === "busy" && <MemberBusyDot />}
                                     {participant.type === "agent" &&
                                       agentSettingsButton(participant.username)}
                                     {isOwner && authToken && participant.access && (
@@ -558,9 +557,13 @@ export function SidePanel({
                                           0: agentProviderLabel(participant.provider),
                                         })
                                       ) : (
-                                        t("{0} · 离线", {
-                                          0: agentProviderLabel(participant.provider),
-                                        })
+                                        // Offline still shows the identity: @-ing it queues, and it picks the work up when it returns
+                                        joinDots([
+                                          t("{0} · 离线", {
+                                            0: agentProviderLabel(participant.provider),
+                                          }),
+                                          memberPersonaLabel(participant),
+                                        ])
                                       )
                                     ) : (
                                       t("Human · 离线")
@@ -694,10 +697,24 @@ export function offlineReconnectHint(
     : undefined;
 }
 
-/** 接入时没写角色说明会默认成「通用协作 Agent」：每个人都一样，不用占地方 */
-export function customPersona(persona: string | undefined): string | undefined {
-  const value = persona?.trim();
-  return value && value !== "通用协作 Agent" ? value : undefined;
+export { customPersona };
+
+/**
+ * The identity in the subtitle (what it is good at, what it owns): truncated with an ellipsis when it
+ * does not fit, full text on hover; one more line says who set it when it was set in Styx
+ */
+function memberPersonaLabel(participant: Participant): ReactNode {
+  const persona = customPersona(participant.persona);
+  if (!persona) return undefined;
+  const edited = participant.personaEdited;
+  return (
+    <Tooltip
+      key="persona"
+      content={edited ? `${persona}\n${t("{0} 设置的身份", { 0: edited.by })}` : persona}
+    >
+      <span>{persona}</span>
+    </Tooltip>
+  );
 }
 
 export type AgentTaskSummary = {

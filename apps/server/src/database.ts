@@ -81,6 +81,10 @@ type ParticipantRow = {
   type: ParticipantType;
   status: ParticipantStatus;
   persona: string | null;
+  /** Identity set by the owner on the web, or by an agent with styx_identity_set; when present it replaces the persona reported at join, and reconnects do not overwrite it */
+  identity: string | null;
+  identity_by: string | null;
+  identity_at: string | null;
   provider: string | null;
   joined_at: string;
   last_seen_at: string;
@@ -483,7 +487,10 @@ function mapParticipant(row: ParticipantRow): Participant {
     username: row.username,
     type: row.type,
     status: row.status,
-    ...(row.persona ? { persona: row.persona } : {}),
+    ...(row.identity ? { persona: row.identity } : row.persona ? { persona: row.persona } : {}),
+    ...(row.identity && row.identity_by && row.identity_at
+      ? { personaEdited: { by: row.identity_by, at: row.identity_at } }
+      : {}),
     ...(row.provider ? { provider: row.provider } : {}),
     joinedAt: row.joined_at,
     lastSeenAt: row.last_seen_at,
@@ -1293,6 +1300,12 @@ export class StyxDatabase {
       // Styx MCP 未读游标；NULL 表示该 Agent 还没建立过游标
       this.db.exec("ALTER TABLE participants ADD COLUMN inbox_seq INTEGER");
     }
+    if (!participantColumns.some((column) => column.name === "identity")) {
+      // Identity set inside Styx (rd #13880): stored separately; the --persona an agent reports on reconnect only writes persona and never overwrites it
+      this.db.exec("ALTER TABLE participants ADD COLUMN identity TEXT");
+      this.db.exec("ALTER TABLE participants ADD COLUMN identity_by TEXT");
+      this.db.exec("ALTER TABLE participants ADD COLUMN identity_at TEXT");
+    }
     if (!participantColumns.some((column) => column.name === "last_active_at")) {
       // 成员列表按最近活跃排序：last_seen_at 连上、重连也会改，Server 一重启顺序就成了重连先后（rd #12485）
       this.db.exec("ALTER TABLE participants ADD COLUMN last_active_at TEXT");
@@ -1977,6 +1990,37 @@ export class StyxDatabase {
       .prepare("SELECT * FROM participants WHERE room_id = ?")
       .all(roomId) as ParticipantRow[];
     return sortParticipantsByLastSeen(rows.map(mapParticipant));
+  }
+
+  /**
+   * Whether this Styx has ever had an agent: any room has had an agent member, or a local agent was configured or removed.
+   * Lets the first-use guide judge "already in use" (see onboarding.ts); only checks existence, never loads a list
+   */
+  hasAgents(): boolean {
+    const exists = (sql: string) => this.db.prepare(sql).get() !== undefined;
+    return (
+      exists("SELECT 1 FROM participants WHERE type = 'agent' LIMIT 1") ||
+      exists("SELECT 1 FROM local_agents LIMIT 1") ||
+      exists("SELECT 1 FROM removed_local_agents LIMIT 1")
+    );
+  }
+
+  /**
+   * Set or clear a member's identity in this room (what it is good at / responsible for). An empty identity clears it, back to the role description it reported when joining;
+   * by records who changed it. Only this column is stored; when an agent reconnects, upsertParticipant writes persona and leaves it alone.
+   * An identity is one line: newlines or runs of whitespace from REST or MCP are collapsed to a single space (the web dialog does the same), so it never spans lines in a prompt
+   */
+  setParticipantIdentity(id: string, identity: string | undefined, by: string): Participant {
+    const value = identity?.trim().replace(/\s+/g, " ") || null;
+    this.db
+      .prepare(
+        "UPDATE participants SET identity = ?, identity_by = ?, identity_at = ? WHERE id = ?",
+      )
+      .run(value, value ? by : null, value ? new Date().toISOString() : null, id);
+    const participant = this.getParticipant(id);
+    if (!participant)
+      throw new StyxError("PARTICIPANT_NOT_FOUND", serverText("error.member.notFound"));
+    return participant;
   }
 
   setParticipantStatus(id: string, status: ParticipantStatus): Participant {
