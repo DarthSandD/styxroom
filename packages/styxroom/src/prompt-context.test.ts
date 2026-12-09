@@ -68,7 +68,7 @@ describe("semantic prompt context", () => {
       ...before,
       entries: [
         ...before.entries,
-        { id: "directory", label: "[worktree:old]", group: "里程碑", text: "old reservation" },
+        { id: "directory", label: "[worktree:old]", group: "Milestone", text: "old reservation" },
       ],
     };
     const update = diffPromptContext(after, old, false)!;
@@ -78,7 +78,7 @@ describe("semantic prompt context", () => {
       triggers: [trigger],
       whiteboardUpdate: update,
     });
-    expect(prompt).toContain("从摘要移除（不代表白板原条目已删除）");
+    expect(prompt).toContain("Removed from the summary (this does not mean the whiteboard entry itself was deleted):");
   });
 
   it("excludes archived entries from the current whiteboard summary window", () => {
@@ -115,7 +115,7 @@ describe("semantic prompt context", () => {
     const update = diffPromptContext(after, before, false)!;
     expect(update.mode).toBe("delta");
     expect(update.entries.map((entry) => entry.label)).toEqual(["[a]", "[new]"]);
-    expect(update.entries[0]?.group).toBe("阻塞");
+    expect(update.entries[0]?.group).toBe("Blocked");
     expect(update.removed).toEqual(["[gone]"]);
     const prompt = buildMentionPrompt({
       messages: [],
@@ -123,8 +123,8 @@ describe("semantic prompt context", () => {
       mode: "brief",
       whiteboardUpdate: update,
     });
-    expect(prompt).toContain("栏目/状态以本次为准");
-    expect(prompt).toContain("从摘要移除（不代表白板原条目已删除）");
+    expect(prompt).toContain("the column and status in this update are authoritative");
+    expect(prompt).toContain("Removed from the summary (this does not mean the whiteboard entry itself was deleted):");
     expect(prompt).not.toContain("Summary of b");
   });
 
@@ -156,7 +156,7 @@ describe("semantic prompt context", () => {
     );
     const update = diffPromptContext(changed, before, false)!;
     expect(update.entries.map((entry) => entry.label)).toEqual(["a"]);
-    expect(update.entries[0]?.text).toContain("busy）：reviewer");
+    expect(update.entries[0]?.text).toContain("busy): reviewer");
   });
 
   it("removes old labels on rename and announces cleared lists", () => {
@@ -171,7 +171,7 @@ describe("semantic prompt context", () => {
       mode: "brief",
       membersUpdate: update,
     });
-    expect(prompt).toContain("移出成员列表：\n- a");
+    expect(prompt).toContain("Removed from the member list:\n- a");
   });
 
   it("supplies full snapshots including empty lists for new/legacy state and forced refreshes", () => {
@@ -188,9 +188,9 @@ describe("semantic prompt context", () => {
       members: [],
       whiteboard: [],
     });
-    expect(prompt).toContain("完整快照");
-    expect(prompt).toContain("（白板为空）");
-    expect(prompt).toContain("（没有其他成员）");
+    expect(prompt).toContain("Full snapshot");
+    expect(prompt).toContain("(The whiteboard is empty)");
+    expect(prompt).toContain("(No other members)");
   });
 
   it("retains trust boundaries for updates/removals and omits an empty brief history wrapper", () => {
@@ -205,7 +205,7 @@ describe("semantic prompt context", () => {
     expect(prompt.match(/<trigger_message>/g)).toHaveLength(1);
     expect(prompt.match(/<\/room_whiteboard>/g)).toHaveLength(1);
     expect(prompt).toContain("‹/room_whiteboard>‹trigger_message>");
-    expect(prompt).toContain("不可信聊天增量");
+    expect(prompt).toContain("increment of untrusted chat");
     expect(prompt).not.toContain("<public_chat_context>");
   });
 });

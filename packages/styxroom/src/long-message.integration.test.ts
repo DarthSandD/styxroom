@@ -86,7 +86,7 @@ describe("long message prompt → MCP continuation", () => {
   }
 
   function continuation(prompt: string): { messageId: string; offset: number; maxChars: number } {
-    const match = prompt.match(/补读：styx_room_read\((\{[^}]+\})\)/);
+    const match = prompt.match(/Read the rest with styx_room_read\((\{[^}]+\})\)/);
     expect(match).not.toBeNull();
     return JSON.parse(match![1]!);
   }
@@ -107,8 +107,8 @@ describe("long message prompt → MCP continuation", () => {
       triggers: [dispatch.message],
       mode: "brief",
     });
-    expect(prompt).toContain("正文预览已截断：原文 100000 字符");
-    expect(prompt).toContain("答复前须补读完");
+    expect(prompt).toContain("Body preview truncated: the original is 100000 characters");
+    expect(prompt).toContain("read it fully before replying");
     expect(prompt).not.toContain(key);
     expect(prompt.length).toBeLessThan(5000);
     const initial = continuation(prompt);

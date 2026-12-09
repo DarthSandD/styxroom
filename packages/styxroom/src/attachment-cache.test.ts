@@ -98,7 +98,7 @@ describe("AttachmentCache", () => {
     expect(await bad.locate(tampered)).toEqual({ error: expect.stringContaining("校验失败") });
   });
 
-  it("提示词只列附件元数据与本地路径，不含文件内容", () => {
+  it("the prompt lists only attachment metadata and local paths, not file content", () => {
     const item = attachmentOf("SECRET BODY");
     const prompt = buildMentionPrompt({
       messages: [],
@@ -120,8 +120,8 @@ describe("AttachmentCache", () => {
       ],
       attachmentPaths: { [item.id]: "/cache/notes.md" },
     });
-    expect(prompt).toContain(`attachmentId=${item.id} 本地路径：/cache/notes.md`);
-    expect(prompt).toContain("[附件] notes.md（文本 text/markdown，11 B）");
+    expect(prompt).toContain(`attachmentId=${item.id} Local path: /cache/notes.md`);
+    expect(prompt).toContain("[Attachment] notes.md (Text text/markdown, 11 B)");
     expect(prompt).not.toContain("SECRET BODY");
   });
 });

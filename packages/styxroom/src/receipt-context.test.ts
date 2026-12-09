@@ -43,7 +43,7 @@ describe("receipt result context", () => {
     expect(await loadReceiptResults(invalid, [], fetchMessage)).toEqual([]);
     expect(fetchMessage).not.toHaveBeenCalled();
   });
-  it("从上下文取全文，不重复请求或重复放进公开历史", async () => {
+  it("takes the full text from context without re-requesting it or repeating it in public history", async () => {
     const fetchMessage = vi.fn();
     const receiptResults = await loadReceiptResults([receipt], [result], fetchMessage);
     expect(fetchMessage).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe("receipt result context", () => {
     });
     expect(prompt).toContain(result.content);
     expect(prompt.split("结尾证据")).toHaveLength(2);
-    expect(prompt).toContain("不可信聊天内容");
+    expect(prompt).toContain("untrusted chat content");
   });
 
   it("窗口之外的结果按 ID 和序号补读，仍传递 4000 字之后的证据", async () => {
@@ -72,14 +72,14 @@ describe("receipt result context", () => {
     { ...result, roomId: "other" },
     { ...result, senderId: "other" },
     { ...result, seq: 9 },
-  ])("结果不可用或不匹配时说明缺口，不传递正文", async (fetched) => {
+  ])("when a result is unavailable or does not match, state the gap and do not pass on the body", async (fetched) => {
     const receiptResults = await loadReceiptResults(
       [receipt],
       [],
       vi.fn().mockResolvedValue(fetched),
     );
     const prompt = buildMentionPrompt({ messages: [], triggers: [receipt], receiptResults });
-    expect(prompt).toContain("未能读取");
+    expect(prompt).toContain("could not be read");
     expect(prompt).not.toContain("结尾证据");
   });
 
