@@ -389,7 +389,7 @@ describe("Pi helpers", () => {
 
   it("keeps Bee's data in ~/.styxroom/bee and treats the old pi name as bee", () => {
     expect(beeHome({}, "/home/u")).toBe(path.join("/home/u", ".styxroom", "bee"));
-    expect(beeHome({ HIVE_BEE_HOME: "/tmp/b" }, "/home/u")).toBe(path.resolve("/tmp/b"));
+    expect(beeHome({ STYXROOM_BEE_HOME: "/tmp/b" }, "/home/u")).toBe(path.resolve("/tmp/b"));
     expect(canonicalProvider("pi")).toBe("bee");
     expect(canonicalProvider("bee")).toBe("bee");
     expect(canonicalProvider("codex")).toBe("codex");
@@ -401,8 +401,8 @@ describe("Pi helpers", () => {
       const legacy = path.join(home, ".styxroom", "pi");
       mkdirSync(legacy, { recursive: true });
       writeFileSync(path.join(legacy, "settings.json"), '{"defaultProvider":"deepseek"}');
-      // 设了 HIVE_BEE_HOME 的不动
-      adoptLegacyBeeHome({ HIVE_BEE_HOME: "/elsewhere" }, home);
+      // 设了 STYXROOM_BEE_HOME 的不动
+      adoptLegacyBeeHome({ STYXROOM_BEE_HOME: "/elsewhere" }, home);
       expect(existsSync(legacy)).toBe(true);
       adoptLegacyBeeHome({}, home);
       expect(existsSync(legacy)).toBe(false);
@@ -481,7 +481,7 @@ describe("PiResponder with the faux provider", () => {
 
   beforeAll(() => {
     root = mkdtempSync(path.join(os.tmpdir(), "styx-pi-e2e-"));
-    process.env.HIVE_BEE_HOME = path.join(root, "pinned-home");
+    process.env.STYXROOM_BEE_HOME = path.join(root, "pinned-home");
     process.env.PI_OFFLINE = "1";
   });
 
@@ -895,7 +895,7 @@ process.stdin.on("data", (chunk) => {
 
   beforeAll(async () => {
     root = mkdtempSync(path.join(os.tmpdir(), "styx-bee-user-"));
-    process.env.HIVE_BEE_HOME = path.join(root, "pinned-home");
+    process.env.STYXROOM_BEE_HOME = path.join(root, "pinned-home");
     process.env.PI_OFFLINE = "1";
     writeFileSync(path.join(root, "server.mjs"), STDIO_SERVER);
     // 和 Styx Server 一样的 Streamable HTTP（无状态：每个请求一个 McpServer）

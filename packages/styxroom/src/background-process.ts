@@ -72,12 +72,12 @@ export function windowsCommandLineArgs(args: readonly string[]): string {
  */
 export const WINDOWS_LAUNCH_SCRIPT = [
   "$ErrorActionPreference = 'Stop'",
-  "$launch = @{ FilePath = $env:HIVE_BG_FILE; PassThru = $true }",
-  "if ($env:HIVE_BG_OWN_CONSOLE) { $launch.WindowStyle = 'Hidden' } else { $launch.NoNewWindow = $true }",
-  "if ($env:HIVE_BG_ARGS) { $launch.ArgumentList = $env:HIVE_BG_ARGS }",
-  "if ($env:HIVE_BG_CWD) { $launch.WorkingDirectory = $env:HIVE_BG_CWD }",
-  "$pidFile = $env:HIVE_BG_PID_FILE",
-  "Remove-Item Env:HIVE_BG_FILE, Env:HIVE_BG_ARGS, Env:HIVE_BG_CWD, Env:HIVE_BG_PID_FILE, Env:HIVE_BG_OWN_CONSOLE -ErrorAction SilentlyContinue",
+  "$launch = @{ FilePath = $env:STYXROOM_BG_FILE; PassThru = $true }",
+  "if ($env:STYXROOM_BG_OWN_CONSOLE) { $launch.WindowStyle = 'Hidden' } else { $launch.NoNewWindow = $true }",
+  "if ($env:STYXROOM_BG_ARGS) { $launch.ArgumentList = $env:STYXROOM_BG_ARGS }",
+  "if ($env:STYXROOM_BG_CWD) { $launch.WorkingDirectory = $env:STYXROOM_BG_CWD }",
+  "$pidFile = $env:STYXROOM_BG_PID_FILE",
+  "Remove-Item Env:STYXROOM_BG_FILE, Env:STYXROOM_BG_ARGS, Env:STYXROOM_BG_CWD, Env:STYXROOM_BG_PID_FILE, Env:STYXROOM_BG_OWN_CONSOLE -ErrorAction SilentlyContinue",
   "$p = Start-Process @launch",
   "[IO.File]::WriteAllText($pidFile, [string]$p.Id)",
 ].join("; ");
@@ -129,11 +129,11 @@ export function spawnBackground(
     {
       env: {
         ...env,
-        HIVE_BG_FILE: command,
-        HIVE_BG_ARGS: windowsCommandLineArgs(args),
-        HIVE_BG_CWD: options.cwd ?? "",
-        HIVE_BG_PID_FILE: pidFile,
-        ...(options.windowsOwnConsole ? { HIVE_BG_OWN_CONSOLE: "1" } : {}),
+        STYXROOM_BG_FILE: command,
+        STYXROOM_BG_ARGS: windowsCommandLineArgs(args),
+        STYXROOM_BG_CWD: options.cwd ?? "",
+        STYXROOM_BG_PID_FILE: pidFile,
+        ...(options.windowsOwnConsole ? { STYXROOM_BG_OWN_CONSOLE: "1" } : {}),
       },
       // 不 detached、带 windowsHide：PowerShell 得到一个看不见的控制台，真正的进程共用它
       detached: false,

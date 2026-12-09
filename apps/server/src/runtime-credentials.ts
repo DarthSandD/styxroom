@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   closeSync,
+  fchmodSync,
   fsyncSync,
   mkdirSync,
   lstatSync,
@@ -69,7 +70,7 @@ export type RuntimeCredentialsOptions = {
   claudeDir?: string;
   /** 默认 $CODEX_HOME 或 ~/.codex */
   codexHome?: string;
-  /** 内置 Bee 的数据目录；默认 $HIVE_BEE_HOME 或 ~/.styxroom/bee */
+  /** 内置 Bee 的数据目录；默认 $STYXROOM_BEE_HOME 或 ~/.styxroom/bee */
   beeDir?: string;
   /** Claude Code 的托管配置（优先级最高）；默认按系统的固定位置 */
   claudeManagedSettings?: string;
@@ -903,6 +904,9 @@ export class RuntimeCredentialStore {
       // 目标 CLI 还没建过配置目录（例如从没打开过 opencode）时先建上，目录权限和 CLI 自己建的一样只给本人
       mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
       fd = openSync(temp, "wx", mode);
+      // openSync 的 mode 还要过 umask（umask 0007 时 0644 会变成 0640）：显式定死，
+      // 原文件权限才真保持
+      fchmodSync(fd, mode);
       this.writeContent(fd, content);
       fsyncSync(fd);
       closeSync(fd);

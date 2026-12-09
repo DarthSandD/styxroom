@@ -14,21 +14,21 @@ import { packageRootOfCli } from "./code-version.js";
 export const BEE_MIN_NODE = "22.19.0";
 
 /**
- * Bee 的数据目录：~/.styxroom/bee（HIVE_BEE_HOME 可改），与 packages/styxroom/src/pi-runtime.ts 的 beeHome 一致。
+ * Bee 的数据目录：~/.styxroom/bee（STYXROOM_BEE_HOME 可改），与 packages/styxroom/src/pi-runtime.ts 的 beeHome 一致。
  * 不读写用户自己装的 pi 的 ~/.pi
  */
 export function beeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
-  const override = env.HIVE_BEE_HOME?.trim();
+  const override = env.STYXROOM_BEE_HOME?.trim();
   return override ? path.resolve(override) : path.join(home, ".styxroom", "bee");
 }
 
 /**
  * 改名前（内置 Agent 还叫 Pi 时）的数据目录 ~/.styxroom/pi：新目录还没有时整个挪过来，key、模型和会话接着用。
- * 只管默认位置（设了 HIVE_BEE_HOME 的不动）；挪不动就算了，照新目录来。
+ * 只管默认位置（设了 STYXROOM_BEE_HOME 的不动）；挪不动就算了，照新目录来。
  * 与 packages/styxroom/src/pi-runtime.ts 的 adoptLegacyBeeHome 一致；Server 启动时调一次
  */
 export function adoptLegacyBeeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): void {
-  if (env.HIVE_BEE_HOME?.trim()) return;
+  if (env.STYXROOM_BEE_HOME?.trim()) return;
   const legacy = path.join(home, ".styxroom", "pi");
   const target = path.join(home, ".styxroom", "bee");
   if (existsSync(target) || !existsSync(legacy)) return;

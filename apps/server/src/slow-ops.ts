@@ -64,18 +64,18 @@ function positive(value: string | undefined): number | undefined {
 }
 
 /**
- * 从环境变量读阈值：HIVE_SLOW_OP_MS、HIVE_SLOW_REQUEST_MS、HIVE_SLOW_OP_HISTORY，
- * 提醒阈值 HIVE_SLOW_ALERT_MS、HIVE_SLOW_LOCK_ALERT_MS，主线程卡顿 HIVE_SLOW_STALL_MS、HIVE_SLOW_STALL_ALERT_MS
+ * 从环境变量读阈值：STYXROOM_SLOW_OP_MS、STYXROOM_SLOW_REQUEST_MS、STYXROOM_SLOW_OP_HISTORY，
+ * 提醒阈值 STYXROOM_SLOW_ALERT_MS、STYXROOM_SLOW_LOCK_ALERT_MS，主线程卡顿 STYXROOM_SLOW_STALL_MS、STYXROOM_SLOW_STALL_ALERT_MS
  */
 export function slowOpsSettingsFromEnv(env: NodeJS.ProcessEnv = process.env): SlowOpsSettings {
   return {
-    thresholdMs: positive(env.HIVE_SLOW_OP_MS) ?? DEFAULT_SLOW_OPS.thresholdMs,
-    requestThresholdMs: positive(env.HIVE_SLOW_REQUEST_MS) ?? DEFAULT_SLOW_OPS.requestThresholdMs,
-    capacity: positive(env.HIVE_SLOW_OP_HISTORY) ?? DEFAULT_SLOW_OPS.capacity,
-    alertMs: positive(env.HIVE_SLOW_ALERT_MS) ?? DEFAULT_SLOW_OPS.alertMs,
-    lockWaitAlertMs: positive(env.HIVE_SLOW_LOCK_ALERT_MS) ?? DEFAULT_SLOW_OPS.lockWaitAlertMs,
-    stallThresholdMs: positive(env.HIVE_SLOW_STALL_MS) ?? DEFAULT_SLOW_OPS.stallThresholdMs,
-    stallAlertMs: positive(env.HIVE_SLOW_STALL_ALERT_MS) ?? DEFAULT_SLOW_OPS.stallAlertMs,
+    thresholdMs: positive(env.STYXROOM_SLOW_OP_MS) ?? DEFAULT_SLOW_OPS.thresholdMs,
+    requestThresholdMs: positive(env.STYXROOM_SLOW_REQUEST_MS) ?? DEFAULT_SLOW_OPS.requestThresholdMs,
+    capacity: positive(env.STYXROOM_SLOW_OP_HISTORY) ?? DEFAULT_SLOW_OPS.capacity,
+    alertMs: positive(env.STYXROOM_SLOW_ALERT_MS) ?? DEFAULT_SLOW_OPS.alertMs,
+    lockWaitAlertMs: positive(env.STYXROOM_SLOW_LOCK_ALERT_MS) ?? DEFAULT_SLOW_OPS.lockWaitAlertMs,
+    stallThresholdMs: positive(env.STYXROOM_SLOW_STALL_MS) ?? DEFAULT_SLOW_OPS.stallThresholdMs,
+    stallAlertMs: positive(env.STYXROOM_SLOW_STALL_ALERT_MS) ?? DEFAULT_SLOW_OPS.stallAlertMs,
   };
 }
 

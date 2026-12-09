@@ -38,7 +38,7 @@ npx -y styxroom
 npx styxroom owner password
 ```
 
-脚本里可以用环境变量预置：`HIVE_OWNER_PASSWORD='…' npx -y styxroom`。Server 读完就从自己的环境变量里删掉，不会传给它启动的 Agent。
+脚本里可以用环境变量预置：`STYXROOM_OWNER_PASSWORD='…' npx -y styxroom`。Server 读完就从自己的环境变量里删掉，不会传给它启动的 Agent。
 
 ### 3. 以后用公网地址输密码进入
 

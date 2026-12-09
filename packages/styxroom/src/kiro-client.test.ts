@@ -3,7 +3,7 @@ import { mergeSessionMeta } from "./acp-responder.js";
 import {
   KIRO_ARGS,
   KIRO_AUTH_HINT,
-  KIRO_HIVE_AGENT_ID,
+  KIRO_STYXROOM_AGENT_ID,
   createKiroResponder,
   isKiroHiveTool,
   kiroHiveAgentMeta,
@@ -13,9 +13,9 @@ import { AgentNonRetryableError } from "./responder.js";
 import { fakeTransport, promptWith, reply, testHive } from "./test-acp-agent.js";
 
 /** 3.8.2 登录后实测 session/new 回的模式列表：带上 Styx 的自定义 agent 后多出 styxroom，当前就在它 */
-const HIVE_MODES = {
-  currentModeId: KIRO_HIVE_AGENT_ID,
-  availableModes: [{ id: "vibe" }, { id: "spec" }, { id: "plan" }, { id: KIRO_HIVE_AGENT_ID }],
+const STYXROOM_MODES = {
+  currentModeId: KIRO_STYXROOM_AGENT_ID,
+  availableModes: [{ id: "vibe" }, { id: "spec" }, { id: "plan" }, { id: KIRO_STYXROOM_AGENT_ID }],
 };
 
 const OPTIONS = [
@@ -49,7 +49,7 @@ describe("Kiro CLI ACP profile", () => {
   it("puts the rules into the steering and opens read-only sessions in Styx's ask-everything agent", async () => {
     const { agents, createTransport } = fakeTransport({
       initialize: reply({ protocolVersion: 1, agentCapabilities: { loadSession: true } }),
-      "session/new": reply({ sessionId: "k1", modes: HIVE_MODES }),
+      "session/new": reply({ sessionId: "k1", modes: STYXROOM_MODES }),
       "session/prompt": promptWith([]),
     });
     const responder = createKiroResponder(
@@ -65,10 +65,10 @@ describe("Kiro CLI ACP profile", () => {
     expect(agent.request("session/new")?.params._meta).toEqual({
       kiro: {
         steering: [{ name: "styxroom", inclusion: "always", content: "rules" }],
-        modeId: KIRO_HIVE_AGENT_ID,
+        modeId: KIRO_STYXROOM_AGENT_ID,
         customAgents: [
           {
-            id: KIRO_HIVE_AGENT_ID,
+            id: KIRO_STYXROOM_AGENT_ID,
             description: expect.any(String),
             prompt: "",
             tools: "*",
@@ -144,7 +144,7 @@ describe("Kiro CLI ACP profile", () => {
       initialize: reply({ protocolVersion: 1, agentCapabilities: { loadSession: true } }),
       // 完全访问时开的会话在 vibe；换成只读档后 load 回来再切到 styxroom
       "session/load": reply({
-        modes: { currentModeId: "vibe", availableModes: HIVE_MODES.availableModes },
+        modes: { currentModeId: "vibe", availableModes: STYXROOM_MODES.availableModes },
       }),
       "session/set_mode": reply({}),
       "session/prompt": promptWith([]),
@@ -166,14 +166,14 @@ describe("Kiro CLI ACP profile", () => {
     );
     expect(agent.request("session/set_mode")?.params).toEqual({
       sessionId: "k1",
-      modeId: KIRO_HIVE_AGENT_ID,
+      modeId: KIRO_STYXROOM_AGENT_ID,
     });
   });
 
   it("allows Styx's own MCP tools in read-only and rejects the rest", async () => {
     const { agents, createTransport } = fakeTransport({
       initialize: reply({ protocolVersion: 1 }),
-      "session/new": reply({ sessionId: "k1", modes: HIVE_MODES }),
+      "session/new": reply({ sessionId: "k1", modes: STYXROOM_MODES }),
       "session/prompt": promptWith([
         mcpPermission("p1", "t1", "styx", "styx_board_read"),
         mcpPermission("p2", "t2", "github", "styx_board_read"),

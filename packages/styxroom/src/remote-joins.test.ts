@@ -86,7 +86,7 @@ describe("remoteJoinId / remoteJoinsDir", () => {
 
   it("defaults under ~/.styxroom and can be overridden", () => {
     expect(remoteJoinsDir({}, "/home/a")).toBe(path.join("/home/a", ".styxroom", "remote-joins"));
-    expect(remoteJoinsDir({ HIVE_REMOTE_JOINS_DIR: "/tmp/x" }, "/home/a")).toBe(
+    expect(remoteJoinsDir({ STYXROOM_REMOTE_JOINS_DIR: "/tmp/x" }, "/home/a")).toBe(
       path.resolve("/tmp/x"),
     );
   });
@@ -380,7 +380,7 @@ describe("relaunchCommand", () => {
       '{"command":"x"}',
     ]) {
       expect(() => relaunchCommand({ ...node, electron: true, desktopCli })).toThrow(
-        /HIVE_LOCAL_AGENT_CLI/,
+        /STYXROOM_LOCAL_AGENT_CLI/,
       );
     }
   });

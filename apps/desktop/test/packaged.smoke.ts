@@ -38,14 +38,14 @@ test.beforeAll(async () => {
   dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-packaged-"));
   launchCwd = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-cwd-"));
   const inherited = { ...process.env };
-  delete inherited.HIVE_LAUNCH_DIR;
+  delete inherited.STYXROOM_LAUNCH_DIR;
   child = spawn(path.resolve(desktopDir, executable!), [`--remote-debugging-port=${debugPort}`], {
     cwd: launchCwd,
     env: {
       ...inherited,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
     },
     stdio: "ignore",
   });
@@ -122,18 +122,18 @@ test("packaged CLI starts a remote Agent in the background and can bring it back
   };
   expect(joinToken).toBeTruthy();
   const name = `remote-agent-${port}`;
-  // 在 Styx 拉起的 Agent 终端里跑时会继承 HIVE_SUPERVISOR_PID：带着它 join 会被当成本机 Server 管的 Agent，
+  // 在 Styx 拉起的 Agent 终端里跑时会继承 STYXROOM_SUPERVISOR_PID：带着它 join 会被当成本机 Server 管的 Agent，
   // --background 不生效、前台一直跑，这条用例就卡到超时
   const inherited = { ...process.env };
-  delete inherited.HIVE_SUPERVISOR_PID;
+  delete inherited.STYXROOM_SUPERVISOR_PID;
   const runCli = (...args: string[]) =>
     promisify(execFile)(path.resolve(desktopDir, executable!), ["--styxroom-cli", ...args], {
       cwd: launchCwd,
       env: {
         ...inherited,
         STYXROOM_DESKTOP_DATA_DIR: dataDir,
-        HIVE_AGENT_TOKEN: joinToken,
-        HIVE_REMOTE_JOINS_DIR: path.join(dataDir, "remote-joins"),
+        STYXROOM_AGENT_TOKEN: joinToken,
+        STYXROOM_REMOTE_JOINS_DIR: path.join(dataDir, "remote-joins"),
       },
       timeout: 45_000,
     });

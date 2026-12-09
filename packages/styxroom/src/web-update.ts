@@ -160,17 +160,17 @@ export async function inspectWebUpdate(context: Context, options: { refresh?: bo
   const install = detectInstall(context.packageRoot);
   const state = readServiceState(context.dataDir);
   const managed = Boolean(
-    process.env.HIVE_SERVICE_MODE === "background" &&
+    process.env.STYXROOM_SERVICE_MODE === "background" &&
     state?.pid === context.serverPid &&
-    state.instanceId === process.env.HIVE_INSTANCE_ID &&
+    state.instanceId === process.env.STYXROOM_INSTANCE_ID &&
     state.shutdownToken &&
-    state.shutdownToken === process.env.HIVE_SHUTDOWN_TOKEN,
+    state.shutdownToken === process.env.STYXROOM_SHUTDOWN_TOKEN,
   );
   const blocker = updateBlocker({
     install,
     managed,
     writable: writableDirectory(path.dirname(context.packageRoot)),
-    desktop: Boolean(process.versions.electron || process.env.HIVE_DESKTOP),
+    desktop: Boolean(process.versions.electron || process.env.STYXROOM_DESKTOP),
     external: Boolean(
       process.env.INVOCATION_ID ||
       process.env.NOTIFY_SOCKET ||

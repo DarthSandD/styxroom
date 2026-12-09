@@ -116,13 +116,13 @@ describe("slow operation recorder", () => {
     expect(slowOpsSettingsFromEnv({})).toEqual(DEFAULT_SLOW_OPS);
     expect(
       slowOpsSettingsFromEnv({
-        HIVE_SLOW_OP_MS: "1500",
-        HIVE_SLOW_REQUEST_MS: "8000",
-        HIVE_SLOW_OP_HISTORY: "nope",
-        HIVE_SLOW_ALERT_MS: "4000",
-        HIVE_SLOW_LOCK_ALERT_MS: "2000",
-        HIVE_SLOW_STALL_MS: "300",
-        HIVE_SLOW_STALL_ALERT_MS: "3000",
+        STYXROOM_SLOW_OP_MS: "1500",
+        STYXROOM_SLOW_REQUEST_MS: "8000",
+        STYXROOM_SLOW_OP_HISTORY: "nope",
+        STYXROOM_SLOW_ALERT_MS: "4000",
+        STYXROOM_SLOW_LOCK_ALERT_MS: "2000",
+        STYXROOM_SLOW_STALL_MS: "300",
+        STYXROOM_SLOW_STALL_ALERT_MS: "3000",
       }),
     ).toEqual({
       ...DEFAULT_SLOW_OPS,

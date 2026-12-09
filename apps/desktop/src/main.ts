@@ -222,7 +222,7 @@ async function runCli(args: string[]): Promise<void> {
   app.setPath("userData", path.join(app.getPath("userData"), "cli", cliUserDataName(args)));
   const cli = path.join(styxroomRoot, "dist", "cli.js");
   // 保留 Electron 的入口，供 join --background 拉起自己时使用。
-  process.env.HIVE_LOCAL_AGENT_CLI = JSON.stringify(agentCliCommand());
+  process.env.STYXROOM_LOCAL_AGENT_CLI = JSON.stringify(agentCliCommand());
   process.argv = [process.execPath, cli, ...args];
   try {
     await import(pathToFileURL(cli).href);
@@ -1931,7 +1931,7 @@ function runApp(): void {
   /** 存下来的选择；没存过时第一次起 Server 前按开启存下（resolveLanSetting） */
   let lanEnabled: boolean | undefined;
   let lanRestarting = false;
-  /** 设置里的「对外访问地址」（public-url.json），起 Server 时作为 HIVE_PUBLIC_URL 传入 */
+  /** 设置里的「对外访问地址」（public-url.json），起 Server 时作为 STYXROOM_PUBLIC_URL 传入 */
   const publicUrlFile = () => path.join(app.getPath("userData"), "public-url.json");
   let publicUrlSetting: string | undefined;
   /** 正在被换掉的 Server：它退出不算「Server 停了」 */

@@ -54,7 +54,7 @@ type Running = { child: ChildProcess; browser: Browser; page: Page };
 async function launch(): Promise<Running> {
   const debugPort = 19_400 + Math.floor(Math.random() * 90);
   const inherited = { ...process.env };
-  delete inherited.HIVE_LAUNCH_DIR;
+  delete inherited.STYXROOM_LAUNCH_DIR;
   const child = spawn(
     path.resolve(desktopDir, executable!),
     [`--remote-debugging-port=${debugPort}`],
@@ -64,7 +64,7 @@ async function launch(): Promise<Running> {
         ...inherited,
         STYXROOM_DESKTOP_DATA_DIR: dataDir,
         STYXROOM_DESKTOP_PORT: String(port),
-        HIVE_NO_OPEN: "1",
+        STYXROOM_NO_OPEN: "1",
       },
       stdio: "ignore",
     },

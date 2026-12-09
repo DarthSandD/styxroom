@@ -66,7 +66,7 @@ function toStatus(report: PiListReport): BeeMcpServerStatus | undefined {
 
 export async function beeMcpStatus(
   options: {
-    /** Bee 的数据目录（默认 ~/.styxroom/bee，HIVE_BEE_HOME 可改） */
+    /** Bee 的数据目录（默认 ~/.styxroom/bee，STYXROOM_BEE_HOME 可改） */
     dir?: string;
     /** 跑 stdio 服务时的工作目录（默认主目录） */
     cwd?: string;

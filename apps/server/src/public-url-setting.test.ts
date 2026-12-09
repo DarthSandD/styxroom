@@ -122,7 +122,7 @@ describe("PublicUrlSetting", () => {
       expect.objectContaining({ reason: "host" }),
     );
     expect(loadPublicUrl(file)).toBe("https://saved-by-npm.example.com");
-    // 桌面端自己设了地址，经 HIVE_PUBLIC_URL 传进来
+    // 桌面端自己设了地址，经 STYXROOM_PUBLIC_URL 传进来
     const withUrl = new PublicUrlSetting({
       file,
       managed: true,
@@ -266,7 +266,7 @@ describe("/api/local/public-url", () => {
     expect(after.wsUrl).toBe("wss://rd-mac.tail1234.ts.net/ws");
     expect(after.mcpUrl).toBe("https://rd-mac.tail1234.ts.net/mcp");
     expect(after.agentCommand).toContain("--server https://rd-mac.tail1234.ts.net ");
-    // 和 HIVE_PUBLIC_URL 一样：对外地址排第一、是默认，局域网照样能选
+    // 和 STYXROOM_PUBLIC_URL 一样：对外地址排第一、是默认，局域网照样能选
     expect(await shareUrls()).toEqual(["public", "lan"]);
     // 从别的地址打开也用对外地址（不再按浏览器地址推算）
     const remote = await app.inject({

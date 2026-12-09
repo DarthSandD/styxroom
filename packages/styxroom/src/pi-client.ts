@@ -71,7 +71,7 @@ export function piToolOptions(access: AgentAccessMode): {
   return access === "read-only" ? { tools, excludeTools: [...PI_WRITE_TOOLS] } : { tools };
 }
 
-const HIVE_TOOL_PREFIX = "mcp__styx__";
+const STYXROOM_TOOL_PREFIX = "mcp__styx__";
 
 /**
  * 一个模型能选的思考档位（照抄 pi 1.8.0 的 getSupportedThinkingLevels：不推理的只有 off；
@@ -221,12 +221,12 @@ function piExpandPath(value: string): string {
  */
 export type PiToolKind = "styx" | "builtin" | "dispatcher" | "third-party";
 
-const HIVE_MCP_NAME = "styx";
+const STYXROOM_MCP_NAME = "styx";
 /** pi 给 MCP 服务的命名空间（pi-mcp 的 mcpNamespace：- 换成 _） */
 export function piMcpNamespace(server: string): string {
   return `mcp__${server.replace(/-/g, "_")}`;
 }
-const HIVE_NAMESPACE = piMcpNamespace(HIVE_MCP_NAME);
+const STYXROOM_NAMESPACE = piMcpNamespace(STYXROOM_MCP_NAME);
 const BUILTIN_PREFIX = "builtin:";
 
 export type PiToolSource = {
@@ -238,10 +238,10 @@ export type PiToolSource = {
 export function piToolKind(tool: PiToolSource): PiToolKind {
   const source = tool.sourceInfo?.path;
   if (source === undefined) {
-    if (tool.name.startsWith(HIVE_TOOL_PREFIX)) return "styx";
+    if (tool.name.startsWith(STYXROOM_TOOL_PREFIX)) return "styx";
     return PI_BUILTIN_TOOLS.includes(tool.name) ? "builtin" : "third-party";
   }
-  if (source === `${BUILTIN_PREFIX}mcp` && tool.namespace?.name === HIVE_NAMESPACE) return "styx";
+  if (source === `${BUILTIN_PREFIX}mcp` && tool.namespace?.name === STYXROOM_NAMESPACE) return "styx";
   if (source === `${BUILTIN_PREFIX}${tool.name}` && PI_BUILTIN_TOOLS.includes(tool.name))
     return "builtin";
   if (source === `${BUILTIN_PREFIX}codemode` || source === `${BUILTIN_PREFIX}tool-search`)
@@ -800,7 +800,7 @@ export class PiResponder implements AgentResponder {
       projectTrusted: ctx.isProjectTrusted(),
     });
     const reserved = loaded.servers.filter(
-      (server) => piMcpNamespace(server.name) === HIVE_NAMESPACE,
+      (server) => piMcpNamespace(server.name) === STYXROOM_NAMESPACE,
     );
     for (const server of reserved) {
       const key = `${server.source}\0${server.name}`;
@@ -1210,7 +1210,7 @@ export class PiResponder implements AgentResponder {
     const settingsManager = sdk.SettingsManager.create(cwd, agentDir, { projectTrusted });
 
     const styxEntry: McpServerEntry = {
-      name: HIVE_MCP_NAME,
+      name: STYXROOM_MCP_NAME,
       source: "styxroom",
       scope: "extension",
       config: {
@@ -1585,7 +1585,7 @@ export class PiResponder implements AgentResponder {
             tool: category,
             name: event.toolName,
             ...(kind === "styx" &&
-            event.toolName === `${HIVE_TOOL_PREFIX}styx_message_send` &&
+            event.toolName === `${STYXROOM_TOOL_PREFIX}styx_message_send` &&
             args.progress === true
               ? { styxProgress: true as const }
               : {}),

@@ -6,7 +6,7 @@ import path from "node:path";
 /** 同一台机器上最多留几个空闲的 Claude 进程（每个几百 MB 内存） */
 export const DEFAULT_CLAUDE_MAX_WARM = 8;
 
-/** HIVE_CLAUDE_MAX_WARM：同一台机器上最多常驻几个空闲的 Claude 进程；0 = 不限，乱填按默认 */
+/** STYXROOM_CLAUDE_MAX_WARM：同一台机器上最多常驻几个空闲的 Claude 进程；0 = 不限，乱填按默认 */
 export function claudeMaxWarm(value: string | undefined): number {
   if (value === undefined || value.trim() === "") return DEFAULT_CLAUDE_MAX_WARM;
   const parsed = Number(value);

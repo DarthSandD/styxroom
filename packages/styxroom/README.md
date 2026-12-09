@@ -207,12 +207,12 @@ and built Web UI.
 Environment variables:
 
 ```text
-HIVE_HOST              Listen address (default 0.0.0.0)
-HIVE_PORT              Listen port (default 8787)
-HIVE_DATABASE          SQLite path
-HIVE_TOKEN             Fixed join token; otherwise generated and persisted
-HIVE_PUBLIC_URL        External URL, for example https://styx.example.com
-HIVE_AGENT_COMMAND     Prefix used in generated Agent commands
+STYXROOM_HOST              Listen address (default 0.0.0.0)
+STYXROOM_PORT              Listen port (default 8787)
+STYXROOM_DATABASE          SQLite path
+STYXROOM_TOKEN             Fixed join token; otherwise generated and persisted
+STYXROOM_PUBLIC_URL        External URL, for example https://styx.example.com
+STYXROOM_AGENT_COMMAND     Prefix used in generated Agent commands
 ```
 
 The Server exposes `/health`, `/api/meta`, `/agent.md`, room/message REST endpoints, WebSocket

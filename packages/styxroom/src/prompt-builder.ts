@@ -364,7 +364,7 @@ export type MentionPromptInput = {
   contextBudgetTokens?: number;
 };
 
-/** Public messages attached per turn default to about 24,000 tokens; adjustable with STYXROOM_PROMPT_BUDGET_TOKENS (HIVE_PROMPT_BUDGET_TOKENS is still honoured as a legacy fallback) */
+/** Public messages attached per turn default to about 24,000 tokens; adjustable with STYXROOM_PROMPT_BUDGET_TOKENS (STYXROOM_PROMPT_BUDGET_TOKENS is still honoured as a legacy fallback) */
 export const DEFAULT_CONTEXT_BUDGET_TOKENS = 24_000;
 /** Maximum characters of a subtask result's full text attached per entry; beyond that, point to how to read the rest */
 const RECEIPT_RESULT_CHARS = 16_000;
@@ -374,7 +374,7 @@ const LONG_MESSAGE_CHARS = 2_000;
 const MAX_INDEX_LINES = 30;
 
 export function contextBudgetFromEnv(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = env.STYXROOM_PROMPT_BUDGET_TOKENS ?? env.HIVE_PROMPT_BUDGET_TOKENS;
+  const raw = env.STYXROOM_PROMPT_BUDGET_TOKENS ?? env.STYXROOM_PROMPT_BUDGET_TOKENS;
   const value = Number(raw);
   return raw?.trim() && Number.isFinite(value) && value > 0
     ? Math.floor(value)

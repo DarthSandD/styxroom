@@ -53,10 +53,11 @@ const APPLY = rest.includes("--apply");
 // Binary assets are checked separately against
 // tools/rebrand/upstream-binary-hashes.json (a tracked file byte-identical
 // to an upstream branded asset is a leftover no text regex can see).
-// Deliberately NOT matched here: HIVE_* env vars (HIVE_HOST, ...) and the
+// Deliberately NOT matched here: STYXROOM_* env vars (STYXROOM_HOST, ...) and the
 // *Hive camelCase identifiers (waitForDevHive, createLocalHiveGet, ...).
-// Those are a separate rename pass with a migration decision; matching them
-// would fail the guard on the current tree.
+// The env vars were renamed from HIVE_* in 0.1.1 (see FORK.md); the camelCase
+// identifiers are internal MCP tool-namespace names, not env vars, and were
+// left alone. Matching either would fail the guard on the current tree.
 const RESIDUAL = {
   router: [/9router|9-router|nine.?router/i],
   room: [

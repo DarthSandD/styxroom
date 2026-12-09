@@ -5,7 +5,7 @@
 //   pnpm preview:sandbox --from-data ~/Coding/ai-styx/apps/server/data
 //   pnpm preview:sandbox --from-data <dir> -- node scripts/screenshot.mjs --url {url} --room build
 //
-// Server 以 HIVE_SANDBOX=1 启动：不连 IM、不起本机 Agent、不跑定时任务、不建删任务目录（服务端硬开关，
+// Server 以 STYXROOM_SANDBOX=1 启动：不连 IM、不起本机 Agent、不跑定时任务、不建删任务目录（服务端硬开关，
 // 不靠删数据）；副本在拷贝时就剔除了 IM 凭据、登录令牌等（见 sandbox-data.mjs）。只监听 127.0.0.1，
 // 自动挑空闲端口，退出时删掉临时目录；原数据目录只读打开，不会被改。
 import { spawn } from "node:child_process";
@@ -94,26 +94,26 @@ async function build() {
 }
 
 /**
- * 子进程的环境：去掉外面带进来的 HIVE_*（比如 Agent 自己连 Styx 用的配置），只留沙箱要的。
- * 慢操作阈值（HIVE_SLOW_*）例外：调低了好在沙箱里造出慢操作看提醒的样子
+ * 子进程的环境：去掉外面带进来的 STYXROOM_*（比如 Agent 自己连 Styx 用的配置），只留沙箱要的。
+ * 慢操作阈值（STYXROOM_SLOW_*）例外：调低了好在沙箱里造出慢操作看提醒的样子
  */
 function sandboxEnv(dataDir, port) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !key.startsWith("HIVE_") || key.startsWith("HIVE_SLOW_"),
+      ([key]) => !key.startsWith("STYXROOM_") || key.startsWith("STYXROOM_SLOW_"),
     ),
   );
   return {
     ...env,
-    HIVE_SANDBOX: "1",
-    HIVE_HOST: "127.0.0.1",
-    HIVE_PORT: String(port),
-    HIVE_PUBLIC_URL: `http://127.0.0.1:${port}`,
-    HIVE_DATABASE: path.join(dataDir, "styx.sqlite"),
-    HIVE_STATIC_DIR: WEB_DIST,
+    STYXROOM_SANDBOX: "1",
+    STYXROOM_HOST: "127.0.0.1",
+    STYXROOM_PORT: String(port),
+    STYXROOM_PUBLIC_URL: `http://127.0.0.1:${port}`,
+    STYXROOM_DATABASE: path.join(dataDir, "styx.sqlite"),
+    STYXROOM_STATIC_DIR: WEB_DIST,
     // 服务端在沙箱下本来就不会加载这些，这里再关一道
-    HIVE_LOCAL_AGENTS: "0",
-    HIVE_IM_WECHAT: "0",
+    STYXROOM_LOCAL_AGENTS: "0",
+    STYXROOM_IM_WECHAT: "0",
   };
 }
 

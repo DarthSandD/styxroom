@@ -274,9 +274,9 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   const roomId = parsed.values.room;
   const username = parsed.values.name;
   // 也可经环境变量传入：由本机 Styx Server 拉起时用它，避免 token 出现在进程参数里
-  const token = parsed.values.token ?? process.env.HIVE_AGENT_TOKEN;
+  const token = parsed.values.token ?? process.env.STYXROOM_AGENT_TOKEN;
   // 读完就从环境里删掉：各运行时都继承本进程的环境，Agent 执行的命令能读到它（join token 有房主权限）
-  delete process.env.HIVE_AGENT_TOKEN;
+  delete process.env.STYXROOM_AGENT_TOKEN;
   if (!serverUrl || !username || !token)
     throw new Error(`缺少 --server、--name 或 --token。\n${usage}`);
   sweepStaleHiveMcpConfigs();
@@ -446,7 +446,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   // 推过来，这个进程加入的各个房间共用一份；网页要看能用的模型时也由这里现查。凭访客邀请带进别人房间的不认：
   // 那边的房主不能改你的 Agent 用哪个模型（花的是你的额度）
   const remote =
-    process.env.HIVE_SUPERVISOR_PID || settingsFile || !ownerCredential(token)
+    process.env.STYXROOM_SUPERVISOR_PID || settingsFile || !ownerCredential(token)
       ? undefined
       : new RemoteAgentControl({
           provider,
@@ -488,11 +488,11 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
           cwd,
           styx,
           access,
-          keepAliveMs: claudeKeepAliveMs(process.env.HIVE_CLAUDE_KEEPALIVE_MS),
+          keepAliveMs: claudeKeepAliveMs(process.env.STYXROOM_CLAUDE_KEEPALIVE_MS),
           // 同一台机器上所有 Agent 合起来最多留几个空闲的 Claude 进程，超出就淘汰最久没用的
           warmRegistry: new ClaudeWarmRegistry({
             dir: defaultWarmRegistryDir(),
-            max: claudeMaxWarm(process.env.HIVE_CLAUDE_MAX_WARM),
+            max: claudeMaxWarm(process.env.STYXROOM_CLAUDE_MAX_WARM),
           }),
           ...(settingsFile ? { settingsFile } : {}),
           ...(parsed.values.model ? { model: parsed.values.model } : {}),
@@ -628,11 +628,11 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   }
 
   // 带到别人房间的 Agent（不是本机 Styx Server 拉起的）：登记进本机清单，styx agents / 网页里看得到、停得掉
-  const supervised = Boolean(process.env.HIVE_SUPERVISOR_PID);
+  const supervised = Boolean(process.env.STYXROOM_SUPERVISOR_PID);
   const joinsDir = remoteJoinsDir();
   const entry = relaunchCommand({
     electron: Boolean(process.versions.electron),
-    desktopCli: process.env.HIVE_LOCAL_AGENT_CLI,
+    desktopCli: process.env.STYXROOM_LOCAL_AGENT_CLI,
     execPath: process.execPath,
     execArgv: process.execArgv,
     entry: process.argv[1],
@@ -654,7 +654,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     });
     return;
   }
-  const background = process.env.HIVE_REMOTE_JOIN_BACKGROUND === "1";
+  const background = process.env.STYXROOM_REMOTE_JOIN_BACKGROUND === "1";
   const tracker = supervised
     ? undefined
     : new RemoteJoinTracker({
@@ -668,11 +668,11 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
         model: parsed.values.model ?? null,
         token,
         background,
-        logFile: process.env.HIVE_REMOTE_JOIN_LOG ?? null,
+        logFile: process.env.STYXROOM_REMOTE_JOIN_LOG ?? null,
         launch,
       });
-  delete process.env.HIVE_REMOTE_JOIN_BACKGROUND;
-  delete process.env.HIVE_REMOTE_JOIN_LOG;
+  delete process.env.STYXROOM_REMOTE_JOIN_BACKGROUND;
+  delete process.env.STYXROOM_REMOTE_JOIN_LOG;
   if (tracker) {
     const other = tracker.runningElsewhere();
     if (other) {
@@ -766,11 +766,11 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
         ...(tracker
           ? { onConnectionChange: (connected: boolean) => tracker.setRoom(stackRoomId, connected) }
           : {}),
-        ...(process.env.HIVE_SUPERVISOR_PID ? { onShutdown: () => shutdownOnRequest() } : {}),
+        ...(process.env.STYXROOM_SUPERVISOR_PID ? { onShutdown: () => shutdownOnRequest() } : {}),
         ...(settingsFile ? { settingsFile } : {}),
         ...(remote ? { remote } : {}),
         ...(settingsFile &&
-        process.env.HIVE_SUPERVISOR_PID &&
+        process.env.STYXROOM_SUPERVISOR_PID &&
         parsed.values["trust-room-workspace"] === true &&
         access !== "read-only"
           ? {
@@ -802,7 +802,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   let shuttingDown = false;
   /**
    * 拉起本进程的本机 Styx Server 请它退出：正常离线后退出。只有由本机 Server 拉起的 Agent
-   * （带 HIVE_SUPERVISOR_PID）才响应，手动运行的 Agent 不会被远端 Server 关掉。
+   * （带 STYXROOM_SUPERVISOR_PID）才响应，手动运行的 Agent 不会被远端 Server 关掉。
    */
   function shutdownOnRequest() {
     if (shuttingDown) return;
@@ -973,9 +973,9 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
       void stopAll().finally(() => process.exit(0));
     });
   }
-  const orphanGraceMs = Number.parseInt(process.env.HIVE_ORPHAN_GRACE_MS ?? "", 10);
+  const orphanGraceMs = Number.parseInt(process.env.STYXROOM_ORPHAN_GRACE_MS ?? "", 10);
   watchSupervisor(
-    process.env.HIVE_SUPERVISOR_PID,
+    process.env.STYXROOM_SUPERVISOR_PID,
     () => {
       console.error(
         "[styx] 拉起本 Agent 的 Styx Server 已退出且没有新 Server 接管，Agent 随之离线。",
@@ -996,7 +996,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   );
 }
 
-/** Claude 进程一轮结束后保留多久给下一轮复用：默认 10 分钟；HIVE_CLAUDE_KEEPALIVE_MS=0 关闭（每轮新起进程） */
+/** Claude 进程一轮结束后保留多久给下一轮复用：默认 10 分钟；STYXROOM_CLAUDE_KEEPALIVE_MS=0 关闭（每轮新起进程） */
 export function claudeKeepAliveMs(value: string | undefined): number {
   const parsed = value === undefined || value.trim() === "" ? NaN : Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 10 * 60_000;
@@ -1048,6 +1048,6 @@ async function startInBackground(input: {
 }
 
 function backgroundWaitMs(): number {
-  const value = Number.parseInt(process.env.HIVE_BACKGROUND_WAIT_MS ?? "", 10);
+  const value = Number.parseInt(process.env.STYXROOM_BACKGROUND_WAIT_MS ?? "", 10);
   return Number.isInteger(value) && value >= 0 ? value : 30_000;
 }

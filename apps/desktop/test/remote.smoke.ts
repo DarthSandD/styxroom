@@ -40,11 +40,11 @@ test.beforeAll(async () => {
   remote = spawn(process.execPath, [path.join(styxroom, "dist/server/index.js")], {
     env: {
       ...process.env,
-      HIVE_HOST: "127.0.0.1",
-      HIVE_PORT: String(remotePort),
-      HIVE_DATABASE: path.join(remoteDir, "styx.sqlite"),
-      HIVE_STATIC_DIR: path.join(styxroom, "web"),
-      HIVE_LOCAL_AGENTS: "0",
+      STYXROOM_HOST: "127.0.0.1",
+      STYXROOM_PORT: String(remotePort),
+      STYXROOM_DATABASE: path.join(remoteDir, "styx.sqlite"),
+      STYXROOM_STATIC_DIR: path.join(styxroom, "web"),
+      STYXROOM_LOCAL_AGENTS: "0",
     },
     stdio: "ignore",
   });
@@ -57,7 +57,7 @@ test.beforeAll(async () => {
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
     } as Record<string, string>,
   });
   const deadline = Date.now() + 60_000;
@@ -152,7 +152,7 @@ test("styxroom:// links open the room too, and forgetting a server closes it", a
     ({ app: electronApp }, url) => {
       electronApp.emit("open-url", { preventDefault() {} }, url);
     },
-    `styxroom://agent-join?server=${encodeURIComponent(remoteOrigin)}&room=general&name=guest-bot&token=hvs_abcdefgh1234`,
+    `styxroom://agent-join?server=${encodeURIComponent(remoteOrigin)}&room=general&name=guest-bot&token=sty_abcdefgh1234`,
   );
   const agentDialog = page.getByRole("dialog", { name: /带 Agent 加入|Bring an agent/ });
   await expect(agentDialog).toContainText("guest-bot");

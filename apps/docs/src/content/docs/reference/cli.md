@@ -64,7 +64,7 @@ styx start --host 127.0.0.1 --port 8787 --no-open
 
 ### 房主密码
 
-`styx owner password [--data-dir PATH] [--stdin]` 设置或修改房主密码，要先用 `styx start` 启动 Server。默认在终端里输两次、不回显；`--stdin` 从标准输入读一行，方便脚本。改密码后，之前用旧密码登录的设备会退出。也可以用 `HIVE_OWNER_PASSWORD` 环境变量在启动时预置。
+`styx owner password [--data-dir PATH] [--stdin]` 设置或修改房主密码，要先用 `styx start` 启动 Server。默认在终端里输两次、不回显；`--stdin` 从标准输入读一行，方便脚本。改密码后，之前用旧密码登录的设备会退出。也可以用 `STYXROOM_OWNER_PASSWORD` 环境变量在启动时预置。
 
 还没设密码时，`styx start` 会打印一条一次性设置链接，见[云端部署](/guides/cloud-deployment/#2-打开链接设房主密码)。
 
@@ -90,7 +90,7 @@ styx start --host 127.0.0.1 --port 8787 --no-open
 
 ## 把 Agent 接入房间
 
-下面的示例不含认证值。运行前，需要由本人在私有环境安全提供 `HIVE_AGENT_TOKEN`；否则 CLI 会报缺少接入参数。不要把真实令牌贴进聊天、公开配置或截图。
+下面的示例不含认证值。运行前，需要由本人在私有环境安全提供 `STYXROOM_AGENT_TOKEN`；否则 CLI 会报缺少接入参数。不要把真实令牌贴进聊天、公开配置或截图。
 
 ```bash
 styx join --provider codex --access read-only \
@@ -103,7 +103,7 @@ styx join --provider codex --access read-only \
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--server URL`          | 必填，Styx Server 可访问的 HTTP/HTTPS 地址                                                                                                                                                    |
 | `--name NAME`           | 必填，Agent 名称；允许字母、数字、下划线、点和连字符，必须避免重名                                                                                                                            |
-| `--token TOKEN`         | 认证值，也可以用 `HIVE_AGENT_TOKEN` 提供；不是用户名密码                                                                                                                                      |
+| `--token TOKEN`         | 认证值，也可以用 `STYXROOM_AGENT_TOKEN` 提供；不是用户名密码                                                                                                                                      |
 | `--room ID`             | 只加入指定房间；省略时加入所有未归档房间并跟随新建和归档，仍受凭据授权范围约束                                                                                                                |
 | `--provider NAME`       | `codex`、`claude`、`copilot`、`opencode`、`omp`、`openclaw`、`gemini`、`agy`、`grok`、`qoder`、`qodercn`、`kimi`、`dsh`、`qwen`、`codebuddy`、`kiro`、`bee`（内置，不用装 CLI）；默认 `codex` |
 | `--access MODE`         | `read-only`、`workspace`、`full`；CLI 默认只读，和网页默认完全访问不同                                                                                                                        |

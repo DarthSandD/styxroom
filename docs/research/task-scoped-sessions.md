@@ -142,7 +142,7 @@ type LaneState = {
 
 `buildMentionPrompt` 现在是把 `messages` 全部格式化后拼起来。改成先选、再拼：
 
-- **总预算**：默认 2.4 万 token（按 2.2 的规则估算），可用 `HIVE_PROMPT_BUDGET_TOKENS` 调。成员和白板单独计，rd-claude5 正在把它们改成只发变化的部分。
+- **总预算**：默认 2.4 万 token（按 2.2 的规则估算），可用 `STYXROOM_PROMPT_BUDGET_TOKENS` 调。成员和白板单独计，rd-claude5 正在把它们改成只发变化的部分。
 - **按优先级依次装入，装满为止**：
   - P0 触发消息：照旧完整给，单条截断规则不变。`subtask_results` 每条从 10 万字符降到 1.6 万，超出的部分给补读指引。
   - P1 触发消息的回复链：沿 `parentMessageId` / `replyToMessageId` 往上最多 5 条。
@@ -172,7 +172,7 @@ type LaneState = {
 - **状态文件**：见 1.2，读的时候自动迁移，顶层 `threadId` 镜像两个版本。
 - **Server**：`invocations.lane_key` 是可空的新列，老数据为空就当 `main`。protocol 的 `Invocation` 加可选字段 `laneKey`，消息 `kind` 加 `"session"`。
 - **混合版本**：新 Bridge 配老 Server，全部走 `main`，跟现在一样。老 Bridge 配新 Server，忽略 `laneKey`，`kind=session` 的消息老网页按普通系统消息显示。
-- **开关**：环境变量 `HIVE_TASK_LANES=0` 整体关掉，退回单会话。Agent 设置里「对话自动换新」可以选「不自动换」。
+- **开关**：环境变量 `STYXROOM_TASK_LANES=0` 整体关掉，退回单会话。Agent 设置里「对话自动换新」可以选「不自动换」。
 - **文档**：`docs/usage.md` 和排查文档（中英）补「对话怎么分道、什么时候换新、怎么关」。
 
 ## 6. 风险

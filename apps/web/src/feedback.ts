@@ -64,7 +64,7 @@ function looksLikeKey(value: string): boolean {
 /**
  * 交出去之前统一脱敏：主目录换成 ~；token、key、密码、Cookie、登录票、邀请去掉；
  * 网址只留公开服务的协议和主机，其余整条去掉；没写协议的网址里 login / setup / token / ticket 这类参数去掉；
- * sk-…、Bearer …、各家 API key、Styx 自己的令牌（hvi_ / hvs_ / hod_ / hop_ / hoi_）、
+ * sk-…、Bearer …、各家 API key、Styx 自己的令牌（stx_ / sty_ / hod_ / hop_ / hoi_）、
  * JWT 和形状像密钥的长串去掉；IP、内网主机名、邮箱去掉。
  */
 export function redactFeedback(value: string): string {
@@ -106,7 +106,7 @@ export function redactFeedback(value: string): string {
         "$1[redacted]",
       )
       .replace(
-        /\b(?:sk-[\w-]+|sk_(?:live|test)_\w+|gh[pousr]_\w+|github_pat_\w+|glpat-[\w-]+|xox[abprs]-[\w-]+|xai-[\w-]{16,}|gsk_\w{16,}|pplx-\w{16,}|hf_\w{16,}|npm_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|ya29\.[\w-]+|h[vo][a-z]_[\w-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+)/g,
+        /\b(?:sk-[\w-]+|sk_(?:live|test)_\w+|gh[pousr]_\w+|github_pat_\w+|glpat-[\w-]+|xox[abprs]-[\w-]+|xai-[\w-]{16,}|gsk_\w{16,}|pplx-\w{16,}|hf_\w{16,}|npm_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|ya29\.[\w-]+|(?:st[xy]_|h[vo][a-z]_)[\w-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+)/g,
         "[token removed]",
       )
       .replace(/\b(?:Bearer|Basic)\s+[\w+/=.~-]+/gi, "[credential removed]")

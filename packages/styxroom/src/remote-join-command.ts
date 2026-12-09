@@ -234,7 +234,7 @@ export async function agentsCommand(
 function currentEntry(): string[] {
   const entry = relaunchCommand({
     electron: Boolean(process.versions.electron),
-    desktopCli: process.env.HIVE_LOCAL_AGENT_CLI,
+    desktopCli: process.env.STYXROOM_LOCAL_AGENT_CLI,
     execPath: process.execPath,
     execArgv: process.execArgv,
     entry: process.argv[1],
@@ -266,7 +266,7 @@ function autostartSub(dir: string, action: string | undefined): void {
     const result = enableLoginRestore(dir, entry);
     if (result.status === "skipped") {
       throw new Error(
-        "从仓库源码运行、或改了清单目录（HIVE_REMOTE_JOINS_DIR）时不支持，请用发布的 styxroom 包。",
+        "从仓库源码运行、或改了清单目录（STYXROOM_REMOTE_JOINS_DIR）时不支持，请用发布的 styxroom 包。",
       );
     }
     if (result.status === "failed")

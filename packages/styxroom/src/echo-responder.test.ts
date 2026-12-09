@@ -14,9 +14,9 @@ describe("EchoResponder", () => {
     expect(reply.text).toBe("Echo from smoke-echo: smoke-echo hi");
   });
 
-  it("waits HIVE_ECHO_DELAY_MS with progress, and stops when asked", async () => {
+  it("waits STYXROOM_ECHO_DELAY_MS with progress, and stops when asked", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("HIVE_ECHO_DELAY_MS", "3000");
+    vi.stubEnv("STYXROOM_ECHO_DELAY_MS", "3000");
     const progress: string[] = [];
     const pending = new EchoResponder("smoke-echo").reply({
       instructions: "",

@@ -93,6 +93,17 @@ describe("限时邀请与访客会话", () => {
     expect(local.json()).toMatchObject({ role: "owner", joinToken: "test-token" });
   });
 
+  it("/api/meta owner block follows /api/access: local gets it, remote unauthenticated does not", async () => {
+    const { app } = await start();
+    const local = await app.inject({ url: "/api/meta", remoteAddress: "127.0.0.1" });
+    expect(local.json().joinToken).toBe("test-token");
+    expect(local.json().agentCommand).toContain("--token test-token");
+    const remote = await app.inject({ url: "/api/meta", remoteAddress: "203.0.113.5" });
+    expect(remote.json().joinToken).toBeUndefined();
+    expect(remote.json().agentCommand).toBeUndefined();
+    expect(remote.json().onboarding).toBeUndefined();
+  });
+
   it("邀请有效期内可多人使用，兑换出的访客只能进入该房间", async () => {
     const { api, invite, redeem, join, guestHeaders } = await start();
     await (await join("rd", "human")).next((event) => event.type === "room.snapshot");

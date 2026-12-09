@@ -21,10 +21,10 @@
       locale =
         languages.find(function (language) {
           return /^(en|zh)/i.test(language);
-        }) || "zh-CN";
+        }) || "en";
     }
     document.documentElement.lang = /^en/i.test(locale) ? "en" : "zh-CN";
   } catch {
-    document.documentElement.lang = /^en/i.test(window.navigator.language) ? "en" : "zh-CN";
+    document.documentElement.lang = /^zh/i.test(window.navigator.language) ? "zh-CN" : "en";
   }
 })();

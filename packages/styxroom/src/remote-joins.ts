@@ -90,9 +90,9 @@ export const HEARTBEAT_MS = 15_000;
 /** 超过这么久没心跳，就算进程号还在（可能被系统复用了）也当它已经停了 */
 export const STALE_MS = 60_000;
 
-/** 清单目录：默认 ~/.styxroom/remote-joins；HIVE_REMOTE_JOINS_DIR 可改（测试、临时环境） */
+/** 清单目录：默认 ~/.styxroom/remote-joins；STYXROOM_REMOTE_JOINS_DIR 可改（测试、临时环境） */
 export function remoteJoinsDir(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
-  const override = env.HIVE_REMOTE_JOINS_DIR?.trim();
+  const override = env.STYXROOM_REMOTE_JOINS_DIR?.trim();
   return override ? path.resolve(override) : path.join(home, ".styxroom", "remote-joins");
 }
 
@@ -426,12 +426,12 @@ export async function launchInBackground(
       cwd: existsSync(input.cwd) ? input.cwd : homedir(),
       env: {
         ...(input.env ?? process.env),
-        HIVE_AGENT_TOKEN: input.token,
-        HIVE_REMOTE_JOIN_BACKGROUND: "1",
-        HIVE_REMOTE_JOIN_LOG: logFile,
-        HIVE_REMOTE_JOINS_DIR: dir,
+        STYXROOM_AGENT_TOKEN: input.token,
+        STYXROOM_REMOTE_JOIN_BACKGROUND: "1",
+        STYXROOM_REMOTE_JOIN_LOG: logFile,
+        STYXROOM_REMOTE_JOINS_DIR: dir,
         // Windows 上在自己的隐藏控制台里运行（不继承调用方的管道，ssh、execFile 不会被拖住），输出由它自己写日志
-        ...(process.platform === "win32" ? { HIVE_REMOTE_JOIN_SELF_LOG: "1" } : {}),
+        ...(process.platform === "win32" ? { STYXROOM_REMOTE_JOIN_SELF_LOG: "1" } : {}),
       },
       logFd,
       windowsOwnConsole: true,

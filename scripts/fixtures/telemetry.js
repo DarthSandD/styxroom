@@ -1,5 +1,5 @@
 /* global window, location, URL, URLSearchParams, Response */
-// 截图用的测试替身：沙箱里统计一律关着（HIVE_SANDBOX=1），这里假装统计开着、有几条待发的数据。
+// 截图用的测试替身：沙箱里统计一律关着（STYXROOM_SANDBOX=1），这里假装统计开着、有几条待发的数据。
 // 和 local-agents.js 一起用（它负责假装页面开在 Server 所在电脑上）：
 //   pnpm screenshot --url "$SANDBOX_URL/?telemetry=on" --init-script scripts/fixtures/local-agents.js \
 //     --init-script scripts/fixtures/telemetry.js --action settings:computer

@@ -49,11 +49,11 @@ export function isUnfitWorkingDirectory(target: string): boolean {
 
 /**
  * 启动 Styx 服务时所在的目录：工作目录的默认值。
- * 开发模式下 pnpm 会把 cwd 设到 apps/server，由 index.ts 用 HIVE_LAUNCH_DIR 指回仓库根目录；
- * 桌面端把 HIVE_LAUNCH_DIR 设成主目录。万一还是落在根目录或安装目录（老桌面端、被别的程序拉起），退回主目录。
+ * 开发模式下 pnpm 会把 cwd 设到 apps/server，由 index.ts 用 STYXROOM_LAUNCH_DIR 指回仓库根目录；
+ * 桌面端把 STYXROOM_LAUNCH_DIR 设成主目录。万一还是落在根目录或安装目录（老桌面端、被别的程序拉起），退回主目录。
  */
 export function launchDirectory(): string {
-  const launch = realpathSyncSafe(process.env.HIVE_LAUNCH_DIR?.trim() || process.cwd());
+  const launch = realpathSyncSafe(process.env.STYXROOM_LAUNCH_DIR?.trim() || process.cwd());
   return isUnfitWorkingDirectory(launch) ? homeDirectory() : launch;
 }
 

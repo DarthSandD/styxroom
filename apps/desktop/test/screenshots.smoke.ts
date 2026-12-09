@@ -41,7 +41,7 @@ test("desktop screenshots", async () => {
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
       // 终端里不加载用户自己的 shell 配置，截图干净
       SHELL: "/bin/zsh",
       ZDOTDIR: dataDir,
@@ -116,7 +116,7 @@ test("terminal layout screenshots", async () => {
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
       SHELL: "/bin/zsh",
       ZDOTDIR: dataDir,
     } as Record<string, string>,
@@ -217,7 +217,7 @@ test("titlebar screenshots", async () => {
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
     } as Record<string, string>,
   });
   try {

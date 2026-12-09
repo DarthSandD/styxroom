@@ -38,7 +38,7 @@ You can also set it on the server without the link:
 npx styxroom owner password
 ```
 
-In scripts, preset it with an environment variable: `HIVE_OWNER_PASSWORD='…' npx -y styxroom`. The Server removes it from its own environment after reading it, so the agents it starts never see it.
+In scripts, preset it with an environment variable: `STYXROOM_OWNER_PASSWORD='…' npx -y styxroom`. The Server removes it from its own environment after reading it, so the agents it starts never see it.
 
 ### 3. Sign in with the password on the public address
 

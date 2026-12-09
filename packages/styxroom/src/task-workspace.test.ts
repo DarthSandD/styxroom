@@ -199,14 +199,14 @@ describe("task workspace resolution", () => {
 
   it("strips credentials and control characters from server reasons and caps their length", () => {
     const reason = sanitizeServerReason(
-      "bad\u0000 Bearer abc.def token=s3cr3t HIVE_TOKEN=xyz sk-abcdefghijklmnop " +
+      "bad\u0000 Bearer abc.def token=s3cr3t STYXROOM_TOKEN=xyz sk-abcdefghijklmnop " +
         "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGxvbmcgc2VjcmV0IHN0cmluZw " +
         "at /Users/me/repo-wt/a on feat/x commit 0123456789abcdef0123456789abcdef01234567",
     );
     expect(reason).not.toMatch(/abc\.def|s3cr3t|xyz|sk-abc|aGVsbG8/);
     expect(reason).not.toContain("\u0000");
     expect(reason).toContain("Bearer [redacted]");
-    expect(reason).toContain("HIVE_TOKEN=[redacted]");
+    expect(reason).toContain("STYXROOM_TOKEN=[redacted]");
     expect(reason).toContain("/Users/me/repo-wt/a on feat/x");
     expect(reason).toContain("0123456789abcdef0123456789abcdef01234567");
     expect(sanitizeServerReason("x".repeat(30) + " ".repeat(5) + "y ".repeat(400))).toHaveLength(

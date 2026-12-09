@@ -77,8 +77,8 @@ type SessionRow = {
   origin?: string | null;
 };
 
-const INVITE_PREFIX = "hvi_";
-const SESSION_PREFIX = "hvs_";
+const INVITE_PREFIX = "stx_";
+const SESSION_PREFIX = "sty_";
 
 export function isGuestToken(token: string): boolean {
   return token.startsWith(SESSION_PREFIX);
@@ -290,6 +290,8 @@ export class AccessStore {
 
   /** 兑换前预览：链接对应的房间与截止时间，不消耗邀请 */
   peekInvite(token: string): Invite | undefined {
+    // Tokens issued before 0.1.1 (hvi_) no longer work; the owner re-issues the invite
+    if (!token.startsWith(INVITE_PREFIX)) return undefined;
     const row = this.db.prepare("SELECT * FROM invites WHERE token_hash = ?").get(digest(token)) as
       InviteRow | undefined;
     return row ? mapInvite(row) : undefined;
@@ -306,6 +308,9 @@ export class AccessStore {
     isNameTaken: (roomId: string, username: string) => boolean,
   ): { session: AccessSession; token: string; invite: Invite } {
     return this.db.transaction(() => {
+      // Tokens issued before 0.1.1 (hvi_) no longer work; the owner re-issues the invite
+      if (!token.startsWith(INVITE_PREFIX))
+        throw new StyxError("INVITE_INVALID", serverText("error.invite.invalid"));
       const row = this.db
         .prepare("SELECT * FROM invites WHERE token_hash = ?")
         .get(digest(token)) as InviteRow | undefined;
@@ -451,6 +456,8 @@ export class AccessStore {
   }
 
   resolveToken(token: string, now: number): ResolvedSession | undefined {
+    // Sessions issued before 0.1.1 (hvs_) no longer work; the guest re-joins with a new invite
+    if (!token.startsWith(SESSION_PREFIX)) return undefined;
     const row = this.db
       .prepare("SELECT * FROM access_sessions WHERE token_hash = ?")
       .get(digest(token)) as SessionRow | undefined;

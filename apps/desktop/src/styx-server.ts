@@ -481,10 +481,10 @@ export type OwnedServer = {
 
 /**
  * 桌面端起 Server 用的环境变量：继承当前环境（去掉 ELECTRON_*），再盖上 overrides。
- * HIVE_LAUNCH_DIR 是新建 Agent、选目录时的默认工作目录；不设的话 Server 拿 process.cwd()，
+ * STYXROOM_LAUNCH_DIR 是新建 Agent、选目录时的默认工作目录；不设的话 Server 拿 process.cwd()，
  * 而桌面端的 cwd 是安装目录（Windows：%LOCALAPPDATA%\StyxRoom\app-<版本>，升级后会被删掉）
  * 或 /（Mac 上双击打开 .app），都不能当工作目录，所以统一设成主目录。
- * 用户自己在环境里设了 HIVE_LAUNCH_DIR 时尊重它。
+ * 用户自己在环境里设了 STYXROOM_LAUNCH_DIR 时尊重它。
  */
 export function serverEnv(
   base: NodeJS.ProcessEnv,
@@ -495,7 +495,7 @@ export function serverEnv(
   for (const [key, value] of Object.entries(base)) {
     if (value !== undefined && !key.startsWith("ELECTRON_")) env[key] = value;
   }
-  env.HIVE_LAUNCH_DIR = base.HIVE_LAUNCH_DIR?.trim() || home;
+  env.STYXROOM_LAUNCH_DIR = base.STYXROOM_LAUNCH_DIR?.trim() || home;
   return Object.assign(env, overrides);
 }
 
@@ -507,7 +507,7 @@ export async function startServer(options: {
   dataDir: string;
   port: number;
   host?: string;
-  /** 设置里的「对外访问地址」，同 styx start --public-url（HIVE_PUBLIC_URL） */
+  /** 设置里的「对外访问地址」，同 styx start --public-url（STYXROOM_PUBLIC_URL） */
   publicUrl?: string | undefined;
   env: NodeJS.ProcessEnv;
   agentCli: string[];
@@ -515,7 +515,7 @@ export async function startServer(options: {
   /** 用户主目录：Server 的 cwd 和新建 Agent、房间工作区的默认目录 */
   home: string;
   /**
-   * 是不是安装包（app.isPackaged）。是的话带上 HIVE_DESKTOP_PACKAGED=1，匿名使用统计按桌面版算、
+   * 是不是安装包（app.isPackaged）。是的话带上 STYXROOM_DESKTOP_PACKAGED=1，匿名使用统计按桌面版算、
    * 用内置上报地址；没打包的（开发时 pnpm dev、冒烟测试）按源码运行算，默认不上报。
    */
   packaged: boolean;
@@ -530,23 +530,23 @@ export async function startServer(options: {
   const healthUrl = `http://127.0.0.1:${options.port}/health`;
   const logPath = path.join(dataDir, "server.log");
   const env = serverEnv(options.env, options.home, {
-    HIVE_HOST: host,
-    HIVE_PORT: String(options.port),
-    HIVE_DATABASE: path.join(dataDir, "styx.sqlite"),
-    HIVE_STATIC_DIR: options.staticDir,
-    HIVE_INSTANCE_ID: instanceId,
-    HIVE_SHUTDOWN_TOKEN: shutdownToken,
-    HIVE_LOCAL_AGENT_CLI: JSON.stringify(options.agentCli),
+    STYXROOM_HOST: host,
+    STYXROOM_PORT: String(options.port),
+    STYXROOM_DATABASE: path.join(dataDir, "styx.sqlite"),
+    STYXROOM_STATIC_DIR: options.staticDir,
+    STYXROOM_INSTANCE_ID: instanceId,
+    STYXROOM_SHUTDOWN_TOKEN: shutdownToken,
+    STYXROOM_LOCAL_AGENT_CLI: JSON.stringify(options.agentCli),
     // 已经是桌面端拉起的，不要再有别的程序替它开浏览器
-    HIVE_NO_OPEN: "1",
-    ...(options.publicUrl ? { HIVE_PUBLIC_URL: options.publicUrl } : {}),
+    STYXROOM_NO_OPEN: "1",
+    ...(options.publicUrl ? { STYXROOM_PUBLIC_URL: options.publicUrl } : {}),
     // 对外访问地址由桌面端自己的设置管：Server 不读也不写数据目录里的 public-url.json（npm 版在设置里填的），
     // 网页上也不再给一个输入框
-    HIVE_PUBLIC_URL_MANAGED: "1",
-    ...(options.packaged ? { HIVE_DESKTOP_PACKAGED: "1" } : {}),
+    STYXROOM_PUBLIC_URL_MANAGED: "1",
+    ...(options.packaged ? { STYXROOM_DESKTOP_PACKAGED: "1" } : {}),
   });
   // 没打包时也不能从外面继承（比如从安装包里的 Agent 终端又起了一个开发版桌面端）
-  if (!options.packaged) delete env.HIVE_DESKTOP_PACKAGED;
+  if (!options.packaged) delete env.STYXROOM_DESKTOP_PACKAGED;
 
   const child = await options.fork(options.serverEntry, env, options.home);
   const logFd = openSync(logPath, "a", 0o600);

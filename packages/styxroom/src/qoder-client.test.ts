@@ -87,7 +87,7 @@ const qoderMcpCall = (toolCallId: string, toolName: string, title: string) => ({
   rawInput: { arguments: { key: "qcn-check", slot: "in_progress", summary: "自检" }, toolName },
   _meta: { qoder: { toolName: "mcp_call" } },
 });
-const HIVE_BOARD_UPDATE = qoderMcpCall(
+const STYXROOM_BOARD_UPDATE = qoderMcpCall(
   "call_00_styx",
   "mcp__styx__styx_board_update",
   "Allow MCP tool styx/styx_board_update?",
@@ -176,7 +176,7 @@ async function qoderDecisions(
 
 describe("Qoder Styx tools", () => {
   it("knows a Styx tool by the tool mcp_call is about to run, not by the confirmation title", () => {
-    expect(isQoderHiveTool(HIVE_BOARD_UPDATE)).toBe(true);
+    expect(isQoderHiveTool(STYXROOM_BOARD_UPDATE)).toBe(true);
     expect(isQoderHiveTool(GITHUB_CREATE_ISSUE)).toBe(false);
     // mcp_call 要调的工具名后面带了别的字、或者根本没写，都不算；标题写得再像也不看
     expect(
@@ -186,7 +186,7 @@ describe("Qoder Styx tools", () => {
     ).toBe(false);
     expect(
       isQoderHiveTool({
-        ...HIVE_BOARD_UPDATE,
+        ...STYXROOM_BOARD_UPDATE,
         rawInput: { arguments: {} },
         title: "mcp__styx__styx_wait",
       }),
@@ -215,7 +215,7 @@ describe("Qoder Styx tools", () => {
     // Styx 的工具只给一次性的允许；别的 MCP 工具、改文件在只读档都拒绝
     expect(
       await qoderDecisions("read-only", [
-        HIVE_BOARD_UPDATE,
+        STYXROOM_BOARD_UPDATE,
         GITHUB_CREATE_ISSUE,
         qoderWrite("call_02_write", "/workspace/hello.txt"),
       ]),
@@ -225,7 +225,7 @@ describe("Qoder Styx tools", () => {
   it("lets a workspace Qoder edit files in its folder and call Styx tools", async () => {
     expect(
       await qoderDecisions("workspace", [
-        HIVE_BOARD_UPDATE,
+        STYXROOM_BOARD_UPDATE,
         qoderWrite("call_02_write", "/workspace/hello.txt"),
       ]),
     ).toEqual(["proceed_once", "proceed_once"]);

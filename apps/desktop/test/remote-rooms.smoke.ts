@@ -48,11 +48,11 @@ test.beforeAll(async () => {
   remote = spawn(process.execPath, [path.join(styxroom, "dist/server/index.js")], {
     env: {
       ...process.env,
-      HIVE_HOST: "127.0.0.1",
-      HIVE_PORT: String(remotePort),
-      HIVE_DATABASE: path.join(remoteDir, "styx.sqlite"),
-      HIVE_STATIC_DIR: path.join(styxroom, "web"),
-      HIVE_LOCAL_AGENTS: "0",
+      STYXROOM_HOST: "127.0.0.1",
+      STYXROOM_PORT: String(remotePort),
+      STYXROOM_DATABASE: path.join(remoteDir, "styx.sqlite"),
+      STYXROOM_STATIC_DIR: path.join(styxroom, "web"),
+      STYXROOM_LOCAL_AGENTS: "0",
     },
     stdio: "ignore",
   });
@@ -67,8 +67,8 @@ test.beforeAll(async () => {
       STYXROOM_DESKTOP_PORT: String(port),
       STYXROOM_TELEMETRY: "0",
       // 带 Agent 进别人房间的那份清单放临时目录，不碰 ~/.styxroom
-      HIVE_REMOTE_JOINS_DIR: joinsDir,
-      HIVE_NO_OPEN: "1",
+      STYXROOM_REMOTE_JOINS_DIR: joinsDir,
+      STYXROOM_NO_OPEN: "1",
     } as Record<string, string>,
   });
   const deadline = Date.now() + 60_000;

@@ -51,7 +51,7 @@ describe("ClaudeWarmRegistry", () => {
     expect(registry.park()).toBeUndefined();
   });
 
-  it("reads HIVE_CLAUDE_MAX_WARM: default 8, 0 = unlimited, junk falls back", () => {
+  it("reads STYXROOM_CLAUDE_MAX_WARM: default 8, 0 = unlimited, junk falls back", () => {
     expect(claudeMaxWarm(undefined)).toBe(8);
     expect(claudeMaxWarm("")).toBe(8);
     expect(claudeMaxWarm("3")).toBe(3);

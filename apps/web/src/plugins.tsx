@@ -316,7 +316,7 @@ export function PluginsSettingsPanel({ api }: { api: LocalPluginsApi }) {
         (reason: unknown) =>
           setLoadError(
             (reason as { status?: number }).status === 404
-              ? t("这台 Server 没有开放插件（旧版本，或设置了 HIVE_PLUGINS=0）。")
+              ? t("这台 Server 没有开放插件（旧版本，或设置了 STYXROOM_PLUGINS=0）。")
               : reason instanceof Error
                 ? reason.message
                 : String(reason),

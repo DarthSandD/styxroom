@@ -280,7 +280,7 @@ export type BuildAppOptions = {
    * 只给房主（GET /api/share-urls），见 share-urls.ts
    */
   shareUrls?: () => ShareUrl[];
-  /** 预置房主密码（HIVE_OWNER_PASSWORD）：启动时和已存的不同就换成它 */
+  /** 预置房主密码（STYXROOM_OWNER_PASSWORD）：启动时和已存的不同就换成它 */
   ownerPassword?: string;
   /** styx start 等启动程序的口令：凭它在本机取一次性设置链接、设房主密码 */
   launcherToken?: string;
@@ -404,7 +404,7 @@ export type BuildAppOptions = {
    * 本机 Agent 不随之结束，由下一个 Server 接管；不存在则照常结束本机 Agent。
    */
   handoverFile?: string;
-  /** 慢操作阈值与保留条数；省略时读 HIVE_SLOW_OP_MS 等环境变量，再缺省用默认值 */
+  /** 慢操作阈值与保留条数；省略时读 STYXROOM_SLOW_OP_MS 等环境变量，再缺省用默认值 */
   slowOps?: Partial<SlowOpsSettings>;
   /**
    * 故障单派修用的源码仓库（Server 自己的代码所在的 git 仓库）：读在跑的提交、核对修复有没有合入。
@@ -422,7 +422,7 @@ export type BuildAppOptions = {
     | "onCurrentVersionChange"
   >;
   /**
-   * 沙箱预览（HIVE_SANDBOX=1，给 Agent 做 UI 验证用）：数据往往是真实数据的副本，所以这里硬关掉
+   * 沙箱预览（STYXROOM_SANDBOX=1，给 Agent 做 UI 验证用）：数据往往是真实数据的副本，所以这里硬关掉
    * 一切会碰到外面的东西，不靠删数据保证——IM 不连、本机 Agent 不起、定时任务不发、
    * 任务目录不建不删不自动清理、不开终端、不阻止睡眠、不读写运行时全局配置。
    */
@@ -439,7 +439,7 @@ export type BuildAppOptions = {
   >;
   /**
    * 新任务目录自动准备依赖（按锁文件安装，失败退回软链主目录）。省略或 false 时关闭（测试默认关闭，
-   * 免得每个建任务线的用例都去跑安装）；由 index.ts 按 HIVE_WORKTREE_DEPS 打开。
+   * 免得每个建任务线的用例都去跑安装）；由 index.ts 按 STYXROOM_WORKTREE_DEPS 打开。
    */
   worktreeDependencies?: DependencySettings | false;
   /**
@@ -857,7 +857,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     app.log.warn({ err: database.vacuumMigrationError }, "database vacuum migration failed");
   if (database.vacuumMigrationSkipped)
     app.log.info({ reason: database.vacuumMigrationSkipped }, "database vacuum migration skipped");
-  const joinToken = database.getOrCreateToken(options.token ?? process.env.HIVE_TOKEN);
+  const joinToken = database.getOrCreateToken(options.token ?? process.env.STYXROOM_TOKEN);
   // 入房令牌等同房主权限：故障现场里出现原值就抹掉
   registerIncidentSecret(joinToken);
   const access = new AccessStore(database.connection());
@@ -977,7 +977,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     })(),
     ...(options.now ? { now: options.now } : {}),
   });
-  // 换了接入令牌（--token、HIVE_TOKEN）：之前用旧令牌换的设备一起退出，和换密码一样（这时还没有连接，只改库）。
+  // 换了接入令牌（--token、STYXROOM_TOKEN）：之前用旧令牌换的设备一起退出，和换密码一样（这时还没有连接，只改库）。
   // 库里只记令牌的摘要，用来判断换没换
   {
     const fingerprint = createHash("sha256").update(joinToken).digest("hex");
@@ -992,12 +992,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const problem = ownerPasswordProblem(options.ownerPassword);
     if (problem) {
       app.log.warn(
-        `HIVE_OWNER_PASSWORD ignored: must be ${OWNER_PASSWORD_MIN}-${OWNER_PASSWORD_MAX} characters`,
+        `STYXROOM_OWNER_PASSWORD ignored: must be ${OWNER_PASSWORD_MIN}-${OWNER_PASSWORD_MAX} characters`,
       );
     } else if (await ownerPassword.ensure(options.ownerPassword)) {
       // 换了密码：之前用旧密码登录的设备一起退出（这时还没有连接，只改库）
       for (const id of ownerDevices.idsBySource("password")) ownerDevices.revoke(id);
-      app.log.info("Owner password set from HIVE_OWNER_PASSWORD");
+      app.log.info("Owner password set from STYXROOM_OWNER_PASSWORD");
     }
   }
   const clock = () => options.now?.() ?? Date.now();
@@ -7215,6 +7215,18 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       Boolean(isOwnerDeviceToken(token) && ownerDevices.resolve(token))
     );
   }
+
+  /**
+   * /api/meta owner block uses the same boundary as /api/access (isOwnerRequest):
+   * an authenticated owner session, or a request from this machine. The web's
+   * room join reads the join token from /api/meta, and a fresh local page has
+   * no stored credential yet, so scoping meta to authenticated sessions only
+   * left the local page stuck on "Connecting" (the access gate grants owner
+   * locally, so no gate appears either). Remote unauthenticated requests
+   * still get no owner block. A stricter local boundary would also have to
+   * change /api/access and /api/local/session, which hand the same token to
+   * local requests by design; that is a separate product decision.
+   */
 
   /** 房主在其他设备上登录时，交给这台设备的是它自己的设备令牌，不是总令牌 */
   function ownerTokenFor(request: { headers: { authorization?: string | undefined } }): string {

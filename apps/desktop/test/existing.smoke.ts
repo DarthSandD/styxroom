@@ -13,7 +13,7 @@ const cli = path.join(desktopDir, ".stage/app/styxroom/dist/cli.js");
 test("connects to the Styx that styx start is already running", async () => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-existing-"));
   const port = 18_500 + Math.floor(Math.random() * 90);
-  const env = { ...process.env, HIVE_NO_OPEN: "1" };
+  const env = { ...process.env, STYXROOM_NO_OPEN: "1" };
   execFileSync(
     process.execPath,
     [cli, "start", "--data-dir", dataDir, "--port", String(port), "--no-open"],

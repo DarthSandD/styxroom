@@ -3,7 +3,7 @@ import { expiresSoon, formatRemaining, parseInviteHash } from "./access-api";
 
 describe("限时邀请的前端工具", () => {
   it("从地址栏解析房间与邀请令牌", () => {
-    expect(parseInviteHash("#build?invite=hvi_abc")).toEqual({ roomId: "build", token: "hvi_abc" });
+    expect(parseInviteHash("#build?invite=stx_abc")).toEqual({ roomId: "build", token: "stx_abc" });
     expect(parseInviteHash("#build")).toEqual({ roomId: "build" });
     expect(parseInviteHash("")).toEqual({});
   });

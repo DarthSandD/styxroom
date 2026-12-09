@@ -3,9 +3,9 @@ import { agentJoinLink, parseJoinInput, roomJoinLink } from "./join-link";
 
 describe("parseJoinInput", () => {
   it("邀请链接：认出房间和邀请", () => {
-    expect(parseJoinInput(" http://192.168.1.8:8787/#kx001?invite=hvi_abc ")).toEqual({
+    expect(parseJoinInput(" http://192.168.1.8:8787/#kx001?invite=stx_abc ")).toEqual({
       kind: "room",
-      url: "http://192.168.1.8:8787/#kx001?invite=hvi_abc",
+      url: "http://192.168.1.8:8787/#kx001?invite=stx_abc",
       origin: "http://192.168.1.8:8787",
       roomId: "kx001",
       hasInvite: true,
@@ -17,24 +17,24 @@ describe("parseJoinInput", () => {
   });
 
   it("styxroom://join 里的邀请链接", () => {
-    const invite = "http://10.0.0.2:8787/#kx001?invite=hvi_abc";
+    const invite = "http://10.0.0.2:8787/#kx001?invite=stx_abc";
     expect(parseJoinInput(roomJoinLink(invite))).toMatchObject({ kind: "room", url: invite });
   });
 
   it("接入命令：npx 和 styx 两种写法、--flag=value 和引号", () => {
     const command =
-      "npx --yes styxroom@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token hvs_abcdefgh123";
+      "npx --yes styxroom@latest join --server http://10.0.0.2:8787 --room kx001 --name caibao-claude --token sty_abcdefgh123";
     const expected = {
       kind: "agent",
       server: "http://10.0.0.2:8787",
       roomId: "kx001",
       name: "caibao-claude",
-      token: "hvs_abcdefgh123",
+      token: "sty_abcdefgh123",
     };
     expect(parseJoinInput(command)).toEqual(expected);
     expect(
       parseJoinInput(
-        `styx join --server="http://10.0.0.2:8787" --room=kx001 --name 'caibao-claude' --provider claude --token hvs_abcdefgh123`,
+        `styx join --server="http://10.0.0.2:8787" --room=kx001 --name 'caibao-claude' --provider claude --token sty_abcdefgh123`,
       ),
     ).toEqual(expected);
     expect(parseJoinInput(agentJoinLink(expected as never))).toEqual(expected);
@@ -53,7 +53,7 @@ describe("parseJoinInput", () => {
     expect(parseJoinInput("styx join --server http://h:8787 --name bot")).toBeUndefined();
     expect(
       parseJoinInput(
-        "styx join --server http://h:8787 --room ../x --name bot --token hvs_12345678",
+        "styx join --server http://h:8787 --room ../x --name bot --token sty_12345678",
       ),
     ).toBeUndefined();
     expect(parseJoinInput("styxroom://format")).toBeUndefined();

@@ -187,7 +187,7 @@ function PasteDialog({
             rows={3}
             value={text}
             spellCheck={false}
-            placeholder="http://192.168.1.8:8787/#room?invite=hvi_…"
+            placeholder="http://192.168.1.8:8787/#room?invite=stx_…"
             onChange={(event) => {
               setText(event.target.value);
               setError(undefined);

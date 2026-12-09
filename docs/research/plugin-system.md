@@ -87,7 +87,7 @@
 
 ### 5. 安装和撤销授权
 
-- **安装**（第一阶段）：把插件目录放进插件目录（原型里是 `HIVE_PLUGINS_DIR`，正式版放数据目录下的 `plugins/<id>/`）。目录名必须等于清单 `id`；`engines.styxroom` 不满足当前版本就不加载（认不出的版本范围也当不兼容）。
+- **安装**（第一阶段）：把插件目录放进插件目录（原型里是 `STYXROOM_PLUGINS_DIR`，正式版放数据目录下的 `plugins/<id>/`）。目录名必须等于清单 `id`；`engines.styxroom` 不满足当前版本就不加载（认不出的版本范围也当不兼容）。
 - **批准**：只有本机房主能批准（复用 `/api/local/*` 的 local 级鉴权，房主的其他设备、访客、Agent 令牌都不行），批准时展示：申请的权限、`guests`、要注册的 MCP Server 命令和描述。批准记录在 `plugins/.grants.json`（0600），写明批准的是哪个版本、哪些权限。
 - **升级**：新版本**没多申请权限**照常可用；**多申请了**就整体停用，等房主重新批准（VS Code、Chrome 扩展都是这个规矩）。
 - **撤销**：`DELETE /api/local/plugins/:id/grant`，立即生效，已打开的面板再取文件就 404。
@@ -125,7 +125,7 @@
 
 ## 五、原型说明
 
-分支 `feat/rd-claude3-plugin-system-design`，默认关闭，设了 `HIVE_PLUGINS_DIR` 才开放。
+分支 `feat/rd-claude3-plugin-system-design`，默认关闭，设了 `STYXROOM_PLUGINS_DIR` 才开放。
 
 | 文件                                       | 内容                                                                                                                                 |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -149,9 +149,9 @@
 
 ## 六、第一阶段实现（rd-claude #6480）
 
-原型之上补齐了网页三处接线、管理页、MCP 扩展点和文档，默认开启（`HIVE_PLUGINS=0` 关闭）：
+原型之上补齐了网页三处接线、管理页、MCP 扩展点和文档，默认开启（`STYXROOM_PLUGINS=0` 关闭）：
 
-- **插件目录**：默认在数据目录的 `plugins/`，`HIVE_PLUGINS_DIR` 可换；`engines.styxroom` 按 styxroom 包版本核对。批准记录按文件修改时间缓存，房主手动删改 `.grants.json` 也随即生效。
+- **插件目录**：默认在数据目录的 `plugins/`，`STYXROOM_PLUGINS_DIR` 可换；`engines.styxroom` 按 styxroom 包版本核对。批准记录按文件修改时间缓存，房主手动删改 `.grants.json` 也随即生效。
 - **侧栏**：当前房间有已批准的面板时，右侧栏多出「插件」标签页（没有就不出现，撤销后自动退回「成员」）；多个面板时上面一排切换。iframe 双保险：`sandbox="allow-scripts allow-forms"` 属性 + 响应头 CSP sandbox，`connect-src 'none'`。
 - **斜杠命令**：`useComposer` 发送前问一下插件，认领了就清空输入框、不发出去，切到对应面板并在面板加载完后把 `{ name, args }` 发过去；没认领的、带附件的照常发。结果只能经 `composer.insert` 填进输入框。
 - **即时撤销**：批准、撤销、MCP 确认后 Server 给人类成员的连接推 `plugins.changed`，网页重新取插件列表，失效的面板立即卸掉；已发出的面板地址本来就每次现查批准状态。

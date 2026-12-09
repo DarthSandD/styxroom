@@ -44,7 +44,7 @@ test.beforeAll(async () => {
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
     } as Record<string, string>,
   });
   page = await mainWindow(app);

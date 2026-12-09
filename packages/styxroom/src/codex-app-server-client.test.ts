@@ -432,9 +432,9 @@ describe("CodexAppServerResponder", () => {
     expect(server.args.some((arg) => arg.startsWith("mcp_servers.styx.url="))).toBe(true);
     // Styx token 走环境变量（bearer_token_env_var），不出现在命令行参数里
     expect(server.args.join(" ")).not.toContain("test-token");
-    expect(server.args).toContain('mcp_servers.styx.bearer_token_env_var="HIVE_MCP_TOKEN"');
+    expect(server.args).toContain('mcp_servers.styx.bearer_token_env_var="STYXROOM_MCP_TOKEN"');
     expect(createTransport.mock.calls[0]?.[2]).toMatchObject({
-      env: { HIVE_MCP_TOKEN: "test-token" },
+      env: { STYXROOM_MCP_TOKEN: "test-token" },
     });
     expect(server.methods()).toEqual(["initialize", "initialized", "thread/start", "turn/start"]);
     expect(server.sent[0]!.params).toEqual({

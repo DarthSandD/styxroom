@@ -1,6 +1,6 @@
 // Opt-in isolated smoke test: a local Agent keeps running its task across dev Server restarts.
 // Copies this checkout into a temp dir, runs pnpm dev there on free ports with its own database and HOME,
-// and drives a real `styx join` (echo provider that waits HIVE_ECHO_DELAY_MS before replying).
+// and drives a real `styx join` (echo provider that waits STYXROOM_ECHO_DELAY_MS before replying).
 // Never touches the active checkout, port 8787 or real Agents.
 import assert from "node:assert/strict";
 import console from "node:console";
@@ -91,21 +91,21 @@ function startDev(label) {
     env: {
       ...process.env,
       HOME: home,
-      HIVE_HOST: "127.0.0.1",
-      HIVE_PORT: String(serverPort),
-      HIVE_DEV_WEB_PORT: String(webPort),
-      HIVE_DATABASE: path.join(root, "data/test.sqlite"),
-      HIVE_TOKEN: TOKEN,
-      HIVE_WORKTREE_DEPS: "0",
+      STYXROOM_HOST: "127.0.0.1",
+      STYXROOM_PORT: String(serverPort),
+      STYXROOM_DEV_WEB_PORT: String(webPort),
+      STYXROOM_DATABASE: path.join(root, "data/test.sqlite"),
+      STYXROOM_TOKEN: TOKEN,
+      STYXROOM_WORKTREE_DEPS: "0",
       // 本机 Agent 用 echo 替身：真实的 styx join，只是回复前先等一阵，模拟跑到一半的任务
-      HIVE_LOCAL_AGENT_CLI: JSON.stringify([
+      STYXROOM_LOCAL_AGENT_CLI: JSON.stringify([
         process.execPath,
         "--import",
         pathToFileURL(require.resolve("tsx")).href,
         path.join(root, "packages/styxroom/src/echo.ts"),
       ]),
-      HIVE_ECHO_DELAY_MS: String(TASK_MS),
-      VITE_HIVE_SERVER: base,
+      STYXROOM_ECHO_DELAY_MS: String(TASK_MS),
+      VITE_STYXROOM_SERVER: base,
     },
     stdio: ["ignore", "pipe", "pipe"],
     stopGraceMs: 20_000,

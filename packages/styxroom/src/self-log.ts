@@ -9,9 +9,9 @@ export function redirectOutputToLog(
   env: NodeJS.ProcessEnv = process.env,
   streams: { stdout: NodeJS.WriteStream; stderr: NodeJS.WriteStream } = process,
 ): boolean {
-  const logFile = env.HIVE_REMOTE_JOIN_LOG;
-  if (env.HIVE_REMOTE_JOIN_SELF_LOG !== "1" || !logFile) return false;
-  delete env.HIVE_REMOTE_JOIN_SELF_LOG;
+  const logFile = env.STYXROOM_REMOTE_JOIN_LOG;
+  if (env.STYXROOM_REMOTE_JOIN_SELF_LOG !== "1" || !logFile) return false;
+  delete env.STYXROOM_REMOTE_JOIN_SELF_LOG;
   let fd: number;
   try {
     fd = openSync(logFile, "a", 0o600);

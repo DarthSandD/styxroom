@@ -180,7 +180,7 @@ describe("局域网关着时发给别的设备的链接和命令", () => {
     ).toBe(false);
   });
 
-  it("开着局域网、设了 HIVE_PUBLIC_URL、网页版或连别人起的 Server 都不拦", () => {
+  it("开着局域网、设了 STYXROOM_PUBLIC_URL、网页版或连别人起的 Server 都不拦", () => {
     const loopback = "http://127.0.0.1:8799";
     expect(lanBlocksSharing({ localMode: "local", lan: on, advertisedUrl: loopback })).toBe(false);
     expect(

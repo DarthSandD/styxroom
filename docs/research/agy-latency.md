@@ -31,7 +31,7 @@
   - **A-sys**：规则放进系统提示，消息里只有房间上下文 + 任务，也就是这次改完后的样子；
   - **A-ctx**：只有房间上下文 + 任务，没有规则；
   - **A-rules**：规则放进系统提示，消息里只有任务本身。
-- **B0（Styx 里直接 @）**：起一个临时 Server（127.0.0.1:18911，临时数据目录，`HIVE_LOCAL_AGENTS=0`），用 `styx join --provider agy --access workspace --cwd <仓库>` 接入 agy，人在房间里直接 @ 它。agy 外面包了一层脚本，把 stdin/stdout 上每行 JSON-RPC 带时间戳记下来，用来拆时间。
+- **B0（Styx 里直接 @）**：起一个临时 Server（127.0.0.1:18911，临时数据目录，`STYXROOM_LOCAL_AGENTS=0`），用 `styx join --provider agy --access workspace --cwd <仓库>` 接入 agy，人在房间里直接 @ 它。agy 外面包了一层脚本，把 stdin/stdout 上每行 JSON-RPC 带时间戳记下来，用来拆时间。
 - **B（Claude 派活）**：同一个房间再接一个 Claude Code Agent（工作区档）。人 @ 它：「用 styx_invoke 把任务原样派给 agy1，等回执后告诉我结果」。
 - 每次跑之前都把仓库还原，并删掉 agy Agent 的状态文件，保证每次都是新会话。「改前」的 B 是用上面那层脚本模拟出来的：把 `_meta` 去掉，规则拼回第一条消息前面，和改动前发给 agy 的内容一致。
 

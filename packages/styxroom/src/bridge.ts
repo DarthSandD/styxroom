@@ -337,8 +337,8 @@ export class AgentBridge {
   private freshLane: string | undefined;
   /** 服务端标的每条提及落在哪一道会话（Invocation.laneKey） */
   private readonly laneKeys = new Map<string, string>();
-  /** HIVE_TASK_LANES=0 关掉分道：所有消息都在一段会话里，和以前一样 */
-  private readonly lanesEnabled = process.env.HIVE_TASK_LANES !== "0";
+  /** STYXROOM_TASK_LANES=0 关掉分道：所有消息都在一段会话里，和以前一样 */
+  private readonly lanesEnabled = process.env.STYXROOM_TASK_LANES !== "0";
   private readonly crashNotes = new Map<
     string,
     {

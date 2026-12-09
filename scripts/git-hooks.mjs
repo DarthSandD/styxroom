@@ -78,7 +78,7 @@ function pushedFiles(cwd, { localSha, remoteSha }) {
 }
 
 function prePush(cwd, input) {
-  if (process.env.HIVE_SKIP_PUSH_TYPECHECK === "1") return 0;
+  if (process.env.STYXROOM_SKIP_PUSH_TYPECHECK === "1") return 0;
   const updates = mainUpdates(input).filter((update) =>
     pushedFiles(cwd, update).some(affectsTypes),
   );
@@ -112,7 +112,7 @@ function prePush(cwd, input) {
 
 /** 返回要提示的话；没设过 core.hooksPath 才设，用户自己的钩子不覆盖 */
 export function installHooks(cwd) {
-  if (process.env.HIVE_SKIP_GIT_HOOKS === "1") return "skipped";
+  if (process.env.STYXROOM_SKIP_GIT_HOOKS === "1") return "skipped";
   let common;
   try {
     common = path.resolve(cwd, git(cwd, ["rev-parse", "--git-common-dir"]).trim());

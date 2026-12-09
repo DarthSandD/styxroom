@@ -13,8 +13,8 @@ describe("RemoteAgentControl（styx join 接进来的 Agent 在网页上改的�
   it("只认房主凭据：访客邀请、访客会话不认", () => {
     expect(ownerCredential("join-token-abc")).toBe(true);
     expect(ownerCredential("hod_device")).toBe(true);
-    expect(ownerCredential("hvs_guest")).toBe(false);
-    expect(ownerCredential("hvi_invite")).toBe(false);
+    expect(ownerCredential("sty_guest")).toBe(false);
+    expect(ownerCredential("stx_invite")).toBe(false);
   });
 
   it("收到设置记下来；同样的再推（多个房间各推一份）不重复打日志", () => {

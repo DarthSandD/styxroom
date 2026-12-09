@@ -81,7 +81,7 @@ export function acpHiveMcpServer(connection: StyxMcpConnection): AcpMcpServer {
 }
 
 /** Codex 读取 Styx token 的环境变量名 */
-export const CODEX_HIVE_TOKEN_ENV = "HIVE_MCP_TOKEN";
+export const CODEX_STYXROOM_TOKEN_ENV = "STYXROOM_MCP_TOKEN";
 
 /**
  * codex 的 `-c` 配置覆盖。token 不放进参数（同机其他用户用 ps 就能看到命令行），
@@ -95,14 +95,14 @@ export function codexHiveMcpOverrides(connection: StyxMcpConnection): string[] {
     .join(",");
   return [
     `mcp_servers.styx.url=${JSON.stringify(styxMcpUrl(connection))}`,
-    `mcp_servers.styx.bearer_token_env_var=${JSON.stringify(CODEX_HIVE_TOKEN_ENV)}`,
+    `mcp_servers.styx.bearer_token_env_var=${JSON.stringify(CODEX_STYXROOM_TOKEN_ENV)}`,
     `mcp_servers.styx.http_headers={${headerTable}}`,
-    `shell_environment_policy.set.${CODEX_HIVE_TOKEN_ENV}=""`,
+    `shell_environment_policy.set.${CODEX_STYXROOM_TOKEN_ENV}=""`,
   ];
 }
 
 export function codexHiveMcpEnv(connection: StyxMcpConnection): Record<string, string> {
-  return { [CODEX_HIVE_TOKEN_ENV]: connection.token };
+  return { [CODEX_STYXROOM_TOKEN_ENV]: connection.token };
 }
 
 /**
@@ -110,7 +110,7 @@ export function codexHiveMcpEnv(connection: StyxMcpConnection): Record<string, s
  * 否则只读档会把 styx_message_send / styx_board_update 的审批请求一并拒绝。
  * 仅用于 app-server 路径：更老的 codex 不认识这个字段。
  */
-export const CODEX_HIVE_TOOLS_APPROVAL_OVERRIDE = `mcp_servers.styx.default_tools_approval_mode="approve"`;
+export const CODEX_STYXROOM_TOOLS_APPROVAL_OVERRIDE = `mcp_servers.styx.default_tools_approval_mode="approve"`;
 
 /** `openclaw config set --batch-file` 的内容：把 Styx MCP 写到 mcp.servers 下（与 `openclaw mcp set` 同一位置） */
 export function openClawHiveMcpBatch(connection: StyxMcpConnection): string {
@@ -135,7 +135,7 @@ export function openClawHiveMcpName(connection: StyxMcpConnection): string {
 }
 
 /** 带 Styx token 的临时 MCP 配置目录的名字前缀（mkdtemp 用） */
-export const HIVE_MCP_TEMP_PREFIXES = [
+export const STYXROOM_MCP_TEMP_PREFIXES = [
   "styx-claude-mcp-",
   "styx-copilot-mcp-",
   "styx-openclaw-mcp-",
@@ -157,7 +157,7 @@ export function sweepStaleHiveMcpConfigs(
     return;
   }
   for (const name of names) {
-    if (!HIVE_MCP_TEMP_PREFIXES.some((prefix) => name.startsWith(prefix))) continue;
+    if (!STYXROOM_MCP_TEMP_PREFIXES.some((prefix) => name.startsWith(prefix))) continue;
     const target = path.join(dir, name);
     try {
       if (now - statSync(target).mtimeMs > maxAgeMs)

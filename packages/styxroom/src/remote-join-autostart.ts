@@ -160,7 +160,7 @@ function planFor(dir: string, command: string[], env: LoginRestoreEnv): Autostar
   });
 }
 
-/** 只认默认清单目录：登录项里不带 HIVE_REMOTE_JOINS_DIR，用别的目录（测试、临时环境）的不登记 */
+/** 只认默认清单目录：登录项里不带 STYXROOM_REMOTE_JOINS_DIR，用别的目录（测试、临时环境）的不登记 */
 function isDefaultDir(dir: string, home: string): boolean {
   return path.resolve(dir) === remoteJoinsDir({}, home);
 }

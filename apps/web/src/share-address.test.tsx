@@ -653,7 +653,7 @@ describe("对外访问地址", () => {
     );
     expect(screen.queryByRole("textbox", { name: "对外访问地址" })).toBeNull();
     expect(screen.getByText("https://styx.example.com")).toBeTruthy();
-    expect(screen.getByText(/HIVE_PUBLIC_URL 或 --public-url 设的/)).toBeTruthy();
+    expect(screen.getByText(/STYXROOM_PUBLIC_URL 或 --public-url 设的/)).toBeTruthy();
     // 在浏览器里打开桌面端起的 Server（没有桌面端的设置可改）
     rerender(<OwnerDevicesPanel local={runtimeLocal({ locked: "host" })} showPublicUrl />);
     expect(screen.queryByRole("textbox", { name: "对外访问地址" })).toBeNull();

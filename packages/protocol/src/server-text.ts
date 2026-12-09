@@ -1461,8 +1461,8 @@ export const serverTexts = {
     en: "That address isn't valid. Start with http:// or https:// and leave out any path.",
   },
   "error.publicUrl.launch": {
-    zh: "对外访问地址是启动参数（HIVE_PUBLIC_URL / --public-url）设的，要改就改启动参数再重启。",
-    en: "The public URL comes from a startup option (HIVE_PUBLIC_URL / --public-url). Change it there and restart.",
+    zh: "对外访问地址是启动参数（STYXROOM_PUBLIC_URL / --public-url）设的，要改就改启动参数再重启。",
+    en: "The public URL comes from a startup option (STYXROOM_PUBLIC_URL / --public-url). Change it there and restart.",
   },
   "error.publicUrl.host": {
     zh: "这个 Server 是桌面端起的，对外访问地址要在桌面端的设置里改。",
@@ -2435,8 +2435,8 @@ export const serverTexts = {
     en: "Couldn't tell who scanned the code. Try again.",
   },
   "error.im.channelOff": {
-    zh: "这个渠道已被关闭（HIVE_IM_WECHAT=0）。",
-    en: "This channel has been turned off (HIVE_IM_WECHAT=0).",
+    zh: "这个渠道已被关闭（STYXROOM_IM_WECHAT=0）。",
+    en: "This channel has been turned off (STYXROOM_IM_WECHAT=0).",
   },
   "error.im.wechatBadAddress": {
     zh: "微信服务地址无效",
@@ -2467,8 +2467,8 @@ export const serverTexts = {
     en: "Stopped checking WeChat for new messages.",
   },
   "error.mail.disabled": {
-    zh: "邮箱连接器已被关闭（HIVE_MAIL=0）。",
-    en: "Mailbox connectors have been turned off (HIVE_MAIL=0).",
+    zh: "邮箱连接器已被关闭（STYXROOM_MAIL=0）。",
+    en: "Mailbox connectors have been turned off (STYXROOM_MAIL=0).",
   },
   "error.mail.wrongProvider": {
     zh: "{address} 不能在这里连接，这里能填的是 {domains} 的地址。",

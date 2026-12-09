@@ -37,7 +37,7 @@ describe("boot preferences before the application bundle", () => {
   it("matches the application's system language ordering and falls back when storage is blocked", () => {
     expect(boot({}, ["fr-FR", "en-US", "zh-CN"]).lang).toBe("en");
     expect(boot({}, ["zh-TW", "en-US"]).lang).toBe("zh-CN");
-    expect(boot({}, ["de-DE"]).lang).toBe("zh-CN");
+    expect(boot({}, ["de-DE"]).lang).toBe("en");
     expect(boot({}, ["en-US"], true).lang).toBe("en");
   });
 });

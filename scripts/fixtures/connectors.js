@@ -7,7 +7,7 @@
 // ?mail=one    连了一个 QQ 邮箱，正常
 // ?mail=many   五个：三家都有，一个授权码失效、一个断线重连中、一个刚连上还在连接，地址和房间名很长，
 //              一个开给所有房间、一个不提醒；侧栏「连接器」上带 1 个问题计数
-// ?mail=off    Server 用 HIVE_MAIL=0 关掉了
+// ?mail=off    Server 用 STYXROOM_MAIL=0 关掉了
 // 改提醒、可用房间、断开、更新授权码都在页面里改替身数据，不发到 Server；连接请求 900 毫秒后成功。
 (() => {
   const mode = new URLSearchParams(location.search).get("mail") ?? "none";

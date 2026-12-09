@@ -20,7 +20,7 @@ describe("redirectOutputToLog", () => {
   it("does nothing unless the background launcher asked for it", () => {
     const streams = fakeStreams();
     const write = streams.stdout.write;
-    expect(redirectOutputToLog({ HIVE_REMOTE_JOIN_LOG: "/tmp/x.log" }, streams)).toBe(false);
+    expect(redirectOutputToLog({ STYXROOM_REMOTE_JOIN_LOG: "/tmp/x.log" }, streams)).toBe(false);
     expect(streams.stdout.write).toBe(write);
   });
 
@@ -28,12 +28,12 @@ describe("redirectOutputToLog", () => {
     dir = mkdtempSync(path.join(tmpdir(), "styx-self-log-"));
     const logFile = path.join(dir, "a.log");
     const env: NodeJS.ProcessEnv = {
-      HIVE_REMOTE_JOIN_LOG: logFile,
-      HIVE_REMOTE_JOIN_SELF_LOG: "1",
+      STYXROOM_REMOTE_JOIN_LOG: logFile,
+      STYXROOM_REMOTE_JOIN_SELF_LOG: "1",
     };
     const streams = fakeStreams();
     expect(redirectOutputToLog(env, streams)).toBe(true);
-    expect(env).not.toHaveProperty("HIVE_REMOTE_JOIN_SELF_LOG");
+    expect(env).not.toHaveProperty("STYXROOM_REMOTE_JOIN_SELF_LOG");
     let called = false;
     streams.stdout.write("hello\n", () => (called = true));
     streams.stderr.write(Buffer.from("oops\n"));

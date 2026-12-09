@@ -19,7 +19,7 @@ Any one of these works:
 - In a terminal, run `styx telemetry off`. Turn it back on with `styx telemetry on`; check the current state with `styx telemetry status`.
 - Set `STYXROOM_TELEMETRY=0` (`false` and `off` work too) or the general `DO_NOT_TRACK=1` before starting.
 
-Nothing is recorded in these cases, without any action from you: CI environments (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `BUILDKITE`, `JENKINS_URL` and so on), sandbox previews (`HIVE_SANDBOX=1`) and test runs (`NODE_ENV=test`, `VITEST`).
+Nothing is recorded in these cases, without any action from you: CI environments (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `BUILDKITE`, `JENKINS_URL` and so on), sandbox previews (`STYXROOM_SANDBOX=1`) and test runs (`NODE_ENV=test`, `VITEST`).
 
 Once turned off, nothing more is recorded and **anything not yet sent is deleted right away**. When an environment variable turns it off, no local files are created at all.
 

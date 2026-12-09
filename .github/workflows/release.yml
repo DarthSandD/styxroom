@@ -67,7 +67,13 @@ jobs:
         working-directory: packages/styxroom
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm stage publish --access public
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if npm view "styxroom@${version}" version >/dev/null 2>&1; then
+            echo "styxroom@${version} already published, skipping"
+          else
+            npm publish --access public
+          fi
 
       - name: 创建 GitHub Release
         if: github.event_name == 'push'

@@ -98,7 +98,7 @@ async function launch() {
       child = spawn(process.execPath, [path.join(root, "scripts/dev-supervisor.mjs")], {
         cwd: root,
         stdio: "inherit",
-        env: { ...process.env, HIVE_DEV_LAUNCHER_PID: String(process.pid) },
+        env: { ...process.env, STYXROOM_DEV_LAUNCHER_PID: String(process.pid) },
       });
       child.once("error", () => resolve(1));
       child.once("exit", (code, signal) => resolve(signal ? 1 : code));

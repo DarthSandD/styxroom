@@ -58,7 +58,7 @@ const url = process.argv[1];
 if (process.env.FAIL === "1") { console.error("boom: cannot start"); process.exit(3); }
 const tick = async () => {
   try {
-    const response = await fetch(url + "/ping", { headers: { authorization: "Bearer " + process.env.HIVE_AGENT_TOKEN } });
+    const response = await fetch(url + "/ping", { headers: { authorization: "Bearer " + process.env.STYXROOM_AGENT_TOKEN } });
     console.log("status " + response.status);
   } catch (error) { console.log("fail " + error.message); }
 };
@@ -112,7 +112,7 @@ async function setup(): Promise<Setup> {
       const fail = failNext.value;
       failNext.value = false;
       return spawn(process.execPath, ["-e", AGENT_SCRIPT, serverUrl], {
-        env: { ...process.env, HIVE_AGENT_TOKEN: grant.token, FAIL: fail ? "1" : "0" },
+        env: { ...process.env, STYXROOM_AGENT_TOKEN: grant.token, FAIL: fail ? "1" : "0" },
         stdio: ["ignore", "pipe", "pipe"],
       });
     },

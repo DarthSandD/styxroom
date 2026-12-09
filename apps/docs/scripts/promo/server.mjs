@@ -17,7 +17,7 @@ import process from "node:process";
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const SERVER = path.join(ROOT, "apps/server");
 const HOME = process.env.HOME;
-if (!HOME || !process.env.HIVE_DEMO_ROOT || path.resolve(HOME) !== process.env.HIVE_DEMO_ROOT)
+if (!HOME || !process.env.STYXROOM_DEMO_ROOT || path.resolve(HOME) !== process.env.STYXROOM_DEMO_ROOT)
   throw new Error("promo/server.mjs 要由 make.mjs 拉起：HOME 必须是临时演示目录");
 
 const { buildApp } = await import(path.join(SERVER, "src/app.ts"));

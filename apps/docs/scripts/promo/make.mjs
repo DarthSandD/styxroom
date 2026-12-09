@@ -52,7 +52,7 @@ function run(command, args, options = {}) {
   });
 }
 
-/** 录屏在子进程里跑：要用 tsx 直接导入 Server 源码，HOME 指向临时目录，不带本机的 HIVE_* 配置和令牌 */
+/** 录屏在子进程里跑：要用 tsx 直接导入 Server 源码，HOME 指向临时目录，不带本机的 STYXROOM_* 配置和令牌 */
 async function record() {
   if (!values["no-build"]) {
     for (const pkg of ["@styxroom/protocol", "@styxroom/web", "@styxroom/docs"])
@@ -72,7 +72,7 @@ async function record() {
       ],
       {
         cwd: path.join(ROOT, "apps/server"),
-        env: { PATH: process.env.PATH, HOME: home, HIVE_DEMO_ROOT: home, TZ: "Asia/Shanghai" },
+        env: { PATH: process.env.PATH, HOME: home, STYXROOM_DEMO_ROOT: home, TZ: "Asia/Shanghai" },
       },
     );
   } finally {

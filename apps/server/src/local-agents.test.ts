@@ -610,7 +610,7 @@ describe("local agent routes", () => {
       HTTPS_PROXY: "http://127.0.0.1:7890",
       http_proxy: "http://127.0.0.1:7890",
       NO_PROXY: ".local,localhost,127.0.0.1,::1,[::1]",
-      HIVE_AGENT_TOKEN: "join-token",
+      STYXROOM_AGENT_TOKEN: "join-token",
     });
 
     const bad = await app.inject({
@@ -686,8 +686,8 @@ describe("local agent routes", () => {
     ]);
     expect(child.args.join(" ")).not.toContain("join-token");
     expect(child.env).toEqual({
-      HIVE_AGENT_TOKEN: "join-token",
-      HIVE_SUPERVISOR_PID: String(process.pid),
+      STYXROOM_AGENT_TOKEN: "join-token",
+      STYXROOM_SUPERVISOR_PID: String(process.pid),
     });
 
     child.print("[styx] 已加入 #general\n[styx] 正在处理");
@@ -1818,8 +1818,8 @@ describe("LocalAgentSupervisor", () => {
     await vi.waitFor(() => expect(spawner.spawn).toHaveBeenCalledTimes(1));
     expect(spawner.children[0]!.env).toEqual({
       PATH: "/usr/bin:/bin:/Users/rd/.kimi-code/bin",
-      HIVE_AGENT_TOKEN: "join-token",
-      HIVE_SUPERVISOR_PID: String(process.pid),
+      STYXROOM_AGENT_TOKEN: "join-token",
+      STYXROOM_SUPERVISOR_PID: String(process.pid),
     });
 
     // 查 PATH 期间被停止：查完作废，不再拉起
@@ -1984,7 +1984,7 @@ describe("LocalAgentSupervisor", () => {
             "-e",
             `require("fs").writeFileSync(${JSON.stringify(out)}, JSON.stringify(Object.keys(process.env)))`,
           ],
-          { cwd: dir, env: { HIVE_AGENT_TOKEN: "join-token", CODEX_THREAD_ID: "deliberate" } },
+          { cwd: dir, env: { STYXROOM_AGENT_TOKEN: "join-token", CODEX_THREAD_ID: "deliberate" } },
         );
         await new Promise<void>((resolve) => child.onExit(() => resolve()));
         const names = JSON.parse(readFileSync(out, "utf8")) as string[];
@@ -1992,7 +1992,7 @@ describe("LocalAgentSupervisor", () => {
         // 这次拉起显式给的同名变量、人有意设的行为开关照样带上
         expect(names).toEqual(
           expect.arrayContaining([
-            "HIVE_AGENT_TOKEN",
+            "STYXROOM_AGENT_TOKEN",
             "CODEX_THREAD_ID",
             "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
           ]),

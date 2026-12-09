@@ -59,7 +59,7 @@ describe("spawnBackground", () => {
     const { impl, calls } = fakeSpawn((call, child) => {
       // PowerShell 把真正的 pid 写进文件后退出
       setImmediate(() => {
-        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).HIVE_BG_PID_FILE), "31337");
+        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).STYXROOM_BG_PID_FILE), "31337");
         child.emit("close", 0);
       });
     });
@@ -89,20 +89,20 @@ describe("spawnBackground", () => {
     });
     expect(call!.options.env).toMatchObject({
       A: "1",
-      HIVE_BG_FILE: "C:\\Program Files\\nodejs\\node.exe",
-      HIVE_BG_ARGS: 'C:\\npm\\styxroom\\dist\\cli.js join "--name=菜包 claude"',
-      HIVE_BG_CWD: "C:\\Users\\me",
+      STYXROOM_BG_FILE: "C:\\Program Files\\nodejs\\node.exe",
+      STYXROOM_BG_ARGS: 'C:\\npm\\styxroom\\dist\\cli.js join "--name=菜包 claude"',
+      STYXROOM_BG_CWD: "C:\\Users\\me",
     });
     expect(WINDOWS_LAUNCH_SCRIPT).toContain("Start-Process @launch");
     expect(WINDOWS_LAUNCH_SCRIPT).toContain("NoNewWindow = $true");
     // 启动参数用完即删，不让真正的进程继承
-    expect(WINDOWS_LAUNCH_SCRIPT).toMatch(/Remove-Item Env:HIVE_BG_FILE.*\$p = Start-Process/);
+    expect(WINDOWS_LAUNCH_SCRIPT).toMatch(/Remove-Item Env:STYXROOM_BG_FILE.*\$p = Start-Process/);
   });
 
   it("on Windows can run in its own hidden console so callers waiting on pipes aren't held up", async () => {
     const { impl, calls } = fakeSpawn((call, child) => {
       setImmediate(() => {
-        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).HIVE_BG_PID_FILE), "4040");
+        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).STYXROOM_BG_PID_FILE), "4040");
         child.emit("close", 0);
       });
     });
@@ -114,20 +114,20 @@ describe("spawnBackground", () => {
       impl,
     );
     await expect(launched.pid).resolves.toBe(4040);
-    expect(calls[0]!.options.env).toMatchObject({ HIVE_BG_OWN_CONSOLE: "1" });
+    expect(calls[0]!.options.env).toMatchObject({ STYXROOM_BG_OWN_CONSOLE: "1" });
     expect(WINDOWS_LAUNCH_SCRIPT).toContain(
-      "if ($env:HIVE_BG_OWN_CONSOLE) { $launch.WindowStyle = 'Hidden' } else { $launch.NoNewWindow = $true }",
+      "if ($env:STYXROOM_BG_OWN_CONSOLE) { $launch.WindowStyle = 'Hidden' } else { $launch.NoNewWindow = $true }",
     );
-    expect(WINDOWS_LAUNCH_SCRIPT).toMatch(/Remove-Item [^;]*Env:HIVE_BG_OWN_CONSOLE/);
+    expect(WINDOWS_LAUNCH_SCRIPT).toMatch(/Remove-Item [^;]*Env:STYXROOM_BG_OWN_CONSOLE/);
     // 默认不变：共用 PowerShell 的隐藏控制台
     const plain = fakeSpawn((call, child) => {
       setImmediate(() => {
-        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).HIVE_BG_PID_FILE), "4041");
+        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).STYXROOM_BG_PID_FILE), "4041");
         child.emit("close", 0);
       });
     });
     await spawnBackground("node.exe", [], { env: {}, logFd: 7 }, "win32", plain.impl).pid;
-    expect(plain.calls[0]!.options.env).not.toHaveProperty("HIVE_BG_OWN_CONSOLE");
+    expect(plain.calls[0]!.options.env).not.toHaveProperty("STYXROOM_BG_OWN_CONSOLE");
   });
 
   it("on Windows rejects when PowerShell could not start the process", async () => {

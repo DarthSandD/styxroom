@@ -298,8 +298,8 @@ describe("credential redaction", () => {
     ],
     [
       "token query",
-      "GET http://127.0.0.1:8787/api/x?room=build&token=hvs_abcdef123456",
-      "hvs_abcdef123456",
+      "GET http://127.0.0.1:8787/api/x?room=build&token=sty_abcdef123456",
+      "sty_abcdef123456",
     ],
     ["key query", "GET https://api.example.com/v1?api_key=AKIA1234567890", "AKIA1234567890"],
     [
@@ -307,7 +307,7 @@ describe("credential redaction", () => {
       "https://s3.example.com/f?X-Amz-Signature=deadbeefcafe0011",
       "deadbeefcafe0011",
     ],
-    ["JSON token field", '{"token": "hvi_supersecretvalue1"}', "hvi_supersecretvalue1"],
+    ["JSON token field", '{"token": "stx_supersecretvalue1"}', "stx_supersecretvalue1"],
     ["owner header", "x-styx-owner: 0123456789abcdef0123", "0123456789abcdef0123"],
     ["password assignment", "password=correct-horse-battery", "correct-horse-battery"],
   ])("removes a %s", (_label, text, secret) => {

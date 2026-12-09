@@ -636,7 +636,7 @@ export function ConnectorsDialog({
                                   <small>
                                     {available(item)
                                       ? item.description
-                                      : t("已被关闭（HIVE_MAIL=0）")}
+                                      : t("已被关闭（STYXROOM_MAIL=0）")}
                                   </small>
                                 </span>
                               </Pressable>

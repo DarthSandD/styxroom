@@ -388,7 +388,7 @@ export function registerLocalAgentRoutes(
     return { enabled: true, mode: "local", ownerToken, hostLabel, hostPlatform: process.platform };
   }
   /**
-   * 本机 Agent 关着（--no-local-agents、HIVE_LOCAL_AGENTS=0、找不到 CLI）时：请求方是房主就照样给凭证，
+   * 本机 Agent 关着（--no-local-agents、STYXROOM_LOCAL_AGENTS=0、找不到 CLI）时：请求方是房主就照样给凭证，
    * 不用本机 Agent 的房主操作（消息保留、手动清理、数据占用，见 authorize 的 withoutAgents）还能用——
    * 自动删照样在跑，「改成永久」的入口不能跟着没了
    */
@@ -1108,7 +1108,7 @@ export function registerLocalAgentRoutes(
   });
 
   /**
-   * 对外访问地址（同 HIVE_PUBLIC_URL）：房主（本机或房主设备）都能改；经 Tailscale Funnel / Serve、
+   * 对外访问地址（同 STYXROOM_PUBLIC_URL）：房主（本机或房主设备）都能改；经 Tailscale Funnel / Serve、
    * 反向代理转进来的请求带 forwarded 头、Host 也不是本机，没有设备令牌时 checkLocalRequest 一律不算本机。
    * 存好马上生效：邀请链接、接入命令、登录二维码、飞书卡片外链下一次生成时就用新地址
    */

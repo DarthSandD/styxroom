@@ -315,10 +315,10 @@ function toolCallPaths(toolCall: AcpToolCall): string[] {
 }
 
 /** Claude Code 写法的 Styx 工具名 mcp__styx__styx_<工具>：整串都得是工具名，后面不能再带空格、参数或别的字 */
-const MCP_HIVE_TOOL_NAME = /^mcp__styx__styx_[a-z0-9_]+$/;
+const MCP_STYXROOM_TOOL_NAME = /^mcp__styx__styx_[a-z0-9_]+$/;
 
 export function isMcpHiveToolName(value: unknown): boolean {
-  return typeof value === "string" && MCP_HIVE_TOOL_NAME.test(value);
+  return typeof value === "string" && MCP_STYXROOM_TOOL_NAME.test(value);
 }
 
 /**

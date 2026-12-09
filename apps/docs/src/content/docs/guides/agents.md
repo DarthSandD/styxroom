@@ -240,7 +240,7 @@ npx --yes styxroom@latest join \
 - **主对话自动换新**：两件活之间（不是回执、提问的回答或中断续跑，也没有派出去还没回执的子任务），主对话达到约 20 万 token（不超过自动压缩阈值的 0.6），或者空闲超过缓存时长、会话在 10 万 token 以上，就换一段新对话。新对话开头附一份按房间记录拼出来的交接摘要，包括最近交给它的事、人最近说的、它最近的回复、还没回执的子任务和补读方式；任务详情里会写「换了一段新对话」。
 - **每轮附带的消息有总量**：默认约 2.4 万 token。触发消息的回复链、@ 了它的、回复它的、它自己发的一定附上，其余从新到旧装满为止；超长的、装不下的只给一行索引，更早的只写范围，需要时用 `styx_room_read` 补读。子任务结果全文每条最多 1.6 万字符，超出给补读指引。
 
-环境变量：`HIVE_TASK_LANES=0` 关掉分道和自动换新，退回一段对话；`HIVE_LANE_RENEW=0` 只关自动换新；`HIVE_LANE_RENEW_TOKENS`、`HIVE_LANE_RENEW_IDLE_TOKENS` 调换新阈值；`HIVE_PROMPT_BUDGET_TOKENS` 调每轮附带消息的总量。子任务分道要服务端也升级，升级前一律按房间主对话处理。
+环境变量：`STYXROOM_TASK_LANES=0` 关掉分道和自动换新，退回一段对话；`STYXROOM_LANE_RENEW=0` 只关自动换新；`STYXROOM_LANE_RENEW_TOKENS`、`STYXROOM_LANE_RENEW_IDLE_TOKENS` 调换新阈值；`STYXROOM_PROMPT_BUDGET_TOKENS` 调每轮附带消息的总量。子任务分道要服务端也升级，升级前一律按房间主对话处理。
 
 ## 上线后先做一次小检查
 

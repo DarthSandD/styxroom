@@ -72,7 +72,7 @@ function setup(extra: { replayChars?: number } = {}) {
     env: () => ({
       PATH: "/usr/bin",
       ELECTRON_RUN_AS_NODE: "1",
-      HIVE_SHUTDOWN_TOKEN: "secret",
+      STYXROOM_SHUTDOWN_TOKEN: "secret",
       HOME: "/home/me",
     }),
     shell: () => ({ file: "/bin/zsh", args: ["-l"] }),
@@ -220,7 +220,7 @@ describe("TerminalManager", () => {
     manager.create(1, {});
     const env = spawn.mock.calls[0]![2].env;
     expect(env.ELECTRON_RUN_AS_NODE).toBeUndefined();
-    expect(env.HIVE_SHUTDOWN_TOKEN).toBeUndefined();
+    expect(env.STYXROOM_SHUTDOWN_TOKEN).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
     expect(env.TERM).toBe("xterm-256color");
   });

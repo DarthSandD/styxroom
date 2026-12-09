@@ -1,6 +1,6 @@
 /**
  * 「加入别人的房间」：解析别人发来的东西。可以是
- * - 邀请链接 `http://对方地址:8787/#房间?invite=hvi_…`（人加入），或者对方 Styx 的地址；
+ * - 邀请链接 `http://对方地址:8787/#房间?invite=stx_…`（人加入），或者对方 Styx 的地址；
  * - `styxroom://join?url=<邀请链接>`；
  * - 带 Agent 加入的接入命令 `… join --server … --room … --name … --token …`，
  *   或者 `styxroom://agent-join?server=…&room=…&name=…&token=…`。

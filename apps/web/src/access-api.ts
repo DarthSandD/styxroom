@@ -15,7 +15,7 @@ export function isOwnerDeviceToken(token: string | undefined): token is string {
   return Boolean(token?.startsWith("hod_"));
 }
 
-/** 邀请链接形如 `#build?invite=hvi_xxx`；返回房间与邀请令牌 */
+/** 邀请链接形如 `#build?invite=stx_xxx`；返回房间与邀请令牌 */
 export function parseInviteHash(hash: string): { roomId?: string; token?: string } {
   const value = hash.replace(/^#/, "");
   const [room, query = ""] = value.split("?", 2);

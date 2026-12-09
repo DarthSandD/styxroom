@@ -147,7 +147,7 @@ export function registerRemoteJoinRoutes(
         "--background",
       ],
       // token 走环境变量：命令行参数会被同机其他用户通过 ps 看到
-      { ...launcher.env, HIVE_AGENT_TOKEN: body.token, HIVE_REMOTE_JOINS_DIR: dir },
+      { ...launcher.env, STYXROOM_AGENT_TOKEN: body.token, STYXROOM_REMOTE_JOINS_DIR: dir },
     );
     const join = view(id);
     if (!result.ok || !join) {

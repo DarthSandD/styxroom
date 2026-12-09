@@ -79,7 +79,7 @@ export async function ownerCommand(args: string[]): Promise<void> {
   const state = readServiceState(dataDir);
   if (!state?.shutdownToken) {
     throw new Error(
-      "没有找到由 styx start 启动、正在运行的 Server。先运行 npx styxroom 启动；用 HIVE_OWNER_PASSWORD 环境变量启动也能预置密码。",
+      "没有找到由 styx start 启动、正在运行的 Server。先运行 npx styxroom 启动；用 STYXROOM_OWNER_PASSWORD 环境变量启动也能预置密码。",
     );
   }
   let password: string;

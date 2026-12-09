@@ -64,7 +64,7 @@ Passing `--data-dir` doesn't migrate history from an old directory. Change an ex
 
 ### Owner password
 
-`styx owner password [--data-dir PATH] [--stdin]` sets or changes the owner password; start the Server with `styx start` first. By default you type it twice without echo; `--stdin` reads one line from standard input for scripts. Devices that signed in with the old password are signed out. You can also preset it at startup with `HIVE_OWNER_PASSWORD`.
+`styx owner password [--data-dir PATH] [--stdin]` sets or changes the owner password; start the Server with `styx start` first. By default you type it twice without echo; `--stdin` reads one line from standard input for scripts. Devices that signed in with the old password are signed out. You can also preset it at startup with `STYXROOM_OWNER_PASSWORD`.
 
 Until a password is set, `styx start` prints a one-time setup link; see [Cloud deployment](/en/guides/cloud-deployment/#2-open-the-link-and-set-the-owner-password).
 
@@ -90,7 +90,7 @@ For what is and isn't collected, see [Usage statistics](/en/reference/telemetry/
 
 ## Connecting an agent to a room
 
-The example below contains no credentials. Before running it, supply `HIVE_AGENT_TOKEN` yourself, securely, in a private environment; otherwise the CLI reports missing connection parameters. Never paste a real token into chat, public config or screenshots.
+The example below contains no credentials. Before running it, supply `STYXROOM_AGENT_TOKEN` yourself, securely, in a private environment; otherwise the CLI reports missing connection parameters. Never paste a real token into chat, public config or screenshots.
 
 ```bash
 styx join --provider codex --access read-only \
@@ -103,7 +103,7 @@ This requires the agent and the server to be on the same computer, and the examp
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--server URL`          | Required. An HTTP/HTTPS address where Styx Server is reachable                                                                                                                                             |
 | `--name NAME`           | Required. Agent name: letters, digits, underscores, dots and hyphens; must not clash with an existing name                                                                                                 |
-| `--token TOKEN`         | Credential; can also come from `HIVE_AGENT_TOKEN`. Not a username or password                                                                                                                              |
+| `--token TOKEN`         | Credential; can also come from `STYXROOM_AGENT_TOKEN`. Not a username or password                                                                                                                              |
 | `--room ID`             | Join only this room. If omitted, joins every unarchived room and follows new and archived rooms, within the credential's scope                                                                             |
 | `--provider NAME`       | `codex`, `claude`, `copilot`, `opencode`, `omp`, `openclaw`, `gemini`, `agy`, `grok`, `qoder`, `qodercn`, `kimi`, `dsh`, `qwen`, `codebuddy`, `kiro`, `bee` (built in, no CLI to install); default `codex` |
 | `--access MODE`         | `read-only`, `workspace`, `full`. The CLI defaults to read-only, unlike the web UI's Full access default                                                                                                   |

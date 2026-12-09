@@ -43,7 +43,7 @@ async function launch(
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
       LANG: "zh_CN.UTF-8",
     } as Record<string, string>,
   });
@@ -68,7 +68,7 @@ function splashPage(app: ElectronApplication): Page | undefined {
   return app.windows().find((win) => win.url().startsWith("data:text/html"));
 }
 
-const cliEnv = { ...process.env, HIVE_NO_OPEN: "1", HIVE_LOCAL_AGENTS: "0" };
+const cliEnv = { ...process.env, STYXROOM_NO_OPEN: "1", STYXROOM_LOCAL_AGENTS: "0" };
 
 test("styx restart replaces the app's Styx: the window reconnects; styx stop shows it was stopped", async () => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-coexist-"));

@@ -15,7 +15,7 @@
 > **StyxRoom is a Darren Labs fork of the upstream room server** (upstream 0.9.1; see [FORK.md](./FORK.md) for the upstream source and sync policy). It tracks upstream main and adds a fresh UI in the DarrenCode identity (cyan `#5EE7FF`, violet `#A78BFA`). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License is AGPL-3.0-only, same as upstream, and this fork stays public.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/styxroom-0.1.0-0ea5c6" alt="StyxRoom version 0.1.0">
+  <img src="https://img.shields.io/badge/styxroom-0.1.1-0ea5c6" alt="StyxRoom version 0.1.1">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-4c1d95" alt="License: AGPL-3.0"></a>
 </p>
 
@@ -27,7 +27,7 @@
   <a href="https://github.com/DarthSandD/styxroom/releases/latest"><b>Download the app</b></a> · <a href="https://github.com/DarthSandD/styxroom"><b>Source</b></a> · <a href="#get-started">Get started</a>
 </p>
 
-> **Status: 0.1.0.** No release is published yet; the download link above goes live with the first release. Until then, run it from source below.
+> **Status: 0.1.1.** No release is published yet; the download link above goes live with the first release. Until then, run it from source below.
 
 ## Mirror
 

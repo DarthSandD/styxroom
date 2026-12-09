@@ -92,7 +92,7 @@ export function terminalEnv(base: NodeJS.ProcessEnv): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(base)) {
     if (value === undefined) continue;
-    if (key.startsWith("ELECTRON_") || key.startsWith("HIVE_")) continue;
+    if (key.startsWith("ELECTRON_") || key.startsWith("STYXROOM_")) continue;
     env[key] = value;
   }
   env.TERM = "xterm-256color";

@@ -1973,7 +1973,7 @@ export class LocalAgentSupervisor {
 
   /**
    * 把 Agent 带进别人的房间（styx join --server 别人的 Styx --background）用的命令和环境：
-   * 和本机 Agent 同一份 CLI、同样的网络代理设置和 PATH；不带 HIVE_SUPERVISOR_PID（它不归本机 Server 管）。
+   * 和本机 Agent 同一份 CLI、同样的网络代理设置和 PATH；不带 STYXROOM_SUPERVISOR_PID（它不归本机 Server 管）。
    */
   async remoteJoinLauncher(): Promise<{
     command: string;
@@ -1988,8 +1988,8 @@ export class LocalAgentSupervisor {
     }
     // 和本机 Agent 同一份找 CLI 用的 PATH：不然接入时能选的运行时，带进别人房间却找不到命令
     const env = applyProxyEnv(await this.commandEnv(), proxy) as NodeJS.ProcessEnv;
-    delete env.HIVE_SUPERVISOR_PID;
-    delete env.HIVE_AGENT_TOKEN;
+    delete env.STYXROOM_SUPERVISOR_PID;
+    delete env.STYXROOM_AGENT_TOKEN;
     return { command: this.options.cli.command, args: [...this.options.cli.args], env };
   }
 
@@ -2486,9 +2486,9 @@ export class LocalAgentSupervisor {
         ...proxy?.set,
         ...(commandPath ? { PATH: commandPath } : {}),
         // token 走环境变量：命令行参数会被同机其他用户通过 ps 看到
-        HIVE_AGENT_TOKEN: this.options.joinToken,
+        STYXROOM_AGENT_TOKEN: this.options.joinToken,
         // 让子进程在 Styx Server 消失（包括被 kill -9）且一段时间内没有回来时自行退出，不留孤儿
-        HIVE_SUPERVISOR_PID: String(process.pid),
+        STYXROOM_SUPERVISOR_PID: String(process.pid),
       },
       ...(proxy?.unset.length ? { unsetEnv: proxy.unset } : {}),
       ...(logFile ? { logFile } : {}),

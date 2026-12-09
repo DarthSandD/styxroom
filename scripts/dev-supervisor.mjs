@@ -704,12 +704,12 @@ export async function findOrphanServer({
   }
   if (body?.status !== "ok" || !Number.isSafeInteger(body.pid) || body.pid <= 1)
     throw new DevError(
-      `端口 ${port} 被其他程序占用（不是 Styx Server）；请先释放端口或换 HIVE_PORT，不会替你结束其他进程。`,
+      `端口 ${port} 被其他程序占用（不是 Styx Server）；请先释放端口或换 STYXROOM_PORT，不会替你结束其他进程。`,
     );
   const info = await inspect(body.pid);
   if (!info?.command.includes(entry))
     throw new DevError(
-      `端口 ${port} 被另一个 Styx Server 占用（pid ${body.pid}，不是这个仓库的 pnpm dev 启动的）；请先停掉它或换 HIVE_PORT，不会替你结束其他进程。`,
+      `端口 ${port} 被另一个 Styx Server 占用（pid ${body.pid}，不是这个仓库的 pnpm dev 启动的）；请先停掉它或换 STYXROOM_PORT，不会替你结束其他进程。`,
     );
   if (!(await isUnmanaged(info)))
     throw new DevError(
@@ -752,7 +752,7 @@ export async function reclaimWebPort({ port, host, repoRoot, stopGraceMs }) {
   }
   if (!orphans.length)
     throw new DevError(
-      `Web 端口 ${port} 已被占用（不是这个仓库上一次 pnpm dev 留下的 Vite）；请先释放端口或换 HIVE_DEV_WEB_PORT，不会替你结束其他进程。`,
+      `Web 端口 ${port} 已被占用（不是这个仓库上一次 pnpm dev 留下的 Vite）；请先释放端口或换 STYXROOM_DEV_WEB_PORT，不会替你结束其他进程。`,
     );
   console.log(
     `[dev] 结束上一次 pnpm dev 留下的 Vite（pid ${orphans.map((o) => o.pid).join(", ")}）`,
@@ -781,9 +781,9 @@ export async function main() {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const stateDir = path.join(repoRoot, ".styxroom-dev");
   const statusPath = path.join(stateDir, "status.json");
-  const host = process.env.HIVE_HOST ?? "0.0.0.0";
-  const port = Number(process.env.HIVE_PORT ?? 8787);
-  const webPort = Number(process.env.HIVE_DEV_WEB_PORT ?? 5188);
+  const host = process.env.STYXROOM_HOST ?? "0.0.0.0";
+  const port = Number(process.env.STYXROOM_PORT ?? 8787);
+  const webPort = Number(process.env.STYXROOM_DEV_WEB_PORT ?? 5188);
   for (const value of [port, webPort]) {
     if (!Number.isInteger(value) || value < 1 || value > 65535)
       throw new DevError("开发端口必须在 1 到 65535 之间。");
@@ -811,12 +811,12 @@ export async function main() {
   const marker = new DevPortMarker({
     port,
     repoRoot,
-    pid: Number(process.env.HIVE_DEV_LAUNCHER_PID) || process.pid,
+    pid: Number(process.env.STYXROOM_DEV_LAUNCHER_PID) || process.pid,
   });
   const otherDev = marker.heldByOther();
   if (otherDev)
     throw new DevError(
-      `端口 ${port} 已经由另一个 pnpm dev 管着（pid ${otherDev.pid}${otherDev.repo ? `，${otherDev.repo}` : ""}）；请先停掉那个 dev 再启动，或换 HIVE_PORT。`,
+      `端口 ${port} 已经由另一个 pnpm dev 管着（pid ${otherDev.pid}${otherDev.repo ? `，${otherDev.repo}` : ""}）；请先停掉那个 dev 再启动，或换 STYXROOM_PORT。`,
     );
   // 上一代自更新时留着的 Server（或意外退出留下的孤儿）：接着服务到第一次换代编译通过
   let orphan;
@@ -855,13 +855,13 @@ export async function main() {
           cwd: path.join(repoRoot, "apps/server"),
           env: {
             ...process.env,
-            HIVE_INSTANCE_ID: instanceId,
+            STYXROOM_INSTANCE_ID: instanceId,
             // 飞书卡片上的网页链接要指向 Vite 的端口
-            HIVE_DEV_WEB_PORT: String(webPort),
-            HIVE_HANDOVER_FILE: handoverPath,
-            HIVE_SHUTDOWN_TOKEN: shutdownToken,
-            HIVE_DEV_SERVER_SOURCE: path.join(repoRoot, "apps/server/src"),
-            HIVE_DEV_SERVER_OUTPUT: path.join(repoRoot, "apps/server/.styxroom-dev/runtime"),
+            STYXROOM_DEV_WEB_PORT: String(webPort),
+            STYXROOM_HANDOVER_FILE: handoverPath,
+            STYXROOM_SHUTDOWN_TOKEN: shutdownToken,
+            STYXROOM_DEV_SERVER_SOURCE: path.join(repoRoot, "apps/server/src"),
+            STYXROOM_DEV_SERVER_OUTPUT: path.join(repoRoot, "apps/server/.styxroom-dev/runtime"),
           },
           // Windows：请 Server 自己退出，它才会写交接、让本机 Agent 继续运行由新 Server 接管
           gracefulStop: () =>
@@ -892,9 +892,9 @@ export async function main() {
   let closing;
   // 停掉 pnpm dev（Ctrl+C、关掉终端、Vite 退出）也按交接退出：本机 Agent 接着跑手上的任务，
   // 重新 pnpm dev 后新 Server 按 pid 接管、回复照常送达；一直没有新 Server 时 Agent 宽限期（2 分钟）后自己离线。
-  // 要连本机 Agent 一起停，用 HIVE_DEV_KEEP_AGENTS=0 启动
+  // 要连本机 Agent 一起停，用 STYXROOM_DEV_KEEP_AGENTS=0 启动
   const keepAgents = !["0", "false", "off"].includes(
-    process.env.HIVE_DEV_KEEP_AGENTS?.trim().toLowerCase() ?? "",
+    process.env.STYXROOM_DEV_KEEP_AGENTS?.trim().toLowerCase() ?? "",
   );
   const close = ({ restarting = false } = {}) => {
     closing ??= (async () => {
@@ -952,7 +952,7 @@ export async function main() {
     acknowledgeInstallLock: () => reloadWatcher?.acknowledgeInstallLock(),
     refreshInputs: () => reloadWatcher?.poll(),
     restart: async (changedFiles) => {
-      if (!process.env.HIVE_DEV_LAUNCHER_PID)
+      if (!process.env.STYXROOM_DEV_LAUNCHER_PID)
         throw new DevError("请先通过新版 pnpm dev 启动开发启动器，才能自动更新 supervisor。");
       writeStatus(path.join(stateDir, "restart-request.json"), { changedFiles });
       await close({ restarting: true });
@@ -966,8 +966,8 @@ export async function main() {
       if (closing) return;
       console.log(
         keepAgents
-          ? "[dev] 正在停止。本机 Agent 继续运行：2 分钟内重新 pnpm dev 会接管，手上的任务不中断；否则它们自己离线。要连 Agent 一起停，用 HIVE_DEV_KEEP_AGENTS=0 pnpm dev 启动。"
-          : "[dev] 正在停止，本机 Agent 一起离线（HIVE_DEV_KEEP_AGENTS=0）。",
+          ? "[dev] 正在停止。本机 Agent 继续运行：2 分钟内重新 pnpm dev 会接管，手上的任务不中断；否则它们自己离线。要连 Agent 一起停，用 STYXROOM_DEV_KEEP_AGENTS=0 pnpm dev 启动。"
+          : "[dev] 正在停止，本机 Agent 一起离线（STYXROOM_DEV_KEEP_AGENTS=0）。",
       );
       void close();
     });

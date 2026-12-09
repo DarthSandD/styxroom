@@ -55,3 +55,24 @@ This fork made a hard cut from the upstream names:
 
 Anyone moving from upstream must re-join rooms and re-point agents at the new
 `styx` commands.
+
+## Token prefixes (0.1.1)
+
+Invite tokens are `stx_…` and guest session tokens are `sty_…`. Before 0.1.1
+they were `hvi_…` / `hvs_…`; tokens issued under the old prefixes no longer
+work — the owner re-issues the invite link and guests re-join with it. Owner
+device tokens (`hod_…`), pairing tickets (`hop_…`), and login tickets
+(`hoi_…`) are unchanged.
+
+## Env vars (0.1.1)
+
+Every `HIVE_*` env var was renamed to `STYXROOM_*` with the same suffix
+(`HIVE_TOKEN` → `STYXROOM_TOKEN`, `HIVE_PORT` → `STYXROOM_PORT`,
+`HIVE_PUBLIC_URL` → `STYXROOM_PUBLIC_URL`, and so on for all 78 distinct
+`HIVE_*` names in the tree, including `HIVE_SLOW_*` thresholds and the
+`VITE_HIVE_SERVER` web override, now `VITE_STYXROOM_SERVER`). There is no
+legacy fallback: a setup that still exports `HIVE_*` silently gets defaults
+instead. Update launch scripts, systemd units, Docker `-e` flags, and
+DarrenCode's server spawn to the new names. The internal camelCase `*Hive*`
+identifiers (`isHiveTool`, `onHiveTools`, …) were intentionally left alone:
+they name the MCP tool-namespace concept in code, not env vars.

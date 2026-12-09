@@ -162,7 +162,7 @@ describe("群里不出现的内容", () => {
     expect(isHiveOwnerToken(`hoi_${b64("not-a-ticket-payload-at-all")}.${sig}`)).toBe(false);
     expect(isHiveOwnerToken(`${hoi.slice(0, -1)}`)).toBe(false);
     expect(isHiveOwnerToken("hoi_secret")).toBe(false);
-    expect(isHiveOwnerToken(`hvi_${"i".repeat(43)}`)).toBe(false);
+    expect(isHiveOwnerToken(`stx_${"i".repeat(43)}`)).toBe(false);
   });
 
   it("进房间的文字不管谁发的都去掉 Styx 房主登录票；别的应用的 token、ticket 参数原样", () => {
@@ -178,7 +178,7 @@ describe("群里不出现的内容", () => {
     const others = [
       "下载 https://dl.test/f?token=t_keep&x=1",
       "https://ci.test/job?ticket=abc123 和 https://h.test/?login=alice",
-      `邀请链接 https://h.test/?invite=hvi_${"i".repeat(43)}`,
+      `邀请链接 https://h.test/?invite=stx_${"i".repeat(43)}`,
       '代码里的 hoi_secret、IM_PREFIX = "hoi_"',
     ];
     for (const text of others) expect(stripHiveTickets(text)).toBe(text);

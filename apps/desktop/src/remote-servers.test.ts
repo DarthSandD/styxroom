@@ -16,9 +16,9 @@ import {
 
 describe("normalizeRemoteUrl", () => {
   it("只认 http(s)，保留路径和带邀请的 hash", () => {
-    expect(normalizeRemoteUrl(" http://192.168.1.8:8787/#kx001?invite=hvi_abc ")).toEqual({
+    expect(normalizeRemoteUrl(" http://192.168.1.8:8787/#kx001?invite=stx_abc ")).toEqual({
       origin: "http://192.168.1.8:8787",
-      url: "http://192.168.1.8:8787/#kx001?invite=hvi_abc",
+      url: "http://192.168.1.8:8787/#kx001?invite=stx_abc",
     });
     expect(normalizeRemoteUrl("https://styx.example.com")?.origin).toBe("https://styx.example.com");
   });
@@ -33,7 +33,7 @@ describe("normalizeRemoteUrl", () => {
 
 describe("parseDeepLink", () => {
   it("styxroom://join 打开邀请链接", () => {
-    const invite = "http://10.0.0.2:8787/#kx001?invite=hvi_abc";
+    const invite = "http://10.0.0.2:8787/#kx001?invite=stx_abc";
     expect(parseDeepLink(`styxroom://join?url=${encodeURIComponent(invite)}`)).toEqual({
       kind: "open",
       origin: "http://10.0.0.2:8787",
@@ -45,21 +45,21 @@ describe("parseDeepLink", () => {
   it("styxroom://agent-join 带上服务器、房间、名字和令牌", () => {
     expect(
       parseDeepLink(
-        "styxroom://agent-join?server=http%3A%2F%2F10.0.0.2%3A8787&room=kx001&name=caibao-claude&token=hvs_abcdefgh123",
+        "styxroom://agent-join?server=http%3A%2F%2F10.0.0.2%3A8787&room=kx001&name=caibao-claude&token=sty_abcdefgh123",
       ),
     ).toEqual({
       kind: "agent-join",
       server: "http://10.0.0.2:8787",
       roomId: "kx001",
       name: "caibao-claude",
-      token: "hvs_abcdefgh123",
+      token: "sty_abcdefgh123",
     });
   });
 
   it("参数可疑时什么都不做", () => {
     expect(
       parseDeepLink(
-        "styxroom://agent-join?server=http%3A%2F%2Fa&room=..%2F&name=x&token=hvs_12345678",
+        "styxroom://agent-join?server=http%3A%2F%2Fa&room=..%2F&name=x&token=sty_12345678",
       ),
     ).toBeUndefined();
     expect(
@@ -85,7 +85,7 @@ describe("服务器列表", () => {
   });
 
   it("新打开的排前面；再打开已有的只更新地址和时间，位置不动（点了房间整组不跳到最上面）", () => {
-    const a = { origin: "http://a:8787", url: "http://a:8787/#r1?invite=hvi_1" };
+    const a = { origin: "http://a:8787", url: "http://a:8787/#r1?invite=stx_1" };
     const b = { origin: "http://b:8787", url: "http://b:8787/" };
     let list = upsertRemoteServer([], a, new Date("2026-11-26T00:00:00Z"));
     list = upsertRemoteServer(list, b, new Date("2026-11-26T01:00:00Z"));
@@ -202,7 +202,7 @@ describe("服务器列表", () => {
 
 describe("describeRoomLink", () => {
   it("确认框里写真实的服务器、房间和是否带邀请", () => {
-    const target = normalizeRemoteUrl("http://192.168.1.8:8787/#kx001?invite=hvi_abcdefgh")!;
+    const target = normalizeRemoteUrl("http://192.168.1.8:8787/#kx001?invite=stx_abcdefgh")!;
     expect(describeRoomLink(target)).toEqual({
       host: "192.168.1.8:8787",
       origin: "http://192.168.1.8:8787",

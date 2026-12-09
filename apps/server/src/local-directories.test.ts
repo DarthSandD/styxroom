@@ -51,30 +51,30 @@ describe("local directory browsing", () => {
   });
 
   it("lets the launch directory be pinned, so dev mode can point at the repo root", () => {
-    const original = process.env.HIVE_LAUNCH_DIR;
+    const original = process.env.STYXROOM_LAUNCH_DIR;
     try {
-      process.env.HIVE_LAUNCH_DIR = tmpdir();
+      process.env.STYXROOM_LAUNCH_DIR = tmpdir();
       expect(launchDirectory()).toBe(realpathSync(tmpdir()));
       expect(listDirectories().path).toBe(realpathSync(tmpdir()));
     } finally {
-      if (original === undefined) delete process.env.HIVE_LAUNCH_DIR;
-      else process.env.HIVE_LAUNCH_DIR = original;
+      if (original === undefined) delete process.env.STYXROOM_LAUNCH_DIR;
+      else process.env.STYXROOM_LAUNCH_DIR = original;
     }
   });
 
   it("never defaults to the filesystem root or a desktop install directory", () => {
-    const original = process.env.HIVE_LAUNCH_DIR;
+    const original = process.env.STYXROOM_LAUNCH_DIR;
     const home = realpathSync(homedir());
     try {
       // Mac 上双击打开 .app，cwd 是 /
-      process.env.HIVE_LAUNCH_DIR = "/";
+      process.env.STYXROOM_LAUNCH_DIR = "/";
       expect(launchDirectory()).toBe(home);
       expect(listDirectories().defaults.launch).toBe(home);
-      process.env.HIVE_LAUNCH_DIR = "/Applications/StyxRoom.app/Contents/Resources";
+      process.env.STYXROOM_LAUNCH_DIR = "/Applications/StyxRoom.app/Contents/Resources";
       expect(launchDirectory()).toBe(home);
     } finally {
-      if (original === undefined) delete process.env.HIVE_LAUNCH_DIR;
-      else process.env.HIVE_LAUNCH_DIR = original;
+      if (original === undefined) delete process.env.STYXROOM_LAUNCH_DIR;
+      else process.env.STYXROOM_LAUNCH_DIR = original;
     }
   });
 

@@ -141,7 +141,7 @@ export const LISTEN_NAME_PATTERN = /^[\p{L}\p{N}_.-]{1,32}$/u;
 /** How long a pairing code stays valid */
 export const PAIR_TTL_MS = 24 * 3600_000;
 
-/** Records directory: listen/ under remote-joins (follows HIVE_REMOTE_JOINS_DIR when it is set) */
+/** Records directory: listen/ under remote-joins (follows STYXROOM_REMOTE_JOINS_DIR when it is set) */
 export function agentListenDir(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
   return path.join(remoteJoinsDir(env, home), "listen");
 }
@@ -1159,7 +1159,7 @@ export function guessPublicHost(
 function currentEntry(): { command: string; args: string[] } {
   return relaunchCommand({
     electron: Boolean(process.versions.electron),
-    desktopCli: process.env.HIVE_LOCAL_AGENT_CLI,
+    desktopCli: process.env.STYXROOM_LOCAL_AGENT_CLI,
     execPath: process.execPath,
     execArgv: process.execArgv,
     entry: process.argv[1],
@@ -1167,7 +1167,7 @@ function currentEntry(): { command: string; args: string[] } {
 }
 
 /** Marker for the background child process: it does not move itself to the background again */
-const BACKGROUND_ENV = "HIVE_AGENT_LISTEN_BACKGROUND";
+const BACKGROUND_ENV = "STYXROOM_AGENT_LISTEN_BACKGROUND";
 
 /** Read or create the record: certificate, pairing and forwarding port carry over from last time (if the certificate changes, Styx no longer recognizes it) */
 export function prepareListenRecord(
@@ -1230,9 +1230,9 @@ export function bridgeLauncher(input: {
     const env: NodeJS.ProcessEnv = { ...(input.env ?? process.env) };
     for (const key of [
       BACKGROUND_ENV,
-      "HIVE_REMOTE_JOIN_BACKGROUND",
-      "HIVE_REMOTE_JOIN_LOG",
-      "HIVE_REMOTE_JOIN_SELF_LOG",
+      "STYXROOM_REMOTE_JOIN_BACKGROUND",
+      "STYXROOM_REMOTE_JOIN_LOG",
+      "STYXROOM_REMOTE_JOIN_SELF_LOG",
     ]) {
       delete env[key];
     }
@@ -1253,10 +1253,10 @@ export function bridgeLauncher(input: {
         cwd: input.cwd,
         env: {
           ...env,
-          HIVE_AGENT_TOKEN: grant.token,
+          STYXROOM_AGENT_TOKEN: grant.token,
           // Watched by this listener process: when it exits, the agent goes offline with it (it cannot connect once the forwarding port is gone), never left as an orphan
-          HIVE_SUPERVISOR_PID: String(process.pid),
-          HIVE_ORPHAN_GRACE_MS: "0",
+          STYXROOM_SUPERVISOR_PID: String(process.pid),
+          STYXROOM_ORPHAN_GRACE_MS: "0",
         },
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
@@ -1328,9 +1328,9 @@ async function launchListenProcess(
       env: {
         ...(launch.env ?? process.env),
         [BACKGROUND_ENV]: "1",
-        HIVE_REMOTE_JOIN_LOG: logFile,
+        STYXROOM_REMOTE_JOIN_LOG: logFile,
         // On Windows it runs in its own hidden console, writing its own log output (see self-log.ts)
-        ...(process.platform === "win32" ? { HIVE_REMOTE_JOIN_SELF_LOG: "1" } : {}),
+        ...(process.platform === "win32" ? { STYXROOM_REMOTE_JOIN_SELF_LOG: "1" } : {}),
       },
       logFd,
       windowsOwnConsole: true,
@@ -1454,9 +1454,9 @@ export async function listenCommand(
     env: launchEnv(process.env),
   };
   const logFile = backgroundChild
-    ? (process.env.HIVE_REMOTE_JOIN_LOG ?? listenLogFile(dir, id))
+    ? (process.env.STYXROOM_REMOTE_JOIN_LOG ?? listenLogFile(dir, id))
     : null;
-  delete process.env.HIVE_REMOTE_JOIN_LOG;
+  delete process.env.STYXROOM_REMOTE_JOIN_LOG;
   const record = prepareListenRecord(dir, args, launch, {
     background: backgroundChild || args.background,
     logFile,

@@ -1862,7 +1862,7 @@ export const metaResponseSchema = z.object({
   /** 只返回给 Server 所在电脑上的房主；远程访问者凭邀请兑换的会话访问 */
   joinToken: z.string().optional(),
   agentCommand: z.string().optional(),
-  /** 沙箱预览模式（HIVE_SANDBOX=1）：不连 IM、不起本机 Agent、不跑定时任务，网页顶部标出 */
+  /** 沙箱预览模式（STYXROOM_SANDBOX=1）：不连 IM、不起本机 Agent、不跑定时任务，网页顶部标出 */
   sandbox: z.boolean().optional(),
   /** 匿名使用统计在记录：网页只在这时报产物、代码面板第一次打开等事件 */
   telemetry: z.boolean().optional(),
@@ -2039,7 +2039,7 @@ export const imLoginViewSchema = z.object({
 });
 export const imChannelsInfoSchema = z.object({
   feishu: z.object({ enabled: z.boolean() }),
-  /** 个人微信走非官方的 iLink 通道：默认不显示，需房主确认风险后启用；HIVE_IM_WECHAT=0 可整体关闭 */
+  /** 个人微信走非官方的 iLink 通道：默认不显示，需房主确认风险后启用；STYXROOM_IM_WECHAT=0 可整体关闭 */
   wechat: z.object({ enabled: z.boolean() }),
 });
 /**

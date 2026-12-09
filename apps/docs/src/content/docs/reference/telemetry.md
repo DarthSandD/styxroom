@@ -19,7 +19,7 @@ npm 安装和桌面版默认发到项目自部署的 [Umami](https://umami.is)�
 - 终端运行 `styx telemetry off`，打开用 `styx telemetry on`，`styx telemetry status` 查看当前状态。
 - 启动前设环境变量 `STYXROOM_TELEMETRY=0`（也认 `false`、`off`），或通用的 `DO_NOT_TRACK=1`。
 
-下面这些情况一律不记，不用手动关：CI 环境（`CI`、`GITHUB_ACTIONS`、`GITLAB_CI`、`BUILDKITE`、`JENKINS_URL` 等）、沙箱预览（`HIVE_SANDBOX=1`）、跑测试时（`NODE_ENV=test`、`VITEST`）。
+下面这些情况一律不记，不用手动关：CI 环境（`CI`、`GITHUB_ACTIONS`、`GITLAB_CI`、`BUILDKITE`、`JENKINS_URL` 等）、沙箱预览（`STYXROOM_SANDBOX=1`）、跑测试时（`NODE_ENV=test`、`VITEST`）。
 
 关掉后不再记录，**还没发出去的数据当场删掉**。环境变量挡住时连本机文件也不建。
 

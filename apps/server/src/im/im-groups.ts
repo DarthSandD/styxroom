@@ -63,16 +63,16 @@ export function stripSecretUrls(text: string): string {
  * Styx 自己签发的房主凭据（owner-devices.ts）：飞书登录票 hoi_<载荷>.<签名>、配对登录票 hop_、房主设备令牌 hod_。
  * 前后不能紧挨着 base64url 字符，免得把更长的一串截一半
  */
-const HIVE_OWNER_TOKEN =
+const STYXROOM_OWNER_TOKEN =
   /(?<![A-Za-z0-9_-])(?:hoi_[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{43}|ho[pd]_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/g;
-const HIVE_OWNER_TOKEN_ONLY = new RegExp(`^(?:${HIVE_OWNER_TOKEN.source})$`);
+const STYXROOM_OWNER_TOKEN_ONLY = new RegExp(`^(?:${STYXROOM_OWNER_TOKEN.source})$`);
 
 /**
  * 是不是 Styx 签发的房主凭据。飞书票再看载荷是不是「连接.签发时间.到期时间.随机数」；
  * 签名不按本机密钥校验：别的 Styx（另一台电脑、换过密钥的）签的票一样能以房主身份登录那边，同样要去掉
  */
 export function isHiveOwnerToken(value: string): boolean {
-  if (!HIVE_OWNER_TOKEN_ONLY.test(value)) return false;
+  if (!STYXROOM_OWNER_TOKEN_ONLY.test(value)) return false;
   if (!value.startsWith("hoi_")) return true;
   const payload = Buffer.from(value.slice(4, value.indexOf(".")), "base64url").toString();
   return /^[^.\s]+\.\d{10,}\.\d{10,}\.[A-Za-z0-9_-]+$/.test(payload);
@@ -87,7 +87,7 @@ export function stripHiveTickets(text: string): string {
   if (!/ho[ipd]_/.test(text)) return text;
   return text
     .replace(URL_PATTERN, (raw) => dropQueryParams(raw, (_key, value) => isHiveOwnerToken(value)))
-    .replace(HIVE_OWNER_TOKEN, (token) =>
+    .replace(STYXROOM_OWNER_TOKEN, (token) =>
       isHiveOwnerToken(token) ? `${token.slice(0, 4)}***` : token,
     );
 }

@@ -59,7 +59,7 @@ const urlHost = (value: string) => (value.includes(":") ? `[${value}]` : value);
 
 /**
  * 候选地址（不含「当前地址」，那个由请求决定，见 mergeShareUrls）：
- * - public：人配置的对外地址（HIVE_PUBLIC_URL、桌面端「对外访问地址」）
+ * - public：人配置的对外地址（STYXROOM_PUBLIC_URL、桌面端「对外访问地址」）
  * - lan：第一个不是虚拟网卡、不是 Tailscale 的局域网地址
  * - tailscale：有 MagicDNS 名时用它（别的 tailnet 共享进来的人只能用完整域名访问），否则用 Tailscale IP
  * - tailscale-ip：有 MagicDNS 名时另给一个 IP，对方没开 MagicDNS 时用

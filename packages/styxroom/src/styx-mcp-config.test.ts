@@ -56,12 +56,12 @@ describe("Styx MCP provider configuration", () => {
     expect(overrides.join(" ")).not.toContain("secret-token");
     expect(overrides).toEqual([
       'mcp_servers.styx.url="https://styx.example.com/mcp"',
-      'mcp_servers.styx.bearer_token_env_var="HIVE_MCP_TOKEN"',
+      'mcp_servers.styx.bearer_token_env_var="STYXROOM_MCP_TOKEN"',
       'mcp_servers.styx.http_headers={"X-Styx-Room"="general","X-Styx-Agent-Name"="%E5%B0%8F%E6%98%8E-codex"}',
       // 模型执行的命令里读不到这个变量
-      'shell_environment_policy.set.HIVE_MCP_TOKEN=""',
+      'shell_environment_policy.set.STYXROOM_MCP_TOKEN=""',
     ]);
-    expect(codexHiveMcpEnv(connection)).toEqual({ HIVE_MCP_TOKEN: "secret-token" });
+    expect(codexHiveMcpEnv(connection)).toEqual({ STYXROOM_MCP_TOKEN: "secret-token" });
   });
 
   it("sweeps only stale temporary MCP configs left behind by killed turns", () => {

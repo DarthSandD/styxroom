@@ -13,7 +13,7 @@ The Styx Server never runs plugin code. Panel code runs in the browser sandbox, 
 
 ## Install and approve
 
-1. Put the plugin folder in Styx's plugin folder. By default that's `plugins/` in the data folder, next to `styx.sqlite`. The folder name must match the manifest `id`. Set `HIVE_PLUGINS_DIR` to use a different location, or `HIVE_PLUGINS=0` to turn plugins off.
+1. Put the plugin folder in Styx's plugin folder. By default that's `plugins/` in the data folder, next to `styx.sqlite`. The folder name must match the manifest `id`. Set `STYXROOM_PLUGINS_DIR` to use a different location, or `STYXROOM_PLUGINS=0` to turn plugins off.
 2. On **the computer running the Server**, open the web app and go to **Settings · Plugins**. Click **Refresh** to see the plugin and an explanation of every permission it asks for.
 3. Click **Approve**. Its panel shows up in the **Plugins** tab of the right sidebar, and its / commands start working.
 4. If the plugin has MCP servers, check the runtimes each one should go into on the same page, then click **Confirm**.

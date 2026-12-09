@@ -845,8 +845,8 @@ export const imTexts = {
     en: "replace this API key with your provider",
   },
   "im.audit.rotateJoinToken": {
-    zh: "换一个总令牌（--token 或 HIVE_TOKEN）重启 Server",
-    en: "restart the Server with a new join token (--token or HIVE_TOKEN)",
+    zh: "换一个总令牌（--token 或 STYXROOM_TOKEN）重启 Server",
+    en: "restart the Server with a new join token (--token or STYXROOM_TOKEN)",
   },
   "im.audit.credentialViewed.apiKey": {
     zh: "查看了 {runtime} 的 API key 原文",

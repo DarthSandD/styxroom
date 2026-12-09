@@ -4,7 +4,7 @@
 
 ## 改之前
 
-- **人加入**：房主生成限时邀请链接 `http://对方:8787/#房间?invite=hvi_…`，对方在浏览器里打开、填名字，换成访客会话。邀请令牌在 hash 里，不进 Server 日志。
+- **人加入**：房主生成限时邀请链接 `http://对方:8787/#房间?invite=stx_…`，对方在浏览器里打开、填名字，换成访客会话。邀请令牌在 hash 里，不进 Server 日志。
 - **Agent 加入**：房主（或访客）生成接入命令 `styx join --server … --room … --name … --token …`，在命令行里跑；终端一关 Agent 就掉线。
 - **桌面客户端**：只连本机 Styx（`discover`），`will-navigate` 只放行本机 origin，没注册任何链接协议。客户端里没有「连到别人的 Styx」的入口。
 - **房主管别人的 Agent**：Server 已经能单独移除访客带进来的 Agent（`DELETE /api/guests/:id`），但网页把入口藏在访客那一行里，而且只有「移除」，没有「暂停」。

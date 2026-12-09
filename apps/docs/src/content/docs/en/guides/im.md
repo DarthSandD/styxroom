@@ -220,6 +220,6 @@ Feishu supports sending and receiving images and files both ways, still subject 
 
 - The Server and agents must stay reachable. A successful scan doesn't mean tasks are still picked up after the computer sleeps. The stay-online option under "Settings → This computer" prevents idle sleep on supported systems when power policy allows, but doesn't guarantee staying online with the lid closed.
 - If notifications don't arrive, first check the IM status, notification level, and scope in the web app. For WeChat, check that you've sent a direct message first; if the connection has expired, sign in again as the web app prompts.
-- Start the Server with `HIVE_IM_WECHAT=0` to disable the WeChat channel entirely; this is not a command you send in IM.
+- Start the Server with `STYXROOM_IM_WECHAT=0` to disable the WeChat channel entirely; this is not a command you send in IM.
 - IM messages and attachments pass through the respective platform, so don't send credentials or material that isn't allowed to leave. For security boundaries such as revoking bindings and owner device authorization, see the [permissions guide](/en/guides/permissions/) and the [security reference](/en/reference/security/).
 - This page describes capabilities based on the current source code; it did not scan a real QR code, go through a real app authorization, or verify platform delivery. For real issues, see the [troubleshooting guide](/en/reference/troubleshooting/).

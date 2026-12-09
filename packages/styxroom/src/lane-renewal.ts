@@ -7,7 +7,7 @@ import type { SessionStats } from "./state-store.js";
  * 在两件活之间、会话够长时换一段新会话，并附上按规则拼出来的交接摘要。
  */
 
-/** 换新阈值默认 20 万 token；HIVE_LANE_RENEW_TOKENS 可调，0 表示不按长度换新 */
+/** 换新阈值默认 20 万 token；STYXROOM_LANE_RENEW_TOKENS 可调，0 表示不按长度换新 */
 export const DEFAULT_RENEW_TOKENS = 200_000;
 /** 缓存已过期时，会话超过这个长度就换新：接着用旧会话等于把整段重新写一次缓存 */
 export const DEFAULT_IDLE_RENEW_TOKENS = 100_000;
@@ -21,9 +21,9 @@ export type RenewalSettings = {
   idleTokens: number;
 };
 
-/** 读环境变量：HIVE_LANE_RENEW=0 关掉自动换新，HIVE_LANE_RENEW_TOKENS / HIVE_LANE_RENEW_IDLE_TOKENS 调阈值 */
+/** 读环境变量：STYXROOM_LANE_RENEW=0 关掉自动换新，STYXROOM_LANE_RENEW_TOKENS / STYXROOM_LANE_RENEW_IDLE_TOKENS 调阈值 */
 export function renewalSettings(env: NodeJS.ProcessEnv = process.env): RenewalSettings {
-  if (env.HIVE_LANE_RENEW === "0") return { tokens: 0, idleTokens: 0 };
+  if (env.STYXROOM_LANE_RENEW === "0") return { tokens: 0, idleTokens: 0 };
   const read = (value: string | undefined, fallback: number) => {
     const parsed = Number(value);
     return value !== undefined && value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0
@@ -31,8 +31,8 @@ export function renewalSettings(env: NodeJS.ProcessEnv = process.env): RenewalSe
       : fallback;
   };
   return {
-    tokens: read(env.HIVE_LANE_RENEW_TOKENS, DEFAULT_RENEW_TOKENS),
-    idleTokens: read(env.HIVE_LANE_RENEW_IDLE_TOKENS, DEFAULT_IDLE_RENEW_TOKENS),
+    tokens: read(env.STYXROOM_LANE_RENEW_TOKENS, DEFAULT_RENEW_TOKENS),
+    idleTokens: read(env.STYXROOM_LANE_RENEW_IDLE_TOKENS, DEFAULT_IDLE_RENEW_TOKENS),
   };
 }
 

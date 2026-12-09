@@ -480,7 +480,7 @@ describe("launch environment", () => {
         PATH: "/bin",
         https_proxy: "http://p:1",
         NO_PROXY: "localhost",
-        HIVE_AGENT_TOKEN: "secret",
+        STYXROOM_AGENT_TOKEN: "secret",
         HOME: "/Users/me",
         ALL_PROXY: "",
       }),

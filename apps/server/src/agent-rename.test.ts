@@ -208,7 +208,7 @@ describe("renaming a local agent", () => {
     expect(nameOf(children[1])).toBe("--name=rd-b");
     expect(renamedFromOf(children[1])).toEqual(["--renamed-from=rd-a"]);
     // 还是同一份 join token：新进程照样连得上
-    expect(children[1]!.env.HIVE_AGENT_TOKEN).toBe("join-token");
+    expect(children[1]!.env.STYXROOM_AGENT_TOKEN).toBe("join-token");
 
     // 迁过一次就不再带：旧名字之后可能归别人
     await supervisor.restart(agent.id);

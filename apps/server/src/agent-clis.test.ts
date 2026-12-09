@@ -1315,7 +1315,7 @@ describe("AgentCliManager command PATH for local agents", () => {
       const env = spawn.mock.calls[0]![2].env;
       expect(env.PATH).toBe(await clis.commandPath());
       expect(env.PATH?.split(":")).toContain(kimiDir);
-      expect(env.HIVE_AGENT_TOKEN).toBeTruthy();
+      expect(env.STYXROOM_AGENT_TOKEN).toBeTruthy();
 
       // 带 Agent 进别人的房间也一样
       await app.inject({

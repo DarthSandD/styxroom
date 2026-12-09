@@ -3,9 +3,9 @@ import path from "node:path";
 import { normalizePublicUrl, type PublicUrlLock, type PublicUrlState } from "@styxroom/protocol";
 
 /**
- * 「对外访问地址」从哪来（含义同 HIVE_PUBLIC_URL，见 protocol 的 public-url.ts）：
- * 1. 启动参数（HIVE_PUBLIC_URL / --public-url）：以它为准，网页上只读
- * 2. 桌面端起的 Server（HIVE_PUBLIC_URL_MANAGED=1）：桌面端用自己那份设置、经 HIVE_PUBLIC_URL 传进来，
+ * 「对外访问地址」从哪来（含义同 STYXROOM_PUBLIC_URL，见 protocol 的 public-url.ts）：
+ * 1. 启动参数（STYXROOM_PUBLIC_URL / --public-url）：以它为准，网页上只读
+ * 2. 桌面端起的 Server（STYXROOM_PUBLIC_URL_MANAGED=1）：桌面端用自己那份设置、经 STYXROOM_PUBLIC_URL 传进来，
  *    这里不读也不写数据目录里的文件（npm 版和桌面端共用 ~/.styxroom，免得两边各有一个值）
  * 3. 设置 → 设备里填的：存在数据目录的 public-url.json，存好马上生效
  * 都没有时 current() 是 undefined，链接按网卡和浏览器地址推算（见 app.ts 的 requestPublicUrl）。

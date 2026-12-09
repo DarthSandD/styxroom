@@ -100,10 +100,10 @@ describe("independentProcessEnv", () => {
   it("builds from the base without stamps, overlays the launch values and leaves the base alone", () => {
     const base = { PATH: "/bin", CLAUDECODE: "1", CODEX_THREAD_ID: "t", HTTPS_PROXY: "http://a" };
     const env = independentProcessEnv(
-      { HTTPS_PROXY: "http://b", HIVE_AGENT_TOKEN: "k" },
+      { HTTPS_PROXY: "http://b", STYXROOM_AGENT_TOKEN: "k" },
       { base, platform: "darwin" },
     );
-    expect(env).toEqual({ PATH: "/bin", HTTPS_PROXY: "http://b", HIVE_AGENT_TOKEN: "k" });
+    expect(env).toEqual({ PATH: "/bin", HTTPS_PROXY: "http://b", STYXROOM_AGENT_TOKEN: "k" });
     expect(base).toEqual({
       PATH: "/bin",
       CLAUDECODE: "1",

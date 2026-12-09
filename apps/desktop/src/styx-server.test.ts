@@ -249,19 +249,19 @@ describe("server environment", () => {
         UNSET: undefined,
       },
       "/Users/rd",
-      { HIVE_PORT: "8787" },
+      { STYXROOM_PORT: "8787" },
     );
-    expect(env).toEqual({ PATH: "/usr/bin", HIVE_LAUNCH_DIR: "/Users/rd", HIVE_PORT: "8787" });
+    expect(env).toEqual({ PATH: "/usr/bin", STYXROOM_LAUNCH_DIR: "/Users/rd", STYXROOM_PORT: "8787" });
   });
 
-  it("keeps a HIVE_LAUNCH_DIR the user set, and ignores a blank one", () => {
-    expect(serverEnv({ HIVE_LAUNCH_DIR: "/srv/work" }, "/Users/rd").HIVE_LAUNCH_DIR).toBe(
+  it("keeps a STYXROOM_LAUNCH_DIR the user set, and ignores a blank one", () => {
+    expect(serverEnv({ STYXROOM_LAUNCH_DIR: "/srv/work" }, "/Users/rd").STYXROOM_LAUNCH_DIR).toBe(
       "/srv/work",
     );
-    expect(serverEnv({ HIVE_LAUNCH_DIR: "  " }, "/Users/rd").HIVE_LAUNCH_DIR).toBe("/Users/rd");
+    expect(serverEnv({ STYXROOM_LAUNCH_DIR: "  " }, "/Users/rd").STYXROOM_LAUNCH_DIR).toBe("/Users/rd");
   });
 
-  it("forks the server in the home directory with HIVE_LAUNCH_DIR set", async () => {
+  it("forks the server in the home directory with STYXROOM_LAUNCH_DIR set", async () => {
     dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-env-"));
     const forked: Array<{ env: Record<string, string>; cwd: string }> = [];
     await expect(
@@ -283,11 +283,11 @@ describe("server environment", () => {
     ).rejects.toThrow("stop here");
     expect(forked).toHaveLength(1);
     expect(forked[0]!.cwd).toBe("/Users/rd");
-    expect(forked[0]!.env.HIVE_LAUNCH_DIR).toBe("/Users/rd");
+    expect(forked[0]!.env.STYXROOM_LAUNCH_DIR).toBe("/Users/rd");
     // 没传 host 时只听本机（桌面端按「允许局域网设备访问」显式传，默认开启时传 0.0.0.0）
-    expect(forked[0]!.env.HIVE_HOST).toBe("127.0.0.1");
+    expect(forked[0]!.env.STYXROOM_HOST).toBe("127.0.0.1");
     // 安装包：匿名使用统计按桌面版算
-    expect(forked[0]!.env.HIVE_DESKTOP_PACKAGED).toBe("1");
+    expect(forked[0]!.env.STYXROOM_DESKTOP_PACKAGED).toBe("1");
   });
 
   it("marks only the packaged app, so development builds count as running from source", async () => {
@@ -304,17 +304,17 @@ describe("server environment", () => {
         dataDir: dir,
         port: 1,
         // 从安装包里的终端又起了开发版：外面带进来的也去掉
-        env: { PATH: "/usr/bin", HIVE_DESKTOP_PACKAGED: "1" },
+        env: { PATH: "/usr/bin", STYXROOM_DESKTOP_PACKAGED: "1" },
         agentCli: ["/app/StyxRoom", "--styxroom-cli"],
         launcher: "test",
         home: "/Users/rd",
         packaged: false,
       }),
     ).rejects.toThrow("stop here");
-    expect(forked[0]).not.toHaveProperty("HIVE_DESKTOP_PACKAGED");
+    expect(forked[0]).not.toHaveProperty("STYXROOM_DESKTOP_PACKAGED");
   });
 
-  it("passes the 对外访问地址 setting as HIVE_PUBLIC_URL, and leaves it out when not set", async () => {
+  it("passes the 对外访问地址 setting as STYXROOM_PUBLIC_URL, and leaves it out when not set", async () => {
     dir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-env-"));
     const forked: Array<Record<string, string>> = [];
     const start = (publicUrl?: string) =>
@@ -337,10 +337,10 @@ describe("server environment", () => {
       });
     await expect(start("https://rd-mac.tail1234.ts.net")).rejects.toThrow("stop here");
     await expect(start()).rejects.toThrow("stop here");
-    expect(forked[0]!.HIVE_PUBLIC_URL).toBe("https://rd-mac.tail1234.ts.net");
-    expect(forked[1]).not.toHaveProperty("HIVE_PUBLIC_URL");
+    expect(forked[0]!.STYXROOM_PUBLIC_URL).toBe("https://rd-mac.tail1234.ts.net");
+    expect(forked[1]).not.toHaveProperty("STYXROOM_PUBLIC_URL");
     // 对外访问地址归桌面端管：Server 不读 npm 版在设置里存的 public-url.json，网页上不给第二个输入框
-    expect(forked[0]!.HIVE_PUBLIC_URL_MANAGED).toBe("1");
-    expect(forked[1]!.HIVE_PUBLIC_URL_MANAGED).toBe("1");
+    expect(forked[0]!.STYXROOM_PUBLIC_URL_MANAGED).toBe("1");
+    expect(forked[1]!.STYXROOM_PUBLIC_URL_MANAGED).toBe("1");
   });
 });

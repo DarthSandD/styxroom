@@ -620,10 +620,10 @@ export async function startDemo(
   const child = spawn(process.execPath, ["--import", "tsx", script], {
     cwd: path.join(ROOT, "apps/server"),
     env: {
-      // 只带运行要用的环境：不把本机的 HIVE_* 配置、令牌带进演示 Server
+      // 只带运行要用的环境：不把本机的 STYXROOM_* 配置、令牌带进演示 Server
       PATH: process.env.PATH,
       HOME: home,
-      HIVE_DEMO_ROOT: home,
+      STYXROOM_DEMO_ROOT: home,
       TZ: TIME_ZONE,
     },
     stdio: ["ignore", "pipe", "pipe"],

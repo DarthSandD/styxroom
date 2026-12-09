@@ -100,7 +100,7 @@ describe("telemetryBlocker", () => {
     [{ GITLAB_CI: "true" }, "ci"],
     [{ BUILDKITE: "true" }, "ci"],
     [{ JENKINS_URL: "http://jenkins" }, "ci"],
-    [{ HIVE_SANDBOX: "1" }, "sandbox"],
+    [{ STYXROOM_SANDBOX: "1" }, "sandbox"],
     [{ VITEST: "true" }, "test"],
     [{ NODE_ENV: "test" }, "test"],
   ])("turns statistics off for %o", (env, blocker) => {
@@ -166,14 +166,14 @@ describe("telemetryRunMode", () => {
 
   it("counts only the packaged desktop app as desktop", () => {
     const location = "/Applications/StyxRoom.app/Contents/Resources/app/styxroom/dist/server";
-    expect(telemetryRunMode(location, { HIVE_DESKTOP_PACKAGED: "1" }, true)).toBe("desktop");
+    expect(telemetryRunMode(location, { STYXROOM_DESKTOP_PACKAGED: "1" }, true)).toBe("desktop");
     // 没打包的桌面端（开发时 pnpm dev、冒烟测试）
     expect(telemetryRunMode(location, {}, true)).toBe("source");
     // 不在 Electron 里时这个变量不算数（比如安装包里的 Agent 又在仓库里起了开发 Server）
     expect(
       telemetryRunMode(
         "/Users/a/Coding/ai-styx/apps/server/src",
-        { HIVE_DESKTOP_PACKAGED: "1" },
+        { STYXROOM_DESKTOP_PACKAGED: "1" },
         false,
       ),
     ).toBe("source");

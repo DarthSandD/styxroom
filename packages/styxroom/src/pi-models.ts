@@ -20,7 +20,7 @@ export type PiModelsOptions = {
   /** 测试注入 */
   loadPi?: () => Promise<PiSdk>;
   fetch?: FetchLike;
-  /** Bee 的数据目录（默认 ~/.styxroom/bee，HIVE_BEE_HOME 可改） */
+  /** Bee 的数据目录（默认 ~/.styxroom/bee，STYXROOM_BEE_HOME 可改） */
   dir?: string;
   /** 测试注入：建好 ModelRuntime 后再登记 provider（例如 faux） */
   prepareRuntime?: (runtime: unknown) => void | Promise<void>;

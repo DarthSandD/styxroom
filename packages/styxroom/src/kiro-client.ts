@@ -33,7 +33,7 @@ export const KIRO_AUTH_HINT =
 export const KIRO_ARGS = ["acp", "--agent-engine", "v3", "--auth-method", "cli"];
 
 /** Styx 给只读、工作区档 Kiro 会话用的自定义 agent，按会话登记，不写进 ~/.kiro/agents */
-export const KIRO_HIVE_AGENT_ID = "styxroom";
+export const KIRO_STYXROOM_AGENT_ID = "styxroom";
 
 /**
  * 开会话时就定模型（_meta.kiro.modelId）：Kiro 的模型列表在 session/new 返回之后才推来，
@@ -59,10 +59,10 @@ export function kiroSteeringMeta(instructions: string): Record<string, unknown> 
 export function kiroHiveAgentMeta(): Record<string, unknown> {
   return {
     kiro: {
-      modeId: KIRO_HIVE_AGENT_ID,
+      modeId: KIRO_STYXROOM_AGENT_ID,
       customAgents: [
         {
-          id: KIRO_HIVE_AGENT_ID,
+          id: KIRO_STYXROOM_AGENT_ID,
           description: "StyxRoom：每个工具调用都由 Styx 按权限档位裁决",
           prompt: "",
           tools: "*",
@@ -118,7 +118,7 @@ export function createKiroResponder(
       modelMeta: kiroModelMeta,
       isHiveTool: isKiroHiveTool,
       // 自定义 agent 字段不对时 Kiro 不报错、悄悄退回 vibe：会话不在这个模式就切，切不过去这一轮不执行
-      ...(guarded ? { sessionMeta: kiroHiveAgentMeta(), sessionMode: KIRO_HIVE_AGENT_ID } : {}),
+      ...(guarded ? { sessionMeta: kiroHiveAgentMeta(), sessionMode: KIRO_STYXROOM_AGENT_ID } : {}),
       auth: { hint: KIRO_AUTH_HINT },
       ...(options.model ? { defaultModel: options.model } : {}),
       ...(options.log ? { log: options.log } : {}),

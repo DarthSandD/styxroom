@@ -27,7 +27,7 @@ function packageRoot() {
 describe("built-in Bee on the server", () => {
   it("keeps Bee's data in Styx's own directory, never ~/.pi", () => {
     expect(beeHome({}, "/Users/me")).toBe(path.join("/Users/me", ".styxroom", "bee"));
-    expect(beeHome({ HIVE_BEE_HOME: " /tmp/bee-test " }, "/Users/me")).toBe(
+    expect(beeHome({ STYXROOM_BEE_HOME: " /tmp/bee-test " }, "/Users/me")).toBe(
       path.resolve("/tmp/bee-test"),
     );
   });
@@ -38,7 +38,7 @@ describe("built-in Bee on the server", () => {
     const legacy = path.join(home, ".styxroom", "pi");
     mkdirSync(legacy, { recursive: true });
     writeFileSync(path.join(legacy, "auth.json"), '{"deepseek":{"type":"api_key","key":"k"}}');
-    adoptLegacyBeeHome({ HIVE_BEE_HOME: "/elsewhere" }, home);
+    adoptLegacyBeeHome({ STYXROOM_BEE_HOME: "/elsewhere" }, home);
     expect(existsSync(legacy)).toBe(true);
     adoptLegacyBeeHome({}, home);
     expect(existsSync(legacy)).toBe(false);

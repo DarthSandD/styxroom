@@ -169,7 +169,7 @@ export function useDesktopLan(
 
 /**
  * 发给别的设备的链接和命令现在能不能用：桌面端自己起的 Server 关着局域网时只听 127.0.0.1，
- * 公布的地址也是 127.0.0.1，发出去别人打不开。设了 HIVE_PUBLIC_URL（公布地址不是本机）、
+ * 公布的地址也是 127.0.0.1，发出去别人打不开。设了 STYXROOM_PUBLIC_URL（公布地址不是本机）、
  * 连的是别人起的 Server（lan 为 undefined）或网页版都不受影响。正在切换时以公布地址为准。
  */
 export function lanBlocksSharing(input: {
@@ -301,7 +301,7 @@ export function LanAccessGroup({
  * 这类 https 地址访问时填上，邀请链接、接入命令、登录二维码就能选它。只给本机房主。
  * - 桌面端起的 Server：用桌面端那组设置，保存后交接重启 Server（Agent 不断）
  * - npm、开发模式：存在 Server 的数据目录里，保存后马上生效
- * - 启动参数（HIVE_PUBLIC_URL / --public-url）设的：只读
+ * - 启动参数（STYXROOM_PUBLIC_URL / --public-url）设的：只读
  */
 export function PublicUrlSettings({
   local,
@@ -433,7 +433,7 @@ function PublicUrlLocked({ state }: { state: PublicUrlState }) {
       <p className="settings-note">
         {state.locked === "host"
           ? t("由桌面端管，在桌面端的设置 → 设备里改。")
-          : t("启动时用 HIVE_PUBLIC_URL 或 --public-url 设的，要改就改启动参数再重启。")}
+          : t("启动时用 STYXROOM_PUBLIC_URL 或 --public-url 设的，要改就改启动参数再重启。")}
       </p>
       {state.url && <ReadonlyValue>{state.url}</ReadonlyValue>}
       {import.meta.env.DEV && state.url && state.locked === "launch" && <DevBuildNote />}

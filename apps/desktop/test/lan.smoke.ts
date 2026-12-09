@@ -38,7 +38,7 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
       ...process.env,
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
-      HIVE_NO_OPEN: "1",
+      STYXROOM_NO_OPEN: "1",
     } as Record<string, string>,
   });
   const deadline = Date.now() + 60_000;

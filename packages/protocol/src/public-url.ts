@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 /**
- * 「对外访问地址」（同 HIVE_PUBLIC_URL / styx start --public-url）：经 Tailscale Funnel / Serve、
+ * 「对外访问地址」（同 STYXROOM_PUBLIC_URL / styx start --public-url）：经 Tailscale Funnel / Serve、
  * Cloudflare Tunnel、反向代理从别的网络访问时用的地址。邀请链接、接入命令、登录二维码、飞书卡片外链用它。
  *
  * 设置 → 设备里能填（GET / PUT /api/local/public-url，只限本机房主），存在 Server 数据目录的
  * public-url.json，存好马上生效、不用重启。两种情况网页上只读：
- * - launch：启动时带了 HIVE_PUBLIC_URL / --public-url，以启动参数为准
+ * - launch：启动时带了 STYXROOM_PUBLIC_URL / --public-url，以启动参数为准
  * - host：桌面端起的 Server，由桌面端自己的设置管（它改完会平滑重启 Server）
  */
 export const publicUrlLockSchema = z.enum(["launch", "host"]);

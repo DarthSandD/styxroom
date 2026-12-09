@@ -21,7 +21,7 @@ describe("InviteDialog", () => {
           posted.push(JSON.parse(String(init.body)));
           return new Response(
             JSON.stringify({
-              token: "hvi_x",
+              token: "stx_x",
               invite: {
                 id: "00000000-0000-4000-8000-000000000001",
                 roomId: "general",
@@ -78,7 +78,7 @@ describe("InviteDialog 在局域网关着时", () => {
                 allowAgents: false,
                 showTrace: true,
                 uses: 0,
-                token: "hvi_old",
+                token: "stx_old",
               },
             ],
           }),
@@ -131,7 +131,7 @@ describe("InviteDialog 撤销邀请", () => {
                 allowAgents: false,
                 showTrace: true,
                 uses: 2,
-                token: "hvi_used",
+                token: "stx_used",
               },
             ],
           }),

@@ -350,10 +350,10 @@ async function printOwnerSetup(state: ServiceState): Promise<void> {
 
 /**
  * 用默认浏览器打开网页。打开的是本机地址（127.0.0.1）：在 Server 所在电脑上打开才是房主身份。
- * 没有图形界面（SSH、CI、Linux 无显示）或设置了 BROWSER=none / HIVE_NO_OPEN 时不打开；打不开也不影响启动。
+ * 没有图形界面（SSH、CI、Linux 无显示）或设置了 BROWSER=none / STYXROOM_NO_OPEN 时不打开；打不开也不影响启动。
  */
 export function openBrowser(url: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.CI || env.HIVE_NO_OPEN || env.BROWSER === "none") return false;
+  if (env.CI || env.STYXROOM_NO_OPEN || env.BROWSER === "none") return false;
   let command: string;
   let args: string[];
   if (process.platform === "darwin") {
@@ -498,16 +498,16 @@ async function startLocked(
   const shutdownToken = randomUUID();
   const serverEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    HIVE_HOST: parsed.values.host,
-    HIVE_PORT: String(port),
-    HIVE_DATABASE: servicePaths.databasePath,
-    HIVE_STATIC_DIR: staticDir,
-    HIVE_INSTANCE_ID: instanceId,
-    HIVE_SHUTDOWN_TOKEN: shutdownToken,
-    HIVE_SERVICE_MODE: parsed.values.foreground ? "foreground" : "background",
-    ...(parsed.values["public-url"] ? { HIVE_PUBLIC_URL: parsed.values["public-url"] } : {}),
-    ...(parsed.values.token ? { HIVE_TOKEN: parsed.values.token } : {}),
-    ...(parsed.values["no-local-agents"] ? { HIVE_LOCAL_AGENTS: "0" } : {}),
+    STYXROOM_HOST: parsed.values.host,
+    STYXROOM_PORT: String(port),
+    STYXROOM_DATABASE: servicePaths.databasePath,
+    STYXROOM_STATIC_DIR: staticDir,
+    STYXROOM_INSTANCE_ID: instanceId,
+    STYXROOM_SHUTDOWN_TOKEN: shutdownToken,
+    STYXROOM_SERVICE_MODE: parsed.values.foreground ? "foreground" : "background",
+    ...(parsed.values["public-url"] ? { STYXROOM_PUBLIC_URL: parsed.values["public-url"] } : {}),
+    ...(parsed.values.token ? { STYXROOM_TOKEN: parsed.values.token } : {}),
+    ...(parsed.values["no-local-agents"] ? { STYXROOM_LOCAL_AGENTS: "0" } : {}),
   };
 
   if (parsed.values.foreground) {

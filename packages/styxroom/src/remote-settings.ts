@@ -20,11 +20,11 @@ export const REMOTE_CONTROL_FEATURES = ["settings", "models"];
 export type PushedSettings = { model: string | null; effort: string | null };
 
 /**
- * 是不是房主凭据（总令牌、房主设备令牌）：访客邀请（hvi_）、访客会话（hvs_）不是。
+ * 是不是房主凭据（总令牌、房主设备令牌）：访客邀请（stx_）、访客会话（sty_）不是。
  * 凭访客身份带进别人房间的 Agent 不认网页下发的设置：那边的房主不能改你的 Agent 用哪个模型
  */
 export function ownerCredential(token: string): boolean {
-  return !/^hv[is]_/.test(token);
+  return !/^st[xy]_/.test(token);
 }
 
 const MODELS_CACHE_MS = 10 * 60_000;

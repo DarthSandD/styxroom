@@ -31,20 +31,20 @@ export const BEE_MISSING =
 /**
  * Bee 的数据目录：Styx 自己的 ~/.styxroom/bee，不读写用户自己装的 pi（~/.pi）。里面是 pi 原生格式的
  * auth.json（各 provider 的 key）、models.json（自定义地址）、settings.json（默认 provider 和模型）和 sessions/。
- * HIVE_BEE_HOME 只给测试和隔离用。与 apps/server/src/bee-config.ts 的 beeHome 保持一致
+ * STYXROOM_BEE_HOME 只给测试和隔离用。与 apps/server/src/bee-config.ts 的 beeHome 保持一致
  */
 export function beeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
-  const override = env.HIVE_BEE_HOME?.trim();
+  const override = env.STYXROOM_BEE_HOME?.trim();
   return override ? path.resolve(override) : path.join(home, ".styxroom", "bee");
 }
 
 /**
  * 改名前（内置 Agent 还叫 Pi 时）的数据目录 ~/.styxroom/pi：新目录还没有时整个挪过来，key、模型和会话接着用。
- * 只管默认位置（设了 HIVE_BEE_HOME 的不动）；挪不动（权限不够、另一个进程刚挪完）就算了，照新目录来。
+ * 只管默认位置（设了 STYXROOM_BEE_HOME 的不动）；挪不动（权限不够、另一个进程刚挪完）就算了，照新目录来。
  * 与 apps/server/src/bee-config.ts 的 adoptLegacyBeeHome 一致
  */
 export function adoptLegacyBeeHome(env: NodeJS.ProcessEnv = process.env, home = homedir()): void {
-  if (env.HIVE_BEE_HOME?.trim()) return;
+  if (env.STYXROOM_BEE_HOME?.trim()) return;
   const legacy = path.join(home, ".styxroom", "pi");
   const target = path.join(home, ".styxroom", "bee");
   if (existsSync(target) || !existsSync(legacy)) return;

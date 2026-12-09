@@ -323,7 +323,7 @@ describe("App mention autocomplete", () => {
         if (url.includes("/invites")) {
           if (init?.method === "POST") {
             return jsonResponse({
-              token: "hvi_test",
+              token: "stx_test",
               invite: {
                 id: "00000000-0000-4000-8000-000000000999",
                 roomId: "general",
@@ -1384,7 +1384,7 @@ describe("App mention autocomplete", () => {
     expect(await within(inviteDialog).findByText("已复制邀请链接")).toBeTruthy();
     // 页面开在 localhost 上时，邀请链接换成 Server 公布的局域网地址，别人才打得开
     expect(await navigator.clipboard.readText()).toBe(
-      `http://10.0.0.8:${window.location.port}/#general?invite=hvi_test`,
+      `http://10.0.0.8:${window.location.port}/#general?invite=stx_test`,
     );
     await user.click(within(inviteDialog).getByRole("button", { name: "关闭" }));
     const membersTrigger = screen.getByRole("button", { name: "打开成员列表" });
@@ -6178,7 +6178,7 @@ describe("App mention autocomplete", () => {
     );
     const guest = {
       role: "guest",
-      token: "hvs_guest",
+      token: "sty_guest",
       username: "guest",
       roomId: "general",
       expiresAt: null,
@@ -6459,7 +6459,7 @@ describe("App mention autocomplete", () => {
     );
     const guest = {
       role: "guest",
-      token: "hvs_guest",
+      token: "sty_guest",
       username: "ddd",
       roomId: "general",
       expiresAt: null,
@@ -7335,7 +7335,7 @@ describe("App mention autocomplete", () => {
     );
     const guest = {
       role: "guest",
-      token: "hvs_guest",
+      token: "sty_guest",
       username: "bob",
       roomId: "general",
       expiresAt: null,
@@ -7886,7 +7886,7 @@ describe("App mention autocomplete", () => {
     await user.click(within(inviteDialog).getByRole("button", { name: "生成并复制链接" }));
     expect(await within(inviteDialog).findByText("已复制邀请链接")).toBeTruthy();
     expect(await navigator.clipboard.readText()).toBe(
-      "https://rd-mac.tail1234.ts.net/#general?invite=hvi_test",
+      "https://rd-mac.tail1234.ts.net/#general?invite=stx_test",
     );
   });
 });

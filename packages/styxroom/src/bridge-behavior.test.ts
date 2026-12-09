@@ -398,8 +398,8 @@ describe("AgentBridge", () => {
     await room.handlers.onSnapshot({ self, latestSeq: 0, messages: [], participants: [self] });
     expect(roomOptions?.workspace).toEqual({ cwd: directory, roomWorkspace: "~/proj" });
     const input = await completePromptTurn();
-    expect(input.instructions).toContain("本房间工作区：~/proj");
-    expect(input.instructions).toContain(`你当前的工作目录：${directory}（只读`);
+    expect(input.instructions).toContain("Room workspace: ~/proj");
+    expect(input.instructions).toContain(`Your current working directory: ${directory} (read-only`);
   });
 
   it("被房主暂停：只记一次日志、不离开房间，恢复加入后再记一次", async () => {
@@ -458,8 +458,8 @@ describe("AgentBridge", () => {
     await room.handlers.onSnapshot({ self, latestSeq: 0, messages: [], participants: [self] });
     expect(roomOptions?.workspace).toEqual({ cwd: directory, noSandbox: true });
     const input = await completePromptTurn();
-    expect(input.instructions).toContain("这台电脑上没有系统沙箱");
-    expect(input.instructions).not.toContain("绕过沙箱");
+    expect(input.instructions).toContain("There is no system sandbox on this machine");
+    expect(input.instructions).not.toContain("bypass the sandbox");
   });
 
   it("只读档也给附件准备本地路径：Styx 工具连不上时 Agent 仍能用读文件工具看图", async () => {
@@ -505,7 +505,7 @@ describe("AgentBridge", () => {
       await waitUntil(() => responder.calls.length === 1);
       const input = responder.calls[0]!;
       const cached = path.join(directory, "attachments", attachment.sha256, "截图.png");
-      expect(input.prompt).toContain(`本地路径：${cached}`);
+      expect(input.prompt).toContain(`Local path: ${cached}`);
       expect(await readFile(cached, "utf8")).toBe(body);
       responder.finish("完成");
       await waitUntil(() => room.statuses(mention.id).includes("completed"));
@@ -591,7 +591,7 @@ describe("AgentBridge", () => {
     await waitUntil(() => responder.calls.length === 1);
     const prompt = responder.calls[0]!.prompt;
     expect(prompt).toContain(
-      `[回答提问] 这是 Alice 对 #${question.seq} id=${question.id} 提问（agent-a 提的）的回答`,
+      `[Answer to question] This is Alice's answer to question #${question.seq} id=${question.id} (asked by agent-a)`,
     );
     expect(prompt).toContain("群-351 选哪种做法");
     responder.finish();
@@ -807,8 +807,8 @@ describe("AgentBridge", () => {
     await waitUntil(() => room.statuses(receipt.id).includes("completed"));
   });
 
-  it("keeps a single session when HIVE_TASK_LANES=0", async () => {
-    vi.stubEnv("HIVE_TASK_LANES", "0");
+  it("keeps a single session when STYXROOM_TASK_LANES=0", async () => {
+    vi.stubEnv("STYXROOM_TASK_LANES", "0");
     try {
       await startBridge({ ...baseState(), threadId: "room-thread" });
       const message = chat({ content: "@agent-a part 1" });
@@ -1706,7 +1706,7 @@ describe("AgentBridge", () => {
     room.handlers.onMention(mention, mention.seq, false);
     await waitUntil(() => responder.calls.length === 1);
     // 全部由 Agent 唤醒时，结尾提醒可以不回
-    expect(responder.calls[0]!.prompt).toContain("只输出 NO_REPLY");
+    expect(responder.calls[0]!.prompt).toContain("output only NO_REPLY");
 
     responder.finish("**NO_REPLY**");
     await waitUntil(() => room.statuses(mention.id).includes("completed"));
@@ -1723,7 +1723,7 @@ describe("AgentBridge", () => {
     room.messages.push(mention);
     room.handlers.onMention(mention, mention.seq, false);
     await waitUntil(() => responder.calls.length === 1);
-    expect(responder.calls[0]!.prompt).not.toContain("只输出 NO_REPLY");
+    expect(responder.calls[0]!.prompt).not.toContain("output only NO_REPLY");
 
     responder.finish("已经改好了。\n\nNO_REPLY");
     await waitUntil(() => room.statuses(mention.id).includes("completed"));
@@ -1738,7 +1738,7 @@ describe("AgentBridge", () => {
     room.handlers.onMention(first, first.seq, false);
     room.handlers.onMention(second, second.seq, false);
     await waitUntil(() => responder.calls.length === 1);
-    expect(responder.calls[0]!.prompt).toContain("当前有 2 条消息");
+    expect(responder.calls[0]!.prompt).toContain("2 messages woke you while you were busy");
     responder.finish();
     await waitUntil(() => room.statuses(second.id).includes("completed"));
     expect(room.sent).toHaveLength(1);
@@ -1747,7 +1747,7 @@ describe("AgentBridge", () => {
 
   it("reports a turn's usage once, tagged with new/resumed session and idle time", async () => {
     // 这里用的是 40 万 token 的会话：关掉主道自动换新，只看用量怎么记
-    vi.stubEnv("HIVE_LANE_RENEW", "0");
+    vi.stubEnv("STYXROOM_LANE_RENEW", "0");
     onTestFinished(() => vi.unstubAllEnvs());
     await startBridge(baseState());
     const usage = {
@@ -3125,7 +3125,7 @@ describe("AgentBridge", () => {
       return responder.calls[before]!;
     };
     const first = await turn("@agent-a 一");
-    expect(first.instructions).toContain("本房间主 Agent 是 reviewer：");
+    expect(first.instructions).toContain("The lead agent of this room is reviewer:");
     expect(first.prompt).not.toContain("<updated_rules>");
     // 同一个主 Agent 再推一次 rooms.changed（多房间模式定时对账）：规则不变，不重发
     const summary = {
@@ -3141,15 +3141,17 @@ describe("AgentBridge", () => {
     // 主 Agent 换人：下一轮规则写新名字，续接的会话里补发一次完整新规则
     room.handlers.onRoomsChanged?.({ ...summary, leadAgent: "boss" });
     const third = await turn("@agent-a 三");
-    expect(third.instructions).toContain("本房间主 Agent 是 boss：");
+    expect(third.instructions).toContain("The lead agent of this room is boss:");
     expect(third.prompt).toContain("<updated_rules>");
-    expect(third.prompt).toContain("本房间主 Agent 是 boss：");
+    expect(third.prompt).toContain("The lead agent of this room is boss:");
     // 别的房间的变化不算
     room.handlers.onRoomsChanged?.({ ...summary, id: "other", leadAgent: "agent-a" });
-    expect((await turn("@agent-a 四")).instructions).toContain("本房间主 Agent 是 boss：");
+    expect((await turn("@agent-a 四")).instructions).toContain(
+      "The lead agent of this room is boss:",
+    );
     // 主 Agent 被取消
     room.handlers.onRoomsChanged?.({ ...summary });
-    expect((await turn("@agent-a 五")).instructions).toContain("本房间没有设主 Agent：");
+    expect((await turn("@agent-a 五")).instructions).toContain("This room has no lead agent:");
   });
 
   it("still resends the rules next turn when the lead changes while a turn is running", async () => {
@@ -3159,7 +3161,7 @@ describe("AgentBridge", () => {
     room.messages.push(first);
     room.handlers.onMention(first, first.seq, false);
     await waitUntil(() => responder.calls.length === 1);
-    expect(responder.calls[0]!.instructions).toContain("本房间主 Agent 是 reviewer：");
+    expect(responder.calls[0]!.instructions).toContain("The lead agent of this room is reviewer:");
     // 这一轮还在跑时主 Agent 换人：这一轮发出去的仍是旧规则，不能记成新规则已发过
     room.handlers.onRoomsChanged?.({
       id: "general",
@@ -3175,7 +3177,7 @@ describe("AgentBridge", () => {
     room.messages.push(second);
     room.handlers.onMention(second, second.seq, false);
     await waitUntil(() => responder.calls.length === 2);
-    expect(responder.calls[1]!.instructions).toContain("本房间主 Agent 是 boss：");
+    expect(responder.calls[1]!.instructions).toContain("The lead agent of this room is boss:");
     expect(responder.calls[1]!.prompt).toContain("<updated_rules>");
   });
 
@@ -3736,11 +3738,11 @@ describe("AgentBridge", () => {
     room.whiteboard[0] = { ...room.whiteboard[0]!, slot: "blocked", summary: "needs-input" };
     room.participants[1] = { ...room.participants[1]!, status: "busy" };
     const next = await completePromptTurn();
-    expect(next.prompt).toContain("增量：");
-    expect(next.prompt).toContain("阻塞：");
+    expect(next.prompt).toContain("Incremental update:");
+    expect(next.prompt).toContain("Blocked：");
     expect(next.prompt).toContain("[a] needs-input");
     expect(next.prompt).not.toContain("summary-b");
-    expect(next.prompt).toContain("reviewer（agent，busy）");
+    expect(next.prompt).toContain("reviewer (agent, busy)");
     expect(next.prompt).not.toContain("unchanged-member");
     const stable = await completePromptTurn();
     expect(stable.prompt).not.toContain("<room_whiteboard>");
@@ -3754,10 +3756,10 @@ describe("AgentBridge", () => {
     room.whiteboard = [];
     room.participants = [self];
     const cleared = await completePromptTurn();
-    expect(cleared.prompt).toContain("从摘要移除");
+    expect(cleared.prompt).toContain("Removed from the summary");
     expect(cleared.prompt).toContain("- [a]");
     expect(cleared.prompt).toContain("- [b]");
-    expect(cleared.prompt).toContain("移出成员列表：\n- reviewer");
+    expect(cleared.prompt).toContain("Removed from the member list:\n- reviewer");
     const next = await completePromptTurn();
     expect(next.prompt).not.toContain("<room_whiteboard>");
     expect(next.prompt).not.toContain("<room_members>");
@@ -3783,7 +3785,7 @@ describe("AgentBridge", () => {
     await startBridge({ ...(await store.load())!, briefTurns: 40 });
     const periodic = await completePromptTurn();
     expect(periodic.refreshInstructions).toBe(true);
-    expect(periodic.prompt).toContain("完整快照");
+    expect(periodic.prompt).toContain("Full snapshot");
     expect(periodic.prompt).toContain("summary-a");
     expect(periodic.prompt).toContain("summary-b");
     expect(periodic.prompt).toContain("reviewer");
@@ -3794,15 +3796,17 @@ describe("AgentBridge", () => {
     await startBridge(baseState());
     const first = await completePromptTurn();
     expect(first.prompt).not.toContain("同上");
-    expect(first.prompt).toMatch(/当前时间：\d{4}-\d{2}-\d{2} \d{2}:\d{2}（/);
+    expect(first.prompt).toMatch(/Current time: \d{4}-\d{2}-\d{2} \d{2}:\d{2} \(/);
     const next = await completePromptTurn();
     expect(next.prompt).not.toContain("<room_members>");
-    expect(next.prompt).toContain("成员列表、白板：同上，与上次相比没有变化。");
-    expect(next.prompt).toMatch(/当前时间：/);
+    expect(next.prompt).toContain(
+      "Member list, Whiteboard: same as above, unchanged since last time.",
+    );
+    expect(next.prompt).toMatch(/Current time:/);
     room.participants[1] = { ...room.participants[1]!, status: "busy" };
     const changed = await completePromptTurn();
-    expect(changed.prompt).toContain("reviewer（agent，busy）");
-    expect(changed.prompt).toContain("白板：同上，与上次相比没有变化。");
+    expect(changed.prompt).toContain("reviewer (agent, busy)");
+    expect(changed.prompt).toContain("Whiteboard: same as above, unchanged since last time.");
   });
 
   it("resends the full context on the turn after the runtime compacted the conversation", async () => {
@@ -3813,7 +3817,7 @@ describe("AgentBridge", () => {
     expect(compactedTurn.prompt).not.toContain("<room_members>");
     expect((await store.load())?.compactedSinceFull).toBe(true);
     const refreshed = await completePromptTurn();
-    expect(refreshed.prompt).toContain("完整快照");
+    expect(refreshed.prompt).toContain("Full snapshot");
     expect(refreshed.prompt).toContain("summary-a");
     expect(refreshed.prompt).toContain("reviewer");
     expect((await store.load())?.compactedSinceFull).toBeUndefined();
@@ -3830,7 +3834,7 @@ describe("AgentBridge", () => {
     await startBridge({ ...state, lastFullPromptAt: "2000-01-01T00:00:00Z" });
     const periodic = await completePromptTurn();
     expect(periodic.refreshInstructions).toBe(true);
-    expect(periodic.prompt).toContain("完整快照");
+    expect(periodic.prompt).toContain("Full snapshot");
     expect(periodic.prompt).toContain("summary-b");
     expect(periodic.prompt).toContain("reviewer");
   });
@@ -3847,7 +3851,7 @@ describe("AgentBridge", () => {
     expect(first.prompt).toContain("reviewer");
     expect((await store.load())?.promptContext?.whiteboard).toBeUndefined();
     const next = await completePromptTurn("thread-new-topic");
-    expect(next.prompt).toContain("完整快照");
+    expect(next.prompt).toContain("Full snapshot");
     expect(next.prompt).toContain("summary-a");
     expect(next.prompt).not.toContain("<room_members>");
   });
@@ -3864,7 +3868,7 @@ describe("AgentBridge", () => {
     const migrated = await completePromptTurn();
     expect(migrated.threadId).toBe("thread-1");
     expect(migrated.refreshInstructions).toBe(false);
-    expect(migrated.prompt).toContain("完整快照");
+    expect(migrated.prompt).toContain("Full snapshot");
     expect(migrated.prompt).toContain("summary-b");
     expect((await store.load())?.whiteboardDigest).toBeUndefined();
     expect((await completePromptTurn()).prompt).not.toContain("<room_whiteboard>");
@@ -3886,7 +3890,7 @@ describe("AgentBridge", () => {
     const recovered = await completePromptTurn();
     expect(recovered.prompt).toContain("[a] after-outage");
     expect(recovered.prompt).not.toContain("summary-b");
-    expect(recovered.prompt).toContain("reviewer（agent，offline）");
+    expect(recovered.prompt).toContain("reviewer (agent, offline)");
   });
 
   it("supplies missing baseline after the first full fetch failed", async () => {
@@ -3897,7 +3901,7 @@ describe("AgentBridge", () => {
     expect(first.prompt).not.toContain("<room_whiteboard>");
     const recovered = await completePromptTurn();
     expect(recovered.refreshInstructions).toBe(false);
-    expect(recovered.prompt).toContain("完整快照");
+    expect(recovered.prompt).toContain("Full snapshot");
     expect(recovered.prompt).toContain("summary-a");
     expect(recovered.prompt).toContain("summary-b");
     expect(recovered.prompt).not.toContain("<room_members>");
@@ -3926,7 +3930,7 @@ describe("AgentBridge", () => {
     await completePromptTurn("thread-replacement");
     expect((await store.load())!.promptContext).toBeUndefined();
     const next = await completePromptTurn("thread-replacement");
-    expect(next.prompt).toContain("完整快照");
+    expect(next.prompt).toContain("Full snapshot");
     expect(next.prompt).toContain("summary-b");
     expect(next.prompt).toContain("reviewer");
   });

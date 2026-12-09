@@ -337,7 +337,7 @@ export function telemetryContext(
 /**
  * 为什么一律不报：
  * env=STYXROOM_TELEMETRY=0；do_not_track=DO_NOT_TRACK=1；ci=在 CI 里跑；
- * sandbox=沙箱预览（HIVE_SANDBOX=1）；test=在跑测试
+ * sandbox=沙箱预览（STYXROOM_SANDBOX=1）；test=在跑测试
  */
 export type TelemetryBlocker = "env" | "do_not_track" | "ci" | "sandbox" | "test";
 
@@ -375,7 +375,7 @@ export function telemetryBlocker(
   const setting = env.STYXROOM_TELEMETRY?.trim().toLowerCase();
   if (setting && FALSE_VALUES.has(setting)) return "env";
   if (truthy(env.DO_NOT_TRACK)) return "do_not_track";
-  if (env.HIVE_SANDBOX === "1") return "sandbox";
+  if (env.STYXROOM_SANDBOX === "1") return "sandbox";
   if (truthy(env.CI) || CI_VARIABLES.some((name) => truthy(env[name]))) return "ci";
   if (truthy(env.VITEST) || env.NODE_ENV === "test" || truthy(env.JEST_WORKER_ID)) return "test";
   return undefined;
@@ -384,7 +384,7 @@ export function telemetryBlocker(
 /**
  * 运行方式（公共字段 runMode），也决定用不用内置上报地址（见 telemetryEndpoint）。
  * location 是这份代码所在的目录（import.meta.dirname）：
- * - 在 Electron 里：桌面端安装包起 Server 时带 HIVE_DESKTOP_PACKAGED=1，算 desktop；没带的是没打包的
+ * - 在 Electron 里：桌面端安装包起 Server 时带 STYXROOM_DESKTOP_PACKAGED=1，算 desktop；没带的是没打包的
  *   桌面端（开发时 pnpm dev、冒烟测试），算 source
  * - 装在 node_modules 里（npm、pnpm、bun、yarn 全局安装，npx）算 npm
  * - 其余（仓库里用 tsx 跑、自己 build 出来的 dist、pnpm link）算 source
@@ -394,7 +394,7 @@ export function telemetryRunMode(
   env: NodeJS.ProcessEnv = process.env,
   electron = Boolean(process.versions.electron),
 ): TelemetryRunMode {
-  if (electron) return env.HIVE_DESKTOP_PACKAGED === "1" ? "desktop" : "source";
+  if (electron) return env.STYXROOM_DESKTOP_PACKAGED === "1" ? "desktop" : "source";
   return /[\\/]node_modules[\\/]/.test(location) ? "npm" : "source";
 }
 

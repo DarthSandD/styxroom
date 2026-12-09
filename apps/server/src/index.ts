@@ -29,29 +29,29 @@ import { stripParentAgentSession } from "./agent-session-env.js";
 // 之后拉起的本机 Agent、带进别人房间的 Agent、git、npm、终端都不再带（rd-claude #12476）
 stripParentAgentSession(process.env);
 
-const host = process.env.HIVE_HOST ?? "0.0.0.0";
-const port = Number.parseInt(process.env.HIVE_PORT ?? "8787", 10);
-const databasePath = process.env.HIVE_DATABASE ?? path.resolve("data/styx.sqlite");
+const host = process.env.STYXROOM_HOST ?? "0.0.0.0";
+const port = Number.parseInt(process.env.STYXROOM_PORT ?? "8787", 10);
+const databasePath = process.env.STYXROOM_DATABASE ?? path.resolve("data/styx.sqlite");
 /**
- * 换代交接标记：dev supervisor 经 HIVE_HANDOVER_FILE 指定；styx restart / styx update 经
+ * 换代交接标记：dev supervisor 经 STYXROOM_HANDOVER_FILE 指定；styx restart / styx update 经
  * POST /api/local/shutdown {"handover":true} 请 Server 自己写，默认放在数据目录里。
  */
 const handoverFile =
-  process.env.HIVE_HANDOVER_FILE ?? path.join(path.dirname(databasePath), "agent-handover");
-const staticDir = process.env.HIVE_STATIC_DIR;
-const instanceId = process.env.HIVE_INSTANCE_ID;
+  process.env.STYXROOM_HANDOVER_FILE ?? path.join(path.dirname(databasePath), "agent-handover");
+const staticDir = process.env.STYXROOM_STATIC_DIR;
+const instanceId = process.env.STYXROOM_INSTANCE_ID;
 /** 沙箱预览：不连 IM、不起本机 Agent、不跑定时任务、不动真实仓库（见 BuildAppOptions.sandbox） */
-const sandbox = process.env.HIVE_SANDBOX === "1";
+const sandbox = process.env.STYXROOM_SANDBOX === "1";
 const wildcardHost = host === "0.0.0.0" || host === "::";
 const urlHost = (value: string) => (value.includes(":") ? `[${value}]` : value);
 const trimUrl = (value: string) => value.replace(/\/$/, "");
 // 没配置时按当前网卡现算：换 Wi-Fi、开关手机热点后二维码和外链自动跟着变，不用重启
 const detectedUrl = () =>
   `http://${urlHost(wildcardHost ? (lanAddresses()[0] ?? "localhost") : host)}:${port}`;
-const configuredPublicUrl = process.env.HIVE_PUBLIC_URL;
+const configuredPublicUrl = process.env.STYXROOM_PUBLIC_URL;
 /**
- * 对外访问地址：启动参数（HIVE_PUBLIC_URL / --public-url）优先，其次设置 → 设备里填的（数据目录的
- * public-url.json，改了马上生效）；桌面端起的 Server 由桌面端经 HIVE_PUBLIC_URL 传、不读这个文件。
+ * 对外访问地址：启动参数（STYXROOM_PUBLIC_URL / --public-url）优先，其次设置 → 设备里填的（数据目录的
+ * public-url.json，改了马上生效）；桌面端起的 Server 由桌面端经 STYXROOM_PUBLIC_URL 传、不读这个文件。
  * 都没有时按网卡推算
  */
 const publicUrlSetting = new PublicUrlSetting({
@@ -59,10 +59,10 @@ const publicUrlSetting = new PublicUrlSetting({
     ? {}
     : { file: path.join(path.dirname(databasePath), "public-url.json") }),
   ...(configuredPublicUrl ? { launch: trimUrl(configuredPublicUrl) } : {}),
-  managed: process.env.HIVE_PUBLIC_URL_MANAGED === "1",
+  managed: process.env.STYXROOM_PUBLIC_URL_MANAGED === "1",
 });
 // 只给这个 Server 看：本机 Agent 继承 Server 的环境变量，Agent 里再起的开发版 Server 不该当自己是桌面端起的
-delete process.env.HIVE_PUBLIC_URL_MANAGED;
+delete process.env.STYXROOM_PUBLIC_URL_MANAGED;
 const { publicUrl, publicUrlDetected } = publicUrlOptions(publicUrlSetting, detectedUrl);
 /**
  * 房主发链接时可选的地址（局域网、Tailscale、对外地址）。开着 Tailscale 时在后台问一下 CLI 拿 MagicDNS 名，
@@ -82,8 +82,8 @@ const shareUrls = () =>
     dnsName: tailscaleUp() ? tailscaleDns?.current() : undefined,
   });
 // 网页地址：开发时网页由 Vite 提供（另一个端口），飞书卡片等外链要指向它而不是 Server
-const configuredWebUrl = process.env.HIVE_WEB_URL;
-const devWebPort = process.env.HIVE_DEV_WEB_PORT;
+const configuredWebUrl = process.env.STYXROOM_WEB_URL;
+const devWebPort = process.env.STYXROOM_DEV_WEB_PORT;
 const webUrl = configuredWebUrl
   ? trimUrl(configuredWebUrl)
   : devWebPort
@@ -92,7 +92,7 @@ const webUrl = configuredWebUrl
 // 开发模式（tsx 直接运行 src/）默认生成仓库本地命令；构建产物（dist/）默认生成已发布的 npx 命令。
 const isDevRuntime = import.meta.dirname.endsWith(`${path.sep}src`);
 const agentCommandPrefix =
-  process.env.HIVE_AGENT_COMMAND ?? (isDevRuntime ? "pnpm agent" : "npx --yes styxroom@latest");
+  process.env.STYXROOM_AGENT_COMMAND ?? (isDevRuntime ? "pnpm agent" : "npx --yes styxroom@latest");
 mkdirSync(path.dirname(databasePath), { recursive: true });
 
 /**
@@ -106,7 +106,7 @@ if (databasePath !== ":memory:") {
     serverLock = holdServerLock(path.dirname(databasePath), {
       holder: {
         pid: process.pid,
-        ...(process.env.HIVE_INSTANCE_ID ? { instanceId: process.env.HIVE_INSTANCE_ID } : {}),
+        ...(process.env.STYXROOM_INSTANCE_ID ? { instanceId: process.env.STYXROOM_INSTANCE_ID } : {}),
         startedAt: new Date().toISOString(),
       },
     });
@@ -119,16 +119,16 @@ if (databasePath !== ":memory:") {
 
 /**
  * 本机 Agent 用同一份 styxroom CLI 拉起：开发时走 tsx 运行仓库源码，打包后用同包内的 dist/cli.js，
- * 都不经过 npx，不依赖网络。HIVE_LOCAL_AGENTS=0 可整体关闭。
+ * 都不经过 npx，不依赖网络。STYXROOM_LOCAL_AGENTS=0 可整体关闭。
  */
 // 开发模式下 pnpm 的 cwd 是 apps/server；本机 Agent 的默认工作目录应该是仓库根目录
-if (isDevRuntime && !process.env.HIVE_LAUNCH_DIR) {
-  process.env.HIVE_LAUNCH_DIR = path.resolve(import.meta.dirname, "../../..");
+if (isDevRuntime && !process.env.STYXROOM_LAUNCH_DIR) {
+  process.env.STYXROOM_LAUNCH_DIR = path.resolve(import.meta.dirname, "../../..");
 }
 
 function localAgentCli(): AgentCli | undefined {
   // 桌面端等宿主自己指定怎么拉起 Agent（那里 process.execPath 不是 Node）
-  const override = agentCliOverride(process.env.HIVE_LOCAL_AGENT_CLI);
+  const override = agentCliOverride(process.env.STYXROOM_LOCAL_AGENT_CLI);
   if (override) {
     return withServerPackage(override, {
       // Server 所在的 styxroom：开发时是仓库里的 packages/styxroom，打包后 dist/server/index.js 往上两级
@@ -156,7 +156,7 @@ function styxCli(update = false): AgentCli | undefined {
   const cli = path.resolve(import.meta.dirname, `../${filename}.js`);
   return existsSync(cli) ? { command: process.execPath, args: [cli] } : undefined;
 }
-const agentCli = sandbox || process.env.HIVE_LOCAL_AGENTS === "0" ? undefined : localAgentCli();
+const agentCli = sandbox || process.env.STYXROOM_LOCAL_AGENTS === "0" ? undefined : localAgentCli();
 // 内置 Bee 的状态：设置里的「Agent 运行时」列表和接入向导（装了哪些运行时）共用一份
 const beeStatus = agentCli ? new BeeStatusProbe(agentCli) : undefined;
 // 内置 Agent 改名前（叫 Pi 时）的数据目录挪到 ~/.styxroom/bee，在设置页和 Agent 读它之前
@@ -167,12 +167,12 @@ const loopbackHost = ["0.0.0.0", "::", "localhost", "127.0.0.1"].includes(host)
   : host;
 const localServerUrl = `http://${loopbackHost.includes(":") ? `[${loopbackHost}]` : loopbackHost}:${port}`;
 
-// 个人微信走非官方通道：HIVE_IM_WECHAT=0 时整体不加载（网页上也不显示这个选项）
+// 个人微信走非官方通道：STYXROOM_IM_WECHAT=0 时整体不加载（网页上也不显示这个选项）
 const imDrivers: Partial<Record<"feishu" | "wechat", ImChannelDriver>> = sandbox
   ? {}
   : {
       feishu: feishuDriver,
-      ...(process.env.HIVE_IM_WECHAT === "0"
+      ...(process.env.STYXROOM_IM_WECHAT === "0"
         ? {}
         : { wechat: (await import("./im/wechat.js")).wechatDriver }),
     };
@@ -182,16 +182,16 @@ function megabytes(value: string | undefined): number | undefined {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 1024 * 1024) : undefined;
 }
-const roomAttachmentQuotaBytes = megabytes(process.env.HIVE_ROOM_ATTACHMENT_QUOTA_MB);
-const pendingAttachmentQuotaBytes = megabytes(process.env.HIVE_PENDING_ATTACHMENT_QUOTA_MB);
+const roomAttachmentQuotaBytes = megabytes(process.env.STYXROOM_ROOM_ATTACHMENT_QUOTA_MB);
+const pendingAttachmentQuotaBytes = megabytes(process.env.STYXROOM_PENDING_ATTACHMENT_QUOTA_MB);
 
 /**
  * 预置房主密码：读完就从环境变量里删掉，免得传给本机 Agent 和它们拉起的命令
  * （Agent 子进程继承 Server 的环境变量）
  */
-const ownerPassword = process.env.HIVE_OWNER_PASSWORD;
-delete process.env.HIVE_OWNER_PASSWORD;
-const shutdownToken = process.env.HIVE_SHUTDOWN_TOKEN;
+const ownerPassword = process.env.STYXROOM_OWNER_PASSWORD;
+delete process.env.STYXROOM_OWNER_PASSWORD;
+const shutdownToken = process.env.STYXROOM_SHUTDOWN_TOKEN;
 
 const app = await buildApp({
   ...(!sandbox && !process.versions.electron && styxCli(true)
@@ -201,8 +201,8 @@ const app = await buildApp({
   ...(roomAttachmentQuotaBytes ? { roomAttachmentQuotaBytes } : {}),
   ...(pendingAttachmentQuotaBytes ? { pendingAttachmentQuotaBytes } : {}),
   imDrivers,
-  // 邮箱连接器（QQ 邮箱、网易邮箱、Gmail）：HIVE_MAIL=0 整体关闭
-  ...(process.env.HIVE_MAIL === "0" ? {} : { mail: {} }),
+  // 邮箱连接器（QQ 邮箱、网易邮箱、Gmail）：STYXROOM_MAIL=0 整体关闭
+  ...(process.env.STYXROOM_MAIL === "0" ? {} : { mail: {} }),
   ...(sandbox
     ? { sandbox: true }
     : {
@@ -224,17 +224,17 @@ const app = await buildApp({
   ...(devWebPort ? { devWebPort } : {}),
   agentCommandPrefix,
   ...(staticDir ? { staticDir } : {}),
-  // 插件（docs/research/plugin-system.md）：默认在数据目录的 plugins/ 下，HIVE_PLUGINS_DIR 可换位置；
-  // HIVE_PLUGINS=0 整个关掉。清单的 engines.styxroom 按 styxroom 包版本核对
-  ...(process.env.HIVE_PLUGINS === "0"
+  // 插件（docs/research/plugin-system.md）：默认在数据目录的 plugins/ 下，STYXROOM_PLUGINS_DIR 可换位置；
+  // STYXROOM_PLUGINS=0 整个关掉。清单的 engines.styxroom 按 styxroom 包版本核对
+  ...(process.env.STYXROOM_PLUGINS === "0"
     ? {}
     : {
         plugins: {
           dir: path.resolve(
-            process.env.HIVE_PLUGINS_DIR ?? path.join(path.dirname(databasePath), "plugins"),
+            process.env.STYXROOM_PLUGINS_DIR ?? path.join(path.dirname(databasePath), "plugins"),
           ),
           hostVersion:
-            process.env.HIVE_PLUGIN_HOST_VERSION ?? (await feedbackInfo())?.version ?? "0.0.0",
+            process.env.STYXROOM_PLUGIN_HOST_VERSION ?? (await feedbackInfo())?.version ?? "0.0.0",
         },
       }),
   ...(instanceId ? { instanceId } : {}),
@@ -250,9 +250,9 @@ const app = await buildApp({
       }
     : {}),
   handoverFile,
-  // 新任务目录自动准备依赖，HIVE_WORKTREE_DEPS=0 关闭
+  // 新任务目录自动准备依赖，STYXROOM_WORKTREE_DEPS=0 关闭
   worktreeDependencies: ["0", "false", "off"].includes(
-    process.env.HIVE_WORKTREE_DEPS?.toLowerCase() ?? "",
+    process.env.STYXROOM_WORKTREE_DEPS?.toLowerCase() ?? "",
   )
     ? false
     : {},

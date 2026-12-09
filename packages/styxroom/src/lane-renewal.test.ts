@@ -31,9 +31,9 @@ function message(overrides: Partial<ChatMessage>): ChatMessage {
 describe("lane renewal", () => {
   it("reads settings from the environment", () => {
     expect(renewalSettings({})).toEqual({ tokens: 200_000, idleTokens: 100_000 });
-    expect(renewalSettings({ HIVE_LANE_RENEW: "0" })).toEqual({ tokens: 0, idleTokens: 0 });
+    expect(renewalSettings({ STYXROOM_LANE_RENEW: "0" })).toEqual({ tokens: 0, idleTokens: 0 });
     expect(
-      renewalSettings({ HIVE_LANE_RENEW_TOKENS: "300000", HIVE_LANE_RENEW_IDLE_TOKENS: "x" }),
+      renewalSettings({ STYXROOM_LANE_RENEW_TOKENS: "300000", STYXROOM_LANE_RENEW_IDLE_TOKENS: "x" }),
     ).toEqual({ tokens: 300_000, idleTokens: 100_000 });
   });
 

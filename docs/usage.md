@@ -63,14 +63,14 @@
 - **提醒**：设备上做的会在 Server 所在电脑上起进程、改设置的操作，都会推一条提醒到房主的飞书私聊，便于发现设备被盗用。
 - **注意**：房主设备能在 Server 所在电脑上执行命令（完全权限的 Agent、Agent 加载的 MCP 都可以），只在你自己的设备上登录；丢了就按下面的办法退出。
 
-总令牌也被 Agent 持有，所以网页不直接用它：在别处的入口页粘贴它进来，换到的是一台房主设备（「已登录的设备」里写「用接入令牌登录」），和扫码、密码登录的一样；旧版网页存过总令牌原文的浏览器，下次打开自动换成设备。换了总令牌（`--token`、`HIVE_TOKEN`），用旧令牌换的设备在下次启动时一起退出。手机丢了时，在任一登录着的设备或本机上打开用户菜单「在其他设备登录」，点「全部退出」。房主接入令牌（总令牌）也在这个弹窗底部的「房主接入令牌（高级）」里复制。
+总令牌也被 Agent 持有，所以网页不直接用它：在别处的入口页粘贴它进来，换到的是一台房主设备（「已登录的设备」里写「用接入令牌登录」），和扫码、密码登录的一样；旧版网页存过总令牌原文的浏览器，下次打开自动换成设备。换了总令牌（`--token`、`STYXROOM_TOKEN`），用旧令牌换的设备在下次启动时一起退出。手机丢了时，在任一登录着的设备或本机上打开用户菜单「在其他设备登录」，点「全部退出」。房主接入令牌（总令牌）也在这个弹窗底部的「房主接入令牌（高级）」里复制。
 
 ## 在飞书或微信里使用
 
 在左侧栏最后一行的图标里点「连接 IM」（只有房主看得到；底部状态栏的 IM 项也能点开），扫码把飞书或个人微信接进来，之后在手机上就能给房间发消息、收推送：
 
 - **飞书**：用飞书扫码，按页面提示新建或选择一个应用并确认权限。扫码的人就是房主身份，私聊这个机器人发的消息会以你的名义发进房间。
-- **个人微信**：用微信扫码并在手机上确认登录。个人微信没有面向第三方的开放平台，这里经腾讯 iLink 通道接入，可能违反平台规则、有被限制或封号的风险，消息内容会经过微信服务器；只支持你本人在私聊里发的文字，默认不启用（`HIVE_IM_WECHAT=0` 可整体关闭）。
+- **个人微信**：用微信扫码并在手机上确认登录。个人微信没有面向第三方的开放平台，这里经腾讯 iLink 通道接入，可能违反平台规则、有被限制或封号的风险，消息内容会经过微信服务器；只支持你本人在私聊里发的文字，默认不启用（`STYXROOM_IM_WECHAT=0` 可整体关闭）。
 
 在 IM 里：
 
@@ -98,7 +98,7 @@
 - 房主在网页上点提醒卡片的「看全文」（多封的点那一行）在弹层里看整封：HTML 邮件放在隔离的框里，脚本不运行；远程图片默认直接显示，不想让发件人知道你何时看过，就在「设置 → 聊天与输入」里关掉「自动显示邮件里的图片」，之后每封点「显示图片」才加载；发件人可能是伪造的信不管开关都先不加载。附件能下载。卡片和弹层上都能标已读 / 未读、加星标，改的是邮箱服务器上的标记，打开全文就算读过。飞书上单封的提醒卡片带「在网页看全文」。访客看不到这些。
 - 一个邮箱可以给几个房间用：「连接器」面板的「已连接」里加减可用房间，或开给所有房间；也能改提醒发到哪个房间、关掉提醒。
 - 收发信跟着底栏的「网络代理」设置走（跟随系统 / 手动 / 不用代理，HTTP 和 SOCKS 都支持），在国内连 Gmail 要配代理的就在那里配；「不走代理的地址」里的服务器直连。改了设置后正在盯收件箱的连接当场重连；经代理连不上时，报错里写明经的是哪个代理。
-- `HIVE_MAIL=0` 可整体关闭邮箱连接器。
+- `STYXROOM_MAIL=0` 可整体关闭邮箱连接器。
 
 ## 接入 Agent
 
@@ -248,7 +248,7 @@ Styx Server 只转发消息，不提供远程 Shell。`workspace` 和 `full` 的
 
 - **Server 重启**（`styx restart`、`styx stop` 后再 `styx start`、开发时代码换代）：没被你手动停止的本机 Agent 会自动拉起；手动停止过的保持停止。上一个 Server 交接时还在跑的进程直接接管，手上的任务不中断：`styx restart`、`styx update` 默认就走交接（旧 Server 退出前写交接标记，不结束本机 Agent；新 Server 按数据库里记的进程号接管）。交接不了（旧版 Server、换了端口或 Join Token、关掉本机 Agent）又有 Agent 在干活时，终端里先问你等它们做完还是立即重启，脚本里等它们做完（最多 30 分钟），`--wait` / `--force`（`styx update` 是 `--force-restart`）跳过询问。需要重新拉起多个 Agent 时逐个错开约 2 秒，不会同时启动一堆 CLI 抢 CPU 和登录态。
 - **会话续上**：每个 Agent 在本机状态目录（`~/.styxroom/agents/`）里按「Server 地址 + 房间 + 名字」保存会话和消息游标，重新拉起后接着原来的会话，只读取上次处理之后的新消息。
-- **对话跟着任务走**：房间主对话（人 @、主 Agent 接话、定时任务）和每件子任务（别人 `styx_invoke` 派来的，含同一件活的返修、回执、回复唤醒，以及人直接回复子任务交付）各用一段会话，按「目录 + 道」收起和接回，最多留 16 段。主对话在两件活之间达到约 20 万 token（不超过压缩阈值的 0.6），或空闲超过缓存时长且在 10 万以上时换新，新会话开头附按房间记录拼的交接摘要。每轮附带的公共消息默认约 2.4 万 token，回复链、@ 了它的、回复它的、它自己发的必带，其余从新到旧装满，装不下的给索引和补读方式；子任务结果全文每条最多 1.6 万字符。`HIVE_TASK_LANES=0` 全部关掉，`HIVE_LANE_RENEW=0` 只关换新，`HIVE_LANE_RENEW_TOKENS` / `HIVE_LANE_RENEW_IDLE_TOKENS` / `HIVE_PROMPT_BUDGET_TOKENS` 调阈值。方案见 [task-scoped-sessions](research/task-scoped-sessions.md)。
+- **对话跟着任务走**：房间主对话（人 @、主 Agent 接话、定时任务）和每件子任务（别人 `styx_invoke` 派来的，含同一件活的返修、回执、回复唤醒，以及人直接回复子任务交付）各用一段会话，按「目录 + 道」收起和接回，最多留 16 段。主对话在两件活之间达到约 20 万 token（不超过压缩阈值的 0.6），或空闲超过缓存时长且在 10 万以上时换新，新会话开头附按房间记录拼的交接摘要。每轮附带的公共消息默认约 2.4 万 token，回复链、@ 了它的、回复它的、它自己发的必带，其余从新到旧装满，装不下的给索引和补读方式；子任务结果全文每条最多 1.6 万字符。`STYXROOM_TASK_LANES=0` 全部关掉，`STYXROOM_LANE_RENEW=0` 只关换新，`STYXROOM_LANE_RENEW_TOKENS` / `STYXROOM_LANE_RENEW_IDLE_TOKENS` / `STYXROOM_PROMPT_BUDGET_TOKENS` 调阈值。方案见 [task-scoped-sessions](research/task-scoped-sessions.md)。
 - **电脑重启或关机**：系统关机时 Server 会让本机 Agent 正常离线，「该运行」的标记不变。电脑开机后要有人启动 Server，Agent 才会跟着回来：运行一次 `styx start`，或用 `styx autostart on` 让 Server 在登录后自动启动（见下文）。
 - **关机或崩溃时正在执行的任务**：若留有中断执行记录、本轮未记录可能有副作用的步骤、旧运行时进程已退出、原消息和调用仍可恢复，重新连接后会按原消息自动重新执行，最多 2 次，并标注「自动恢复第 N/2 次」。写文件、发消息、白板更新、未知命令或外部工具等可能有副作用；不满足条件的通常标为「结果未知」，交给你核对。已停止、撤回、收起或落定的调用不再自动排队；这不是保证从写入断点继续。
 - **Server 被强制结束**（kill -9、崩溃）：Server 拉起的 Agent 会发现 Server 不在了，宽限期内没有新 Server 接管就自行离线退出，不留占着名字的孤儿进程；下次 Server 启动时照常恢复。
@@ -330,7 +330,7 @@ output/result.png
 
 Claude 还有「上下文与缓存」两项，只对 Claude Code 显示：自动压缩阈值默认 40 万 token（没设过的老 Agent 也按 40 万；可选 20 万、60 万、80 万、自定义 10 万～200 万，或「不限制」不传；模型上下文比阈值小时 Claude Code 按模型上限压缩，本轮用量里记下传的阈值并按 contextWindow 写明实际生效的值），缓存时长默认跟随 Claude Code：房间的主 Agent（房间设置里的 `leadAgent`，Bridge 建立时从房间信息拿到，之后按 `rooms.changed` 和多房间模式每分钟的对账更新）传 `1h`，主 Agent 换人后下一轮按新身份；其它不传，Claude Code 自己选（订阅额度内一般 1 小时，超出额度或 API key 时 5 分钟），可固定 5 分钟或 1 小时。两项和沙箱设置合在一个 `--settings` 里传（`autoCompactWindow`、`promptCacheTtl`），本机实测 Claude Code 2.1.330 在 `--print`、stream-json、常驻进程里都生效，压缩后照常 `--resume`。Claude Code 自动压缩时（`system/compact_boundary`，`trigger: auto`）Bridge 在执行状态里写「上下文已自动压缩（压缩前 → 压缩后 token）」，并把压缩前后大小、用时记进本轮用量。
 
-Claude Code 的进程在一轮结束后保留 10 分钟，下一轮直接把消息写进去，不再拉起进程、加载 MCP、读取会话记录（`--resume`），Mac 上每轮省 1 秒左右，会话记录大时省得更多；规则、模型、思考强度、MCP、权限档变了，或要接的不是这个会话（开了新话题），就结束它另起（压缩阈值、缓存时长变了也算）；出错、被停止、空闲超时也会结束。环境变量 `HIVE_CLAUDE_KEEPALIVE_MS` 调保留时长，`0` 表示每轮新起进程。缓存是 1 小时的（设置里固定 1 小时、主 Agent 跟随 Claude Code，或跟随 Claude Code 时这一轮实际写的是 1 小时）进程留 55 分钟（不短于 `HIVE_CLAUDE_KEEPALIVE_MS`）。同一台机器上所有 Bridge 合起来最多留 `HIVE_CLAUDE_MAX_WARM`（默认 8，`0` 不限）个空闲 Claude 进程：停下时在 `$TMPDIR/styxroom-claude-warm-<uid>/` 登记，超出就删掉最久没用的登记，它的 Bridge 每 5 秒查一次，发现登记没了就结束进程（下一轮照旧 `--resume`）；Bridge 已退出的登记顺手清掉。
+Claude Code 的进程在一轮结束后保留 10 分钟，下一轮直接把消息写进去，不再拉起进程、加载 MCP、读取会话记录（`--resume`），Mac 上每轮省 1 秒左右，会话记录大时省得更多；规则、模型、思考强度、MCP、权限档变了，或要接的不是这个会话（开了新话题），就结束它另起（压缩阈值、缓存时长变了也算）；出错、被停止、空闲超时也会结束。环境变量 `STYXROOM_CLAUDE_KEEPALIVE_MS` 调保留时长，`0` 表示每轮新起进程。缓存是 1 小时的（设置里固定 1 小时、主 Agent 跟随 Claude Code，或跟随 Claude Code 时这一轮实际写的是 1 小时）进程留 55 分钟（不短于 `STYXROOM_CLAUDE_KEEPALIVE_MS`）。同一台机器上所有 Bridge 合起来最多留 `STYXROOM_CLAUDE_MAX_WARM`（默认 8，`0` 不限）个空闲 Claude 进程：停下时在 `$TMPDIR/styxroom-claude-warm-<uid>/` 登记，超出就删掉最久没用的登记，它的 Bridge 每 5 秒查一次，发现登记没了就结束进程（下一轮照旧 `--resume`）；Bridge 已退出的登记顺手清掉。
 
 用量里还记这一轮最后一次请求的上下文（`lastContextTokens`）、传的压缩阈值（`compactWindow`）和缓存有效期（`cacheTtlMs`：这一轮写了缓存按写入类型，只读了按上一轮的）。Server 据此给成员信息加 `context`（上下文、阈值、模型窗口、`cacheExpiresAt` = 最后一次请求 + 有效期），成员列表显示 `121k/400k · 缓存 46 分`，开新话题或清空房间时清掉。
 
@@ -517,7 +517,7 @@ npx styxroom@latest restart
 tailscale serve --bg 8787
 ```
 
-它会在 `https://机器名.tailnet名.ts.net` 上把请求转给本机的 8787，只有 tailnet 里的人（包括共享进来的人）能访问。Serve 要用 tailnet 的 HTTPS 证书，还没开时这条命令会给一个网页让你确认开启。然后把这个地址填到设置 → 设备里的「对外访问地址」：桌面客户端保存后 Server 平滑重启，Agent 不断开；npm 版和开发模式（`pnpm dev`）存好马上生效，不用重启，只有房主能改（本机或房主设备）。命令行也可以用 `styx restart --public-url https://机器名.tailnet名.ts.net`，用启动参数（或 `HIVE_PUBLIC_URL`）设的以它为准，设置里只读。用 Serve 时 Server 可以只听本机（关掉「允许局域网设备访问」）。经 Serve 转进来的请求不会被当成本机房主，房主在别的设备上照常用房主密码或扫码登录。`tailscale serve status` 查看，`tailscale serve reset` 清掉。命令以 [tailscale serve 文档](https://tailscale.com/kb/1242/tailscale-serve) 为准。
+它会在 `https://机器名.tailnet名.ts.net` 上把请求转给本机的 8787，只有 tailnet 里的人（包括共享进来的人）能访问。Serve 要用 tailnet 的 HTTPS 证书，还没开时这条命令会给一个网页让你确认开启。然后把这个地址填到设置 → 设备里的「对外访问地址」：桌面客户端保存后 Server 平滑重启，Agent 不断开；npm 版和开发模式（`pnpm dev`）存好马上生效，不用重启，只有房主能改（本机或房主设备）。命令行也可以用 `styx restart --public-url https://机器名.tailnet名.ts.net`，用启动参数（或 `STYXROOM_PUBLIC_URL`）设的以它为准，设置里只读。用 Serve 时 Server 可以只听本机（关掉「允许局域网设备访问」）。经 Serve 转进来的请求不会被当成本机房主，房主在别的设备上照常用房主密码或扫码登录。`tailscale serve status` 查看，`tailscale serve reset` 清掉。命令以 [tailscale serve 文档](https://tailscale.com/kb/1242/tailscale-serve) 为准。
 
 **Funnel 要谨慎**：`tailscale funnel` 会把服务暴露到整个公网，谁都能打开登录页，只靠邀请链接、Join Token 和房主密码把关。确实要用时先设一个足够长的房主密码，邀请设短有效期，不用了就关掉。Funnel 的端口和平台限制见 [Funnel 文档](https://tailscale.com/kb/1223/funnel)。
 

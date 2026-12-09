@@ -38,7 +38,7 @@
   supervisor writes the handover marker before the Server exits, so the Server
   leaves its Agents running; the next Server adopts them by pid and their running
   tasks continue, replies delivered once it is up. With no new Server, Agents go
-  offline by themselves after a 2-minute grace. Start with `HIVE_DEV_KEEP_AGENTS=0`
+  offline by themselves after a 2-minute grace. Start with `STYXROOM_DEV_KEEP_AGENTS=0`
   to have stopping `pnpm dev` take local Agents down too. Bridge
   (`packages/styxroom`) changes reach an Agent through the Server's
   restart-when-idle auto-update; a busy Agent is never restarted mid-task.
@@ -54,9 +54,9 @@
   HOME and ports: discover() and `styx start` launched inside the swap gap, the
   60-second fallback, a supervisor self-update and stopping `pnpm dev`.
 - `Ctrl+C` stops the managed processes. Occupied ports cause an error, never a
-  kill of another dev instance. `HIVE_PORT`/`HIVE_HOST` still configure Server;
-  `HIVE_DEV_WEB_PORT` optionally changes Vite's port. For a non-default Server
-  endpoint, set the existing frontend setting `VITE_HIVE_SERVER` explicitly.
+  kill of another dev instance. `STYXROOM_PORT`/`STYXROOM_HOST` still configure Server;
+  `STYXROOM_DEV_WEB_PORT` optionally changes Vite's port. For a non-default Server
+  endpoint, set the existing frontend setting `VITE_STYXROOM_SERVER` explicitly.
 - Runtime scripts under `scripts/` (excluding the fixed bootstrap and tests/smoke scripts), root
   `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, and the manifests of the
   workspace packages matched by `pnpm-workspace.yaml` (`apps/*`, `packages/*`) are
@@ -108,7 +108,7 @@ pnpm test:dev:handover  # isolated copy with a real local Agent mid-task across 
 ```
 
 The handover smoke runs a real `styx join` (echo provider that waits
-`HIVE_ECHO_DELAY_MS` before replying) under an isolated `pnpm dev` with its own
+`STYXROOM_ECHO_DELAY_MS` before replying) under an isolated `pnpm dev` with its own
 ports, database and `HOME`. Mid-task it edits Server code, then stops and restarts
 `pnpm dev`; both times the same Agent pid must be adopted and the reply delivered.
 

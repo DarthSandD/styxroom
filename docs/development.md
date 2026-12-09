@@ -60,7 +60,7 @@ pnpm dev
 
 开发时经对外地址（Tailscale Funnel / Serve、Cloudflare Tunnel 等）给别人用：对外地址转到的是 8787，8787 托管的是 `apps/web/dist` 里打包好的网页，不是 Vite。先跑一次 `pnpm --filter @styxroom/web build`，改了网页要重新打包，不然别人打开的是旧网页。对外访问地址在设置 → 设备里填，存好马上生效、不用重启 `pnpm dev`；邀请链接选「对外地址」时直接用它，选局域网、Tailscale 时照旧指向 Vite 的 5188。
 
-`pnpm dev` 下改动 Server 源码会自动换代重启 Server：本机 Agent 不中断，交接给新 Server 接管，期间的回复等 Server 恢复后再交。Windows 上同样可用。改 `scripts/` 或依赖（各包的 `package.json`、锁文件）时 supervisor 自己也换代：旧 Server 接着服务到新一代编译通过才交接，不管编译多久，Agent 等新 Server 的只有重启那几秒（Windows 上认不出旧 Server，仍是先停再换）。只改 `version`（发版）不算依赖改动，打包产物（`apps/desktop/.stage`、`out`）里的 `package.json` 也不算，都不装依赖、不换代。停掉 `pnpm dev` 本身（Ctrl+C、关掉终端）也走交接：本机 Agent 接着做手上的任务，2 分钟内重新 `pnpm dev` 就由新 Server 接管；一直没有新 Server 时它们自己离线。想停 `pnpm dev` 时连本机 Agent 一起停，用 `HIVE_DEV_KEEP_AGENTS=0 pnpm dev` 启动。换代时旧 Server 停了、新的还没起来，端口会空几秒；`pnpm dev` 运行期间在 `~/.styxroom/dev-supervisors/<端口>.json` 留一个端口标记，桌面端和 `styx start` 看到它就等开发版起来（最多 60 秒），不趁空档自己起一个 Server 占走端口。等不到时桌面端换个端口起自带的 Styx（状态栏 Styx 那一项标「桌面端自带」），`styx start` 报原因退出，都不占开发版的端口。网页改动走 Vite 热更新；Bridge（`packages/styxroom`）的改动由 Server 等 Agent 空闲后自动重启它生效（设置里可关），正在跑的任务不会被打断。
+`pnpm dev` 下改动 Server 源码会自动换代重启 Server：本机 Agent 不中断，交接给新 Server 接管，期间的回复等 Server 恢复后再交。Windows 上同样可用。改 `scripts/` 或依赖（各包的 `package.json`、锁文件）时 supervisor 自己也换代：旧 Server 接着服务到新一代编译通过才交接，不管编译多久，Agent 等新 Server 的只有重启那几秒（Windows 上认不出旧 Server，仍是先停再换）。只改 `version`（发版）不算依赖改动，打包产物（`apps/desktop/.stage`、`out`）里的 `package.json` 也不算，都不装依赖、不换代。停掉 `pnpm dev` 本身（Ctrl+C、关掉终端）也走交接：本机 Agent 接着做手上的任务，2 分钟内重新 `pnpm dev` 就由新 Server 接管；一直没有新 Server 时它们自己离线。想停 `pnpm dev` 时连本机 Agent 一起停，用 `STYXROOM_DEV_KEEP_AGENTS=0 pnpm dev` 启动。换代时旧 Server 停了、新的还没起来，端口会空几秒；`pnpm dev` 运行期间在 `~/.styxroom/dev-supervisors/<端口>.json` 留一个端口标记，桌面端和 `styx start` 看到它就等开发版起来（最多 60 秒），不趁空档自己起一个 Server 占走端口。等不到时桌面端换个端口起自带的 Styx（状态栏 Styx 那一项标「桌面端自带」），`styx start` 报原因退出，都不占开发版的端口。网页改动走 Vite 热更新；Bridge（`packages/styxroom`）的改动由 Server 等 Agent 空闲后自动重启它生效（设置里可关），正在跑的任务不会被打断。
 
 生产构建和完整检查：
 
@@ -72,7 +72,7 @@ pnpm build
 
 `pnpm test` 第一步是 `pnpm typecheck`：protocol、server、styxroom、web、desktop 五个包的 tsc 都跑一遍（约半分钟），也可以单独跑。vitest 不做类型检查，单测全过不等于 dev 能更新——dev 换代前会做同样的类型检查，不过就停在「检查 …」不切换版本。改消息字段时注意 `packages/styxroom/src/styx-protocol.ts` 是 Bridge 自带的一份协议类型（不依赖 `@styxroom/protocol`），改了 `packages/protocol` 的 `ChatMessage` 等字段要同步改它；交付和 review 都至少跑一遍 `pnpm typecheck`。往 `main` 推送时 `.githooks/pre-push` 会自动跑它（这次推送改到 TS 源码、tsconfig 或 package.json 才跑），不过就拒绝推送；要推的提交必须是当前检出的 HEAD。
 
-`pnpm install` 会顺带把仓库的 Git 钩子目录设成 `.githooks`（只在没设过 `core.hooksPath`、`.git/hooks` 里也没有自己的钩子时）：提交前拒绝任何 `node_modules` 路径，包括软链过来的依赖目录。`pnpm test` 里也会检查已提交的文件（`node scripts/git-hooks.mjs check`）。`pnpm test` 按包依次跑（`--workspace-concurrency=1`），各包的 vitest 不互相抢 CPU，机器忙时少出偶发超时。不想启用设 `HIVE_SKIP_GIT_HOOKS=1`。Styx 新建的任务目录会自动准备依赖，见 [worktrees.md](worktrees.md#dependencies)。
+`pnpm install` 会顺带把仓库的 Git 钩子目录设成 `.githooks`（只在没设过 `core.hooksPath`、`.git/hooks` 里也没有自己的钩子时）：提交前拒绝任何 `node_modules` 路径，包括软链过来的依赖目录。`pnpm test` 里也会检查已提交的文件（`node scripts/git-hooks.mjs check`）。`pnpm test` 按包依次跑（`--workspace-concurrency=1`），各包的 vitest 不互相抢 CPU，机器忙时少出偶发超时。不想启用设 `STYXROOM_SKIP_GIT_HOOKS=1`。Styx 新建的任务目录会自动准备依赖，见 [worktrees.md](worktrees.md#dependencies)。
 
 只跑某个包：`pnpm --filter @styxroom/server test`、`pnpm --filter styxroom test`、`pnpm --filter @styxroom/web test`。文档可单独用 `pnpm docs:dev` 编辑、`pnpm docs:verify` 验收，发布配置见 [apps/docs/README.md](../apps/docs/README.md)。npm 包的打包产物在 `packages/styxroom` 里用 `pnpm build` 生成（CLI、打包后的 Server、网页、SKILL.md），`pnpm pack` 可以在发布前本地验证；不需要打包独立文档站才能运行 Styx。
 
@@ -91,10 +91,10 @@ pnpm preview:sandbox --from-data ~/Coding/ai-styx/apps/server/data   # 真实数
 
 - 先构建本任务线的 protocol 和网页，再直接跑本任务线的 Server 源码，看到的就是这条分支的效果。已经构建过可以加 `--no-build`。
 - 只监听 `127.0.0.1`，自动挑一个空闲端口，就绪后打印 `SANDBOX_URL=http://127.0.0.1:<端口>`。也可以用 `--port` 指定端口；端口被占用时直接报错，不会去结束别人的进程。
-- 外面带进来的 `HIVE_*` 环境变量不会传给沙箱 Server，只有慢操作阈值 `HIVE_SLOW_*` 例外：例如 `HIVE_SLOW_REQUEST_MS=1 HIVE_SLOW_ALERT_MS=1 pnpm preview:sandbox` 能马上造出慢操作，在左侧「故障 → 慢操作」里看效果。
+- 外面带进来的 `STYXROOM_*` 环境变量不会传给沙箱 Server，只有慢操作阈值 `STYXROOM_SLOW_*` 例外：例如 `STYXROOM_SLOW_REQUEST_MS=1 STYXROOM_SLOW_ALERT_MS=1 pnpm preview:sandbox` 能马上造出慢操作，在左侧「故障 → 慢操作」里看效果。
 - 数据放在临时目录里，退出（Ctrl+C）时删掉；加 `--keep` 可以保留。原数据目录只读打开（`VACUUM INTO` 快照），不会被改。
 - **复制时就剔除**：IM 连接、凭据和投递队列（`im_*`）、邮箱连接和授权码（`mail_*`）、房主登录设备和配对票据（`owner_*`）、访客会话、邀请链接、join token、房主登录签名密钥、待执行的任务目录清理批次；本机 Agent 的自启和任务目录的自动清理都关掉。不拷 `im-secret.key`、`agent-logs`、`agent-settings`；附件默认一起拷，APFS 上是写时复制，加 `--no-attachments` 就不拷。剔除之后会 `VACUUM`，删掉的密钥不会留在文件的空闲页里。
-- **服务端还有一道硬开关**（`HIVE_SANDBOX=1` / `BuildAppOptions.sandbox`），不靠删数据来保证：
+- **服务端还有一道硬开关**（`STYXROOM_SANDBOX=1` / `BuildAppOptions.sandbox`），不靠删数据来保证：
   - IM 驱动不加载，已保存的连接不恢复，也不能扫码新连；
   - 本机 Agent 不拉起，「在终端打开」不可用；
   - 定时任务到点不发；
@@ -234,7 +234,7 @@ styx --version
 --server URL           Styx HTTP 地址
 --room NAME            只加入指定房间；省略时加入所有未归档房间，并自动跟随新建与归档
 --name NAME            唯一 Agent 名称
---token TOKEN          网页显示的 join token（也可用环境变量 HIVE_AGENT_TOKEN）
+--token TOKEN          网页显示的 join token（也可用环境变量 STYXROOM_AGENT_TOKEN）
 --provider NAME        codex、claude、copilot、opencode、omp、openclaw、gemini、agy、grok、
                        qoder、qodercn、kimi、dsh、qwen、codebuddy、kiro、bee 或 echo
 --access MODE          read-only、workspace 或 full
@@ -261,30 +261,30 @@ styx --version
 ## 配置环境变量
 
 ```text
-HIVE_HOST              监听地址，默认 0.0.0.0
-HIVE_PORT              端口，默认 8787
-HIVE_DATABASE          SQLite 路径
-HIVE_TOKEN             固定 join token；未设置时生成并持久化
-HIVE_PUBLIC_URL        对外访问地址，例如 https://styx.example.com；设了以它为准，设置里只读。没设时用设置 → 设备里填的（存在数据目录的 public-url.json）
-HIVE_PUBLIC_URL_MANAGED 桌面端用：设为 1 时对外访问地址由启动它的程序管，Server 不读写 public-url.json
-HIVE_AGENT_COMMAND     页面生成的 Agent 命令前缀
-HIVE_LOCAL_AGENTS      设为 0 关闭网页上的「在本机启动」
-HIVE_IM_WECHAT         设为 0 整体不加载个人微信通道
-HIVE_MAIL              设为 0 关闭邮箱连接器（QQ 邮箱、网易邮箱、Gmail）
-HIVE_WORKTREE_DEPS     设为 0 不再给新任务目录自动准备依赖
-HIVE_SANDBOX           设为 1 进入沙箱预览：不连 IM、不起本机 Agent、不跑定时任务、不建删任务目录（见「UI 验证」）
-HIVE_SLOW_OP_MS        锁、git、重查询超过多少毫秒记为慢操作，默认 3000
-HIVE_SLOW_REQUEST_MS   HTTP 请求和 MCP 工具超过多少毫秒记为慢操作，默认 5000
-HIVE_SLOW_OP_HISTORY   内存里保留最近多少条慢操作，默认 200
-HIVE_SLOW_ALERT_MS     慢操作合计超过多少毫秒时在本机房主页面弹提示，默认 15000
-HIVE_SLOW_LOCK_ALERT_MS  等锁超过多少毫秒时弹提示，默认 10000
-HIVE_SLOW_STALL_MS     Server 主线程被占住超过多少毫秒记一条「卡顿」，默认 500
-HIVE_SLOW_STALL_ALERT_MS  卡顿合计超过多少毫秒时弹提示，默认 5000
-HIVE_ROOM_ATTACHMENT_QUOTA_MB     每个房间的附件总量，默认 1024
-HIVE_PENDING_ATTACHMENT_QUOTA_MB  每个上传者已上传未发出的附件总量，默认 200
-HIVE_NO_OPEN           设置后 styx start 不打开浏览器（BROWSER=none、CI 同样）
-HIVE_AGENT_TOKEN       styx join 的 token（代替 --token，不出现在进程参数里）
-HIVE_CLAUDE_KEEPALIVE_MS  Claude Code 进程一轮结束后保留多久给下一轮复用（毫秒，默认 600000；0 = 每轮新起进程）
+STYXROOM_HOST              监听地址，默认 0.0.0.0
+STYXROOM_PORT              端口，默认 8787
+STYXROOM_DATABASE          SQLite 路径
+STYXROOM_TOKEN             固定 join token；未设置时生成并持久化
+STYXROOM_PUBLIC_URL        对外访问地址，例如 https://styx.example.com；设了以它为准，设置里只读。没设时用设置 → 设备里填的（存在数据目录的 public-url.json）
+STYXROOM_PUBLIC_URL_MANAGED 桌面端用：设为 1 时对外访问地址由启动它的程序管，Server 不读写 public-url.json
+STYXROOM_AGENT_COMMAND     页面生成的 Agent 命令前缀
+STYXROOM_LOCAL_AGENTS      设为 0 关闭网页上的「在本机启动」
+STYXROOM_IM_WECHAT         设为 0 整体不加载个人微信通道
+STYXROOM_MAIL              设为 0 关闭邮箱连接器（QQ 邮箱、网易邮箱、Gmail）
+STYXROOM_WORKTREE_DEPS     设为 0 不再给新任务目录自动准备依赖
+STYXROOM_SANDBOX           设为 1 进入沙箱预览：不连 IM、不起本机 Agent、不跑定时任务、不建删任务目录（见「UI 验证」）
+STYXROOM_SLOW_OP_MS        锁、git、重查询超过多少毫秒记为慢操作，默认 3000
+STYXROOM_SLOW_REQUEST_MS   HTTP 请求和 MCP 工具超过多少毫秒记为慢操作，默认 5000
+STYXROOM_SLOW_OP_HISTORY   内存里保留最近多少条慢操作，默认 200
+STYXROOM_SLOW_ALERT_MS     慢操作合计超过多少毫秒时在本机房主页面弹提示，默认 15000
+STYXROOM_SLOW_LOCK_ALERT_MS  等锁超过多少毫秒时弹提示，默认 10000
+STYXROOM_SLOW_STALL_MS     Server 主线程被占住超过多少毫秒记一条「卡顿」，默认 500
+STYXROOM_SLOW_STALL_ALERT_MS  卡顿合计超过多少毫秒时弹提示，默认 5000
+STYXROOM_ROOM_ATTACHMENT_QUOTA_MB     每个房间的附件总量，默认 1024
+STYXROOM_PENDING_ATTACHMENT_QUOTA_MB  每个上传者已上传未发出的附件总量，默认 200
+STYXROOM_NO_OPEN           设置后 styx start 不打开浏览器（BROWSER=none、CI 同样）
+STYXROOM_AGENT_TOKEN       styx join 的 token（代替 --token，不出现在进程参数里）
+STYXROOM_CLAUDE_KEEPALIVE_MS  Claude Code 进程一轮结束后保留多久给下一轮复用（毫秒，默认 600000；0 = 每轮新起进程）
 NO_UPDATE_NOTIFIER=1   关闭新版本提示
 STYXROOM_TELEMETRY=0  关闭匿名使用统计（DO_NOT_TRACK=1、CI、沙箱、测试环境同样一律不记），见文档站「使用统计」
 STYXROOM_TELEMETRY_URL  使用统计的上报地址：Umami 的根地址（http/https，发到它的 /api/batch）。npm 安装和桌面版默认发到项目自部署的 https://60.205.92.58；源码运行（pnpm dev、自己 build 的、没打包的桌面端）默认不发，设了它才发。冒烟测试跑 npm 包或桌面端安装包时设 STYXROOM_TELEMETRY=0（web-update 冒烟和桌面端 Playwright 已设）
@@ -491,7 +491,7 @@ Agent 的行为规则有一份权威来源：`apps/server/src/agent-instructions
 - **崩溃重启**：意外退出按 1 秒起指数退避（最长 60 秒），10 分钟内退出 5 次熔断，停止自动重启。
 - **找命令用的 PATH**：接入向导检测装了哪些运行时、拉起 Agent、带 Agent 进别人的房间，以及问 CLI 模型、检查 MCP，都用 `AgentCliManager.commandPath()`，和设置里「Agent 运行时」检测的是同一份：登录 shell 的 PATH（已含 Server 自己的），后面接上 nvm、`~/.kimi-code/bin`、`~/.grok/bin` 这些兜底目录。Server 是 GUI 拉起的，或者比 CLI 装得早，它自己的 PATH 里就没有官方脚本写进 `.zshrc` 的目录；不统一用这一份，就会出现设置里显示装了、接入时却说没装，起 Agent 也找不到命令。Windows 上没有登录 shell，照旧用 Server 自己的 PATH（桌面端启动 Server 时已加上 agent-clis 和自带 Node）。`app.ts` 建 Supervisor 时注入，没注入（测试里 `agentClis` 默认不给）就和以前一样。
 - **不带父会话的印记**：在 Claude Code / Codex 的终端里跑 `pnpm dev`、`styx start`、`styx join` 时，那个会话的 `CLAUDECODE`、`CLAUDE_CODE_SESSION_ID`、`CLAUDE_CODE_MESSAGING_SOCKET`、`CODEX_THREAD_ID` 等会一路传给 Server、Bridge 和各家 CLI，每个本机 Agent 的 claude 都以为自己是那个会话的子会话，还拿着它的消息通道。`agent-session-env.ts`（server 和 styxroom 各带一份，测试校验一致；名单照 Orca 的 `parent-agent-session-env.ts`）在 Server 入口（`index.ts`）和 `styx` 入口（`cli.ts`）先从自己的环境里删掉，拉起本机 Agent、探测运行时、问模型、MCP 检查、带进别人房间，以及 Bridge 的三种 runner 和 MCP 测量再删一遍。dev supervisor、handover、桌面端、`styx start` 拉起的 Server 都经过 `index.ts`，不另外处理。这次拉起显式给的同名变量不删；`CLAUDE_CODE_MAX_OUTPUT_TOKENS` 这类人有意设的行为开关不在名单里。注意 macOS 上 `ps eww` 读的是进程启动时的环境块，Server 自己那一行仍会显示这些名字，以它拉起的子进程为准。
-- **交接**：开发时代码换代或 Server 升级，旧 Server 调 `detach()` 只停止跟踪不结束进程，进程号落库后由新 Server 接管；Agent 断线期间自行重连。由 Server 拉起的 Agent 带 `HIVE_SUPERVISOR_PID`，Server 消失且宽限期内没有新 Server 接管时自行离线退出，不留孤儿。
+- **交接**：开发时代码换代或 Server 升级，旧 Server 调 `detach()` 只停止跟踪不结束进程，进程号落库后由新 Server 接管；Agent 断线期间自行重连。由 Server 拉起的 Agent 带 `STYXROOM_SUPERVISOR_PID`，Server 消失且宽限期内没有新 Server 接管时自行离线退出，不留孤儿。
 - **关闭**：`shutdown()` 先 SIGTERM（Windows 上经 WebSocket 请它自己退出）让 Agent 正常离线，5 秒后仍未退出再强制结束。
 - **Windows 上不弹窗**：Server 和写日志文件的本机 Agent 都是后台常驻进程，统一用 `background-process.ts` 的 `spawnBackground` 拉起（server 和 styxroom 各带一份，内容相同）。macOS / Linux 仍是 detached 加日志文件。Windows 上不能用 detached，因为 `DETACHED_PROCESS` 让进程没有控制台，它再拉起的控制台程序只要漏写 `windowsHide`，就会各自新开一个可见窗口；不 detached 又会被 libuv 的作业对象绑住，父进程一退就跟着结束。所以 Windows 上先带 `windowsHide` 起一个 PowerShell，它会得到隐藏的控制台，再由它 `Start-Process -NoNewWindow` 拉起真正的进程：真正的进程共用这个隐藏控制台、脱离作业对象，日志句柄照常继承，pid 经临时文件交回，退出靠轮询发现。其余所有 `spawn` / `execFile` 都要写 `windowsHide: true`，三个包里各有一条 `console-window.test.ts` 扫源码检查，确实要开窗口的（「在终端打开」）写进白名单并说明原因。
 - **开机自启**：`styx autostart`（`packages/styxroom/src/autostart.ts`）只负责登录后启动 Server（`styx start --no-open`，沿用 `server.json` 里上次的启动配置），Agent 的恢复仍由上面的 autostart 标记决定。
@@ -509,7 +509,7 @@ Agent 的行为规则有一份权威来源：`apps/server/src/agent-instructions
   - 带有 Server 每次启动时生成的房主凭证。
 - 房主设备凭设备令牌（`Authorization: Bearer hod_…`）调 `/api/local/*`，和本机房主同等，不用申请或批准；`Origin` 校验、经代理的可疑来源拦截照旧，设备上的操作推一条审计提醒到房主 IM。会在 Server 所在电脑屏幕上弹窗口的接口（开终端、在访达中显示、用默认应用打开附件、运行时登录、MCP 登录）只限本机，详见 [日常使用](usage.md#房主在其他设备上登录)。
 - 房主自己用 `styx join` 接进来的 Agent（不归本机 Agent 管）：Bridge 加入时在 `participant.join` 里带 `features: ["settings", "models"]`（只在凭房主凭据、没有本机 Server 管着时带），Server 按 Agent 名字存网页上设的模型和思考强度，加入时先于快照推 `agent.settings`，改了再推；网页要看模型时 Server 发 `agent.models.request`，Bridge 回 `agent.models`。接口是 `GET /api/local/rooms/:roomId/remote-agents/:name`、`PUT …/settings`、`GET …/models`；访客带进来的 403，本机 Agent 400，在线的旧版 Bridge（没声明 settings）409 `REMOTE_AGENT_BRIDGE_OUTDATED`。
-- 在本机启动的工作区和完全访问都必须指定工作目录，目录由服务端校验，并以真实路径（realpath）存储；join token 通过环境变量传给子进程，不出现在进程参数里。用 `styx start --no-local-agents` 或 `HIVE_LOCAL_AGENTS=0` 可以整体关闭这项功能。
+- 在本机启动的工作区和完全访问都必须指定工作目录，目录由服务端校验，并以真实路径（realpath）存储；join token 通过环境变量传给子进程，不出现在进程参数里。用 `styx start --no-local-agents` 或 `STYXROOM_LOCAL_AGENTS=0` 可以整体关闭这项功能。
 - OpenClaw 的工具、workspace、sandbox 和 exec policy 仍由 OpenClaw 自己控制。
 - Server 不接受 Shell 命令，远端成员无法让 Server 执行任何程序；房主只能用固定参数拉起 `styx join`。Server 也不能提升远端 Agent 的权限，只能改房主自己接进来的 Agent 的模型和思考强度。
 - Token 是共享 Join Token，不是完整账户系统；公网部署请额外配置反向代理、访问控制和 HTTPS。
