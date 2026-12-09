@@ -31,12 +31,15 @@
 
 ## Mirror
 
-StyxRoom tracks the upstream room server (see [FORK.md](./FORK.md)). The upstream repo is configured as the `upstream` remote. To pull the latest upstream changes:
+StyxRoom tracks the upstream room server (see [FORK.md](./FORK.md)). The upstream repo is configured as the `upstream` remote. Upstream code is never merged straight in: it is brought in through the rebrand transform, so upstream names never reach the tree. To pull the latest upstream changes:
 
 ```bash
-git fetch upstream
-git checkout main
-git merge upstream/main
+git fetch upstream main
+git checkout -b upstream/sync-$(date +%Y%m%d) upstream/main
+node tools/rebrand/rebrand.mjs . room --apply   # rewrite upstream names
+node tools/rebrand/rebrand.mjs . room --audit   # must exit 0
+git commit -am "chore(sync): mirror upstream <ref> through the rebrand map"
+git push origin HEAD                             # open a PR against main
 ```
 
 After every upstream pull, re-run the bundle checks (`pnpm install` then `pnpm build`, and confirm `dist/cli.js` is produced) before pushing. If a pull breaks the bundle, pin the fork to the last good upstream commit until the break is fixed. Our own improvements live as commits on our `main`; fix work goes on branches off `main` and merges back into it. Do not fast-forward blindly.
@@ -202,7 +205,7 @@ Details (Chinese) are in [apps/desktop/README.md](apps/desktop/README.md).
 
 ## License
 
-AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer StyxRoom or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations or contact the author for a commercial license.
+AGPL-3.0-only ([GNU Affero GPL v3.0](./LICENSE)). Self-hosting, modifying, and internal use are completely free for individuals and teams. If you offer StyxRoom or a modified version to others as a network service, or embed it in a commercial product, you must meet the AGPL's open-source obligations. A commercial license, if one is available at all, would come from the upstream copyright holders; this fork offers none.
 
 StyxRoom is a fork of the upstream room server (AGPL-3.0-only; upstream source in [FORK.md](./FORK.md)). Upstream work belongs to its authors; the Darren Labs changes are the new identity and the DarrenCode integration.
 

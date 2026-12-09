@@ -31,9 +31,9 @@ export type FeedbackReport = {
 };
 export type FeedbackBuild = { version: string; commit?: string };
 
-declare const __HIVE_FEEDBACK_BUILD__: FeedbackBuild;
+declare const __STYX_FEEDBACK_BUILD__: FeedbackBuild;
 export const feedbackBuild: FeedbackBuild =
-  typeof __HIVE_FEEDBACK_BUILD__ === "undefined" ? { version: "unknown" } : __HIVE_FEEDBACK_BUILD__;
+  typeof __STYX_FEEDBACK_BUILD__ === "undefined" ? { version: "unknown" } : __STYX_FEEDBACK_BUILD__;
 
 /** 公开的服务地址：报错里写着连不上哪个，排查要用；网址只留协议和主机（路径里可能有账号、仓库名） */
 const PUBLIC_HOSTS = new Set([
@@ -77,7 +77,7 @@ export function redactFeedback(value: string): string {
           if (
             url.protocol === "https:" &&
             url.hostname === "github.com" &&
-            /^\/(?:wangrongding\/StyxRoom|DarthSandD\/styxroom)(?:\/|$)/i.test(url.pathname) &&
+            /^\/(?:DarthSandD\/styxroom)(?:\/|$)/i.test(url.pathname) &&
             !url.search &&
             !url.hash &&
             !url.username &&

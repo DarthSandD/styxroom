@@ -177,6 +177,6 @@ pnpm --filter @styxroom/desktop make   # build installers into apps/desktop/out/
 
 ## ライセンス
 
-AGPL-3.0-only（[GNU Affero GPL v3.0](./LICENSE)）。セルフホスティング、改変、内部利用は、個人でもチームでも完全に無料です。StyxRoom またはその改変版をネットワークサービスとして他者に提供する場合や、商用製品に組み込む場合は、AGPL のオープンソース義務を満たすか、商用ライセンスについて作者に連絡する必要があります。
+AGPL-3.0-only（[GNU Affero GPL v3.0](./LICENSE)）。セルフホスティング、改変、内部利用は、個人でもチームでも完全に無料です。StyxRoom またはその改変版をネットワークサービスとして他者に提供する場合や、商用製品に組み込む場合は、AGPL のオープンソース義務を満たす必要があります。商用ライセンスが存在するとしても、上流の著作権者が付与するものであり、本フォークは商用ライセンスを提供しません。
 
 内蔵の Bee はオープンソースの [pi](https://github.com/earendil-works/pi)（`@earendil-works/pi-coding-agent`、MIT）をベースにしており、その公式ビルド済みバンドルを同梱しています。その LICENSE と、バンドルに含まれるパッケージのライセンス（`THIRD_PARTY_NOTICES.md`）は `styxroom` パッケージの `dist/vendor/pi` に同梱されています。

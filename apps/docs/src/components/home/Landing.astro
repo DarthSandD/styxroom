@@ -101,14 +101,14 @@ const cloud = [
 ];
 const marqueeRows = [s.agents.terms.slice(0, 12), s.agents.terms.slice(12)];
 
-// 背景蜂巢：几格六边形按固定节奏轮流亮起
+// 背景河流：极淡的圆点网格上，几颗紫 / 青圆点按各自节奏亮起又暗下
 const styxCells = Array.from({ length: 14 }, (_, index) => ({
   x: (4 + rand() * 92).toFixed(1),
   y: (6 + rand() * 84).toFixed(1),
   size: (2.4 + rand() * 3.2).toFixed(2),
   delay: -(rand() * 8).toFixed(1),
   dur: (5 + rand() * 5).toFixed(1),
-  warm: index % 3 === 1,
+  cyan: index % 3 === 1,
 }));
 ---
 
@@ -223,7 +223,7 @@ const styxCells = Array.from({ length: 14 }, (_, index) => ({
       {
         styxCells.map((cell) => (
           <span
-            class:list={{ "is-warm": cell.warm }}
+            class:list={{ "is-cyan": cell.cyan }}
             style={`--x:${cell.x}%;--y:${cell.y}%;--s:${cell.size}rem;--delay:${cell.delay}s;--dur:${cell.dur}s`}
           />
         ))

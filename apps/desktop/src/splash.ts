@@ -1,5 +1,5 @@
 /**
- * 启动加载画面：蜂巢 logo 动画，铺满主窗口，盖在网页上面的一层 WebContentsView 里。
+ * 启动加载画面：河流标识动画，铺满主窗口，盖在网页上面的一层 WebContentsView 里。
  *
  * 流程：窗口一打开就显示这一层 → 起本机 Styx / 连上已有的 → 网页在下面加载 →
  * 网页首屏画好后通知主进程 → logo 缩小淡出、背景变透明，露出已经画好的主界面。全程一个窗口、一段动画。
@@ -13,18 +13,21 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { Lang } from "./texts.js";
 import { text } from "./texts.js";
 
-/** 两套动画：signal = 描边画出、点亮中心、信号往外扩散（默认）；comb = 小六边形一格格拼出再汇成 logo */
-export type SplashVariant = "signal" | "comb";
+/** 两套动画：signal = 描边画出、点亮中心、信号往外扩散（默认）；rivers = 三条河流依次汇入再亮起中心 */
+export type SplashVariant = "signal" | "rivers";
 export type SplashTheme = "dark" | "light" | "system";
 
 export function splashVariant(env: Record<string, string | undefined>): SplashVariant {
-  return env.STYXROOM_DESKTOP_SPLASH === "comb" ? "comb" : "signal";
+  // 旧值 comb 是蜂巢方案的遗留写法，认它但映射到河流方案
+  return env.STYXROOM_DESKTOP_SPLASH === "rivers" || env.STYXROOM_DESKTOP_SPLASH === "comb"
+    ? "rivers"
+    : "signal";
 }
 
 // ---------- 主题 ----------
 
 /** 和网页 tokens.css 的 --bg-main 对齐：窗口底色、加载页底色、网页底色三者一致，切换时不闪 */
-export const SPLASH_BACKGROUND = { dark: "#212121", light: "#ffffff" } as const;
+export const SPLASH_BACKGROUND = { dark: "#1E1E1E", light: "#ffffff" } as const;
 
 export function isDarkColor(hex: string): boolean {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
@@ -242,28 +245,10 @@ export function splashUpdateScript(model: SplashModel): string {
 
 // ---------- 页面 ----------
 
-const OUTER = "m24 3 18 10.5v21L24 45 6 34.5v-21L24 3Z";
-const INNER = "m24 12 10 6v12l-10 6-10-6V18l10-6Z";
-
-/** 尖顶朝上的正六边形（和 logo 同向），中心 (cx, cy)、外接圆半径 r */
-export function hexPath(cx: number, cy: number, r: number): string {
-  const points = [-90, -30, 30, 90, 150, 210].map((deg) => {
-    const rad = (deg * Math.PI) / 180;
-    return `${(cx + r * Math.cos(rad)).toFixed(2)} ${(cy + r * Math.sin(rad)).toFixed(2)}`;
-  });
-  return `M${points.join("L")}Z`;
-}
-
-/** comb 方案的七个蜂巢格：中间一格，外面一圈六格，按顺时针一格格出现 */
-export function combCells(r = 6.4): { d: string; dx: number; dy: number }[] {
-  const step = Math.sqrt(3) * r;
-  const centers: [number, number][] = [[0, 0]];
-  for (const deg of [-60, 0, 60, 120, 180, 240]) {
-    const rad = (deg * Math.PI) / 180;
-    centers.push([step * Math.cos(rad), step * Math.sin(rad)]);
-  }
-  return centers.map(([dx, dy]) => ({ d: hexPath(24 + dx, 24 + dy, r - 0.6), dx, dy }));
-}
+/** 河流标识的三条河（48 视图，和 apps/desktop/build/icon.svg、apps/web/src/app-icons.tsx 的 StyxLogo 同一套几何） */
+export const RIVER_TOP = "M6.4 9.6 C12.8 12.8, 16 17.6, 18.9 21.1";
+export const RIVER_BOTTOM = "M6.4 38.4 C12.8 35.2, 16 30.4, 18.9 26.9";
+export const RIVER_RIGHT = "M41.6 24 C36.8 24, 33.6 24, 30.7 24";
 
 export const escapeHtml = (value: string) =>
   value.replace(
@@ -273,9 +258,9 @@ export const escapeHtml = (value: string) =>
 
 /** 加载页的样式；远程窗口的出错页（remote-error.ts）也用这一份，两处长得一样 */
 export const SPLASH_CSS = `
-:root{color-scheme:light;--bg:${SPLASH_BACKGROUND.light};--text:#0d0d0d;--muted:#5d5d5d;--faint:#8f8f8f;--g1:#0169cc;--g2:#b86e00;--ring:#0169cc;--btn:#0d0d0d;--btn-text:#fff;--line:rgb(0 0 0/.1)}
-:root[data-theme=dark]{color-scheme:dark;--bg:${SPLASH_BACKGROUND.dark};--text:#ececec;--muted:#b4b4b4;--faint:#8e8e8e;--g1:#48aaff;--g2:#ffc46b;--ring:#48aaff;--btn:#ececec;--btn-text:#0d0d0d;--line:rgb(255 255 255/.12)}
-@media (prefers-color-scheme:dark){:root[data-theme=system]{color-scheme:dark;--bg:${SPLASH_BACKGROUND.dark};--text:#ececec;--muted:#b4b4b4;--faint:#8e8e8e;--g1:#48aaff;--g2:#ffc46b;--ring:#48aaff;--btn:#ececec;--btn-text:#0d0d0d;--line:rgb(255 255 255/.12)}}
+:root{color-scheme:light;--bg:${SPLASH_BACKGROUND.light};--text:#0d0d0d;--muted:#5d5d5d;--faint:#8f8f8f;--g1:#7c3aed;--g2:#0ea5c6;--ring:#7c3aed;--btn:#0d0d0d;--btn-text:#fff;--line:rgb(0 0 0/.1)}
+:root[data-theme=dark]{color-scheme:dark;--bg:${SPLASH_BACKGROUND.dark};--text:#ececec;--muted:#b4b4b4;--faint:#8e8e8e;--g1:#a78bfa;--g2:#5ee7ff;--ring:#a78bfa;--btn:#ececec;--btn-text:#0d0d0d;--line:rgb(255 255 255/.12)}
+@media (prefers-color-scheme:dark){:root[data-theme=system]{color-scheme:dark;--bg:${SPLASH_BACKGROUND.dark};--text:#ececec;--muted:#b4b4b4;--faint:#8e8e8e;--g1:#a78bfa;--g2:#5ee7ff;--ring:#a78bfa;--btn:#ececec;--btn-text:#0d0d0d;--line:rgb(255 255 255/.12)}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-app-region:drag;user-select:none;cursor:default;display:grid;place-items:center;transition:background-color .42s cubic-bezier(.4,0,.2,1)}
@@ -283,10 +268,15 @@ body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMac
 .logo{width:96px;height:96px;overflow:visible;transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .36s ease-in,filter .3s}
 .logo .s1{stop-color:var(--g1)}.logo .s2{stop-color:var(--g2)}
 .stroke{fill:none;stroke:url(#g);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
-.dot{fill:url(#g);transform-box:fill-box;transform-origin:center}
+.river{fill:none;stroke-width:2.6;stroke-linecap:round}
+.river.r1{stroke:var(--g1)}.river.r2{stroke:var(--g2)}.river.r3{stroke:var(--g1)}
+.src{transform-box:fill-box;transform-origin:center}
+.src.s1{fill:var(--g1)}.src.s2{fill:var(--g2)}
+.dot{fill:var(--g2);transform-box:fill-box;transform-origin:center}
+.ink{fill:#0b1226;transform-box:fill-box;transform-origin:center}
 .ring{fill:none;stroke:var(--ring);stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:0;transform-box:fill-box;transform-origin:center}
 .glow{fill:var(--ring);opacity:0;filter:blur(2.2px);transform-box:fill-box;transform-origin:center}
-/* 外框上绕着走的一道高光：只在深色底上好看，浅色底上像断了一截，不画 */
+/* 圆环上绕着走的一道高光：只在深色底上好看，浅色底上像断了一截，不画 */
 .sweep{display:none;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 91;opacity:0;mix-blend-mode:overlay}
 :root[data-theme=dark] .sweep{display:inline}
 @media (prefers-color-scheme:dark){:root[data-theme=system] .sweep{display:inline}}
@@ -302,24 +292,29 @@ button{-webkit-app-region:no-drag;font:inherit;font-size:13.5px;border-radius:99
 button.primary{background:var(--btn);color:var(--btn-text);border-color:transparent}
 button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 
-/* ---- signal：描边画出 → 点亮中心 → 信号往外扩散 ---- */
+/* ---- signal：圆环描边画出 → 河流汇入 → 点亮中心 → 信号往外扩散 ---- */
 .v-signal .outer{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .95s cubic-bezier(.65,0,.35,1) .08s forwards}
-.v-signal .inner{opacity:.5;stroke-dasharray:100;stroke-dashoffset:-100;animation:draw .8s cubic-bezier(.65,0,.35,1) .42s forwards}
+.v-signal .river{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .7s cubic-bezier(.65,0,.35,1) forwards}
+.v-signal .river.r1{animation-delay:.5s}.v-signal .river.r2{animation-delay:.62s}.v-signal .river.r3{animation-delay:.74s}
+.v-signal .src{transform:scale(0);animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards}
+.v-signal .src.d1{animation-delay:.5s}.v-signal .src.d2{animation-delay:.62s}.v-signal .src.d3{animation-delay:.74s}
 .v-signal .dot{transform:scale(0);animation:pop .5s cubic-bezier(.34,1.56,.64,1) 1s forwards}
-/* ---- comb：七个小六边形一格格拼出，再收拢成 logo ---- */
-.cells{display:none}
-.v-comb .cells{display:inline}
-.cell{fill:none;stroke:url(#g);stroke-width:1.5;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:center;animation:cell-in .34s cubic-bezier(.34,1.56,.64,1) forwards,cell-merge .42s cubic-bezier(.65,0,.35,1) 1.02s forwards}
-.v-comb .outer{opacity:0;transform-box:fill-box;transform-origin:center;animation:frame-in .5s cubic-bezier(.22,1,.36,1) 1.08s forwards}
-.v-comb .inner{opacity:0;transform-box:fill-box;transform-origin:center;animation:frame-in-half .5s cubic-bezier(.22,1,.36,1) 1.16s forwards}
-.v-comb .dot{transform:scale(0);animation:pop .5s cubic-bezier(.34,1.56,.64,1) 1.22s forwards}
-/* ---- 两套共用的等待循环：中心一圈圈往外扩散（Agent 上线的信号），外框上一道光绕着走 ---- */
+.v-signal .ink{transform:scale(0);animation:pop .4s cubic-bezier(.34,1.56,.64,1) 1.1s forwards}
+/* ---- rivers：三条河一格格汇入，再亮起圆环和中心 ---- */
+.v-rivers .river{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .6s cubic-bezier(.65,0,.35,1) forwards}
+.v-rivers .river.r1{animation-delay:.08s}.v-rivers .river.r2{animation-delay:.2s}.v-rivers .river.r3{animation-delay:.32s}
+.v-rivers .src{transform:scale(0);animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards}
+.v-rivers .src.d1{animation-delay:.08s}.v-rivers .src.d2{animation-delay:.2s}.v-rivers .src.d3{animation-delay:.32s}
+.v-rivers .outer{opacity:0;transform-box:fill-box;transform-origin:center;animation:frame-in .5s cubic-bezier(.22,1,.36,1) .75s forwards}
+.v-rivers .dot{transform:scale(0);animation:pop .5s cubic-bezier(.34,1.56,.64,1) .95s forwards}
+.v-rivers .ink{transform:scale(0);animation:pop .4s cubic-bezier(.34,1.56,.64,1) 1.05s forwards}
+/* ---- 两套共用的等待循环：中心一圈圈往外扩散（Agent 上线的信号），圆环上一道光绕着走 ---- */
 .v-signal .ring{animation:ring 2.2s cubic-bezier(.2,.6,.35,1) 1.3s infinite}
 .v-signal .ring.r2{animation-delay:2.4s}
 .v-signal .glow{animation:glow-on .5s ease-out 1s forwards,heartbeat 2.2s ease-in-out 1.5s infinite}
-.v-comb .ring{animation:ring 2.2s cubic-bezier(.2,.6,.35,1) 1.6s infinite}
-.v-comb .ring.r2{animation-delay:2.7s}
-.v-comb .glow{animation:glow-on .5s ease-out 1.22s forwards,heartbeat 2.2s ease-in-out 1.72s infinite}
+.v-rivers .ring{animation:ring 2.2s cubic-bezier(.2,.6,.35,1) 1.35s infinite}
+.v-rivers .ring.r2{animation-delay:2.45s}
+.v-rivers .glow{animation:glow-on .5s ease-out .95s forwards,heartbeat 2.2s ease-in-out 1.45s infinite}
 .sweep{animation:sweep 2.6s linear 1.4s infinite}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
@@ -327,10 +322,7 @@ button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 @keyframes glow-on{from{opacity:0;transform:scale(.4)}to{opacity:.55;transform:scale(1)}}
 @keyframes heartbeat{0%,100%{opacity:.55;transform:scale(1)}14%{opacity:.85;transform:scale(1.35)}28%{opacity:.5;transform:scale(1)}42%{opacity:.75;transform:scale(1.2)}}
 @keyframes sweep{0%{stroke-dashoffset:100;opacity:0}12%{opacity:.75}88%{opacity:.75}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes cell-in{from{opacity:0;transform:scale(.3)}to{opacity:.95;transform:scale(1)}}
-@keyframes cell-merge{from{opacity:.95;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--mx),var(--my)) scale(.35)}}
 @keyframes frame-in{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-@keyframes frame-in-half{from{opacity:0;transform:scale(.7)}to{opacity:.5;transform:scale(1)}}
 @keyframes breathe{from{opacity:.55}to{opacity:1}}
 
 /* ---- 退场：logo 缩小淡出，底色变透明，露出下面已经画好的主界面 ---- */
@@ -340,19 +332,17 @@ body[data-state=leaving] .status{opacity:0;transition-duration:.2s}
 /* ---- 出错：动画停下，logo 变灰静止，写明原因 ---- */
 body[data-state=error] .logo{opacity:.4;filter:grayscale(1)}
 body[data-state=error] .logo *{animation:none!important}
-body[data-state=error] .outer,body[data-state=error] .inner{stroke-dashoffset:0;opacity:1;transform:none}
-body[data-state=error] .inner{opacity:.5}
-body[data-state=error] .dot{transform:none}
-body[data-state=error] .cell,body[data-state=error] .ring,body[data-state=error] .sweep,body[data-state=error] .glow{opacity:0}
+body[data-state=error] .outer,body[data-state=error] .river{stroke-dashoffset:0;opacity:1;transform:none}
+body[data-state=error] .dot,body[data-state=error] .ink,body[data-state=error] .src{transform:none}
+body[data-state=error] .ring,body[data-state=error] .sweep,body[data-state=error] .glow{opacity:0}
 body[data-state=error] .status{display:none}
 body[data-state=error] .error{display:block}
 /* ---- 减少动态效果：静态 logo，只有轻微的明暗变化 ---- */
 @media (prefers-reduced-motion:reduce){
   .logo *{animation:none!important}
-  .outer,.inner{stroke-dashoffset:0!important;opacity:1!important;transform:none!important}
-  .inner{opacity:.5!important}
-  .dot{transform:none!important}
-  .cell,.ring,.sweep,.glow{display:none!important}
+  .outer,.river{stroke-dashoffset:0!important;opacity:1!important;transform:none!important}
+  .dot,.ink,.src{transform:none!important;opacity:1!important}
+  .ring,.sweep,.glow{display:none!important}
   body[data-state=loading] .logo{animation:breathe 1.6s ease-in-out infinite alternate}
   .logo,.status{transition:opacity .2s linear!important}
   body[data-state=leaving] .logo{transform:none}
@@ -391,23 +381,22 @@ const SCRIPT = `
 })();
 `;
 
-/** 蜂巢 logo（两套动画的图层都在里面，靠 CSS 切换）；出错时同一个 logo 变灰静止 */
+/** 河流标识（两套动画的图层都在里面，靠 CSS 切换）；出错时同一个 logo 变灰静止 */
 export function logoSvg(): string {
-  const cells = combCells()
-    .map(
-      (cell, index) =>
-        `<path class="cell" d="${cell.d}" style="animation-delay:${(0.06 + index * 0.075).toFixed(3)}s,1.02s;--mx:${(-cell.dx * 0.9).toFixed(2)}px;--my:${(-cell.dy * 0.9).toFixed(2)}px"/>`,
-    )
-    .join("");
   return `<svg class="logo" viewBox="0 0 48 48" role="img" aria-label="StyxRoom">
 <defs><linearGradient id="g" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
-<g class="cells">${cells}</g>
-<path class="ring" d="${hexPath(24, 24, 3.4)}"/><path class="ring r2" d="${hexPath(24, 24, 3.4)}"/>
-<path class="stroke outer" pathLength="100" d="${OUTER}"/>
-<path class="stroke inner" pathLength="100" d="${INNER}"/>
-<path class="sweep" pathLength="100" d="${OUTER}"/>
+<circle class="ring" cx="24" cy="24" r="3.4"/><circle class="ring r2" cx="24" cy="24" r="3.4"/>
+<circle class="stroke outer" pathLength="100" cx="24" cy="24" r="11.5"/>
+<path class="river r1" pathLength="100" d="${RIVER_TOP}"/>
+<path class="river r2" pathLength="100" d="${RIVER_BOTTOM}"/>
+<path class="river r3" pathLength="100" d="${RIVER_RIGHT}"/>
+<circle class="sweep" pathLength="100" cx="24" cy="24" r="11.5"/>
 <circle class="glow" cx="24" cy="24" r="4.6"/>
-<circle class="dot" cx="24" cy="24" r="3"/>
+<circle class="src s1 d1" cx="6.4" cy="9.6" r="1.6"/>
+<circle class="src s2 d2" cx="6.4" cy="38.4" r="1.6"/>
+<circle class="src s1 d3" cx="41.6" cy="24" r="1.6"/>
+<circle class="dot" cx="24" cy="24" r="4.2"/>
+<circle class="ink" cx="24" cy="24" r="1.6"/>
 </svg>`;
 }
 

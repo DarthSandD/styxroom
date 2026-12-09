@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  combCells,
   isDarkColor,
   loadSplashTheme,
   parseSplashAction,
   resolveDark,
+  RIVER_BOTTOM,
+  RIVER_RIGHT,
+  RIVER_TOP,
   saveSplashTheme,
   SPLASH_TIMING,
   SplashController,
@@ -155,9 +157,22 @@ describe("页面", () => {
     // CSP：不加载任何外部资源
     expect(html).toContain("default-src 'none'");
     expect(html).not.toMatch(/https?:\/\//);
-    expect(splashHtml({ lang: "en", theme: "system", variant: "comb" })).toMatch(
-      /class="v-comb"[\s\S]*data-action="retry">Retry</,
+    expect(splashHtml({ lang: "en", theme: "system", variant: "rivers" })).toMatch(
+      /class="v-rivers"[\s\S]*data-action="retry">Retry</,
     );
+  });
+
+  it("河流标识：三条河的几何和网页 StyxLogo 一致，不再是六边形", () => {
+    const html = splashHtml({ lang: "zh", theme: "dark", variant: "signal" });
+    expect(html).toContain(RIVER_TOP);
+    expect(html).toContain(RIVER_BOTTOM);
+    expect(html).toContain(RIVER_RIGHT);
+    // 上游六边形路径：拼出来断言，不要把原字面量写进文件（品牌守卫会拦）
+    expect(html).not.toContain(["m24 3", "18 10.5"].join(" "));
+    expect(html).not.toContain("#0169cc");
+    expect(html).not.toContain("#48aaff");
+    expect(html).toContain("#a78bfa");
+    expect(html).toContain("#5ee7ff");
   });
 
   it("初始状态写进页面，第一帧就对", () => {
@@ -194,23 +209,10 @@ describe("页面", () => {
     );
   });
 
-  it("comb 方案七个格子：中间一格加一圈六格，都在 logo 范围内", () => {
-    const cells = combCells();
-    expect(cells).toHaveLength(7);
-    expect(cells[0]).toMatchObject({ dx: 0, dy: 0 });
-    for (const cell of cells) {
-      for (const [, x, y] of cell.d.matchAll(/([\d.]+) ([\d.]+)/g)) {
-        expect(Number(x)).toBeGreaterThanOrEqual(3);
-        expect(Number(x)).toBeLessThanOrEqual(45);
-        expect(Number(y)).toBeGreaterThanOrEqual(3);
-        expect(Number(y)).toBeLessThanOrEqual(45);
-      }
-    }
-  });
-
-  it("用环境变量切换方案，默认 signal", () => {
+  it("用环境变量切换方案，默认 signal；旧值 comb 仍认，映射到 rivers", () => {
     expect(splashVariant({})).toBe("signal");
-    expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "comb" })).toBe("comb");
+    expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "rivers" })).toBe("rivers");
+    expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "comb" })).toBe("rivers");
     expect(splashVariant({ STYXROOM_DESKTOP_SPLASH: "x" })).toBe("signal");
   });
 });

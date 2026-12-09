@@ -227,6 +227,6 @@ Full documentation: <https://DarthSandD.github.io/en/> — [quick start](https:/
 
 ## License
 
-AGPL-3.0-only (GNU AGPL v3.0, see [LICENSE](./LICENSE)). Self-hosting, modifying and internal use are free. Offering StyxRoom (or a modified version) as a hosted service to others, or embedding it in a commercial product, requires complying with AGPL or obtaining a commercial license from the author.
+AGPL-3.0-only (GNU AGPL v3.0, see [LICENSE](./LICENSE)). Self-hosting, modifying and internal use are free. Offering StyxRoom (or a modified version) as a hosted service to others, or embedding it in a commercial product, requires complying with AGPL. A commercial license, if one is available at all, would come from the upstream copyright holders; this fork offers none.
 
 The built-in Bee agent is based on the open-source [pi](https://github.com/earendil-works/pi) coding agent (MIT): `dist/vendor/pi` is the prebuilt bundle of `@earendil-works/pi-coding-agent`, and its LICENSE and the licenses of the packages bundled into it (`THIRD_PARTY_NOTICES.md`) are in the same folder.

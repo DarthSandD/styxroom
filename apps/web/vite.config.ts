@@ -26,7 +26,7 @@ try {
 }
 
 export default defineConfig({
-  define: { __HIVE_FEEDBACK_BUILD__: JSON.stringify({ version, commit }) },
+  define: { __STYX_FEEDBACK_BUILD__: JSON.stringify({ version, commit }) },
   plugins: [
     aiIns(),
     react(),

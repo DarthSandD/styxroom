@@ -37,7 +37,10 @@ new name form the map does not catch, add a rule in `COMMON.room` there.
 ## What is intentionally not rebranded
 
 - `LICENSE` body (AGPL-3.0 requires preserving the full text and notices). The
-  copyright holder line names the fork; the license terms are unchanged.
+  LICENSE files are the unmodified AGPL-3.0 text and name no copyright holder:
+  they carry only the FSF template's `<year> <name of author>` placeholder, so
+  there is no holder line to preserve or rewrite. The fork's copyright is stated
+  in the README attribution prose instead; the license terms are unchanged.
 - Third-party dependency names and their licenses.
 
 ## Compatibility note

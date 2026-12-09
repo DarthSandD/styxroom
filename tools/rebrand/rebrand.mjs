@@ -23,6 +23,7 @@
 //   require the copyright and license text to be preserved verbatim.
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   readFileSync,
   writeFileSync,
@@ -45,9 +46,27 @@ const APPLY = rest.includes("--apply");
 
 // The single source of truth for "what still counts as upstream". Kept next to
 // the rules that remove it so the two cannot drift.
+//
+// Each mode is a list on purpose: the old single superhive regex could not
+// catch the owner name, the __HIVE_ build global, the standalone HIVE demo
+// const, the upstream hexagon path, or the upstream blue-to-orange gradient.
+// Binary assets are checked separately against
+// tools/rebrand/upstream-binary-hashes.json (a tracked file byte-identical
+// to an upstream branded asset is a leftover no text regex can see).
+// Deliberately NOT matched here: HIVE_* env vars (HIVE_HOST, ...) and the
+// *Hive camelCase identifiers (waitForDevHive, createLocalHiveGet, ...).
+// Those are a separate rename pass with a migration decision; matching them
+// would fail the guard on the current tree.
 const RESIDUAL = {
-  router: /9router|9-router|nine.?router/i,
-  room: /superhive|super-hive|super\s*hive/i,
+  router: [/9router|9-router|nine.?router/i],
+  room: [
+    /superhive|super-hive|super\s*hive/i,
+    /wangrongding/i,
+    /__HIVE_[A-Z_]+/,
+    /\bHIVE\b/,
+    /m24 3 18 10\.5/,
+    /#2b8ff0|#e5940f/i,
+  ],
 };
 
 // Files that legitimately keep an upstream name, so both the rewrite and the
@@ -264,28 +283,47 @@ function gitFiles() {
 // Scan the working tree for any surviving upstream token, in content or path.
 // License files are exempt: their granted text stays verbatim.
 function auditResiduals() {
-  const rx = RESIDUAL[MODE];
+  const patterns = RESIDUAL[MODE];
   const findings = [];
   const files = execFileSync("git", ["-C", REPO, "ls-files", "-z"], { encoding: "utf8" })
     .split("\0")
     .filter(Boolean);
+  // Binary-asset identity: md5s of the upstream branded assets, recorded at
+  // the audited upstream head. A tracked file matching one is a leftover.
+  let upstreamHashes = {};
+  try {
+    upstreamHashes =
+      JSON.parse(readFileSync(join(REPO, "tools/rebrand/upstream-binary-hashes.json"), "utf8"))
+        .files ?? {};
+  } catch {
+    /* no hash list: the text check below still runs */
+  }
   for (const rel of files) {
     if (isExempt(rel)) continue;
-    if (rx.test(rel)) findings.push(`path: ${rel}`);
+    for (const rx of patterns) if (rx.test(rel)) findings.push(`path: ${rel} :: ${rx}`);
     let buf;
     try {
       buf = readFileSync(join(REPO, rel));
     } catch {
       continue;
     }
+    if (upstreamHashes[rel]) {
+      const hash = createHash("md5").update(buf).digest("hex");
+      if (hash === upstreamHashes[rel])
+        findings.push(
+          `binary: ${rel} is byte-identical to the upstream branded asset (md5 ${hash.slice(0, 12)}…)`,
+        );
+    }
     if (buf.subarray(0, 8000).includes(0)) continue;
     const text = buf.toString("utf8");
-    const m = text.match(rx);
-    if (m) {
-      const i = text.search(rx);
-      findings.push(
-        `content: ${rel} :: ...${text.slice(Math.max(0, i - 40), i + 30).replace(/\n/g, " ")}...`,
-      );
+    for (const rx of patterns) {
+      const m = text.match(rx);
+      if (m) {
+        const i = text.search(rx);
+        findings.push(
+          `content: ${rel} :: ${rx} :: ...${text.slice(Math.max(0, i - 40), i + 30).replace(/\n/g, " ")}...`,
+        );
+      }
     }
   }
   return findings;

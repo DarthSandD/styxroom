@@ -133,7 +133,7 @@
         fromName: "GitHub",
         fromAddress: "notifications@github.com",
         subject:
-          "[wangrongding] A security advisory on tar affects at least one of your repositories",
+          "[DarthSandD] A security advisory on tar affects at least one of your repositories",
         snippet:
           "1 repository in your GitHub account might be affected by a security vulnerability found in tar node-tar async extraction deadlocks permanently when an entry&#39;s linkpath is a hierarchical relative …",
         date: iso(25),
@@ -156,7 +156,7 @@
             id: "38276",
             fromName: "Linear",
             fromAddress: "notifications@linear.app",
-            subject: "HIVE-482 邮件提醒做成卡片 was assigned to you",
+            subject: "STYX-482 邮件提醒做成卡片 was assigned to you",
             date: iso(22),
           },
           {
@@ -287,7 +287,7 @@
     // 改版前的多封提醒：逐行解析「id · 发件人 · 主题」拼成卡片
     const lines = [
       "38180 · GitHub <notifications@github.com> · [rd/StyxRoom] 1 new commit",
-      "38181 · Linear <notifications@linear.app> · HIVE-470 状态改成 Done",
+      "38181 · Linear <notifications@linear.app> · STYX-470 状态改成 Done",
     ];
     push(
       {

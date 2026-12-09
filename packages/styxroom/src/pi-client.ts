@@ -698,11 +698,11 @@ export class PiResponder implements AgentResponder {
   }
 
   /** 第一道：排在所有扩展最前，按档位裁决每次工具调用；pi 读不了 mcp.json 时在这里把 Styx MCP 登记给它 */
-  private styxExtension(registerHive: McpServerEntry | undefined): ExtensionFactory {
+  private styxExtension(registerStyx: McpServerEntry | undefined): ExtensionFactory {
     return (pi: ExtensionAPI) => {
-      if (registerHive) {
+      if (registerStyx) {
         try {
-          pi.registerMcpServer(registerHive.name, registerHive.config);
+          pi.registerMcpServer(registerStyx.name, registerStyx.config);
         } catch (error) {
           this.log(`[styx] Bee 没能登记 Styx MCP：${(error as Error).message}`);
         }

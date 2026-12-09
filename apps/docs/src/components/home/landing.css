@@ -901,14 +901,14 @@
   top: var(--y);
   width: var(--s);
   height: var(--s);
-  background: var(--hl-c1);
+  background: #a78bfa;
   border-radius: 50%;
   opacity: 0;
   animation: hl-glow var(--dur) ease-in-out var(--delay) infinite;
 }
 
-.hl-styx span.is-warm {
-  background: var(--hl-c3);
+.hl-styx span.is-cyan {
+  background: #5ee7ff;
 }
 
 @keyframes hl-glow {

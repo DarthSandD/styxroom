@@ -186,6 +186,6 @@ pnpm --filter @styxroom/desktop make   # 打包，产物在 apps/desktop/out/
 
 ## License
 
-AGPL-3.0-only（[GNU Affero GPL v3.0](./LICENSE)）。个人和团队自部署、修改、内部使用完全免费；把 StyxRoom 或其修改版作为网络服务提供给他人、或嵌入商业产品时，需遵循 AGPL 的开源义务，或联系作者获取商业授权。
+AGPL-3.0-only（[GNU Affero GPL v3.0](./LICENSE)）。个人和团队自部署、修改、内部使用完全免费；把 StyxRoom 或其修改版作为网络服务提供给他人、或嵌入商业产品时，需遵循 AGPL 的开源义务。商业授权即使存在，也只能由上游著作权人授予，本 fork 不提供商业授权。
 
 内置的 Bee 基于开源项目 [pi](https://github.com/earendil-works/pi)（`@earendil-works/pi-coding-agent`，MIT 许可）：Styx 随包带着它官方预打包的 bundle，它的 LICENSE 和打包进去的各个依赖的许可证（`THIRD_PARTY_NOTICES.md`）随 `styxroom` 包放在 `dist/vendor/pi` 下。
