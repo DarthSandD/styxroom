@@ -12,6 +12,7 @@ import { mcpCommand } from "./mcp-command.js";
 import { ownerCommand } from "./owner-command.js";
 import { modelsCommand } from "./models-command.js";
 import { skillSearchCommand } from "./skill-search.js";
+import { isListenJoin, listenCommand } from "./agent-listen.js";
 import { agentsCommand, leaveCommand } from "./remote-join-command.js";
 import { run } from "./run.js";
 import { redirectOutputToLog } from "./self-log.js";
@@ -50,6 +51,8 @@ Usage:
   styx autostart on|off|status  Start the Server automatically after logging in to this computer
   styx owner password Set or change the room owner password (on a cloud server, enter the password from any address to get in)
   styx join [options]    Join this machine's Agent to Styx (joins all unarchived rooms by default; add --background to run in the background)
+  styx join --listen PORT --name NAME [options]
+                      When Styx runs on a machine with no public address: wait on this machine for Styx to connect in (prints a connection string)
   styx agents         List Agents this machine brought to other rooms, and whether they are online (styx agents start NAME brings one back online)
   styx leave NAME     Take an Agent this machine brought to another room offline (add --leave-room to also leave the other room)
   styx mcp list [options] List the local MCPs an Agent will load, with an opening token estimate
@@ -144,6 +147,8 @@ async function main(): Promise<void> {
   if (command === "owner") return ownerCommand(process.argv.slice(3));
   if (command === "join") {
     redirectOutputToLog();
+    // styx join --listen: Styx runs on a machine with no public address, so wait here for it to connect in (agent-listen.ts)
+    if (isListenJoin(process.argv.slice(3))) return listenCommand(process.argv.slice(2));
     return run("codex");
   }
   if (command === "agents") return agentsCommand(process.argv.slice(3));

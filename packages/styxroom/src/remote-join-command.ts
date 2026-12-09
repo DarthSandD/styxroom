@@ -3,6 +3,21 @@
  */
 import { parseArgs } from "node:util";
 import {
+  agentListenDir,
+  findListenRecord,
+  forgetListener,
+  listenConnectionString,
+  listenRunning,
+  listenViewOf,
+  newPair,
+  readListenRecords,
+  restartListener,
+  restoreListeners,
+  stopListener,
+  type ListenRecord,
+  type ListenView,
+} from "./agent-listen.js";
+import {
   disableLoginRestore,
   enableLoginRestore,
   loginRestoreNote,
@@ -39,6 +54,12 @@ Usage:
                                 Take offline and leave the other room (an Agent brought in as a guest), removes it from the list
   styx leave --all [--leave-room]
                                 Take all offline
+
+Listeners waiting for Styx to connect (styx join --listen, for when Styx runs on a machine with no public address) are also listed in styx agents:
+  styx agents pair NAME         Generate a new connection string (pairing code valid 24 hours, single use)
+  styx agents start NAME        Start listening again (runs in the background)
+  styx leave NAME               Stop listening, agent goes offline
+  styx agents forget NAME       Remove it (certificate and pairing are deleted too; Styx has to connect again)
 `;
 
 const STATUS_LABEL: Record<RemoteJoinView["status"], string> = {
@@ -66,6 +87,28 @@ export function formatJoins(joins: RemoteJoinView[]): string {
   return lines.join("\n");
 }
 
+const LISTEN_STATUS_LABEL: Record<ListenView["status"], string> = {
+  connected: "Styx connected",
+  listening: "waiting for Styx",
+  stopped: "stopped",
+};
+
+export function formatListeners(listeners: ListenView[]): string {
+  return listeners
+    .map((item) => {
+      const styx = item.styx ? `Styx "${item.styx}"` : "not paired yet";
+      const room = item.status === "connected" && item.roomId ? ` #${item.roomId}` : "";
+      const process = item.pid
+        ? `process ${item.pid}${item.background ? " (background)" : " (foreground terminal)"}`
+        : "";
+      return [
+        `${LISTEN_STATUS_LABEL[item.status]}  ${item.name} (${item.provider})  listening ${item.address}  ${styx}${room}`,
+        `    id ${item.id}${process ? `  ${process}` : ""}${item.logFile ? `  log ${item.logFile}` : ""}`,
+      ].join("\n");
+    })
+    .join("\n");
+}
+
 function requireRecord(dir: string, query: string | undefined): RemoteJoinRecord {
   if (!query) throw new Error(`Missing Agent name or id. ${agentsUsage}`);
   const record = findRecord(dir, query);
@@ -73,7 +116,11 @@ function requireRecord(dir: string, query: string | undefined): RemoteJoinRecord
   return record;
 }
 
-export async function agentsCommand(args: string[], dir = remoteJoinsDir()): Promise<void> {
+export async function agentsCommand(
+  args: string[],
+  dir = remoteJoinsDir(),
+  listenDir = agentListenDir(),
+): Promise<void> {
   const parsed = parseArgs({
     args,
     allowPositionals: true,
@@ -86,7 +133,61 @@ export async function agentsCommand(args: string[], dir = remoteJoinsDir()): Pro
   const [sub, query] = parsed.positionals;
   if (!sub || sub === "list") {
     const joins = listRemoteJoins(dir);
-    console.log(parsed.values.json ? JSON.stringify({ joins }) : formatJoins(joins));
+    const listeners = readListenRecords(listenDir).map((record) => listenViewOf(record));
+    if (parsed.values.json) {
+      console.log(JSON.stringify({ joins, listeners }));
+      return;
+    }
+    console.log(
+      joins.length === 0 && listeners.length > 0
+        ? "This machine has not brought any Agent to another room yet."
+        : formatJoins(joins),
+    );
+    if (listeners.length > 0) {
+      console.log(
+        `\nWaiting for Styx to connect (styx join --listen):\n${formatListeners(listeners)}`,
+      );
+    }
+    return;
+  }
+  if (sub === "pair") {
+    const record = requireListener(listenDir, query);
+    const pair = newPair(listenDir, record.id);
+    console.log(
+      '[styx] New connection string (paste it into the Styx web UI under "Settings -> This computer -> Remote agents"):',
+    );
+    console.log(`\n  ${listenConnectionString(record, pair)}\n`);
+    console.log(
+      `[styx] The pairing code is single use, valid until ${new Date(pair.expiresAt).toLocaleString()}.` +
+        (record.styx
+          ? ` Once it is used, the previously paired Styx "${record.styx.name}" can no longer connect.`
+          : ""),
+    );
+    if (!listenRunning(record)) {
+      console.log(
+        `[styx] ${record.name} is not listening right now: start it first with styx agents start ${record.name}.`,
+      );
+    }
+    return;
+  }
+  const listener =
+    query && !findRecord(dir, query) ? findListenRecord(listenDir, query) : undefined;
+  if (listener && sub === "start") {
+    const pid = await restartListener(listenDir, listener);
+    console.log(
+      `[styx] ${listener.name} is listening again in the background (process ${pid}), waiting for Styx to connect.`,
+    );
+    console.log(`[styx] Log: ${listener.logFile ?? "(none)"}`);
+    return;
+  }
+  if (listener && (sub === "forget" || sub === "remove")) {
+    if (listenRunning(listener)) {
+      throw new Error(
+        `${listener.name} is still listening; run styx leave ${listener.name} first.`,
+      );
+    }
+    forgetListener(listenDir, listener.id);
+    console.log(`[styx] Removed ${listener.name} (certificate and pairing deleted too).`);
     return;
   }
   if (sub === "start") {
@@ -109,7 +210,8 @@ export async function agentsCommand(args: string[], dir = remoteJoinsDir()): Pro
   }
   if (sub === "restore") {
     const result = await restoreRemoteJoins({ dir });
-    if (result.failed.length > 0) process.exitCode = 1;
+    const listeners = await restoreListeners(listenDir);
+    if (result.failed.length > 0 || listeners.failed.length > 0) process.exitCode = 1;
     return;
   }
   if (sub === "autostart") {
@@ -196,7 +298,21 @@ export async function leaveOne(
   return result.left ? { left: true } : { left: false, leaveError: result.error };
 }
 
-export async function leaveCommand(args: string[], dir = remoteJoinsDir()): Promise<void> {
+function requireListener(dir: string, query: string | undefined): ListenRecord {
+  if (!query) throw new Error(`Missing Agent name or id. ${agentsUsage}`);
+  const record = findListenRecord(dir, query);
+  if (!record)
+    throw new Error(
+      `No listener named ${query} (started with styx join --listen). Use styx agents to view.`,
+    );
+  return record;
+}
+
+export async function leaveCommand(
+  args: string[],
+  dir = remoteJoinsDir(),
+  listenDir = agentListenDir(),
+): Promise<void> {
   const parsed = parseArgs({
     args,
     allowPositionals: true,
@@ -211,11 +327,31 @@ export async function leaveCommand(args: string[], dir = remoteJoinsDir()): Prom
     return;
   }
   const leaveRoom = parsed.values["leave-room"];
+  const query = parsed.positionals[0];
+  const listener =
+    !parsed.values.all && query && !findRecord(dir, query)
+      ? findListenRecord(listenDir, query)
+      : undefined;
+  if (listener) {
+    await stopListener(listenDir, listener.id);
+    console.log(
+      `[styx] ${listener.name} stopped listening, agent is offline. Start again: styx agents start ${listener.name}`,
+    );
+    return;
+  }
+  let stoppedListeners = 0;
+  if (parsed.values.all) {
+    for (const record of readListenRecords(listenDir).filter((item) => listenRunning(item))) {
+      await stopListener(listenDir, record.id);
+      stoppedListeners += 1;
+      console.log(`[styx] ${record.name} stopped listening.`);
+    }
+  }
   const targets = parsed.values.all
     ? readRecords(dir).filter((record) => leaveRoom || viewOf(record).status !== "stopped")
     : [requireRecord(dir, parsed.positionals[0])];
   if (targets.length === 0) {
-    console.log("[styx] 没有在线的 Agent。");
+    if (stoppedListeners === 0) console.log("[styx] No Agents are online.");
     return;
   }
   for (const record of targets) {

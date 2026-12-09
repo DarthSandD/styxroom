@@ -59,6 +59,11 @@ export const LIMITS = {
   maxQuestionOtherLength: 2000,
   /** styx_question_withdraw 收回提问时写的原因（显示在提问卡片上） */
   maxQuestionWithdrawReasonLength: 200,
+  /**
+   * Identity set for an agent on the web or with styx_identity_set (what it is good at / responsible for): the same length as each person's truncation in the member list,
+   * so it is not cut off when written into another agent's prompt
+   */
+  maxAgentIdentityLength: 200,
   /** 邀请与续期的最长时长（分钟），超过请选「永久」 */
   maxInviteMinutes: 365 * 24 * 60,
   /** 附件：单个文件、单条消息的件数与总量；房间总量与个人未发送暂存量可在 Server 配置里调整 */
@@ -116,6 +121,8 @@ export const participantAccessSchema = z.object({
   revoked: z.boolean().optional(),
   /** 房主暂停了这个访客 Agent：暂时连不上，恢复后它自己会重连回来 */
   paused: z.boolean().optional(),
+  /** A remote agent connected by the owner (Settings: "Remote agents"): brought in by no guest, it can only enter this one room */
+  remote: z.boolean().optional(),
 });
 
 /** Agent 在某个房间实际的工作目录：加入房间时上报，成员列表据此显示、提示工作区变更是否已生效 */
@@ -179,7 +186,16 @@ export const participantSchema = z.object({
   username: z.string().min(1).max(32),
   type: participantTypeSchema,
   status: participantStatusSchema,
+  /**
+   * Role description (called "identity" on the web: what it is good at / responsible for). One set by the owner on the web, or by an agent with styx_identity_set, wins;
+   * otherwise it is what the agent reported with --persona when joining. The member bar, @ completion and the member list in each agent's prompt all use it
+   */
   persona: z.string().max(500).optional(),
+  /** The identity was set inside Styx (not reported at join): who set it and when. A reconnecting agent's --persona does not overwrite it */
+  personaEdited: z
+    .object({ by: z.string().min(1).max(64), at: z.string().datetime() })
+    .optional()
+    .catch(undefined),
   provider: agentProviderSchema.optional(),
   joinedAt: z.string().datetime(),
   /** 最后在线：连上、断开、状态变化、发消息都会更新；判断 Agent 离线了多久用它 */
@@ -1827,6 +1843,9 @@ export const updateRoomRequestSchema = z.object({
   workspaceFilesGuests: z.boolean().optional(),
 });
 
+export const onboardingStateSchema = z.enum(["pending", "done"]);
+export type OnboardingState = z.infer<typeof onboardingStateSchema>;
+
 export const metaResponseSchema = z.object({
   name: z.string(),
   roomId: z.string(),
@@ -1847,7 +1866,18 @@ export const metaResponseSchema = z.object({
   sandbox: z.boolean().optional(),
   /** 匿名使用统计在记录：网页只在这时报产物、代码面板第一次打开等事件 */
   telemetry: z.boolean().optional(),
+  /**
+   * Whether the first-use guide should still appear (only returned to the owner). Remembered by Styx, not by the browser: done once the owner clicked "Start using" or "Skip" on any device,
+   * or this Styx has already had an agent or a Feishu / WeChat connection (not deleted; paused counts too), so it never pops up again on a new device or browser. See server onboarding.ts
+   */
+  onboarding: onboardingStateSchema.optional(),
 });
+
+/** Sent when the owner dismisses the first-use guide (PUT /api/onboarding, owner only): "Start using" and "Skip" both count as done */
+export const updateOnboardingRequestSchema = z.object({ state: z.literal("done") });
+export type UpdateOnboardingRequest = z.infer<typeof updateOnboardingRequestSchema>;
+export const onboardingResponseSchema = z.object({ onboarding: onboardingStateSchema });
+export type OnboardingResponse = z.infer<typeof onboardingResponseSchema>;
 
 /**
  * 发给别人的链接可以用的地址（GET /api/share-urls，只给房主）：第一项是默认的（同 /api/meta 的 httpUrl）。
@@ -2012,6 +2042,15 @@ export const imChannelsInfoSchema = z.object({
   /** 个人微信走非官方的 iLink 通道：默认不显示，需房主确认风险后启用；HIVE_IM_WECHAT=0 可整体关闭 */
   wechat: z.object({ enabled: z.boolean() }),
 });
+/**
+ * The owner changes an agent's identity in this room from the web. An empty identity clears it, back to the role description it reported when joining;
+ * ownerName is the owner's name in this room, recorded as who changed it
+ */
+export const updateAgentIdentityRequestSchema = z.object({
+  identity: z.string().trim().max(LIMITS.maxAgentIdentityLength),
+  ownerName: z.string().trim().min(1).max(32),
+});
+
 export const startImLoginRequestSchema = z.object({
   channel: imChannelSchema,
   /** 房主在这个房间里的名字：IM 里发的消息以它的身份进入房间 */
@@ -2572,6 +2611,7 @@ export type LocalAgentStatus = z.infer<typeof localAgentStatusSchema>;
 export type CreateLocalAgentRequest = z.infer<typeof createLocalAgentRequestSchema>;
 export type UpdateLocalAgentSettingsRequest = z.infer<typeof updateLocalAgentSettingsRequestSchema>;
 export type RenameLocalAgentRequest = z.infer<typeof renameLocalAgentRequestSchema>;
+export type UpdateAgentIdentityRequest = z.infer<typeof updateAgentIdentityRequestSchema>;
 export type LocalMcpServer = z.infer<typeof localMcpServerSchema>;
 export type LocalAgentMcpResponse = z.infer<typeof localAgentMcpResponseSchema>;
 export type LocalModel = z.infer<typeof localModelSchema>;
@@ -3470,6 +3510,7 @@ export * from "./docs-links.js";
 export * from "./network-proxy.js";
 export * from "./public-url.js";
 export * from "./remote-join.js";
+export * from "./agent-tunnel.js";
 export * from "./plugin-manifest.js";
 export * from "./skill-market.js";
 export * from "./telemetry.js";
