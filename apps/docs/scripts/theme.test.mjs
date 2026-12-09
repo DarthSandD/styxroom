@@ -14,7 +14,7 @@ function declarations(selector, source = styles) {
   return source.slice(offset, source.indexOf("}", offset));
 }
 
-test("documentation themes retain the project's neutral surfaces and blue accents", () => {
+test("documentation themes retain the project's neutral surfaces and cyan/violet accents", () => {
   const themes = [
     {
       selector: ":root",
@@ -22,7 +22,7 @@ test("documentation themes retain the project's neutral surfaces and blue accent
         "--sl-color-bg": "#212121",
         "--sl-color-bg-sidebar": "#181818",
         "--sl-color-white": "#ececec",
-        "--sl-color-accent": "#48aaff",
+        "--sl-color-accent": "#5ee7ff",
         "--docs-button-bg": "#ececec",
         "--docs-button-text": "#0d0d0d",
       },
@@ -33,7 +33,7 @@ test("documentation themes retain the project's neutral surfaces and blue accent
         "--sl-color-bg": "#ffffff",
         "--sl-color-bg-sidebar": "#f9f9f9",
         "--sl-color-white": "#0d0d0d",
-        "--sl-color-accent": "#0169cc",
+        "--sl-color-accent": "#0ea5c6",
         "--docs-button-bg": "#0d0d0d",
         "--docs-button-text": "#ffffff",
       },
@@ -64,11 +64,17 @@ test("primary actions, navigation and keyboard focus use semantic theme colors",
   );
 });
 
-test("homepage keeps the brand blue in both themes and respects reduced motion", () => {
+test("homepage keeps the river cyan and violet in both themes and respects reduced motion", () => {
   const dark = declarations(":root:has(.hl)", landing);
   const light = declarations(':root[data-theme="light"]:has(.hl)', landing);
-  assert.ok(dark.includes("--hl-c1: #48aaff;"));
-  assert.ok(light.includes("--hl-c1: #0169cc;"));
+  assert.ok(dark.includes("--hl-c1: #5ee7ff;"));
+  assert.ok(light.includes("--hl-c1: #0ea5c6;"));
+  assert.ok(dark.includes("--hl-c2: #a78bfa;"));
+  assert.ok(light.includes("--hl-c2: #7c3aed;"));
+  // No retired blue-to-orange palette may re-enter the landing or chrome.
+  for (const source of [landing, styles]) {
+    assert.doesNotMatch(source, /#(?:48aaff|0169cc|ffc46b|ff8a4c|b86e00|c4501c|2563eb|5b8cff)/i);
+  }
   for (const theme of [dark, light]) {
     for (const token of ["--hl-bg", "--hl-text", "--hl-dim", "--hl-grad", "--hl-btn-bg"]) {
       assert.ok(theme.includes(`${token}:`), token);

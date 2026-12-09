@@ -4,9 +4,9 @@
     "Microsoft YaHei", system-ui, sans-serif;
   --sl-font-mono:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --sl-color-accent-low: #193449;
-  --sl-color-accent: #48aaff;
-  --sl-color-accent-high: #48aaff;
+  --sl-color-accent-low: #16283a;
+  --sl-color-accent: #5ee7ff;
+  --sl-color-accent-high: #8be9ff;
   --sl-color-white: #ececec;
   --sl-color-gray-1: #ececec;
   --sl-color-gray-2: #b4b4b4;
@@ -32,9 +32,9 @@
 }
 
 :root[data-theme="light"] {
-  --sl-color-accent-low: #e6f0fa;
-  --sl-color-accent: #0169cc;
-  --sl-color-accent-high: #0158ad;
+  --sl-color-accent-low: #e0f7ff;
+  --sl-color-accent: #0ea5c6;
+  --sl-color-accent-high: #0e7490;
   --sl-color-white: #0d0d0d;
   --sl-color-gray-1: #0d0d0d;
   --sl-color-gray-2: #5d5d5d;

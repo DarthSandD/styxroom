@@ -8,14 +8,14 @@
   --text: #16161a;
   --muted: #5f6370;
   --dim: #9a9ca5;
-  --accent: #2563eb;
+  --accent: #0ea5c6;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --bubble: #f2f3f5;
   --mine: #eef1fb;
   --hover: rgb(0 0 0 / 0.045);
   --term: #fbfbfc;
   --ok: #16a34a;
-  --warm: #d97706;
+  --warm: #7c3aed;
   --red: #dc2626;
 
   position: absolute;
@@ -38,13 +38,13 @@
   --text: #ececf0;
   --muted: #a3a3ad;
   --dim: #6f6f79;
-  --accent: #5b8cff;
+  --accent: #5ee7ff;
   --bubble: #2a2a2f;
   --mine: #262b3b;
   --hover: rgb(255 255 255 / 0.05);
   --term: #161618;
   --ok: #4ade80;
-  --warm: #f59e0b;
+  --warm: #a78bfa;
   --red: #f87171;
 }
 
@@ -318,7 +318,7 @@
   padding: 0 0.45em;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: #0b1226;
   font-size: 0.78em;
   font-style: normal;
 }
@@ -827,7 +827,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff !important;
+  color: #0b1226 !important;
 }
 
 .hd-menu {
@@ -1221,9 +1221,9 @@
 }
 
 .hd-dot {
-  --g1: var(--hl-c1, #48aaff);
-  --g2: var(--hl-c2, #8fd6ff);
-  --g3: var(--hl-c3, #ffc46b);
+  --g1: var(--hl-c1, #5ee7ff);
+  --g2: var(--hl-c2, #a78bfa);
+  --g3: var(--hl-c3, #c4b5fd);
   --glow: color-mix(in srgb, var(--g1) 55%, transparent);
 
   position: absolute;

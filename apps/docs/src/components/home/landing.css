@@ -11,22 +11,21 @@
   --hl-muted: #a9b1bf;
   --hl-dim: #7f8898;
   --hl-faint: #4b5260;
-  --hl-c1: #48aaff;
-  --hl-c2: #8fd6ff;
-  --hl-c3: #ffc46b;
-  --hl-c4: #ff8a4c;
+  --hl-c1: #5ee7ff;
+  --hl-c2: #a78bfa;
+  --hl-c3: #c4b5fd;
+  --hl-c4: #7c3aed;
   --hl-grad: linear-gradient(
     100deg,
-    #48aaff 0%,
-    #9ad8ff 30%,
-    #fff0d8 50%,
-    #ffc46b 70%,
-    #ff8a4c 100%
+    #5ee7ff 0%,
+    #a78bfa 45%,
+    #c4b5fd 70%,
+    #7c3aed 100%
   );
-  --hl-glow-a: rgb(72 170 255 / 0.28);
-  --hl-glow-b: rgb(255 170 80 / 0.18);
+  --hl-glow-a: rgb(94 231 255 / 0.28);
+  --hl-glow-b: rgb(167 139 250 / 0.18);
   --hl-ok: #4cc38a;
-  --hl-warn: #ffc46b;
+  --hl-warn: #a78bfa;
   --hl-btn-bg: #eef1f6;
   --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
   --hl-btn-text: #0a0c11;
@@ -59,22 +58,21 @@
   --hl-muted: #485160;
   --hl-dim: #687284;
   --hl-faint: #b6bdc9;
-  --hl-c1: #0169cc;
-  --hl-c2: #2b8de6;
-  --hl-c3: #b86e00;
-  --hl-c4: #c4501c;
+  --hl-c1: #0ea5c6;
+  --hl-c2: #7c3aed;
+  --hl-c3: #a78bfa;
+  --hl-c4: #6d28d9;
   --hl-grad: linear-gradient(
     100deg,
-    #0169cc 0%,
-    #3b7fe0 30%,
-    #7a66c4 50%,
-    #b86e00 75%,
-    #c4501c 100%
+    #0ea5c6 0%,
+    #7c3aed 40%,
+    #a78bfa 70%,
+    #6d28d9 100%
   );
-  --hl-glow-a: rgb(1 105 204 / 0.16);
-  --hl-glow-b: rgb(230 140 30 / 0.14);
+  --hl-glow-a: rgb(14 165 198 / 0.16);
+  --hl-glow-b: rgb(124 58 237 / 0.14);
   --hl-ok: #1f8a5b;
-  --hl-warn: #925600;
+  --hl-warn: #6d28d9;
   --hl-btn-bg: #0b0f17;
   --hl-styx-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%230b0f17' fill-opacity='.07'/%3E%3C/svg%3E");
   --hl-btn-text: #ffffff;
@@ -2080,7 +2078,7 @@ html .hl .cm.cm.cm {
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
   background: var(--hl-c3);
-  color: #1a1206;
+  color: #0b1226;
   font-size: 0.75rem;
   font-weight: 700;
 }

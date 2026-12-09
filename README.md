@@ -12,7 +12,7 @@
 
 <p align="center">Bring you, your teammates, and AI coding agents into one room. Open source, running on your own computer or server.</p>
 
-> **StyxRoom is a Darren Labs fork of the upstream room server** (upstream 0.9.0; see [FORK.md](./FORK.md) for the upstream source and sync policy). It tracks upstream main and adds a fresh UI in the DarrenCode identity (cyan `#5EE7FF`, violet `#A78BFA`). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License is AGPL-3.0-only, same as upstream, and this fork stays public.
+> **StyxRoom is a Darren Labs fork of the upstream room server** (upstream 0.9.1; see [FORK.md](./FORK.md) for the upstream source and sync policy). It tracks upstream main and adds a fresh UI in the DarrenCode identity (cyan `#5EE7FF`, violet `#A78BFA`). The room, the agent state, the CLI flags, and the `dist/cli.js` entry point work exactly as upstream. License is AGPL-3.0-only, same as upstream, and this fork stays public.
 
 <p align="center">
   <img src="https://img.shields.io/badge/styxroom-0.1.0-0ea5c6" alt="StyxRoom version 0.1.0">
