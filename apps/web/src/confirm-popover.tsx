@@ -8,6 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./button";
+import { returnFocus } from "./focus-return";
 
 interface ConfirmPopoverProps {
   /** 读屏名称，说明在确认什么 */
@@ -19,7 +20,7 @@ interface ConfirmPopoverProps {
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
-  /** 气泡指向的控件：点它不算「点外面」；收起时调用方负责把焦点还给它 */
+  /** The control the bubble points at: tapping it does not count as "tapping outside"; on Esc, "Cancel" or "Confirm", focus returns to it (while it is still on the page) */
   anchorRef: RefObject<HTMLElement | null>;
   /** 危险操作：标题和确认按钮用警示色 */
   danger?: boolean;
@@ -53,8 +54,11 @@ function place(anchor: HTMLElement, popover: HTMLElement): Position {
 /**
  * 通用的就地确认气泡：在触发它的控件上方弹一个轻量确认框（取消 / 确认），不占布局、不推动页面。
  * 渲染到 body（锚点在打开的 <dialog> 里时放进那个 dialog），按锚点位置定位，滚动、缩放时跟着走。
- * 打开时焦点落在「确认」上；Esc（不冒泡，不会顺带关掉外层弹窗）、点外面或点「取消」都算取消，
- * 由调用方收起并把焦点还给锚点。
+ * Once the position is computed and it is shown, focus lands on "Confirm" (while still hidden, focus()
+ * does nothing in Chrome, focus stays outside, and Esc then lands on the outer dialog and closes the
+ * whole dialog). Esc (which does not bubble, so it does not close the outer dialog as a side effect),
+ * tapping outside, or tapping "Cancel" all count as cancelling; on Esc, "Cancel" or "Confirm", focus
+ * returns to the anchor first, while tapping outside leaves focus where it was tapped.
  */
 export function ConfirmPopover({
   ariaLabel,
@@ -70,7 +74,9 @@ export function ConfirmPopover({
 }: ConfirmPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState<Position>();
+  const focused = useRef(false);
 
   // 先按实际高度算好位置再显示，避免先出现在错误位置再跳过去
   useLayoutEffect(() => {
@@ -88,9 +94,25 @@ export function ConfirmPopover({
     };
   }, [anchorRef]);
 
+  // Focus only once, the first time it shows: later position recomputes on scroll or zoom do not steal focus. When "Confirm" is busy (disabled), focus lands on "Cancel"
   useEffect(() => {
-    confirmButtonRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!position || focused.current) return;
+    focused.current = true;
+    const confirm = confirmButtonRef.current;
+    (confirm && !confirm.disabled ? confirm : cancelButtonRef.current)?.focus({
+      preventScroll: true,
+    });
+  }, [position]);
+
+  /** Return focus to the anchor: once the bubble closes, focus does not drop to the outermost page */
+  const giveFocusBack = () => {
+    const anchor = anchorRef.current;
+    if (anchor?.isConnected) returnFocus(anchor);
+  };
+  const cancel = () => {
+    giveFocusBack();
+    onCancel();
+  };
 
   useEffect(() => {
     const onPointer = (event: PointerEvent) => {
@@ -123,13 +145,13 @@ export function ConfirmPopover({
         if (event.key !== "Escape") return;
         event.preventDefault();
         event.stopPropagation();
-        onCancel();
+        cancel();
       }}
     >
       {title ? <strong>{title}</strong> : null}
       <p>{message}</p>
       <div className="confirm-popover-actions dialog-actions">
-        <Button size="sm" onClick={onCancel}>
+        <Button ref={cancelButtonRef} size="sm" onClick={cancel}>
           {cancelLabel}
         </Button>
         <Button
@@ -137,7 +159,10 @@ export function ConfirmPopover({
           size="sm"
           variant={danger ? "danger" : "primary"}
           disabled={busy}
-          onClick={onConfirm}
+          onClick={() => {
+            giveFocusBack();
+            onConfirm();
+          }}
         >
           {confirmLabel}
         </Button>

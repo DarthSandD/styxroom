@@ -1890,6 +1890,64 @@ describe("LocalAgentSupervisor", () => {
     expect(find("qwen")).not.toHaveProperty("tooOld");
   });
 
+  it("returns fresh providers before the deadline", async () => {
+    const { supervisor } = supervisorWith(new StyxDatabase(":memory:"));
+    const { providers, stale } = await supervisor.providersWithDeadline(1_000);
+    expect(stale).toBe(false);
+    expect(providers.find((item) => item.provider === "opencode")?.installed).toBe(true);
+  });
+
+  it("serves the last good list stale when a fresh detection overruns the deadline", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let hang = false;
+    const { supervisor, timers, advance } = supervisorWith(new StyxDatabase(":memory:"), {
+      commandPath: async () => "/usr/bin:/bin",
+      probe: async (command: string) => {
+        if (hang) await gate;
+        return { installed: command === "opencode", version: null };
+      },
+    });
+    // First detection succeeds and is remembered
+    await supervisor.providers();
+    // Cache expired: the next detection starts fresh and hangs on the probe
+    advance(61_000);
+    hang = true;
+    const pending = supervisor.providersWithDeadline(100);
+    await Promise.resolve();
+    timers.fireNext(100);
+    const { providers, stale } = await pending;
+    expect(stale).toBe(true);
+    expect(providers.find((item) => item.provider === "opencode")?.installed).toBe(true);
+    // The hung detection still finishes in the background once the probe answers
+    release();
+    const fresh = await supervisor.providers();
+    expect(fresh.find((item) => item.provider === "opencode")?.installed).toBe(true);
+  });
+
+  it("waits past the deadline when there is no last good list", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { supervisor, timers } = supervisorWith(new StyxDatabase(":memory:"), {
+      commandPath: async () => "/usr/bin:/bin",
+      probe: async () => {
+        await gate;
+        return { installed: false, version: null };
+      },
+    });
+    const pending = supervisor.providersWithDeadline(100);
+    await Promise.resolve();
+    timers.fireNext(100);
+    let settled = false;
+    void pending.then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(settled).toBe(false);
+    release();
+    const { providers, stale } = await pending;
+    expect(stale).toBe(false);
+    expect(providers).toHaveLength(17);
+  });
+
   describe("parent agent session stamps", () => {
     // 拉起 Server 的那个 Claude Code / Codex 会话留下的印记（rd-claude #12476）；行为开关照留
     const inherited = {

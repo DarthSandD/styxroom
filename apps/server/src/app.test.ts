@@ -269,6 +269,7 @@ describe("Styx WebSocket protocol", () => {
       "styx_attachment_read",
       "styx_board_read",
       "styx_board_update",
+      "styx_identity_set",
       "styx_incident_report",
       "styx_invoke",
       "styx_members_list",

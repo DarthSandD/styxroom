@@ -27,6 +27,11 @@ import type {
   NetworkProxyState,
   PublicUrlState,
   TelemetryStatus,
+  AgentTunnel,
+  AgentTunnelListResponse,
+  AgentTunnelResponse,
+  CreateAgentTunnelRequest,
+  UpdateAgentTunnelRequest,
   CreateRemoteJoinRequest,
   RemoteJoin,
   RemoteJoinListResponse,
@@ -189,6 +194,10 @@ export type LocalAgentsState = {
   agentCliCurrent(): Promise<AgentCliJob[]>;
   agentCliJob(id: string): Promise<AgentCliJob>;
   providers: LocalProviderInfo[] | undefined;
+  /** The last providers fetch failed (message), or undefined when the last fetch worked */
+  providersError: string | undefined;
+  /** The providers shown are the last good detection, not a fresh one */
+  providersStale: boolean;
   agents: LocalAgent[];
   /** 本机 Agent 列表至少拿到过一次：之前不知道哪些 Agent 归这台 Server 管 */
   agentsLoaded: boolean;
@@ -319,6 +328,14 @@ export type LocalAgentsState = {
   remoteJoinAction(id: string, action: "stop" | "start"): Promise<RemoteJoin>;
   /** 从清单里删掉；leave 时先请对方 Server 把它移出房间 */
   removeRemoteJoin(id: string, leave: boolean): Promise<RemoteJoinRemoveResponse>;
+  /** 接入的远端 Agent（设置 → 这台电脑 → 接入远端 Agent）；Server 没开这个功能（沙箱、旧版）时抛 404 */
+  agentTunnels(): Promise<AgentTunnel[]>;
+  /** 贴接入串接入：等远端配对完才返回（最多约 20 秒） */
+  createAgentTunnel(body: CreateAgentTunnelRequest): Promise<AgentTunnel>;
+  /** 换房间；enabled false 断开、true 重新连 */
+  updateAgentTunnel(id: string, patch: UpdateAgentTunnelRequest): Promise<AgentTunnel>;
+  /** 解除配对并删掉 */
+  removeAgentTunnel(id: string): Promise<void>;
   /** 本机：插件列表、批准、撤销、MCP 确认（设置 → 插件）；旧版 Server 没有时抛 404 */
   plugins(): Promise<{ dir: string; mcpProviders: PluginMcpProvider[]; plugins: LocalPlugin[] }>;
   grantPlugin(id: string): Promise<LocalPlugin>;
@@ -560,6 +577,10 @@ export function useLocalAgents(
 ): LocalAgentsState {
   const [session, setSession] = useState<LocalSessionResponse | undefined>();
   const [providers, setProviders] = useState<LocalProviderInfo[] | undefined>();
+  /** The last providers fetch failed: the wizard shows the reason instead of silently listing nothing as installed */
+  const [providersError, setProvidersError] = useState<string | undefined>();
+  /** The providers shown are the last good detection: a fresh one overran the deadline and is still running */
+  const [providersStale, setProvidersStale] = useState(false);
   const [agents, setAgents] = useState<LocalAgent[]>([]);
   const [removedAgents, setRemovedAgents] = useState<RemovedLocalAgent[]>([]);
   const tokenRef = useRef<string | undefined>(undefined);
@@ -725,16 +746,36 @@ export function useLocalAgents(
       return () => window.clearInterval(timer);
     }
     void request("/api/local/providers")
-      .then((response) => response.json() as Promise<{ providers: LocalProviderInfo[] }>)
-      .then((value) => setProviders(value.providers))
-      .catch(() => undefined);
+      .then(
+        (response) =>
+          response.json() as Promise<{ providers: LocalProviderInfo[]; stale?: boolean }>,
+      )
+      .then((value) => {
+        setProviders(value.providers);
+        setProvidersStale(value.stale === true);
+        setProvidersError(undefined);
+      })
+      .catch((reason: unknown) => {
+        setProvidersError(reason instanceof Error ? reason.message : String(reason));
+      });
     const timer = window.setInterval(() => void refreshAgents().catch(() => undefined), POLL_MS);
     return () => window.clearInterval(timer);
   }, [active, enabled, refreshAgents, request]);
 
   const refreshProviders = useCallback(async () => {
-    const response = await request("/api/local/providers");
-    setProviders(((await response.json()) as { providers: LocalProviderInfo[] }).providers);
+    try {
+      const response = await request("/api/local/providers");
+      const value = (await response.json()) as {
+        providers: LocalProviderInfo[];
+        stale?: boolean;
+      };
+      setProviders(value.providers);
+      setProvidersStale(value.stale === true);
+      setProvidersError(undefined);
+    } catch (reason) {
+      setProvidersError(reason instanceof Error ? reason.message : String(reason));
+      throw reason;
+    }
   }, [request]);
 
   const create = useCallback(
@@ -1216,6 +1257,39 @@ export function useLocalAgents(
         { method: "DELETE" },
       );
       return (await response.json()) as RemoteJoinRemoveResponse;
+    },
+    [request],
+  );
+
+  /* ---------- 接入的远端 Agent ---------- */
+
+  const agentTunnels = useCallback(async () => {
+    const response = await request("/api/local/agent-tunnels");
+    return ((await response.json()) as AgentTunnelListResponse).tunnels;
+  }, [request]);
+  const createAgentTunnel = useCallback(
+    async (body: CreateAgentTunnelRequest) => {
+      const response = await request("/api/local/agent-tunnels", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      return ((await response.json()) as AgentTunnelResponse).tunnel;
+    },
+    [request],
+  );
+  const updateAgentTunnel = useCallback(
+    async (id: string, patch: UpdateAgentTunnelRequest) => {
+      const response = await request(`/api/local/agent-tunnels/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      return ((await response.json()) as AgentTunnelResponse).tunnel;
+    },
+    [request],
+  );
+  const removeAgentTunnel = useCallback(
+    async (id: string) => {
+      await request(`/api/local/agent-tunnels/${encodeURIComponent(id)}`, { method: "DELETE" });
     },
     [request],
   );
@@ -1728,6 +1802,10 @@ export function useLocalAgents(
     createRemoteJoin,
     remoteJoinAction,
     removeRemoteJoin,
+    agentTunnels,
+    createAgentTunnel,
+    updateAgentTunnel,
+    removeAgentTunnel,
     incidents,
     updateIncidentSettings,
     incidentAction,
@@ -1772,6 +1850,8 @@ export function useLocalAgents(
     previewSkillInstall,
     applySkillInstall,
     providers,
+    providersError,
+    providersStale,
     agents,
     agentsLoaded,
     removedAgents,

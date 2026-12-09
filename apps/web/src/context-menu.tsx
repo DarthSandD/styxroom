@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { Pressable } from "./pressable";
+import { containsAcrossShadow } from "./ui-utils";
 
 export type ContextMenuItem =
   | {
@@ -24,15 +25,28 @@ export type ContextMenuState = {
   align?: "start" | "end";
   /** 菜单底边对齐 y，往上弹：按钮贴着窗口底部（输入框上方）时用；默认顶边对齐 y */
   above?: boolean;
+  /**
+   * The block the menu hangs on: the right-clicked member row / room row / message, or the "..." button.
+   * The menu only closes when its list scrolls or the block leaves the page; scrolling elsewhere (the
+   * chat scrolling to the bottom on a new message) does not close it. Without one, any scroll closes it
+   */
+  anchor?: HTMLElement;
 };
 
 /**
- * 右键位置：鼠标右键用指针位置；键盘（菜单键、Shift+F10）触发时坐标是 0，改用元素左下角
+ * Right-click position: the mouse's right-click uses the pointer position; a keyboard trigger (menu
+ * key, Shift+F10) gives coordinates of 0, so the element's bottom-left corner is used instead.
+ * The menu hangs on the event's currentTarget (the row with onContextMenu bound)
  */
-export function contextMenuPoint(event: MouseEvent<HTMLElement>): { x: number; y: number } {
-  if (event.clientX !== 0 || event.clientY !== 0) return { x: event.clientX, y: event.clientY };
+export function contextMenuPoint(event: MouseEvent<HTMLElement>): {
+  x: number;
+  y: number;
+  anchor: HTMLElement;
+} {
+  if (event.clientX !== 0 || event.clientY !== 0)
+    return { x: event.clientX, y: event.clientY, anchor: event.currentTarget };
   const rect = event.currentTarget.getBoundingClientRect();
-  return { x: rect.left + 12, y: rect.bottom };
+  return { x: rect.left + 12, y: rect.bottom, anchor: event.currentTarget };
 }
 
 /** 从「⋯」这类按钮打开：菜单贴在按钮下方、右边对齐按钮 */
@@ -40,9 +54,10 @@ export function anchoredMenuPoint(anchor: HTMLElement): {
   x: number;
   y: number;
   align: "end";
+  anchor: HTMLElement;
 } {
   const rect = anchor.getBoundingClientRect();
-  return { x: rect.right, y: rect.bottom + 4, align: "end" };
+  return { x: rect.right, y: rect.bottom + 4, align: "end", anchor };
 }
 
 /** 当前真正拿着焦点的元素：焦点在 shadow root 里时 document.activeElement 只是宿主 */
@@ -52,6 +67,16 @@ function deepActiveElement(): HTMLElement | undefined {
   return active instanceof HTMLElement && active !== document.body ? active : undefined;
 }
 
+/** A focusable element on the block the menu hangs on: the block itself, or the first control inside it (a button in a room row, the role=button block in a member row) */
+function focusTargetOf(anchor: HTMLElement | undefined): HTMLElement | undefined {
+  if (!anchor) return undefined;
+  if (anchor.tabIndex >= 0) return anchor;
+  return (
+    anchor.querySelector<HTMLElement>("[tabindex], button, a[href], input, select, textarea") ??
+    undefined
+  );
+}
+
 /**
  * 右键菜单：贴着指针弹出、不超出窗口；↑↓ 选择、Enter 执行、Esc 或点别处关闭。
  * 关掉时焦点还给打开前的元素（菜单项自己把焦点挪去别处的，比如引用后聚焦输入框，不抢回来）
@@ -59,7 +84,9 @@ function deepActiveElement(): HTMLElement | undefined {
 export function ContextMenu({ menu, onClose }: { menu: ContextMenuState; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | undefined>(undefined);
-  if (returnFocusRef.current === undefined) returnFocusRef.current = deepActiveElement();
+  // When nothing else held focus before opening (a mouse right-click does not focus the row), return to the row the menu hangs on
+  if (returnFocusRef.current === undefined)
+    returnFocusRef.current = deepActiveElement() ?? focusTargetOf(menu.anchor);
   useEffect(() => {
     const menuElement = ref.current;
     return () => {
@@ -70,6 +97,10 @@ export function ContextMenu({ menu, onClose }: { menu: ContextMenuState; onClose
       if (target?.isConnected && stranded) target.focus({ preventScroll: true });
     };
   }, []);
+  // When the row it hangs on leaves the page (a member removed from the room, the row moved to another list): the menu is about it, so close
+  useEffect(() => {
+    if (menu.anchor && !menu.anchor.isConnected) onClose();
+  });
   const [position, setPosition] = useState({ left: menu.x, top: menu.y });
   const actions = menu.items.filter((item) => item !== "separator");
   const [active, setActive] = useState(() => actions.findIndex((item) => !item.disabled));
@@ -96,17 +127,22 @@ export function ContextMenu({ menu, onClose }: { menu: ContextMenuState; onClose
       if (event.target instanceof Node && ref.current?.contains(event.target)) return;
       onClose();
     };
+    // Only close when the row the menu hangs on scrolls away with it; the chat scrolling to the bottom on a new message, or another panel refreshing, leaves the menu alone
+    const closeIfAnchorScrolled = (event: Event) => {
+      if (event.target instanceof Node && ref.current?.contains(event.target)) return;
+      if (!menu.anchor || containsAcrossShadow(event.target, menu.anchor)) onClose();
+    };
     window.addEventListener("pointerdown", close, true);
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("scroll", closeIfAnchorScrolled, true);
     window.addEventListener("resize", onClose);
     window.addEventListener("blur", onClose);
     return () => {
       window.removeEventListener("pointerdown", close, true);
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("scroll", closeIfAnchorScrolled, true);
       window.removeEventListener("resize", onClose);
       window.removeEventListener("blur", onClose);
     };
-  }, [onClose]);
+  }, [menu.anchor, onClose]);
 
   const run = (index: number) => {
     const item = actions[index];

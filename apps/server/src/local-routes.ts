@@ -70,6 +70,8 @@ import { ProxySettingsError } from "./network-proxy.js";
 import { PublicUrlError } from "./public-url-setting.js";
 import type { OwnerDevice } from "./owner-devices.js";
 import { checkLocalRequest, type LocalCheck } from "./local-access.js";
+import { registerAgentTunnelRoutes } from "./agent-tunnel-routes.js";
+import type { AgentTunnelManager } from "./agent-tunnels.js";
 import { listDirectories } from "./local-directories.js";
 import { renderImMessage, type ImMessage } from "./im/im-texts.js";
 import { openTerminal, openWithDefaultApp, revealInFolder } from "./open-terminal.js";
@@ -106,6 +108,8 @@ import type { Telemetry } from "./telemetry.js";
  */
 
 const OWNER_HEADER = "x-styx-owner";
+/** GET /api/local/providers overall deadline: a cold detection takes ~10-18s, so only a hang trips this; then the last good list is served stale */
+const PROVIDERS_DEADLINE_MS = 20_000;
 
 const ERROR_STATUS: Record<string, number> = {
   LOCAL_AGENT_NOT_FOUND: 404,
@@ -296,6 +300,8 @@ export type LocalRoomActions = {
   publicUrl?: { state(): PublicUrlState; set(url: string): PublicUrlState };
   /** 带到别人房间的 Agent 清单 */
   remoteJoins?: { dir: string; runJoinCli?: RunJoinCli };
+  /** Remote agents (long-lived connections Styx dials out on); the endpoints are 404 when absent */
+  agentTunnels?: AgentTunnelManager;
   /**
    * 房主自己用 styx join 接进来的 Agent（不归本机 Agent 管）：看、改它的模型和思考强度，列它那台电脑上
    * 能用的模型。访客带进来的、本机 Agent 抛 StyxError（REMOTE_AGENT_GUEST / REMOTE_AGENT_LOCAL）
@@ -925,6 +931,14 @@ export function registerLocalAgentRoutes(
     });
   }
 
+  if (rooms.agentTunnels) {
+    // No local agent needed: remote agents can be added while the local agent is off
+    registerAgentTunnelRoutes(app, {
+      tunnels: rooms.agentTunnels,
+      authorize: (request, reply) => authorize(request, reply, "owner", true),
+    });
+  }
+
   if (supervisor) {
     registerAgentCliRoutes(app, {
       manager: rooms.agentClis,
@@ -1134,7 +1148,7 @@ export function registerLocalAgentRoutes(
 
   app.get("/api/local/providers", async (request, reply) => {
     if (!authorize(request, reply)) return reply;
-    return { providers: await supervisor!.providers() };
+    return supervisor!.providersWithDeadline(PROVIDERS_DEADLINE_MS);
   });
 
   app.get<{ Querystring: { path?: string } }>("/api/local/directories", async (request, reply) => {

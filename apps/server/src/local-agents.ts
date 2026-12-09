@@ -812,6 +812,8 @@ export class LocalAgentSupervisor {
   private readonly setTimer: NonNullable<LocalAgentSupervisorOptions["setTimer"]>;
   private readonly log: (message: string) => void;
   private probeCache?: { at: number; result: Promise<LocalProviderInfo[]> } | undefined;
+  /** Last successfully detected provider list: served stale when a fresh detection overruns the route deadline */
+  private lastProviders: LocalProviderInfo[] | undefined;
   private readonly measureCache = new Map<string, { at: number; result: LocalAgentMcpResponse }>();
   /**
    * 正在跑的 `styx mcp list`：同样参数的请求共用一个子进程。设置弹窗反复打开、网页重复请求时
@@ -1693,7 +1695,41 @@ export class LocalAgentSupervisor {
     if (!shared && cached && this.now() - cached.at < PROBE_CACHE_MS) return cached.result;
     const result = this.detectProviders();
     if (!shared) this.probeCache = { at: this.now(), result };
+    void result.then(
+      (providers) => {
+        this.lastProviders = providers;
+      },
+      () => undefined,
+    );
     return result;
+  }
+
+  /**
+   * Provider detection with an overall deadline. A cold cache takes ~10-18s (17 CLIs, 3 probe slots,
+   * 10s per probe), so the deadline only bites when detection hangs past it (e.g. the shared runtime
+   * detection never resolving). Then the last good list is served stale while the fresh detection
+   * keeps running in the background and refreshes the cache; with no stale list, wait for the
+   * detection instead of failing the request.
+   */
+  async providersWithDeadline(
+    deadlineMs: number,
+  ): Promise<{ providers: LocalProviderInfo[]; stale: boolean }> {
+    const result = this.providers();
+    let timer: ReturnType<typeof this.setTimer> | undefined;
+    const timeout = new Promise<undefined>((resolve) => {
+      timer = this.setTimer(() => resolve(undefined), deadlineMs);
+    });
+    try {
+      const won = await Promise.race([
+        result.then((providers) => ({ providers, stale: false })),
+        timeout.then(() => undefined),
+      ]);
+      if (won) return won;
+    } finally {
+      timer?.cancel();
+    }
+    if (this.lastProviders) return { providers: this.lastProviders, stale: true };
+    return { providers: await result, stale: false };
   }
 
   /** 本机 Agent 拉起的 Claude Code 会不会按环境里的 ANTHROPIC_API_KEY 计费（会就返回变量名） */
