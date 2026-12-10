@@ -44,11 +44,6 @@ git push origin HEAD                             # open a PR against main
 
 After every upstream pull, re-run the bundle checks (`pnpm install` then `pnpm build`, and confirm `dist/cli.js` is produced) before pushing. If a pull breaks the bundle, pin the fork to the last good upstream commit until the break is fixed. Our own improvements live as commits on our `main`; fix work goes on branches off `main` and merges back into it. Do not fast-forward blindly.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/media/home/studio.en.dark.1600.webp">
-  <img src="apps/docs/public/media/home/studio.en.light.1600.webp" width="900" alt="StyxRoom desktop app: a room with its members, an agent's live activity, and the built-in terminal">
-</picture>
-
 - **One room, many agents**: `@` an agent to hand it work, or set a lead agent that picks up and routes messages for you. Agents can delegate to each other.
 - **Agents stay on their own computers**: sessions, files, and command permissions stay where each agent runs.
 - **Works from your phone**: connect Feishu or WeChat and answer an agent's questions from your phone.
