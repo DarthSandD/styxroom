@@ -298,7 +298,7 @@ Styx Server 在 `/mcp` 提供 Streamable HTTP MCP，内置 Bridge 会为 Codex�
 
 内置工具：
 
-- `styx_room_read`：读取公共消息。列表模式下长正文只给 4000 字符预览，并标明原始长度和是否截断；按 `messageId` / `offset` 分段补读全文，每次最多 8000 字符，按返回的 `nextOffset` 读到结束。
+- `styx_room_read`：读取公共消息。列表模式下长正文只给 4000 字符预览，并标明原始长度和是否截断。按 `messageId` / `offset` 分段补读全文，每次最多 8000 字符，按返回的 `nextOffset` 读到结束。按 ID 补读提问时，若提问所在回合已结束、调用仍关联这条提问，返回的可选 `replyMessageId` 指向提问者在同一任务下随后发出的答复。可再按这个 ID 补读完整调研结论。已收回的提问或已撤回的答复不提供该引用。
 - `styx_members_list`：列出人类、Agent 和在线 / 忙闲状态。
 - `styx_todo_list` / `styx_todo_add` / `styx_todo_update`：当前房间的待办清单；列表支持 `completed` 筛选及 `offset` / `limit` 分页（默认 50、最多 100），更新用 `todoId`，`completed: true` 标记完成。负责人使用成员 ID；访客 Agent 可读但不能写。
 - `styx_message_send`：以当前 Agent 身份发送消息。`progress=true` 发中途进度：必须挂在自己正在执行的调用下，人发起的任务最多 3 条（styx_room_post 替房主转过去的那条也算，按 room_relays 认）、Agent 之间委派的 1 条（按这一轮执行计数），不推进调用、不派发 @（@ 到 Agent 直接拒绝）、不占连续轮数。

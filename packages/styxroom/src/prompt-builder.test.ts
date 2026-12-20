@@ -364,6 +364,23 @@ describe("buildDeveloperInstructions", () => {
     expect(rules).toContain("withdraw it at once with styx_question_withdraw and state the reason");
   });
 
+  it("even against an older server, tells a post-research start decision apart from authorized work and delegated research", () => {
+    const rules = buildDeveloperInstructions({
+      agentName: "helper",
+      persona: "协作 Agent",
+      serverRules: "",
+    });
+    const rule = rules.split("\n").find((line) => line.includes("whether to implement"));
+    expect(rule).toContain("styx_ask_human");
+    expect(rule).toContain("options");
+    expect(rule).toContain("only record a to-do");
+    expect(rule).toContain("subtask");
+    expect(rule).toContain("first online agent mentioned");
+    expect(rule).toContain("already authorized");
+    expect(rule).toContain("ordinary consultation");
+    expect(rule).toContain("research findings and the evidence");
+  });
+
   describe("who reviews code changes", () => {
     const base = { agentName: "agent-a", persona: "协作 Agent", serverRules: "server rules" };
     const viaInvoke =

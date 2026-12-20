@@ -122,6 +122,44 @@ describe("answers to questions", () => {
     expect(prompt).toContain("(picked B: 换一台云机)");
   });
 
+  it("when the implement-or-not decision comes hundreds of messages later, the original task and the research report that followed can be found from the question", async () => {
+    const picked = {
+      ...answer,
+      content: "选择 B：只记待办",
+      answer: { questionMessageId: question.id, questionSeq: question.seq, selected: ["B"] },
+    };
+    const research = {
+      ...question,
+      content: "提案需要共享记录。是否开始实施？",
+      question: {
+        options: [
+          { key: "A", label: "让 Agent 补共享记录" },
+          { key: "B", label: "只记待办" },
+        ],
+        multiple: false,
+      },
+    };
+    const answered = await loadAnsweredQuestions(
+      [picked],
+      [unrelated],
+      vi.fn().mockResolvedValue(research),
+      vi.fn(),
+    );
+    for (const prompt of [
+      buildMentionPrompt({
+        messages: [unrelated],
+        triggers: [picked],
+        answeredQuestions: answered,
+      }),
+      buildSteerPrompt(picked, undefined, answered[0]),
+    ]) {
+      expect(prompt).toContain("(picked B: 只记待办)");
+      expect(prompt).toContain(`styx_room_read({"messageId":"${question.parentMessageId}"})`);
+      expect(prompt).toContain(`styx_room_read({"messageId":"${question.id}"})`);
+      expect(prompt).toContain("replyMessageId");
+    }
+  });
+
   it("old message without questionSeq, or a hand-typed reply to a question: fetch by id", async () => {
     const legacy = { ...answer, answer: { ...answer.answer!, questionSeq: undefined } };
     const typed = {
