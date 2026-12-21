@@ -1,3 +1,5 @@
+import { PLUGIN_ACCEPT } from "@styxroom/protocol";
+import type { PluginApproval, PluginRoomOption } from "./plugin-access";
 import {
   useCallback,
   useEffect,
@@ -337,8 +339,13 @@ export type LocalAgentsState = {
   /** 解除配对并删掉 */
   removeAgentTunnel(id: string): Promise<void>;
   /** 本机：插件列表、批准、撤销、MCP 确认（设置 → 插件）；旧版 Server 没有时抛 404 */
-  plugins(): Promise<{ dir: string; mcpProviders: PluginMcpProvider[]; plugins: LocalPlugin[] }>;
-  grantPlugin(id: string): Promise<LocalPlugin>;
+  plugins(): Promise<{
+    rooms?: PluginRoomOption[];
+    dir: string;
+    mcpProviders: PluginMcpProvider[];
+    plugins: LocalPlugin[];
+  }>;
+  grantPlugin(id: string, approval?: PluginApproval): Promise<LocalPlugin>;
   revokePlugin(id: string): Promise<void>;
   setPluginMcp(id: string, name: string, providers: PluginMcpProvider[]): Promise<LocalPlugin>;
   /** 本机：故障单、经验库、规则提议与派修设置 */
@@ -1187,10 +1194,11 @@ export function useLocalAgents(
   /* ---------- 插件 ---------- */
 
   const plugins = useCallback(async () => {
-    const response = await request("/api/local/plugins");
+    const response = await request("/api/local/plugins", {}, { Accept: PLUGIN_ACCEPT });
     return (await response.json()) as {
       dir: string;
       mcpProviders?: PluginMcpProvider[];
+      rooms?: PluginRoomOption[];
       plugins: LocalPlugin[];
     };
   }, [request]);
@@ -1199,9 +1207,10 @@ export function useLocalAgents(
     return { ...result, mcpProviders: result.mcpProviders ?? [] };
   }, [plugins]);
   const grantPlugin = useCallback(
-    async (id: string) => {
+    async (id: string, approval?: PluginApproval) => {
       const response = await request(`/api/local/plugins/${encodeURIComponent(id)}/grant`, {
         method: "POST",
+        ...(approval ? { body: JSON.stringify(approval) } : {}),
       });
       return ((await response.json()) as { plugin: LocalPlugin }).plugin;
     },

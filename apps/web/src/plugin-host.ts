@@ -1,5 +1,8 @@
 import {
   pluginMethodPermissions,
+  pluginDataCallSchema,
+  type PluginRecordsChanged,
+  type PluginDataCall,
   type PluginContext,
   type PluginErrorCode,
   type PluginHostMessage,
@@ -18,7 +21,14 @@ export type PluginHostApi = {
   messages: (
     limit: number,
   ) => Array<{ seq: number; sender: string; content: string; createdAt: string }>;
-  members: () => Array<{ name: string; type: "human" | "agent"; online: boolean }>;
+  members: () => Array<{
+    id?: string;
+    status?: string;
+    name: string;
+    type: "human" | "agent";
+    online: boolean;
+  }>;
+  call?: (call: PluginDataCall) => Promise<unknown>;
   /** 往输入框里追加文字；不替人发送 */
   insertIntoComposer: (text: string) => void;
 };
@@ -38,18 +48,43 @@ export function createPluginHost(options: {
   dispatchCommand: (name: string, args: string) => void;
   /** 主题、语言、房间变了时告诉面板 */
   dispatchContext: (context: PluginContext) => void;
+  dispatchChange: (event: PluginRecordsChanged | { type: "resync" }) => void;
   dispose: () => void;
 } {
   const target = options.target ?? window;
+  let subscribed = false;
+  let disposed = false;
   const granted = new Set(options.plugin.permissions);
   // 面板是不透明源，postMessage 只能发 "*"；只发给这个 iframe 自己的 window
   const post = (message: PluginHostMessage) =>
-    options.frame.contentWindow?.postMessage(message, "*");
+    !disposed && options.frame.contentWindow?.postMessage(message, "*");
   const fail = (id: number, code: PluginErrorCode, message: string) =>
     post({ styxroom: 1, kind: "error", id, code, message });
 
   const handle = (method: PluginMethod, params: unknown): unknown => {
     switch (method) {
+      case "host.has": {
+        const name = (params as { method?: unknown })?.method;
+        if (typeof name !== "string" || !Object.hasOwn(pluginMethodPermissions, name)) return false;
+        const needed = pluginMethodPermissions[name as PluginMethod];
+        if (name === "actions.run" && !options.plugin.operations?.some((op) => op !== "read"))
+          return false;
+        return !needed || granted.has(needed);
+      }
+      case "events.subscribe":
+        subscribed = true;
+        return { ok: true };
+      case "storage.get":
+      case "storage.set":
+      case "storage.delete":
+      case "records.get":
+      case "records.list":
+      case "records.history":
+      case "actions.run": {
+        const parsed = pluginDataCallSchema.safeParse({ method, params });
+        if (!parsed.success || !options.api.call) throw new BadParams("Invalid parameters");
+        return options.api.call(parsed.data);
+      }
       case "context.get":
         return options.api.context();
       case "room.messages": {
@@ -89,12 +124,13 @@ export function createPluginHost(options: {
     const needed = pluginMethodPermissions[method as PluginMethod];
     if (needed && !granted.has(needed)) return fail(id, "PERMISSION_DENIED", `需要权限 ${needed}`);
     try {
-      post({
-        styxroom: 1,
-        kind: "result",
-        id,
-        result: handle(method as PluginMethod, data.params),
-      });
+      const result = handle(method as PluginMethod, data.params);
+      const reply = (value: unknown) => post({ styxroom: 1, kind: "result", id, result: value });
+      if (result instanceof Promise) {
+        void result.then(reply, (error: { code?: PluginErrorCode; message?: string }) =>
+          fail(id, error?.code ?? "FAILED", error?.message ?? "Plugin request failed"),
+        );
+      } else reply(result);
     } catch (error) {
       if (error instanceof BadParams) fail(id, "BAD_PARAMS", error.message);
       else fail(id, "FAILED", "宿主处理失败");
@@ -106,7 +142,18 @@ export function createPluginHost(options: {
       post({ styxroom: 1, kind: "event", event: "command", data: { name, args } }),
     dispatchContext: (context) =>
       post({ styxroom: 1, kind: "event", event: "context", data: context }),
-    dispose: () => target.removeEventListener("message", listener as EventListener),
+    dispatchChange: (data) => {
+      if (
+        subscribed &&
+        (data.type === "resync" ||
+          (data.pluginId === options.plugin.id && data.roomId === options.api.context().roomId))
+      )
+        post({ styxroom: 1, kind: "event", event: "plugin.records.changed", data });
+    },
+    dispose: () => {
+      disposed = true;
+      target.removeEventListener("message", listener as EventListener);
+    },
   };
 }
 

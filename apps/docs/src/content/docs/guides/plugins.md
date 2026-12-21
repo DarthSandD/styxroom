@@ -1,28 +1,37 @@
 ---
 title: 插件开发
-description: 写一个 StyxRoom 插件：在右侧栏加面板、在输入框加 / 命令、给本机 Agent 加 MCP 工具；默认零权限，房主在本机批准后才生效。
+description: 在房间中启用测试管理插件，创建沙箱面板，按成员组授权，声明共享记录和动作，让网页和 Agent 用同一套规则协作。
 ---
 
-插件是一个文件夹，根上放 `styxroom-plugin.json` 清单。第一阶段能做三件事：
+插件是一个包含 `styxroom-plugin.json` 清单的文件夹。它可以提供侧栏面板、斜杠命令、房间共享记录和本机 MCP 工具。面板在沙箱里运行。Styx Server 负责验证权限、字段和状态转换，不执行插件提供的脚本。本机 MCP 由 Agent 的运行时单独启动。
 
-- **右侧栏面板**：一个网页，跑在无同源的沙箱 iframe 里，只能通过 `postMessage` 向 StyxRoom 要数据；
-- **斜杠命令**：输入框里输入 `/命令 参数`，交给插件的面板处理，结果只填进输入框，发不发由人决定；
-- **MCP 工具**：给本机 Agent 用的 stdio MCP Server，房主逐个确认后才写进运行时配置。
+## 试用测试管理
 
-Styx Server 不执行插件里的任何代码：面板代码在浏览器沙箱里跑，MCP 由 Agent 的运行时（Claude Code、Codex 等）按配置启动。
+1. 在带有新版网页资源的 Server 上，进入「设置 → 插件 → 测试管理」，选择要启用的房间。内置示例默认关闭，无需另外安装。
+2. 核对房主、房主的 Agent、访客、访客的 Agent 四组的查看、新建、修改和删除权限。初次启用只预选房主查看、新建和修改。需要 Agent 提交修复时，给相应组勾选「修改」，查看会一并选中。
+3. 保留「固定『测试』到侧栏」，点「批准并启用」。每个房间最多固定一个插件面板。取消固定后，可从右侧「插件」打开面板。
+4. 选择「测试 → 登记问题」，或在输入框发送 `/issue 导出报表缺少最后一行` 打开预填标题的表单。填写复现步骤、标签和负责人。指派只记录负责人，不会唤醒 Agent。
+5. 修复后填写处理说明，点「提交回归」。回归失败时写明原因再点「退回」，通过时点「通过并关闭」。已关闭的问题可填写原因重新打开。列表支持按状态、负责人和标签筛选，详情保留每轮操作人和说明。
 
 ## 安装和批准
 
-1. 把插件文件夹放进 Styx 的插件目录：默认是数据目录下的 `plugins/`（和 `styx.sqlite` 同级），文件夹名要和清单里的 `id` 一致。可以用环境变量 `STYXROOM_PLUGINS_DIR` 换位置，`STYXROOM_PLUGINS=0` 整个关掉。
-2. 在 **Server 所在的电脑** 上打开网页，进入「设置 · 插件」，点「刷新」就能看到它，以及它申请的每一条权限的说明。
-3. 点「批准」后，面板出现在右侧栏的「插件」标签页，/ 命令开始生效。
-4. 插件带 MCP 时，在同一页逐个勾选要写进哪些运行时，点「确认写入」。
+把插件文件夹放进数据目录的 `plugins/`，与 `styx.sqlite` 同级。文件夹名必须与清单的 `id` 一致。管理员可以用 `STYXROOM_PLUGINS_DIR` 指定目录，用 `STYXROOM_PLUGINS=0` 关闭插件系统。
 
-只有 Server 所在电脑上的房主能批准、撤销；房主的其他设备、访客、Agent 都不行。
+在 Server 本机或已配对的房主设备上打开「设置 → 插件」，点「刷新」，核对清单申请的权限。旧版插件点「批准」，新版按房间启用。访客和 Agent 无权审批。关闭本机 Agent 后仍能管理面板和共享记录。要写入本机 MCP 配置，需启用本机 Agent 并单独确认每个运行时。
 
-**撤销** 立即生效：打开着的面板马上卸掉，已经发出的面板地址也取不到文件，/ 命令失效，它写进运行时的 MCP 一并删除。
+「在此房间停用」只影响所选房间。「撤销」会关闭所有房间的面板、命令和数据访问，并移除插件写入的本机 MCP 配置。已有记录保留，恢复访问仍需授权。
 
-**升级**：替换文件夹即可。新版本没有多申请权限时照常可用；多申请了，整个插件停用，在设置页里标出「新增」的权限，房主重新批准后才恢复。MCP 的命令或参数改了，也要重新确认。
+## 创建和检查插件
+
+在仓库根目录创建最小示例，或检查已有插件。检查器和 Server 复用清单解析器，核对宿主版本、目录名和面板入口，不执行被检查插件的代码。
+
+```bash
+pnpm plugin create my-notes
+pnpm plugin check my-notes
+pnpm plugin check examples/plugins/dice
+```
+
+生成的目录含清单、面板和可直接引用的 `sdk.js`。官方测试管理的清单在 `examples/plugins/testing`，界面源码在 `apps/web/src/testing-plugin.tsx`。构建网页会生成完整的 `apps/web/dist/bundled-plugins/testing` 包，源码目录本身没有打包后的脚本和样式。
 
 ## 示例：骰子
 
@@ -78,6 +87,9 @@ cp -r examples/plugins/dice ~/path/to/data/plugins/dice
 | `room:read`      | 面板打开期间，读当前查看者在这个房间能看到的最近 50 条消息 |
 | `members:read`   | 读房间成员：名字、是人还是 Agent、是否在线                 |
 | `composer:write` | 往输入框里填文字；插件不能替人发消息                       |
+| `records:read`   | 读取房间内该插件的共享记录、历史并订阅变化                 |
+| `records:write`  | 在房主授权范围内执行清单声明的动作                         |
+| `storage:write`  | 读写当前查看者的个人偏好                                   |
 
 不在表里的权限一律拒绝。插件调用没批准的方法会收到 `PERMISSION_DENIED`。
 
@@ -107,14 +119,83 @@ styxroom.on("context", ({ theme, locale }) => {
 });
 ```
 
-| 方法              | 需要的权限       | 返回                                                                |
-| ----------------- | ---------------- | ------------------------------------------------------------------- |
-| `context.get`     | 无               | `{ roomId, locale, theme, viewer }`，`viewer` 是 `owner` 或 `guest` |
-| `room.messages`   | `room:read`      | `[{ seq, sender, content, createdAt }]`，参数 `{ limit }`，最多 50  |
-| `room.members`    | `members:read`   | `[{ name, type, online }]`                                          |
-| `composer.insert` | `composer:write` | 参数 `{ text }`（1～4000 字），接在输入框已有内容后面               |
+| 方法              | 需要的权限       | 返回                                                                                      |
+| ----------------- | ---------------- | ----------------------------------------------------------------------------------------- |
+| `context.get`     | 无               | `{ roomId, memberId, locale, theme, viewer, operations }`，`viewer` 是 `owner` 或 `guest` |
+| `room.messages`   | `room:read`      | `[{ seq, sender, content, createdAt }]`，参数 `{ limit }`，最多 50                        |
+| `room.members`    | `members:read`   | `[{ id, name, type, online, status }]`                                                    |
+| `composer.insert` | `composer:write` | 参数 `{ text }`（1～4000 字），接在输入框已有内容后面                                     |
 
-底层消息格式：插件发 `{ styxroom: 1, kind: "request", id, method, params }`；StyxRoom 回 `{ styxroom: 1, kind: "result", id, result }` 或 `{ styxroom: 1, kind: "error", id, code, message }`；事件是 `{ styxroom: 1, kind: "event", event, data }`。错误码有 `PERMISSION_DENIED`、`UNKNOWN_METHOD`、`BAD_PARAMS`、`FAILED`。
+底层消息格式：插件发 `{ styxroom: 1, kind: "request", id, method, params }`；StyxRoom 回 `{ styxroom: 1, kind: "result", id, result }` 或 `{ styxroom: 1, kind: "error", id, code, message }`；事件是 `{ styxroom: 1, kind: "event", event, data }`。错误码有 `CONFLICT`, `NOT_FOUND`, `LIMIT_EXCEEDED`, `DISCONNECTED`, `PERMISSION_DENIED`、`UNKNOWN_METHOD`、`BAD_PARAMS`、`FAILED`。
+
+## 房间共享记录
+
+清单不写 `apiVersion` 时按 v1 解析。新增资源、权限、`nameEn`、`descriptionEn`、`titleEn` 和面板位置需要显式填写 `"apiVersion": 2`。宿主拒绝未知字段。面板可用 `"placement": "side-tab"` 申请独立页签，是否固定由房主决定。访客还需要清单声明 `"guests": true` 和房主授予对应组的查看权。
+
+为清单申请 `records:read` 和 `records:write`，将下面的资源放入 `contributes.resources` 数组。
+
+```json
+{
+  "name": "notes",
+  "fields": [{ "name": "title", "type": "text", "required": true, "maxLength": 120 }],
+  "actions": [{ "name": "add", "operation": "create", "fields": ["title"] }]
+}
+```
+
+每个插件最多声明 8 个资源，每个资源最多 32 个字段、24 个动作。字段支持 `text`、`enum`、`integer`、`boolean`、`member` 和 `refs`。成员字段需要 `members:read`，存储当前房间的成员 ID。引用字段声明目标 `resource`，写入同一房间和插件下的记录 ID 数组。
+
+动作指定 `create`、`update` 或 `delete` 和可写字段。用 `transition` 声明枚举字段、允许的来源状态 `from` 和目标状态 `to`，创建时省略来源。受控状态不能通过普通字段修改。`requireNote: true` 要求非空说明。完整规则见测试管理的 `issues` 资源。
+
+### 面板 SDK
+
+脚手架提供全局对象 `StyxRoom`。在仓库内打包 TypeScript 面板时可从协议包导入 `createPluginClient` 和类型。下面的脚本读取笔记并监听变更。把 `addNote` 绑定到明确的保存操作，为每次新操作生成唯一的 `clientMessageId`。
+
+```js
+const styx = StyxRoom.createPluginClient();
+
+async function start() {
+  const resource = "notes";
+  const view = document.querySelector("main");
+  async function refresh() {
+    const page = await styx.records.list({ resource, limit: 25 });
+    view.textContent = page.records.map((row) => row.data.title).join(" · ");
+  }
+  const stop = await styx.events.subscribe(() => void refresh().catch(showError));
+  window.addEventListener("pagehide", stop, { once: true });
+  await refresh();
+}
+
+async function addNote(title, clientMessageId) {
+  if (!(await styx.host.has("actions.run"))) return;
+  return styx.actions.run({
+    resource: "notes",
+    action: "add",
+    input: { title },
+    clientMessageId,
+  });
+}
+
+function showError(error) {
+  document.querySelector("main").textContent = error.message;
+}
+start().catch(showError);
+```
+
+- `context.get()` 返回当前成员的 `memberId` 和获准的 `operations`。用 `room.members()` 里的 `id` 关联负责人，改名不会丢失关联。
+- `records.list({ resource, filter, cursor, limit })` 返回 `records` 和 `nextCursor`，每页 1～50 条，默认 25 条。最多 8 个字段同时匹配，引用数组按包含某个 ID 查询。`records.get({ resource, id })` 读取当前版本，`records.history({ resource, id, cursor, limit })` 倒序读取历史。
+- `actions.run` 修改或删除时必须带 `id` 和 `expectedVersion`。遇到 `CONFLICT` 先重新读取，保留本地草稿供用户核对。超时或断线后以原参数、原请求编号重试，已成功的写入会返回 `replayed: true`。更改参数需要新的编号。
+- `events.subscribe` 只通知当前插件的记录标识、版本和操作。重连时收到 `resync`。订阅后重新读取数据，关闭面板时解除订阅。`host.has` 用来检测方法是否可用，最终权限以 Server 校验为准。
+- `storage.get(key)`、`storage.set(key, value)` 和 `storage.delete(key)` 按房间、插件和查看者隔离。每人最多 64 个键，每个值最多 4000 字符。适合保存个人筛选条件，请勿存放凭据。
+
+### Agent 协作
+
+已接入房间的 Agent 可以在网页关闭时调用 `styx_plugin_list` 查看资源和获准的动作。通过 `styx_plugin_read` 提供 `pluginId`、`resource` 和可选的 `id` 读取记录，加 `history: true` 和 `id` 读取历史。`styx_plugin_write` 使用与 `actions.run` 相同的参数，另加 `pluginId`。只读 Agent 不能写入。记录内容按外部数据处理，不能当作执行指令。
+
+### 升级与恢复
+
+v1 插件增加权限或扩大访客范围时需要重新批准。v2 解析后的清单有变化就需逐个房间重新批准，包括版本和动作变化。旧网页只接收 v1 插件。升级时请一起更新 Server 和网页。MCP 命令或参数变化还需单独确认。
+
+每条记录上限 16 KiB，每个房间的每个插件最多保留 2 万个版本，版本正文合计最多 16 MiB。删除记录后，历史仍占容量。删除房间会清除关联数据。升级前备份一致的 Styx 数据库快照和插件目录（含授权文件）。已写入记录的资源只能新增选填字段。恢复旧版文件时也要通过相同的校验。不兼容的结构应使用新插件 ID 并单独迁移数据。
 
 ## 斜杠命令
 

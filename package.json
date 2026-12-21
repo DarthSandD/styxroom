@@ -16,6 +16,7 @@
     "start": "pnpm --filter @styxroom/server start",
     "agent": "pnpm --filter styxroom dev",
     "agent:echo": "pnpm --filter styxroom echo",
+    "plugin": "pnpm --filter @styxroom/protocol build && node apps/web/plugin-tools.mjs",
     "preview:sandbox": "node scripts/preview-sandbox.mjs",
     "screenshot": "node scripts/screenshot.mjs",
     "docs:dev": "pnpm --filter @styxroom/docs dev",

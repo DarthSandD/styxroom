@@ -28,7 +28,7 @@ export type RoomSideState = {
 export type RoomSideStates = Record<string, RoomSideState>;
 
 export const MAX_ROOMS = 20;
-const TABS: readonly SidePanelTab[] = ["members", "whiteboard", "plugins"];
+const TABS: readonly SidePanelTab[] = ["members", "whiteboard", "plugins", "pinned"];
 
 export function roomSideStorageKey(username: string): string {
   return `styxroom.room-side.${username.toLocaleLowerCase()}`;

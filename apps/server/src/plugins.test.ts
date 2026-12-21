@@ -160,7 +160,7 @@ describe("插件原型", () => {
   });
 
   it("版本不兼容、id 和目录不一致的插件不加载", () => {
-    expect(new PluginRegistry({ dir, hostVersion: "0.3.0" }).list()[0]).toMatchObject({
+    expect(new PluginRegistry({ dir, hostVersion: "0.0.9" }).list()[0]).toMatchObject({
       state: "invalid",
     });
     mkdirSync(path.join(dir, "other"));
@@ -239,6 +239,26 @@ describe("插件 MCP 扩展点", () => {
     expect(written).toEqual({ claude: {}, codex: {} });
     expect(registry.list()[0]?.mcpServers[0]).toMatchObject({ state: "pending", providers: [] });
     expect(changes).toBe(4);
+  });
+
+  it("关闭本机 Agent 后拒绝安装，撤销时仍能清除旧 MCP", async () => {
+    await registry.grant("dice");
+    await registry.setMcp("dice", "dice", ["claude"]);
+    registry.setMcpWriter({
+      canInstall: false,
+      put: () => {
+        throw Error("unexpected install");
+      },
+      remove: (provider, entry) => {
+        delete written[provider]?.[entry];
+      },
+    });
+    expect(registry.canWriteMcp).toBe(false);
+    await expect(registry.setMcp("dice", "dice", ["codex"])).rejects.toMatchObject({
+      code: "PLUGIN_MCP_UNAVAILABLE",
+    });
+    await registry.revoke("dice");
+    expect(written).toEqual({ claude: {} });
   });
 
   it("写某个运行时失败时把这次写进去的撤回，批准记录不变", async () => {

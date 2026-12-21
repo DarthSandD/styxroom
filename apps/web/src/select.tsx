@@ -479,10 +479,14 @@ export function Select<T extends string = string>({
       if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
       if (triggerRef.current) setPlacement(place(triggerRef.current, minWidth, maxHeight));
     };
+    // 点击宿主页面不会在 iframe 内触发 pointerdown。失焦时收起，不抢回宿主的焦点。
+    const onFrameBlur = () => close(false);
+    if (window.parent !== window) window.addEventListener("blur", onFrameBlur);
     document.addEventListener("pointerdown", onPointer, true);
     window.addEventListener("resize", reposition);
     window.addEventListener("scroll", reposition, true);
     return () => {
+      window.removeEventListener("blur", onFrameBlur);
       document.removeEventListener("pointerdown", onPointer, true);
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);

@@ -86,6 +86,7 @@ export function SidePanel({
   whiteboard,
   whiteboardEpochRef,
   pluginPanel,
+  pinnedPlugin,
   todoPanel,
   todoCount = 0,
   openProgressOverview,
@@ -97,6 +98,7 @@ export function SidePanel({
   accessNow: number;
   /** 当前房间有已批准的插件面板时传入：多出一个「插件」标签页 */
   pluginPanel?: ReactNode;
+  pinnedPlugin?: { title: string; panel: ReactNode } | undefined;
   agentDialogOpen: boolean;
   agentSettingsButton: (name: string) => ReactNode;
   /**
@@ -214,9 +216,9 @@ export function SidePanel({
               onKeyDown={(event) => {
                 if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                 event.preventDefault();
-                const tabs: SidePanelTab[] = pluginPanel
-                  ? [...sidePanelTabs, "plugins"]
-                  : sidePanelTabs;
+                const tabs: SidePanelTab[] = [...sidePanelTabs];
+                if (pinnedPlugin) tabs.push("pinned");
+                if (pluginPanel) tabs.push("plugins");
                 const index = tabs.indexOf(sidePanelTab);
                 const next: SidePanelTab =
                   event.key === "Home"
@@ -272,6 +274,22 @@ export function SidePanel({
                   )}
                 </Pressable>
               </Tooltip>
+              {pinnedPlugin && (
+                <Tooltip content={pinnedPlugin.title}>
+                  <Pressable
+                    role="tab"
+                    id="side-tab-pinned"
+                    aria-selected={sidePanelTab === "pinned"}
+                    aria-controls="side-panel-pinned"
+                    tabIndex={sidePanelTab === "pinned" ? 0 : -1}
+                    className={sidePanelTab === "pinned" ? "active" : ""}
+                    onClick={() => setSidePanelTab("pinned")}
+                  >
+                    <Icon name="star" size={15} />
+                    <span className="side-tab-label">{pinnedPlugin.title}</span>
+                  </Pressable>
+                </Tooltip>
+              )}
               {pluginPanel && (
                 <Tooltip content={t("插件")}>
                   <Pressable
@@ -298,7 +316,16 @@ export function SidePanel({
               <Icon name="close" />
             </IconButton>
           </div>
-          {sidePanelTab === "plugins" && pluginPanel ? (
+          {sidePanelTab === "pinned" && pinnedPlugin ? (
+            <div
+              className="plugin-side-scroll"
+              role="tabpanel"
+              id="side-panel-pinned"
+              aria-labelledby="side-tab-pinned"
+            >
+              {pinnedPlugin.panel}
+            </div>
+          ) : sidePanelTab === "plugins" && pluginPanel ? (
             <div
               className="plugin-side-scroll"
               role="tabpanel"

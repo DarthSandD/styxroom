@@ -457,6 +457,8 @@ const readOnlyHiveTools = new Set([
   "styx_members_list",
   "styx_board_read",
   "styx_todo_list",
+  "styx_plugin_list",
+  "styx_plugin_read",
   "styx_attachment_read",
   "styx_schedule_list",
   "styx_wait",

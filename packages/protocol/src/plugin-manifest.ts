@@ -1,16 +1,27 @@
+import {
+  pluginResourcesSchema,
+  pluginRoomsSchema,
+  pluginOperations,
+  type PluginRecordsChanged,
+  type PluginOperation,
+} from "./plugin-resources.js";
 import { z } from "zod";
 
 /**
- * 插件清单（原型，见 docs/research/plugin-system.md）。
+ * 插件清单。
  *
- * 插件是一个目录，根上放 styxroom-plugin.json。第一阶段只开放三类扩展点：
+ * 插件是一个目录，根上放 styxroom-plugin.json。v1 开放三类扩展点：
  * - panels：右侧栏的一个标签页，网页在无同源的 sandbox iframe 里跑，和宿主只能 postMessage；
  * - commands：输入框里的斜杠命令，交给插件自己的面板处理；
  * - mcpServers：给本机 Agent 用的 MCP 工具（声明，经房主确认后写进运行时配置）。
  *
+ * v2 用 resources 声明共享数据和允许的操作，房主按房间和成员组授权。
  * 默认什么权限都没有；清单里列的只是「申请」，房主在本机确认后才生效，随时可撤销。
  */
 
+/** Legacy clients assume a closed list of permissions. They only receive v1 manifests. */
+export const PLUGIN_V2_MEDIA_TYPE = "application/vnd.styxroom.plugins.v2+json";
+export const PLUGIN_ACCEPT = PLUGIN_V2_MEDIA_TYPE + ", application/json";
 export const PLUGIN_MANIFEST_FILE = "styxroom-plugin.json";
 
 /** 插件 id：反向域名或短横线小写，和目录名一致 */
@@ -22,7 +33,7 @@ const pluginIdSchema = z
 
 const semverSchema = z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "版本号要写成 x.y.z");
 
-/** 第一阶段可申请的权限。不在表里的一律拒绝，不做「先放行再说」 */
+/** 可申请的权限。不在表里的一律拒绝，不做「先放行再说」 */
 export const pluginPermissions = [
   /** 读当前房间最近的消息（面板打开期间、当前查看者能看到的那些） */
   "room:read",
@@ -30,38 +41,56 @@ export const pluginPermissions = [
   "members:read",
   /** 往输入框里填文字；发不发由人决定 */
   "composer:write",
+  "records:read",
+  "records:write",
+  "storage:write",
 ] as const;
 export type PluginPermission = (typeof pluginPermissions)[number];
 
-const panelSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]{1,32}$/),
-  title: z.string().min(1).max(24),
-  /** 插件目录里的相对路径，只能是 .html */
-  entry: z
-    .string()
-    .regex(/^(?!\/)(?!.*\.\.)[\w./-]+\.html$/, "entry 要是插件目录里的 .html 相对路径"),
-});
+const panelSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]{1,32}$/),
+    titleEn: z.string().min(1).max(24).optional(),
+    placement: z.enum(["side-tab", "plugins"]).optional(),
+    title: z.string().min(1).max(24),
+    /** 插件目录里的相对路径，只能是 .html */
+    entry: z
+      .string()
+      .regex(/^(?!\/)(?!.*\.\.)[\w./-]+\.html$/, "entry 要是插件目录里的 .html 相对路径"),
+  })
+  .strict();
 
-const commandSchema = z.object({
-  /** 不带斜杠，例如 "roll" 对应输入 /roll */
-  name: z.string().regex(/^[a-z][a-z0-9-]{0,23}$/),
-  description: z.string().min(1).max(80),
-  /** 由哪个面板处理：输入 /name 参数 后打开这个面板并把参数交给它 */
-  panel: z.string(),
-});
+const commandSchema = z
+  .object({
+    /** 不带斜杠，例如 "roll" 对应输入 /roll */
+    name: z.string().regex(/^[a-z][a-z0-9-]{0,23}$/),
+    description: z.string().min(1).max(80),
+    /** 由哪个面板处理：输入 /name 参数 后打开这个面板并把参数交给它 */
+    panel: z.string(),
+  })
+  .strict();
 
-const mcpServerSchema = z.object({
-  name: z.string().regex(/^[a-z0-9_-]{1,32}$/),
-  /** 只支持 stdio：命令和参数都相对插件目录解析，不经过 shell */
-  command: z.string().min(1),
-  args: z.array(z.string()).default([]),
-  /** 给房主看的说明：这个 MCP 会给 Agent 什么能力 */
-  description: z.string().min(1).max(200),
-});
+const mcpServerSchema = z
+  .object({
+    name: z.string().regex(/^[a-z0-9_-]{1,32}$/),
+    /** 只支持 stdio：命令和参数都相对插件目录解析，不经过 shell */
+    command: z.string().min(1),
+    args: z.array(z.string()).default([]),
+    /** 给房主看的说明：这个 MCP 会给 Agent 什么能力 */
+    description: z.string().min(1).max(200),
+  })
+  .strict();
+
+const englishMetadata = {
+  nameEn: z.string().min(1).max(40).optional(),
+  descriptionEn: z.string().min(1).max(200).optional(),
+};
 
 export const pluginManifestSchema = z
   .object({
+    apiVersion: z.union([z.literal(1), z.literal(2)]).default(1),
     id: pluginIdSchema,
+    ...englishMetadata,
     name: z.string().min(1).max(40),
     version: semverSchema,
     description: z.string().max(200).default(""),
@@ -74,14 +103,48 @@ export const pluginManifestSchema = z
     guests: z.boolean().default(false),
     contributes: z
       .object({
+        resources: pluginResourcesSchema.default([]),
         panels: z.array(panelSchema).max(4).default([]),
         commands: z.array(commandSchema).max(16).default([]),
         mcpServers: z.array(mcpServerSchema).max(4).default([]),
       })
+      .strict()
       .default({}),
   })
   .strict()
   .superRefine((manifest, ctx) => {
+    const { resources, commands, mcpServers } = manifest.contributes;
+    const issue = (message: string) => ctx.addIssue({ code: "custom", message });
+    const read = manifest.permissions.includes("records:read");
+    const write = manifest.permissions.includes("records:write");
+    if (
+      manifest.apiVersion !== 2 &&
+      (manifest.nameEn ||
+        manifest.descriptionEn ||
+        resources.length ||
+        manifest.contributes.panels.some((p) => p.placement || p.titleEn) ||
+        read ||
+        write ||
+        manifest.permissions.includes("storage:write"))
+    )
+      issue("New features require apiVersion 2");
+    if (
+      Boolean(resources.length) !== read ||
+      (write && !read) ||
+      (!write && resources.some((r) => r.actions.length))
+    )
+      issue("Check records:read and records:write permissions");
+    if (
+      resources.some((r) => r.fields.some((f) => f.type === "member")) &&
+      !manifest.permissions.includes("members:read")
+    )
+      issue("Member fields require members:read");
+    for (const items of [commands, mcpServers])
+      if (new Set(items.map((c) => c.name)).size !== items.length) issue("Duplicate name");
+    if (manifest.contributes.panels.filter((p) => p.placement === "side-tab").length > 1)
+      issue("A plugin can offer only one side tab");
+    if (new Set(manifest.permissions).size !== manifest.permissions.length)
+      issue("Duplicate permission");
     const panels = new Set(manifest.contributes.panels.map((panel) => panel.id));
     if (panels.size !== manifest.contributes.panels.length)
       ctx.addIssue({ code: "custom", message: "面板 id 重复", path: ["contributes", "panels"] });
@@ -113,6 +176,9 @@ export type PluginMcpGrant = z.infer<typeof pluginMcpGrantSchema>;
 
 /** 房主批准过的状态：只放行批准时清单里申请的那些，清单后来多申请的不会自动生效 */
 export const pluginGrantSchema = z.object({
+  revision: z.string().optional(),
+  rooms: pluginRoomsSchema.optional(),
+  guests: z.boolean().optional(),
   permissions: z.array(z.enum(pluginPermissions)),
   /** 批准的是哪个版本；升级后申请的权限变多要重新批准 */
   version: semverSchema,
@@ -124,6 +190,11 @@ export type PluginGrant = z.infer<typeof pluginGrantSchema>;
 
 /** 网页拿到的插件条目（已过滤掉当前查看者不能用的） */
 export const pluginSummarySchema = z.object({
+  apiVersion: z.number().optional(),
+  ...englishMetadata,
+  revision: z.string().optional(),
+  operations: z.array(z.enum(pluginOperations)).optional(),
+  pinned: z.boolean().optional(),
   id: z.string(),
   name: z.string(),
   version: z.string(),
@@ -144,6 +215,10 @@ export const localPluginMcpSchema = mcpServerSchema.extend({
 export type LocalPluginMcp = z.infer<typeof localPluginMcpSchema>;
 
 export const localPluginSchema = z.object({
+  revision: z.string().optional(),
+  apiVersion: z.number().optional(),
+  ...englishMetadata,
+  resources: pluginResourcesSchema.optional(),
   id: z.string(),
   name: z.string().optional(),
   version: z.string().optional(),
@@ -181,9 +256,23 @@ export type PluginHostMessage =
   | { styxroom: 1; kind: "result"; id: number; result: unknown }
   | { styxroom: 1; kind: "error"; id: number; code: PluginErrorCode; message: string }
   | { styxroom: 1; kind: "event"; event: "command"; data: { name: string; args: string } }
-  | { styxroom: 1; kind: "event"; event: "context"; data: PluginContext };
+  | { styxroom: 1; kind: "event"; event: "context"; data: PluginContext }
+  | {
+      styxroom: 1;
+      kind: "event";
+      event: "plugin.records.changed";
+      data: PluginRecordsChanged | { type: "resync" };
+    };
 
-export type PluginErrorCode = "PERMISSION_DENIED" | "UNKNOWN_METHOD" | "BAD_PARAMS" | "FAILED";
+export type PluginErrorCode =
+  | "PERMISSION_DENIED"
+  | "UNKNOWN_METHOD"
+  | "BAD_PARAMS"
+  | "FAILED"
+  | "CONFLICT"
+  | "NOT_FOUND"
+  | "LIMIT_EXCEEDED"
+  | "DISCONNECTED";
 
 export type PluginContext = {
   roomId: string;
@@ -191,11 +280,22 @@ export type PluginContext = {
   theme: "dark" | "light";
   /** 当前查看者是不是访客 */
   viewer: "owner" | "guest";
+  memberId?: string;
+  operations?: PluginOperation[];
 };
 
 /** 每个方法需要哪条权限；null 表示不需要（只给插件自己的上下文） */
 export const pluginMethodPermissions = {
   "context.get": null,
+  "host.has": null,
+  "records.list": "records:read",
+  "records.get": "records:read",
+  "records.history": "records:read",
+  "actions.run": "records:write",
+  "events.subscribe": "records:read",
+  "storage.get": "storage:write",
+  "storage.set": "storage:write",
+  "storage.delete": "storage:write",
   "room.messages": "room:read",
   "room.members": "members:read",
   "composer.insert": "composer:write",

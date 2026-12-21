@@ -245,6 +245,23 @@ export type InvocationReport = {
 };
 
 export type ServerEvent =
+  | { type: "plugins.changed" }
+  | {
+      type: "plugin.result";
+      roomId: string;
+      requestId: string;
+      result?: unknown;
+      error?: { code: string; message: string };
+    }
+  | {
+      type: "plugin.records.changed";
+      roomId: string;
+      pluginId: string;
+      resource: string;
+      id: string;
+      version: number;
+      operation: "create" | "update" | "delete";
+    }
   | {
       type: "room.snapshot";
       self: Participant;

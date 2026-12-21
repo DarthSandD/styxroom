@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PLUGIN_ACCEPT } from "@styxroom/protocol";
 import { confirmAction } from "./confirm-dialog";
 import type {
   LocalPlugin,
@@ -10,14 +11,21 @@ import type {
 import { agentProviderLabel } from "./agent-setup";
 import { Button } from "./button";
 import { DocsLink } from "./docs-link";
-import { localized, t } from "./i18n";
+import { getLocale, localized, t } from "./i18n";
 import { createPluginHost, type PluginHostApi } from "./plugin-host";
 import "./styles/plugins.css";
 import { Checkbox } from "./checkbox";
-import { Pressable } from "./pressable";
+import { Select } from "./select";
+import type { PluginChannel } from "./plugin-channel";
+import {
+  PluginAccessEditor,
+  pluginDisplayName,
+  type PluginApproval,
+  type PluginRoomOption,
+} from "./plugin-access";
 
 /**
- * 插件（docs/research/plugin-system.md 第一阶段）在网页上的三处：
+ * 插件在网页上的三处：
  * - 右侧栏「插件」标签页：已批准插件的面板，跑在无同源的 sandbox iframe 里，只能经 postMessage 网关调宿主；
  * - 输入框的 /命令：交给声明它的面板处理，结果只填进输入框；
  * - 设置 ·「插件」：本机房主列出、批准、撤销，逐个确认 MCP 写进哪些运行时。
@@ -26,13 +34,19 @@ import { Pressable } from "./pressable";
 /** 权限说明：设置页和面板头部共用，房主批准前看得懂每条意味着什么 */
 export const pluginPermissionText: Record<PluginPermission, { label: string; detail: string }> =
   localized(() => ({
+    "records:read": { label: t("读取共享记录"), detail: t("可见当前房间里这个插件的记录和历史。") },
+    "records:write": {
+      label: t("修改共享记录"),
+      detail: t("只允许执行已授权的动作，删除需单独勾选。"),
+    },
+    "storage:write": { label: t("保存个人偏好"), detail: t("仅限你在本房间使用的这个插件。") },
     "room:read": {
       label: t("读取当前房间的消息"),
       detail: t("面板打开期间，读你在这个房间能看到的最近 50 条消息。"),
     },
     "members:read": {
       label: t("读取房间成员"),
-      detail: t("成员的名字、是人还是 Agent、是否在线。"),
+      detail: t("成员编号、名字、类型和在线状态。"),
     },
     "composer:write": {
       label: t("往输入框里填文字"),
@@ -43,6 +57,33 @@ export const pluginPermissionText: Record<PluginPermission, { label: string; det
 export type PluginPanelKey = `${string}/${string}`;
 export const pluginPanelKey = (pluginId: string, panelId: string): PluginPanelKey =>
   `${pluginId}/${panelId}`;
+
+/** 最多一个固定页签，其余面板仍可从插件页选择。 */
+function panelTitle(panel: PluginSummary["panels"][number]) {
+  return getLocale() === "en" ? (panel.titleEn ?? panel.title) : panel.title;
+}
+export function pluginLayout(plugins: PluginSummary[]) {
+  const pinned = plugins.find(
+    (p) => p.pinned && p.panels.some((panel) => panel.placement === "side-tab"),
+  );
+  const panel = pinned?.panels.find((p) => p.placement === "side-tab");
+  const rest = plugins
+    .map((plugin) =>
+      plugin === pinned ? { ...plugin, panels: plugin.panels.filter((p) => p !== panel) } : plugin,
+    )
+    .filter((p) => p.panels.length);
+  return {
+    pinned:
+      pinned && panel
+        ? {
+            key: pluginPanelKey(pinned.id, panel.id),
+            title: panelTitle(panel),
+            plugin: { ...pinned, panels: [panel] },
+          }
+        : undefined,
+    rest,
+  };
+}
 
 /** 当前房间能用的插件；旧版 Server、关掉插件时没有这个接口，当作没有插件 */
 export function useRoomPlugins({
@@ -57,15 +98,20 @@ export function useRoomPlugins({
   /** 收到 plugins.changed 时加一，重新取 */
   version: number;
 }): PluginSummary[] {
-  const [plugins, setPlugins] = useState<PluginSummary[]>([]);
+  const [loaded, setLoaded] = useState<{
+    base: string;
+    roomId: string;
+    authToken: string;
+    plugins: PluginSummary[];
+  }>();
   useEffect(() => {
     if (!authToken) {
-      setPlugins([]);
+      setLoaded(undefined);
       return;
     }
     let cancelled = false;
     fetch(`${base}/api/rooms/${encodeURIComponent(roomId)}/plugins`, {
-      headers: { Authorization: `Bearer ${authToken}` },
+      headers: { Authorization: `Bearer ${authToken}`, Accept: PLUGIN_ACCEPT },
     })
       .then(async (response) => {
         if (!response.ok) return [];
@@ -73,13 +119,18 @@ export function useRoomPlugins({
       })
       .catch(() => [] as PluginSummary[])
       .then((next) => {
-        if (!cancelled) setPlugins(next);
+        if (!cancelled) setLoaded({ base, roomId, authToken, plugins: next });
       });
     return () => {
       cancelled = true;
     };
   }, [base, authToken, roomId, version]);
-  return plugins;
+  return loaded &&
+    loaded.base === base &&
+    loaded.authToken === authToken &&
+    loaded.roomId === roomId
+    ? loaded.plugins
+    : [];
 }
 
 /** 斜杠命令交给面板：nonce 让同一条命令连着输两次也会再送一次 */
@@ -88,6 +139,8 @@ export type PluginCommandDispatch = {
   name: string;
   args: string;
   nonce: number;
+  roomId: string;
+  onDelivered: () => void;
 };
 
 /** 右侧栏「插件」标签页的内容：多个面板时上面一排切换，下面是当前面板 */
@@ -101,6 +154,7 @@ export function PluginSidePanel({
   roomId,
   context,
   api,
+  channel,
 }: {
   plugins: PluginSummary[];
   active: PluginPanelKey | undefined;
@@ -111,6 +165,7 @@ export function PluginSidePanel({
   roomId: string;
   context: PluginContext;
   api: Omit<PluginHostApi, "context">;
+  channel?: PluginChannel;
 }) {
   const panels = plugins.flatMap((plugin) =>
     plugin.panels.map((panel) => ({ plugin, panel, key: pluginPanelKey(plugin.id, panel.id) })),
@@ -125,38 +180,47 @@ export function PluginSidePanel({
   return (
     <div className="plugin-side">
       {panels.length > 1 && (
-        <div className="plugin-side-switch" role="group" aria-label={t("插件面板")}>
-          {panels.map((item) => (
-            <Pressable
-              key={item.key}
-              aria-pressed={item.key === current.key}
-              onClick={() => setActive(item.key)}
-            >
-              {item.panel.title}
-            </Pressable>
-          ))}
+        <Select
+          aria-label={t("插件面板")}
+          value={current.key}
+          onChange={setActive}
+          options={panels.map((item) => ({
+            value: item.key,
+            label: panelTitle(item.panel),
+            description: pluginDisplayName(item.plugin),
+          }))}
+        />
+      )}
+      {current.plugin.apiVersion !== 2 && (
+        <div className="plugin-side-meta">
+          <strong>{current.plugin.name}</strong>
+          <small>
+            {current.plugin.permissions.length
+              ? current.plugin.permissions
+                  .map((permission) => pluginPermissionText[permission].label)
+                  .join(" · ")
+              : t("没有申请任何权限")}
+          </small>
         </div>
       )}
-      <div className="plugin-side-meta">
-        <strong>{current.plugin.name}</strong>
-        <small>
-          {current.plugin.permissions.length
-            ? current.plugin.permissions
-                .map((permission) => pluginPermissionText[permission].label)
-                .join(" · ")
-            : t("没有申请任何权限")}
-        </small>
-      </div>
       <PluginFrame
-        key={`${current.key}@${current.plugin.version}:${current.plugin.permissions.join(",")}`}
+        key={JSON.stringify([
+          roomId,
+          current.key,
+          current.plugin.version,
+          current.plugin.revision,
+          current.plugin.permissions,
+          current.plugin.operations,
+        ])}
+        channel={channel}
         plugin={current.plugin}
         panelId={current.panel.id}
-        title={current.panel.title}
-        command={command?.key === current.key ? command : undefined}
+        title={panelTitle(current.panel)}
+        command={command?.roomId === roomId && command.key === current.key ? command : undefined}
         base={base}
         authToken={authToken}
         roomId={roomId}
-        context={context}
+        context={{ ...context, operations: current.plugin.operations }}
         api={api}
       />
     </div>
@@ -173,6 +237,7 @@ function PluginFrame({
   roomId,
   context,
   api,
+  channel,
 }: {
   plugin: PluginSummary;
   panelId: string;
@@ -183,6 +248,7 @@ function PluginFrame({
   roomId: string;
   context: PluginContext;
   api: Omit<PluginHostApi, "context">;
+  channel?: PluginChannel;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [url, setUrl] = useState<string>();
@@ -222,7 +288,7 @@ function PluginFrame({
     };
   }, [base, authToken, roomId, plugin.id, panelId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame || !url) return;
     loadedRef.current = false;
@@ -231,32 +297,40 @@ function PluginFrame({
       plugin,
       api: {
         context: () => contextRef.current,
+        ...(channel ? { call: (request) => channel.call(roomId, plugin.id, request) } : {}),
         messages: (limit) => apiRef.current.messages(limit),
         members: () => apiRef.current.members(),
         insertIntoComposer: (text) => apiRef.current.insertIntoComposer(text),
       },
     });
+    const stop = channel?.watch(roomId, plugin.id, host.dispatchChange);
     hostRef.current = host;
     return () => {
+      stop?.();
       host.dispose();
       hostRef.current = undefined;
     };
     // plugin 换了权限或版本时外层 key 会变，整个 iframe 重建
-  }, [url]);
+  }, [url, channel, roomId, plugin.id]);
 
   const deliver = useCallback(() => {
     const next = commandRef.current;
     if (!next || !loadedRef.current || deliveredRef.current === next.nonce) return;
     deliveredRef.current = next.nonce;
     hostRef.current?.dispatchCommand(next.name, next.args);
+    next.onDelivered();
   }, []);
   useEffect(deliver, [command, deliver]);
 
-  // 主题、语言变了告诉面板
-  const contextKey = `${context.roomId}|${context.locale}|${context.theme}|${context.viewer}`;
+  // 仅在获准读取成员的新版面板中，成员名称或状态变化也会刷新上下文。
+  const membersKey =
+    plugin.apiVersion === 2 && plugin.permissions.includes("members:read")
+      ? JSON.stringify(api.members())
+      : "";
+  const contextKey = `${context.roomId}|${context.locale}|${context.theme}|${context.viewer}|${context.memberId}`;
   useEffect(() => {
     if (loadedRef.current) hostRef.current?.dispatchContext(contextRef.current);
-  }, [contextKey]);
+  }, [contextKey, membersKey]);
 
   if (error)
     return (
@@ -287,8 +361,13 @@ function PluginFrame({
 /* ---------------- 设置 · 插件 ---------------- */
 
 export type LocalPluginsApi = {
-  plugins(): Promise<{ dir: string; mcpProviders: PluginMcpProvider[]; plugins: LocalPlugin[] }>;
-  grantPlugin(id: string): Promise<LocalPlugin>;
+  plugins(): Promise<{
+    rooms?: PluginRoomOption[];
+    dir: string;
+    mcpProviders: PluginMcpProvider[];
+    plugins: LocalPlugin[];
+  }>;
+  grantPlugin(id: string, approval?: PluginApproval): Promise<LocalPlugin>;
   revokePlugin(id: string): Promise<void>;
   setPluginMcp(id: string, name: string, providers: PluginMcpProvider[]): Promise<LocalPlugin>;
 };
@@ -350,9 +429,7 @@ export function PluginsSettingsPanel({ api }: { api: LocalPluginsApi }) {
       <div className="settings-panel-heading">
         <h3>{t("插件")}</h3>
         <p>
-          {t(
-            "插件可以在右侧栏加一个面板、在输入框加 / 命令、给本机 Agent 加 MCP 工具。默认什么权限都没有，你批准后才生效，随时可以撤销。",
-          )}{" "}
+          {t("插件可以添加侧栏面板、共享记录、斜杠命令和本机工具。批准后生效，随时可以撤销。")}{" "}
           <DocsLink to="plugins">{t("插件开发")}</DocsLink>
         </p>
       </div>
@@ -376,17 +453,22 @@ export function PluginsSettingsPanel({ api }: { api: LocalPluginsApi }) {
             <PluginRow
               key={plugin.id}
               plugin={plugin}
+              rooms={data.rooms ?? []}
+              others={data.plugins.filter(
+                (item) => item.id !== plugin.id && item.state === "enabled",
+              )}
               providers={data.mcpProviders}
               busy={acting === plugin.id}
-              onGrant={() =>
+              onGrant={(approval) =>
                 run(plugin.id, async () => {
-                  await api.grantPlugin(plugin.id);
-                  return t("已批准 {0}。", { 0: plugin.name ?? plugin.id });
+                  if (approval) await api.grantPlugin(plugin.id, approval);
+                  else await api.grantPlugin(plugin.id);
+                  return t("已批准 {0}。", { 0: pluginDisplayName(plugin) });
                 })
               }
               onRevoke={async () => {
                 const confirmed = await confirmAction({
-                  title: t("撤销 {0}？", { 0: plugin.name ?? plugin.id }),
+                  title: t("撤销 {0}？", { 0: pluginDisplayName(plugin) }),
                   message: t("打开着的面板会关掉，/ 命令失效，它写进运行时的 MCP 也会删掉。"),
                   confirmLabel: t("撤销"),
                   danger: true,
@@ -394,7 +476,7 @@ export function PluginsSettingsPanel({ api }: { api: LocalPluginsApi }) {
                 if (!confirmed) return;
                 run(plugin.id, async () => {
                   await api.revokePlugin(plugin.id);
-                  return t("已撤销 {0}。", { 0: plugin.name ?? plugin.id });
+                  return t("已撤销 {0}。", { 0: pluginDisplayName(plugin) });
                 });
               }}
               onSetMcp={(name, providers) =>
@@ -426,16 +508,22 @@ function PluginRow({
   providers,
   busy,
   onGrant,
+  rooms,
+  others,
   onRevoke,
   onSetMcp,
 }: {
   plugin: LocalPlugin;
   providers: PluginMcpProvider[];
   busy: boolean;
-  onGrant: () => void;
+  onGrant: (approval?: PluginApproval) => void;
+  rooms: PluginRoomOption[];
+  others: LocalPlugin[];
   onRevoke: () => void;
   onSetMcp: (name: string, providers: PluginMcpProvider[]) => void;
 }) {
+  const description =
+    (getLocale() === "en" ? plugin.descriptionEn : undefined) ?? plugin.description;
   const added = plugin.grant
     ? plugin.requested.filter((permission) => !plugin.grant!.permissions.includes(permission))
     : [];
@@ -444,13 +532,13 @@ function PluginRow({
     <li className={`plugin-row ${plugin.state}`} aria-labelledby={headingId}>
       <div className="plugin-row-head">
         <span className="plugin-row-title">
-          <strong id={headingId}>{plugin.name ?? plugin.id}</strong>
+          <strong id={headingId}>{pluginDisplayName(plugin)}</strong>
           {plugin.version && <small>v{plugin.version}</small>}
           {plugin.author && <small>{plugin.author}</small>}
         </span>
         <span className={`plugin-state ${plugin.state}`}>{stateText[plugin.state]}</span>
       </div>
-      {plugin.description && <p className="plugin-row-desc">{plugin.description}</p>}
+      {description && <p className="plugin-row-desc">{description}</p>}
       {plugin.state === "invalid" ? (
         <p className="settings-note error">{plugin.problem}</p>
       ) : (
@@ -480,24 +568,44 @@ function PluginRow({
                 <dd>
                   {[
                     ...(plugin.panels ?? []).map((panel) =>
-                      t("侧栏面板「{0}」", { 0: panel.title }),
+                      t("侧栏面板「{0}」", { 0: panelTitle(panel) }),
                     ),
                     ...(plugin.commands ?? []).map((command) => `/${command.name}`),
                   ].join(" · ")}
                 </dd>
               </>
             )}
-            <dt>{t("谁能看到")}</dt>
-            <dd>{plugin.guests ? t("你和凭邀请进来的访客") : t("只有你（访客看不到）")}</dd>
+            {plugin.apiVersion !== 2 && (
+              <>
+                <dt>{t("谁能看到")}</dt>
+                <dd>{plugin.guests ? t("你和凭邀请进来的访客") : t("只有你（访客看不到）")}</dd>
+              </>
+            )}
+            {plugin.resources?.map((resource) => (
+              <div key={resource.name} className="plugin-actions">
+                <dt>{resource.name}</dt>
+                <dd>{resource.actions.map((a) => a.name).join(" · ") || t("只读")}</dd>
+              </div>
+            ))}
           </dl>
           {plugin.state === "needs-approval" && added.length > 0 && (
             <p className="settings-note warning">
               {t("新版本多申请了权限，重新批准前整个插件停用。")}
             </p>
           )}
+          {plugin.apiVersion === 2 && (
+            <PluginAccessEditor
+              key={plugin.revision}
+              plugin={plugin}
+              rooms={rooms}
+              busy={busy}
+              others={others}
+              save={onGrant}
+            />
+          )}
           <div className="plugin-row-actions">
-            {plugin.state === "needs-approval" && (
-              <Button size="sm" variant="primary" disabled={busy} onClick={onGrant}>
+            {plugin.apiVersion !== 2 && plugin.state === "needs-approval" && (
+              <Button size="sm" variant="primary" disabled={busy} onClick={() => onGrant()}>
                 {plugin.grant ? t("重新批准") : t("批准")}
               </Button>
             )}
