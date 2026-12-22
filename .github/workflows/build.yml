@@ -25,6 +25,11 @@ jobs:
 
       - run: pnpm build
 
+      - name: Run targeted unit tests
+        run: |
+          pnpm --filter styxroom exec vitest run src/trace.test.ts
+          pnpm --filter @styxroom/web exec vitest run src/model-picker.test.tsx
+
       - name: Verify the CLI entry point
         run: |
           test -f packages/styxroom/dist/cli.js || (echo "dist/cli.js missing" >&2; exit 1)
