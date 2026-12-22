@@ -260,7 +260,8 @@ export function formatContext(tokens: number): string {
     const value = tokens / (tokens % 1_048_576 === 0 ? 1_048_576 : 1_000_000);
     return `${Math.round(value * 10) / 10}M`;
   }
-  const value = tokens / (tokens % 1024 === 0 ? 1024 : 1000);
+  // Whole thousands (128000, 256000) are also divisible by 1024; label them 128K/256K, not 125K/250K.
+  const value = tokens / (tokens % 1000 !== 0 && tokens % 1024 === 0 ? 1024 : 1000);
   return `${Math.round(value)}K`;
 }
 

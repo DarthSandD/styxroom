@@ -280,6 +280,10 @@ describe("ModelPicker with models.dev info", () => {
     expect(formatContext(1_048_576)).toBe("1M");
     expect(formatContext(1_000_000)).toBe("1M");
     expect(formatContext(131_072)).toBe("128K");
+    expect(formatContext(128_000)).toBe("128K");
+    expect(formatContext(256_000)).toBe("256K");
+    expect(formatContext(512_000)).toBe("512K");
+    expect(formatContext(262_144)).toBe("256K");
   });
 });
 

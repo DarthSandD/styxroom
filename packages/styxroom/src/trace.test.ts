@@ -51,6 +51,8 @@ describe("execution trace", () => {
     expect(step.text).toHaveLength(2000);
     expect(claudeToolSummary("Grep", { pattern: "TODO", path: "src" })).toBe("TODO  in src");
     expect(claudeToolSummary("mcp__styx__styx_board_update", {})).toBe("styx_board_update");
+    expect(claudeToolSummary("mcp__styx", {})).toBe("mcp__styx");
+    expect(claudeToolSummary("mcp__other", {})).toBe("mcp__other");
   });
 
   it("turns Claude stream-json into ordered steps: thinking, interim text, tool start and result", () => {
