@@ -564,8 +564,10 @@ export function claudeToolSummary(name: string, input: Record<string, unknown>):
   }
   if (name.startsWith("mcp__")) {
     const [, server, tool] = name.split("__");
+    // Namespace-only MCP names (no tool part) must not yield undefined summaries.
+    if (!server || !tool) return name;
     // Styx 自己的工具不必再带服务名
-    const label = server === "styx" ? tool! : `${server}.${tool}`;
+    const label = server === "styx" ? tool : `${server}.${tool}`;
     return pick ? `${label}  ${pick}` : label;
   }
   return pick ?? "";
