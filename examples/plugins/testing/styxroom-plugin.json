@@ -1,0 +1,84 @@
+{
+  "apiVersion": 2,
+  "id": "testing",
+  "name": "测试管理",
+  "nameEn": "Test management",
+  "descriptionEn": "Track issues, fixes and retests. Assigning an agent does not start a task.",
+  "description": "跟踪问题、修复和每轮回归。指派只记录负责人。",
+  "author": "StyxRoom",
+  "version": "1.0.0",
+  "engines": { "styxroom": ">=0.1.0" },
+  "guests": true,
+  "permissions": ["members:read", "records:read", "records:write"],
+  "contributes": {
+    "panels": [
+      {
+        "id": "issues",
+        "title": "测试",
+        "titleEn": "Testing",
+        "entry": "panel.html",
+        "placement": "side-tab"
+      }
+    ],
+    "commands": [{ "name": "issue", "description": "登记测试问题", "panel": "issues" }],
+    "resources": [
+      {
+        "name": "labels",
+        "fields": [{ "name": "name", "type": "text", "required": true, "maxLength": 24 }],
+        "actions": [{ "name": "create", "operation": "create", "fields": ["name"] }]
+      },
+      {
+        "name": "issues",
+        "fields": [
+          { "name": "title", "type": "text", "required": true, "maxLength": 160 },
+          { "name": "description", "type": "text", "maxLength": 2000 },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": ["open", "review", "returned", "closed"]
+          },
+          { "name": "assignee", "type": "member" },
+          { "name": "labels", "type": "refs", "resource": "labels" }
+        ],
+        "actions": [
+          {
+            "name": "report",
+            "operation": "create",
+            "fields": ["title", "description", "assignee", "labels"],
+            "transition": { "field": "status", "to": "open" }
+          },
+          {
+            "name": "edit",
+            "operation": "update",
+            "fields": ["title", "description", "assignee", "labels"]
+          },
+          {
+            "name": "fix",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["open", "returned"], "to": "review" }
+          },
+          {
+            "name": "return",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["review"], "to": "returned" }
+          },
+          {
+            "name": "pass",
+            "operation": "update",
+            "transition": { "field": "status", "from": ["review"], "to": "closed" }
+          },
+          {
+            "name": "reopen",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["closed"], "to": "open" }
+          },
+          { "name": "delete", "operation": "delete" }
+        ]
+      }
+    ]
+  }
+}

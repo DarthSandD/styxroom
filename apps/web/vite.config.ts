@@ -7,6 +7,7 @@ import react from "@vitejs/plugin-react";
 import { styxDevStatus } from "./dev-status-plugin";
 import { pptxPreviewPatches } from "./pptx-preview-plugin";
 import { styxFavicon } from "./favicon-plugin";
+import { bundledTestingPlugin } from "./testing-plugin-build";
 import { styxPrecompress } from "./compress-plugin";
 
 const version = (
@@ -31,6 +32,7 @@ export default defineConfig({
     aiIns(),
     react(),
     styxDevStatus(),
+    bundledTestingPlugin(),
     styxFavicon(),
     pptxPreviewPatches(),
     // 构建产物旁边放 .br / .gz，Server 直接发压好的（apps/server/src/app.ts 的 fastifyStatic）

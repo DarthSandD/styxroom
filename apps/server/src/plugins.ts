@@ -1,17 +1,25 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   createReadStream,
+  mkdirSync,
+  renameSync,
+  writeFileSync,
   existsSync,
   readdirSync,
   readFileSync,
   realpathSync,
   statSync,
 } from "node:fs";
-import { mkdir, rename, writeFile } from "node:fs/promises";
+
 import path from "node:path";
 import {
   PLUGIN_MANIFEST_FILE,
+  PLUGIN_V2_MEDIA_TYPE,
   pluginGrantSchema,
+  pluginRoomsSchema,
+  type PluginGroup,
+  type PluginOperation,
+  type RoomSummary,
   pluginManifestSchema,
   pluginMcpProviders,
   satisfiesEngine,
@@ -26,15 +34,38 @@ import { z } from "zod";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 /**
- * 插件原型（docs/research/plugin-system.md 第一阶段）：
+ * 插件注册与审批：
  * - 插件放在数据目录的 plugins/<id>/ 下，根上是 styxroom-plugin.json；Server 不执行插件里的任何代码；
  * - 清单申请的权限要房主在本机批准，批准记在 plugins/.grants.json，撤销即刻生效；
  * - 网页面板经一次性前缀的地址加载，响应头带 CSP sandbox（无同源、不能联网），
  *   和宿主之间只能 postMessage，宿主按批准的权限回答。
  */
 
+function forClient<T extends Pick<LocalPlugin, "apiVersion">>(
+  request: FastifyRequest,
+  plugins: T[],
+) {
+  const v2 = request.headers.accept
+    ?.split(",")
+    .some((value) => value.trim() === PLUGIN_V2_MEDIA_TYPE);
+  return v2 ? plugins : plugins.filter((plugin) => plugin.apiVersion !== 2);
+}
+
 const GRANTS_FILE = ".grants.json";
 const grantsFileSchema = z.record(pluginGrantSchema);
+const approvalSchema = z
+  .object({
+    revision: z.string(),
+    previous: z.string().nullable(),
+    rooms: pluginRoomsSchema,
+  })
+  .strict();
+type Approval = z.infer<typeof approvalSchema>;
+type Room = Pick<RoomSummary, "id" | "name" | "createdAt">;
+// 绑定的是房主实际看到的清单，避免先看旧版、点批准时已换了资源或权限。
+function revision(manifest: PluginManifest): string {
+  return createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
+}
 
 /** 面板里允许的静态文件；其它扩展名一律 404，不按内容猜类型 */
 const ASSET_TYPES: Record<string, string> = {
@@ -60,6 +91,8 @@ type Loaded =
  * 只写 stdio：命令是绝对路径或 PATH 上的程序名，参数原样，不经过 shell。
  */
 export type PluginMcpWriter = {
+  /** 没开本机 Agent 时仍可清除之前写入的配置。 */
+  canInstall?: boolean;
   put: (
     provider: PluginMcpProvider,
     entry: string,
@@ -120,13 +153,22 @@ export class PluginRegistry {
   private readonly onChange: (() => void) | undefined;
   private mcpWriter: PluginMcpWriter | undefined;
 
+  private readonly builtinDir: string | undefined;
+  readonly rooms: () => Room[];
+  private readonly checkSchema: ((manifest: PluginManifest, roomIds: string[]) => void) | undefined;
   constructor(options: {
+    builtinDir?: string;
+    rooms?: () => Room[];
+    checkSchema?: (manifest: PluginManifest, roomIds: string[]) => void;
     dir: string;
     hostVersion: string;
     /** 批准、撤销、MCP 确认后调用：Server 借此通知网页 */
     onChange?: () => void;
     mcp?: PluginMcpWriter;
   }) {
+    this.builtinDir = options.builtinDir;
+    this.rooms = options.rooms ?? (() => []);
+    this.checkSchema = options.checkSchema;
     this.dir = options.dir;
     this.hostVersion = options.hostVersion;
     this.onChange = options.onChange;
@@ -139,7 +181,7 @@ export class PluginRegistry {
   }
 
   get canWriteMcp(): boolean {
-    return Boolean(this.mcpWriter);
+    return !!this.mcpWriter && this.mcpWriter.canInstall !== false;
   }
 
   private grantsStamp(): string {
@@ -167,23 +209,30 @@ export class PluginRegistry {
     return value;
   }
 
-  private async writeGrants(): Promise<void> {
-    const value = this.grants;
-    await mkdir(this.dir, { recursive: true });
+  // 读、改、原子替换在同一轮完成，落盘成功后才更新授权缓存。
+  private writeGrants(value: Record<string, PluginGrant>): void {
+    mkdirSync(this.dir, { recursive: true });
     const file = path.join(this.dir, GRANTS_FILE);
     const temp = `${file}.${process.pid}.tmp`;
-    await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
-    await rename(temp, file);
+    writeFileSync(temp, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+    renameSync(temp, file);
     this.grantsCache = { stamp: this.grantsStamp(), value };
   }
 
   /** 每次现扫目录：插件不多，装上、删掉、改清单都不用重启 */
   private scan(): Loaded[] {
-    if (!existsSync(this.dir)) return [];
     const result: Loaded[] = [];
-    for (const entry of readdirSync(this.dir, { withFileTypes: true })) {
-      if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
-      const dir = path.join(this.dir, entry.name);
+    const entries = existsSync(this.dir)
+      ? readdirSync(this.dir, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+          .map((entry) => ({ name: entry.name, dir: path.join(this.dir, entry.name) }))
+      : [];
+    if (this.builtinDir && !entries.some((item) => item.name === "testing")) {
+      const dir = path.join(this.builtinDir, "testing");
+      if (existsSync(path.join(dir, PLUGIN_MANIFEST_FILE))) entries.push({ name: "testing", dir });
+    }
+    for (const entry of entries) {
+      const { dir } = entry;
       let raw: unknown;
       try {
         raw = JSON.parse(readFileSync(path.join(dir, PLUGIN_MANIFEST_FILE), "utf8"));
@@ -219,7 +268,7 @@ export class PluginRegistry {
   }
 
   private describe(item: Loaded): LocalPlugin {
-    const grant = this.grants[item.id];
+    const grant = Object.hasOwn(this.grants, item.id) ? this.grants[item.id] : undefined;
     if (!item.manifest)
       return {
         id: item.id,
@@ -233,7 +282,11 @@ export class PluginRegistry {
     const { manifest } = item;
     // 升级后多申请了权限：整体停用，等房主重新批准；没多申请的小版本升级照常可用
     const covered = Boolean(
-      grant && manifest.permissions.every((permission) => grant.permissions.includes(permission)),
+      grant &&
+      (manifest.apiVersion === 2
+        ? grant.revision === revision(manifest) && grant.rooms?.length
+        : !grant.rooms && (!manifest.guests || grant.guests === true)) &&
+      manifest.permissions.every((permission) => grant.permissions.includes(permission)),
     );
     const mcpServers: LocalPluginMcp[] = manifest.contributes.mcpServers.map((server) => {
       const approved = grant?.mcp?.[server.name];
@@ -252,11 +305,16 @@ export class PluginRegistry {
     return {
       id: item.id,
       name: manifest.name,
+      ...(manifest.nameEn ? { nameEn: manifest.nameEn } : {}),
+      ...(manifest.descriptionEn ? { descriptionEn: manifest.descriptionEn } : {}),
       version: manifest.version,
       description: manifest.description,
       ...(manifest.author ? { author: manifest.author } : {}),
       dir: item.dir,
       requested: manifest.permissions,
+      apiVersion: manifest.apiVersion,
+      revision: revision(manifest),
+      resources: manifest.contributes.resources,
       guests: manifest.guests,
       panels: manifest.contributes.panels,
       commands: manifest.contributes.commands,
@@ -276,52 +334,120 @@ export class PluginRegistry {
     return { manifest: item.manifest, dir: item.dir };
   }
 
-  /** 当前查看者能用的插件；访客只看到清单写了 guests: true 的 */
-  enabled(viewer: "owner" | "guest"): PluginSummary[] {
-    const result: PluginSummary[] = [];
+  /** 在每次调用时核对房间、成员组和当前清单。房间删除重建后即使同名也不会继承授权。 */
+  accessible(group: PluginGroup, roomId: string) {
+    const result: Array<{
+      manifest: PluginManifest;
+      operations: PluginOperation[];
+      pinned: boolean;
+    }> = [];
+    const room = this.rooms().find((item) => item.id === roomId);
     for (const item of this.scan()) {
-      if (!item.manifest || this.describe(item).state !== "enabled") continue;
-      if (viewer === "guest" && !item.manifest.guests) continue;
-      result.push({
-        id: item.id,
-        name: item.manifest.name,
-        version: item.manifest.version,
-        description: item.manifest.description,
-        // 只给批准过的（等于清单申请的，见 describe）
-        permissions: this.grants[item.id]!.permissions.filter((permission) =>
-          item.manifest.permissions.includes(permission),
-        ),
-        panels: item.manifest.contributes.panels,
-        commands: item.manifest.contributes.commands,
-      });
+      const manifest = item.manifest;
+      if (!manifest || this.describe(item).state !== "enabled") continue;
+      if ((group === "guest" || group === "guestAgent") && !manifest.guests) continue;
+      const access = this.grants[item.id]?.rooms?.find(
+        (r) => r.roomId === roomId && r.createdAt === room?.createdAt,
+      );
+      if (manifest.apiVersion === 2 && !access?.[group].includes("read")) continue;
+      result.push({ manifest, operations: access?.[group] ?? [], pinned: access?.pin ?? false });
     }
     return result;
   }
+  enabled(viewer: "owner" | "guest", roomId = ""): PluginSummary[] {
+    return this.accessible(viewer, roomId).map(({ manifest, operations, pinned }) => ({
+      id: manifest.id,
+      name: manifest.name,
+      ...(manifest.nameEn ? { nameEn: manifest.nameEn } : {}),
+      ...(manifest.descriptionEn ? { descriptionEn: manifest.descriptionEn } : {}),
+      version: manifest.version,
+      description: manifest.description,
+      permissions: manifest.permissions,
+      panels: manifest.contributes.panels,
+      commands: manifest.contributes.commands,
+      ...(manifest.apiVersion === 2
+        ? { apiVersion: 2, revision: revision(manifest), operations, pinned }
+        : {}),
+    }));
+  }
 
   /** 按清单当前申请的权限批准；返回批准后的状态 */
-  async grant(id: string, now = new Date()): Promise<LocalPlugin | undefined> {
+  async grant(id: string, now = new Date(), approval?: Approval): Promise<LocalPlugin | undefined> {
     const item = this.scan().find((candidate) => candidate.id === id);
     if (!item?.manifest) return item ? this.describe(item) : undefined;
-    const previous = this.grants[id];
-    this.grants[id] = {
+    const previous = Object.hasOwn(this.grants, id) ? this.grants[id] : undefined;
+    const manifest = item.manifest;
+    if (manifest.apiVersion === 2) {
+      if (
+        !approval ||
+        approval.revision !== revision(manifest) ||
+        approval.previous !== (previous?.grantedAt ?? null)
+      )
+        throw new PluginError("PLUGIN_INVALID", "插件或授权已更改，请刷新后重试。");
+      const rooms = this.rooms();
+      if (
+        !approval.rooms.length ||
+        (previous && previous.revision !== approval.revision && approval.rooms.length > 1) ||
+        approval.rooms.some(
+          (r) =>
+            !rooms.some((room) => room.id === r.roomId && room.createdAt === r.createdAt) ||
+            !r.owner.includes("read") ||
+            (!manifest.guests && (r.guest.length || r.guestAgent.length)) ||
+            (!manifest.permissions.includes("records:write") &&
+              [r.owner, r.agent, r.guest, r.guestAgent].some((ops) =>
+                ops.some((op) => op !== "read"),
+              )),
+        )
+      )
+        throw new PluginError("PLUGIN_INVALID", "请检查房间和成员权限。");
+      const pinned = approval.rooms.filter((r) => r.pin);
+      if (
+        pinned.length &&
+        (!manifest.contributes.panels.some((p) => p.placement === "side-tab") ||
+          this.list().some(
+            (other) =>
+              other.id !== id &&
+              other.state === "enabled" &&
+              other.grant?.rooms?.some(
+                (r) =>
+                  r.pin && pinned.some((p) => p.roomId === r.roomId && p.createdAt === r.createdAt),
+              ),
+          ))
+      )
+        throw new PluginError(
+          "PLUGIN_INVALID",
+          "每个房间只能固定一个插件面板，请先取消原来的固定。",
+        );
+      this.checkSchema?.(
+        manifest,
+        approval.rooms.map((r) => r.roomId),
+      );
+    } else if (approval) throw new PluginError("PLUGIN_INVALID", "请刷新后重新批准。");
+    const grant: PluginGrant = {
+      ...(approval ? { revision: approval.revision, rooms: approval.rooms } : {}),
+      guests: manifest.guests,
       permissions: [...item.manifest.permissions],
       version: item.manifest.version,
-      grantedAt: now.toISOString(),
+      grantedAt:
+        previous && previous.grantedAt >= now.toISOString()
+          ? new Date(Date.parse(previous.grantedAt) + 1).toISOString()
+          : now.toISOString(),
       ...(previous?.mcp ? { mcp: previous.mcp } : {}),
     };
-    await this.writeGrants();
+    this.writeGrants({ ...this.grants, [id]: grant });
     this.onChange?.();
     return this.describe(item);
   }
 
   /** 撤销：面板、命令立即失效，写进运行时的 MCP 一并删掉 */
   async revoke(id: string): Promise<boolean> {
-    const grant = this.grants[id];
+    const grant = Object.hasOwn(this.grants, id) ? this.grants[id] : undefined;
     if (!grant) return false;
     for (const approved of Object.values(grant.mcp ?? {}))
       for (const provider of approved.providers) this.removeEntry(provider, approved.entry);
-    delete this.grants[id];
-    await this.writeGrants();
+    const next = { ...this.grants };
+    delete next[id];
+    this.writeGrants(next);
     this.onChange?.();
     return true;
   }
@@ -353,7 +479,7 @@ export class PluginRegistry {
     const server = item.manifest.contributes.mcpServers.find((entry) => entry.name === name);
     if (!server) throw new PluginError("PLUGIN_MCP_NOT_FOUND", name);
     const writer = this.mcpWriter;
-    if (!writer && providers.length)
+    if (!this.canWriteMcp && providers.length)
       throw new PluginError("PLUGIN_MCP_UNAVAILABLE", "这台 Server 没有管理本机运行时配置");
     const wanted = [...new Set(providers)].filter((provider) =>
       (pluginMcpProviders as readonly string[]).includes(provider),
@@ -382,9 +508,8 @@ export class PluginRegistry {
     if (wanted.length)
       mcp[name] = { providers: wanted, ...resolved, entry, grantedAt: now.toISOString() };
     else delete mcp[name];
-    this.grants[id] = { ...grant, ...(Object.keys(mcp).length ? { mcp } : {}) };
-    if (!Object.keys(mcp).length) delete this.grants[id]!.mcp;
-    await this.writeGrants();
+    const next = { ...grant, mcp };
+    this.writeGrants({ ...this.grants, [id]: next });
     this.onChange?.();
     return this.describe(item);
   }
@@ -469,16 +594,27 @@ export function registerPluginLocalRoutes(
     return reply.header("Cache-Control", "no-store").send({
       dir: registry.dir,
       mcpProviders: registry.canWriteMcp ? pluginMcpProviders : [],
-      plugins: registry.list(),
+      plugins: forClient(request, registry.list()),
+      rooms: registry.rooms().map(({ id, name, createdAt }) => ({ id, name, createdAt })),
     });
   });
   app.post<{ Params: { id: string } }>("/api/local/plugins/:id/grant", async (request, reply) => {
     if (!authorizeLocal(request, reply)) return reply;
-    const plugin = await registry.grant(request.params.id);
+    const body = approvalSchema.optional().safeParse(request.body);
+    if (!body.success) return reply.code(400).send({ code: "BAD_REQUEST" });
+    let plugin;
+    try {
+      plugin = await registry.grant(request.params.id, new Date(), body.data);
+    } catch (error) {
+      return fail(reply, error);
+    }
     if (!plugin) return reply.code(404).send({ code: "PLUGIN_NOT_FOUND" });
     if (plugin.state === "invalid")
       return reply.code(409).send({ code: "PLUGIN_INVALID", message: plugin.problem });
-    options.audit?.("grant", plugin.id, plugin.grant?.permissions ?? []);
+    options.audit?.("grant", plugin.id, [
+      ...(plugin.grant?.permissions ?? []),
+      ...(plugin.grant?.rooms ?? []).map((r) => JSON.stringify(r)),
+    ]);
     return { plugin };
   });
   app.delete<{ Params: { id: string } }>("/api/local/plugins/:id/grant", async (request, reply) => {
@@ -527,13 +663,21 @@ export function registerPluginRoomRoutes(
   const clock = options.now ?? Date.now;
   const frames = new Map<
     string,
-    { pluginId: string; viewer: "owner" | "guest"; expiresAt: number; ancestor?: string }
+    {
+      roomId: string;
+      pluginId: string;
+      viewer: "owner" | "guest";
+      expiresAt: number;
+      ancestor?: string;
+    }
   >();
 
   app.get<{ Params: { roomId: string } }>("/api/rooms/:roomId/plugins", async (request, reply) => {
     const viewer = options.authorizeRoom(request, reply, request.params.roomId);
     if (!viewer) return reply;
-    return reply.header("Cache-Control", "no-store").send({ plugins: registry.enabled(viewer) });
+    return reply
+      .header("Cache-Control", "no-store")
+      .send({ plugins: forClient(request, registry.enabled(viewer, request.params.roomId)) });
   });
 
   // iframe 带不了 Authorization 头：先凭登录换一个限时前缀，面板及其相对路径的资源都挂在前缀下
@@ -542,7 +686,9 @@ export function registerPluginRoomRoutes(
     async (request, reply) => {
       const viewer = options.authorizeRoom(request, reply, request.params.roomId);
       if (!viewer) return reply;
-      const visible = registry.enabled(viewer).some((plugin) => plugin.id === request.params.id);
+      const visible = registry
+        .enabled(viewer, request.params.roomId)
+        .some((plugin) => plugin.id === request.params.id);
       const entry = visible
         ? registry.panelEntry(request.params.id, request.params.panel)
         : undefined;
@@ -553,6 +699,7 @@ export function registerPluginRoomRoutes(
       const ancestor = options.frameAncestorOf(request.headers.origin);
       frames.set(token, {
         pluginId: request.params.id,
+        roomId: request.params.roomId,
         viewer,
         expiresAt: now + FRAME_TTL_MS,
         ...(ancestor ? { ancestor } : {}),
@@ -575,7 +722,9 @@ export function registerPluginRoomRoutes(
           .send("not found");
       if (!frame || frame.expiresAt <= clock()) return notFound();
       // 撤销批准、访客失去可见性后，已发出的前缀也取不到文件
-      if (!registry.enabled(frame.viewer).some((plugin) => plugin.id === frame.pluginId))
+      if (
+        !registry.enabled(frame.viewer, frame.roomId).some((plugin) => plugin.id === frame.pluginId)
+      )
         return notFound();
       const asset = registry.asset(frame.pluginId, request.params["*"]);
       if (!asset) return notFound();

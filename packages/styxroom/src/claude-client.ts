@@ -265,6 +265,8 @@ export class ClaudeCodeResponder implements AgentResponder {
       "styx_board_read",
       "styx_board_update",
       "styx_todo_list",
+      "styx_plugin_list",
+      "styx_plugin_read",
       "styx_todo_add",
       "styx_todo_update",
       "styx_attachment_read",

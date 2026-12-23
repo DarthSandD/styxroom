@@ -12,6 +12,7 @@
     "dev-status-plugin.ts",
     "favicon-plugin.ts",
     "compress-plugin.ts",
+    "testing-plugin-build.ts",
     "pptx-preview-plugin.ts",
     "src/dev-status.ts"
   ]

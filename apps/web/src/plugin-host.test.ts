@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@styxroom/protocol";
-import { createPluginHost, matchPluginCommand } from "./plugin-host";
+import { createPluginHost, matchPluginCommand, type PluginHostApi } from "./plugin-host";
 
 const plugin: PluginSummary = {
   id: "dice",
@@ -12,7 +12,7 @@ const plugin: PluginSummary = {
   commands: [{ name: "roll", description: "掷骰子", panel: "main" }],
 };
 
-function setup() {
+function setup(summary: PluginSummary = plugin, call?: PluginHostApi["call"]) {
   const frameWindow = { postMessage: vi.fn() };
   const other = { postMessage: vi.fn() };
   let listener: ((event: MessageEvent) => void) | undefined;
@@ -33,8 +33,8 @@ function setup() {
   };
   const host = createPluginHost({
     frame: { contentWindow: frameWindow as unknown as Window },
-    plugin,
-    api,
+    plugin: summary,
+    api: { ...api, ...(call ? { call } : {}) },
     target: target as never,
   });
   const send = (data: unknown, source: unknown = frameWindow) =>
@@ -106,4 +106,45 @@ describe("matchPluginCommand", () => {
     expect(matchPluginCommand("/unknown", [plugin])).toBeUndefined();
     expect(matchPluginCommand("roll 2d6", [plugin])).toBeUndefined();
   });
+});
+
+it("reports effective rights, filters subscriptions and ignores late results after disposal", async () => {
+  const call = vi.fn(async () => ({ records: [] }));
+  const { send, host, frameWindow } = setup(
+    {
+      ...plugin,
+      apiVersion: 2,
+      operations: ["read"],
+      permissions: ["records:read", "records:write"],
+    },
+    call,
+  );
+  const post = frameWindow.postMessage;
+  const event = {
+    type: "plugin.records.changed",
+    roomId: "r1",
+    pluginId: plugin.id,
+    id: "one",
+    resource: "notes",
+    version: 1,
+    operation: "create",
+  } as const;
+  host.dispatchChange(event);
+  expect(post).not.toHaveBeenCalled();
+  send(request(1, "host.has", { method: "actions.run" }));
+  send(request(2, "host.has", { method: "records.list" }));
+  expect(post.mock.calls.map(([reply]) => reply.result)).toEqual([false, true]);
+  send(request(3, "events.subscribe"));
+  post.mockClear();
+  host.dispatchChange({ ...event, pluginId: "other" });
+  host.dispatchChange({ ...event, roomId: "other" });
+  host.dispatchChange(event);
+  expect(post).toHaveBeenCalledOnce();
+  send(request(4, "records.list", { resource: "notes", roomId: "other" }));
+  expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ code: "BAD_PARAMS" }), "*");
+  send(request(5, "records.list", { resource: "notes" }));
+  expect(call).toHaveBeenCalledOnce();
+  host.dispose();
+  await Promise.resolve();
+  expect(post).toHaveBeenCalledTimes(2);
 });

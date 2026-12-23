@@ -139,6 +139,12 @@ import {
 } from "./worktrees.js";
 import { worktreeOccupancy } from "./worktree-occupancy.js";
 import { registerWorkspaceFileRoutes } from "./workspace-files-routes.js";
+import {
+  checkPluginSchema,
+  PluginDataError,
+  PluginRecords,
+  type PluginActor,
+} from "./plugin-records.js";
 import { PluginRegistry, registerPluginRoomRoutes } from "./plugins.js";
 import { readOnlyGit, resolveInside } from "./workspace-files.js";
 import {
@@ -776,10 +782,6 @@ function incidentGit(repo: string | undefined, running: string | undefined): Inc
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const sandbox = options.sandbox === true;
-  // 网页面板、本机管理共用一份，批准、撤销立即对两边生效；沙箱用自己的临时目录，照样能演示
-  const pluginRegistry = options.plugins
-    ? new PluginRegistry({ ...options.plugins, onChange: () => pushPluginsChanged() })
-    : undefined;
   const app = Fastify({
     logger: options.logger ?? false,
     bodyLimit: LIMITS.maxClientPayloadBytes,
@@ -850,6 +852,58 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     done();
   });
   const database = new StyxDatabase(options.databasePath ?? "./data/styx.sqlite");
+  const pluginRegistry = options.plugins
+    ? new PluginRegistry({
+        ...options.plugins,
+        builtinDir: path.join(
+          options.staticDir ?? path.resolve(import.meta.dirname, "../../web/dist"),
+          "bundled-plugins",
+        ),
+        onChange: pushPluginsChanged,
+        // 不用 listRooms，避免每次操作都聚合全库的消息。
+        rooms: () =>
+          database
+            .connection()
+            .prepare(
+              "SELECT id,name,created_at AS createdAt FROM rooms WHERE archived_at IS NULL ORDER BY created_at,id",
+            )
+            .all() as Pick<RoomSummary, "id" | "name" | "createdAt">[],
+        checkSchema: (manifest, rooms) => checkPluginSchema(database.connection(), manifest, rooms),
+      })
+    : undefined;
+  const pluginRecords = pluginRegistry
+    ? new PluginRecords(
+        database.connection(),
+        pluginRegistry,
+        (room, id) => {
+          const member = database.getParticipant(id);
+          if (member?.roomId !== room || member.hidden) return false;
+          const guest = guestSessionOf(member);
+          return !guest || guest.state === "active";
+        },
+        (event) => {
+          const permitted = new Map<"owner" | "guest", boolean>();
+          for (const connection of connections) {
+            const member = connection.participant;
+            if (
+              member?.type !== "human" ||
+              member.roomId !== event.roomId ||
+              !ensureActive(connection)
+            )
+              continue;
+            const group = connection.principal?.kind === "admin" ? "owner" : "guest";
+            if (!permitted.has(group))
+              permitted.set(
+                group,
+                pluginRegistry
+                  .enabled(group, event.roomId)
+                  .some((p) => p.id === event.pluginId && p.permissions.includes("records:read")),
+              );
+            if (permitted.get(group)) send(connection.socket, event);
+          }
+        },
+      )
+    : undefined;
   // 老库第一次切到增量回收（整理一次）：记下花了多久、小了多少；失败了下次启动再试
   if (database.vacuumMigration)
     app.log.info(database.vacuumMigration, "database switched to incremental vacuum");
@@ -1070,6 +1124,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     // 运行中重新构建网页（文件名带新哈希）后新资源全部 404、页面白屏
     await app.register(fastifyStatic, {
       root: configuredStaticDir,
+      // 内置插件也只从带 CSP 的沙箱路由提供。
+      allowedPath: (_path, root) =>
+        !path.resolve(root, "." + _path).startsWith(path.join(root, "bundled-plugins") + path.sep),
       wildcard: true,
       // 构建时 apps/web/compress-plugin.ts 在每个文本文件旁边放了 .br / .gz：按 Accept-Encoding
       // 挑一个直接发，没有就发原文件。同样是每次请求现找，重新构建后的新文件照样压缩
@@ -2845,6 +2902,33 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         send(connection.socket, { type: "incidents.changed", attention });
       }
     }
+  }
+
+  // 调用者一律取自在线连接，不能从面板参数指定成员、组别或房间。
+  function pluginActor(member: Participant, principal: Principal): PluginActor {
+    const agent = member.type === "agent";
+    const guest =
+      principal.kind === "guest" &&
+      principal.resolved.session.roomId === member.roomId &&
+      principal.resolved.state === "active"
+        ? principal.resolved
+        : undefined;
+    const current = database.getParticipant(member.id);
+    if (
+      (principal.kind === "guest" && !guest) ||
+      current?.roomId !== member.roomId ||
+      current.hidden
+    )
+      throw new PluginDataError("PERMISSION_DENIED", "Room membership required");
+    return {
+      member: current,
+      identity: guest ? "guest:" + guest.session.id : member.id,
+      group: guest ? (agent ? "guestAgent" : "guest") : agent ? "agent" : "owner",
+      readOnly:
+        agent &&
+        !guest &&
+        localAgents?.list().find((a) => a.name === member.username)?.access === "read-only",
+    };
   }
 
   /** 插件批准状态变了：通知所有人类成员的页面重新取能用的插件（Agent 不需要） */
@@ -8405,6 +8489,26 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         return { message, imGroups };
       },
       readWhiteboard: () => database.listWhiteboard(participant.roomId),
+      ...(pluginRecords
+        ? {
+            plugins: {
+              records: pluginRecords,
+              actor: () => {
+                const connection = onlineAgent(participant.roomId, participant.username);
+                const principal = requestPrincipal(request);
+                if (
+                  !principal ||
+                  connection?.participant?.id !== participant.id ||
+                  connection.principal?.kind !== principal.kind ||
+                  connectedMcpAgent(request)?.id !== participant.id ||
+                  !ensureActive(connection)
+                )
+                  throw new PluginDataError("PERMISSION_DENIED", "Online room agent required");
+                return pluginActor(participant, principal);
+              },
+            },
+          }
+        : {}),
       listTodos: () => database.listTodos(participant.roomId),
       addTodo: (input) => {
         if (requestPrincipal(request)?.kind !== "admin")
@@ -9985,6 +10089,39 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       // 访客每次操作前都复核期限：到期或被移除后，已建立的连接也不能再收发
       if (!ensureActive(connection)) return;
       const guest = connection.principal?.kind === "guest";
+      if (event.type === "plugin.call") {
+        const response = {
+          type: "plugin.result" as const,
+          requestId: event.requestId,
+          roomId: participant.roomId,
+        };
+        try {
+          if (
+            !pluginRecords ||
+            !connection.principal ||
+            participant.type !== "human" ||
+            event.roomId !== participant.roomId
+          )
+            throw new PluginDataError("PERMISSION_DENIED", "Room panel required");
+          const result = pluginRecords.call(
+            pluginActor(participant, connection.principal),
+            event.pluginId,
+            event.method,
+            event.params,
+          );
+          send(socket, { ...response, result });
+        } catch (error) {
+          const expected = error instanceof PluginDataError;
+          if (!expected) app.log.error({ err: error }, "plugin request failed");
+          send(socket, {
+            ...response,
+            error: expected
+              ? { code: error.code, message: error.message }
+              : { code: "FAILED", message: "Plugin request failed" },
+          });
+        }
+        return;
+      }
       if (event.type === "room.switch") {
         if (participant.type !== "human" || (guest && event.roomId !== participant.roomId)) {
           send(socket, {

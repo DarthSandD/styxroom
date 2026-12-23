@@ -27,8 +27,10 @@ jobs:
 
       - name: Run targeted unit tests
         run: |
-          pnpm --filter styxroom exec vitest run src/trace.test.ts
-          pnpm --filter @styxroom/web exec vitest run src/model-picker.test.tsx
+          pnpm --filter styxroom exec vitest run src/trace.test.ts src/prompt-builder.test.ts
+          pnpm --filter @styxroom/web exec vitest run src/model-picker.test.tsx src/plugin-host.test.ts src/plugin-channel.test.ts src/plugins.test.tsx src/testing-plugin.test.tsx
+          pnpm --filter @styxroom/protocol exec vitest run src/plugin-sdk.test.ts src/plugin-resources.test.ts
+          pnpm --filter @styxroom/server exec vitest run src/plugin-records.test.ts src/plugins.test.ts
 
       - name: Verify the CLI entry point
         run: |
