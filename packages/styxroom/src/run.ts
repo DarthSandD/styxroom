@@ -46,6 +46,8 @@ import { createKimiResponder } from "./kimi-client.js";
 import { createQoderResponder } from "./qoder-client.js";
 import { createQwenResponder } from "./qwen-client.js";
 import { createCodebuddyResponder } from "./codebuddy-client.js";
+import { createMcodeResponder } from "./mcode-client.js";
+import { createHermesResponder } from "./hermes-client.js";
 import { createKiroResponder } from "./kiro-client.js";
 import { agentCliVersionGap } from "./cli-min-versions.js";
 import { CliVersionGate, cliTooOldMessage, isGatedCli } from "./cli-version-gate.js";
@@ -62,6 +64,7 @@ import { runningCodeVersion } from "./code-version.js";
 import type { RoomSummary } from "./styx-protocol.js";
 import { allowedWorkspaceRoots, resolveRoomWorkspace } from "./workspace.js";
 import {
+  assertRuntimeAccess,
   EchoResponder,
   type AgentAccessMode,
   type AgentProvider,
@@ -106,9 +109,10 @@ Options:
   --room ID         Only join the given room; if omitted, joins all unarchived rooms on the server,
                     and follows rooms as they are created or archived
   --provider NAME   codex, claude, copilot, openclaw, opencode, omp, gemini, agy, grok,
-                    qoder, qodercn, kimi, dsh, qwen, codebuddy, kiro or bee
+                    qoder, qodercn, kimi, dsh, qwen, codebuddy, mcode, hermes, kiro or bee
                     (default codex; bee is the Styx built-in Agent, no separate CLI needed, key in ~/.styxroom/bee)
   --access MODE     read-only, workspace or full (default read-only)
+                    mcode and hermes require explicit workspace or full, with --cwd
   --persona TEXT    The Agent's role description
   --background      Run in the background: stays online after closing the terminal, logs in ~/.styxroom/remote-joins/.
                     Use styx agents to view, styx leave NAME to take it offline
@@ -140,6 +144,8 @@ Options:
   --dsh PATH        DeepSeek Harness command (default dsh)
   --qwen PATH       Qwen Code command (default qwen)
   --codebuddy PATH  CodeBuddy Code command (default codebuddy)
+  --mcode PATH      MiniMax Code command (default mcode)
+  --hermes PATH     Hermes Agent command (default hermes, needs ACP dependencies)
   --kiro PATH       Kiro CLI command (default kiro-cli)
   --model NAME      Optional model for the provider (opencode uses provider/model format)
   --agent-settings FILE
@@ -257,6 +263,8 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
       dsh: { type: "string", default: "dsh" },
       qwen: { type: "string", default: "qwen" },
       codebuddy: { type: "string", default: "codebuddy" },
+      mcode: { type: "string", default: "mcode" },
+      hermes: { type: "string", default: "hermes" },
       kiro: { type: "string", default: "kiro-cli" },
       model: { type: "string" },
       "agent-settings": { type: "string" },
@@ -308,13 +316,15 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     "dsh",
     "qwen",
     "codebuddy",
+    "mcode",
+    "hermes",
     "kiro",
     "bee",
     "echo",
   ];
   if (!supportedProviders.includes(providerValue as AgentProvider)) {
     throw new Error(
-      `不支持的 provider “${providerValue}”；当前可用：codex、claude、copilot、openclaw、opencode、omp、gemini、agy、grok、qoder、qodercn、kimi、dsh、qwen、codebuddy、kiro、bee。`,
+      `不支持的 provider “${providerValue}”；当前可用：codex、claude、copilot、openclaw、opencode、omp、gemini、agy、grok、qoder、qodercn、kimi、dsh、qwen、codebuddy、mcode、hermes、kiro、bee。`,
     );
   }
   const provider = providerValue as AgentProvider;
@@ -324,6 +334,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     throw new Error(`不支持的 access “${accessValue}”；当前可用：read-only、workspace、full。`);
   }
   const access = accessValue as AgentAccessMode;
+  assertRuntimeAccess(provider, access);
   const codexTransport = parsed.values["codex-transport"];
   if (codexTransport === "mcp") {
     throw new Error(
@@ -365,6 +376,8 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     dsh: "通用协作 Agent",
     qwen: "通用协作 Agent",
     codebuddy: "通用协作 Agent",
+    mcode: "通用协作 Agent",
+    hermes: "通用协作 Agent",
     kiro: "通用协作 Agent",
     bee: "通用协作 Agent",
     echo: "Echo 测试 Agent",
@@ -386,6 +399,8 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     dsh: parsed.values.dsh,
     qwen: parsed.values.qwen,
     codebuddy: parsed.values.codebuddy,
+    mcode: parsed.values.mcode,
+    hermes: parsed.values.hermes,
     kiro: parsed.values.kiro,
     // 内置的 Bee，在本进程里跑，没有命令
     bee: "",
@@ -407,6 +422,8 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     dsh: "DeepSeek Harness",
     qwen: "Qwen Code",
     codebuddy: "CodeBuddy",
+    mcode: "MiniMax Code",
+    hermes: "Hermes Agent",
     kiro: "Kiro",
     bee: "Bee",
     echo: "Echo",
@@ -599,6 +616,17 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
           access,
           ...(parsed.values.model ? { model: parsed.values.model } : {}),
         });
+      case "mcode":
+      case "hermes": {
+        const create = provider === "mcode" ? createMcodeResponder : createHermesResponder;
+        return create({
+          command,
+          cwd,
+          styx,
+          access,
+          ...(parsed.values.model ? { model: parsed.values.model } : {}),
+        });
+      }
       case "kiro":
         return createKiroResponder({
           command,
@@ -903,6 +931,8 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
       "dsh",
       "qwen",
       "codebuddy",
+      "mcode",
+      "hermes",
       "kiro",
       "bee",
     ].includes(provider)
@@ -924,6 +954,11 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   if (provider === "grok" && access === "workspace") {
     console.warn(
       "[styx] Grok Build 的 agent 模式不认它自己的沙箱：工作区档只把写文件限制在工作目录内，跑命令不受目录限制（和本机用户权限一样）。需要命令也隔离时请改用 codex 或 claude。",
+    );
+  }
+  if ((provider === "mcode" || provider === "hermes") && access === "workspace") {
+    console.warn(
+      `[styx] ${providerLabels[provider]} 可直接编辑工作区，终端命令不受工作目录限制。运行时也可能允许写入临时目录。`,
     );
   }
   if (

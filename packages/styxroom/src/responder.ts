@@ -22,10 +22,24 @@ export type AgentProvider =
   | "dsh"
   | "qwen"
   | "codebuddy"
+  | "mcode"
+  | "hermes"
   | "kiro"
   | "bee"
   | "echo";
 export type AgentAccessMode = "read-only" | "workspace" | "full";
+
+/**
+ * mcode 在 Ask 模式也能直接写工作目录，Hermes 的终端工具不一定请求审批。
+ * 和 protocol 的 supportsReadOnlyAccess 保持一致，绝不能把默认的只读自动提升到可写档。
+ */
+export function assertRuntimeAccess(provider: string, access: string): void {
+  if (access === "read-only" && (provider === "mcode" || provider === "hermes")) {
+    throw new AgentNonRetryableError(
+      `${provider === "mcode" ? "MiniMax Code" : "Hermes Agent"} 不支持只读限制，请明确指定 --access workspace 或 full 和 --cwd。`,
+    );
+  }
+}
 
 /** 执行中的权限申请：给人看的一行摘要和补充说明 */
 export type ApprovalRequest = {

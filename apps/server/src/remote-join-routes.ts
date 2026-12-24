@@ -7,6 +7,7 @@ import { execFile } from "node:child_process";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   createRemoteJoinRequestSchema,
+  supportsReadOnlyAccess,
   serverText,
   type RemoteJoin,
   type RemoteJoinListResponse,
@@ -110,6 +111,12 @@ export function registerRemoteJoinRoutes(
     const access = body.access ?? base?.access ?? "read-only";
     const cwd = body.cwd ?? base?.cwd ?? undefined;
     const model = body.model ?? base?.model ?? undefined;
+    if (access === "read-only" && !supportsReadOnlyAccess(runtime)) {
+      return reply.code(400).send({
+        ...errorText(serverText("error.localAgent.readOnlyUnsupported")),
+        code: "LOCAL_AGENT_ACCESS_UNSUPPORTED",
+      });
+    }
     if (access !== "read-only" && !cwd) {
       return reply.code(400).send({
         ...errorText(serverText("error.remoteJoin.cwdRequired")),

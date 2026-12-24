@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmAction } from "./confirm-dialog";
 import { createPortal } from "react-dom";
-import type { Invite, Participant } from "@styxroom/protocol";
+import { supportsReadOnlyAccess, type Invite, type Participant } from "@styxroom/protocol";
 import {
   DURATION_PRESETS,
   createGuestAgent,
@@ -22,6 +22,7 @@ import { agentProviderLabel, guestAgentCommand, selectableAgentProviders } from 
 import type { SelectableAgentProvider } from "./agent-name";
 import { localized, t } from "./i18n";
 import { Button, IconButton, buttonClass } from "./button";
+import { Checkbox } from "./checkbox";
 import { Input } from "./input";
 import { Select } from "./select";
 import { LanShareNote } from "./host-settings";
@@ -765,8 +766,11 @@ export function GuestAgentDialog({
   const [baseCommand, setBaseCommand] = useState<string>();
   const [provider, setProvider] = useState<SelectableAgentProvider>("claude");
   const [copied, setCopied] = useState(false);
+  const [allowWorkspace, setAllowWorkspace] = useState(false);
+  const needsWorkspace = !supportsReadOnlyAccess(provider);
+  const blocked = needsWorkspace && !allowWorkspace;
   // 服务端给的命令没有运行时和后台参数：在这里补上。--background 让它关掉终端也在线
-  const command = baseCommand && guestAgentCommand(baseCommand, provider);
+  const command = baseCommand && guestAgentCommand(baseCommand, provider, allowWorkspace);
   return (
     <div className="room-dialog-layer">
       <Pressable className="room-dialog-scrim" aria-label={t("关闭")} onClick={onClose} />
@@ -825,6 +829,7 @@ export function GuestAgentDialog({
                 label: agentProviderLabel(value),
               }))}
               onChange={(next) => {
+                setAllowWorkspace(false);
                 setProvider(next);
                 setCopied(false);
               }}
@@ -834,6 +839,20 @@ export function GuestAgentDialog({
             <p className="room-dialog-error" role="alert">
               {error}
             </p>
+          )}
+          {needsWorkspace && (
+            <label className="join-remote-check">
+              <Checkbox
+                checked={allowWorkspace}
+                onChange={(event) => {
+                  setAllowWorkspace(event.target.checked);
+                  setCopied(false);
+                }}
+              />
+              {t(
+                "以工作区权限接入。请在可信的项目目录运行命令，Agent 能改文件，终端命令也能访问目录外的文件。",
+              )}
+            </label>
           )}
           {command && (
             <div className="invite-created" role="status">
@@ -881,7 +900,7 @@ export function GuestAgentDialog({
             <Button
               type="submit"
               variant="primary"
-              disabled={busy || !name.trim() || Boolean(command)}
+              disabled={busy || blocked || !name.trim() || Boolean(command)}
             >
               {t("生成接入命令")}
             </Button>

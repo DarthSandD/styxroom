@@ -30,6 +30,8 @@ export const RUNTIME_REASONING_EFFORTS = {
   omp: ["off", "minimal", "low", "medium", "high", "xhigh", "max", "auto"],
   grok: ["low", "medium", "high", "xhigh"],
   kimi: ["off", "low", "medium", "high", "max"],
+  mcode: ["default", "low", "medium", "high", "xhigh", "max"],
+  hermes: ["default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"],
   dsh: ["off", "low", "high", "max"],
   bee: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
 } as const satisfies Record<string, readonly string[]>;

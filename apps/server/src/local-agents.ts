@@ -21,6 +21,7 @@ import {
   isAgentOutdated,
   runtimeMcpStatusSchema,
   runtimeReasoningEfforts,
+  supportsReadOnlyAccess,
   supportsClaudeContextSettings,
   supportsReasoningEffort,
   type ClaudeCacheTtl,
@@ -317,6 +318,15 @@ const MCP_SIGN_IN_KILL_MS = 60_000;
 /** `styx mcp status`：pi 并发连所有服务，每个请求默认 60 秒超时（mcp.json 里的 timeout 可改），stdio 第一次还要下载 */
 const BEE_MCP_STATUS_KILL_MS = 120_000;
 
+function checkAgentAccess(provider: LocalAgentProvider, access: LocalAgentAccess) {
+  if (!supportsReadOnlyAccess(provider) && access === "read-only") {
+    throw new StyxError(
+      "LOCAL_AGENT_ACCESS_UNSUPPORTED",
+      serverText("error.localAgent.readOnlyUnsupported"),
+    );
+  }
+}
+
 /** 各运行时的命令；内置的 Bee 没有单独的命令（在 styx run 进程里跑），状态看 BeeStatusProbe */
 export const PROVIDER_COMMANDS: Record<LocalAgentProvider, string> = {
   bee: "",
@@ -335,6 +345,8 @@ export const PROVIDER_COMMANDS: Record<LocalAgentProvider, string> = {
   dsh: "dsh",
   qwen: "qwen",
   codebuddy: "codebuddy",
+  mcode: "mcode",
+  hermes: "hermes",
   kiro: "kiro-cli",
 };
 
@@ -1239,6 +1251,7 @@ export class LocalAgentSupervisor {
       throw new StyxError("LOCAL_AGENT_BUSY", serverText("error.localAgent.restartingSettings"));
     }
     const nextAccess = access ?? runtime.config.access;
+    checkAgentAccess(runtime.config.provider, nextAccess);
     const cwd =
       cwdInput !== undefined
         ? resolveWorkspace(cwdInput)
@@ -1801,6 +1814,7 @@ export class LocalAgentSupervisor {
   }
 
   create(request: CreateLocalAgentRequest): LocalAgent {
+    checkAgentAccess(request.provider, request.access);
     const name = request.name.trim();
     if (this.options.isNameInUse(name)) {
       throw new StyxError(

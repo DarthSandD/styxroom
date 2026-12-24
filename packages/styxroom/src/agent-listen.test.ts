@@ -201,6 +201,17 @@ class FakeHive {
 }
 
 describe("styx join --listen arguments", () => {
+  it.each(["mcode", "hermes"])(
+    "accepts %s in listener mode with an explicit workspace",
+    (provider) => {
+      const args = ["join", "--listen=7443", "--name", "agent", "--provider", provider];
+      expect(
+        parseListenArgs([...args, "--access", "workspace", "--cwd", process.cwd()]),
+      ).toMatchObject({ provider, access: "workspace" });
+      expect(() => parseListenArgs(args)).toThrow(/只读/);
+    },
+  );
+
   it("separates listener options from the ones passed on to styx join", () => {
     const args = parseListenArgs([
       "join",

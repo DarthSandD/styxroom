@@ -17,6 +17,8 @@ export type SelectableAgentProvider =
   | "dsh"
   | "qwen"
   | "codebuddy"
+  | "mcode"
+  | "hermes"
   | "kiro";
 
 const providerSuffixes: Record<SelectableAgentProvider, string> = {
@@ -36,6 +38,8 @@ const providerSuffixes: Record<SelectableAgentProvider, string> = {
   dsh: "-dsh",
   qwen: "-qwen",
   codebuddy: "-codebuddy",
+  mcode: "-mcode",
+  hermes: "-hermes",
   kiro: "-kiro",
 };
 

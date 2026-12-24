@@ -6,7 +6,7 @@
  * - 桌面端侧栏列出打开过的别人的服务器和里面的房间（remote-servers-list.tsx），点一下切过去。
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { LocalAgent } from "@styxroom/protocol";
+import { supportsReadOnlyAccess, type LocalAgent } from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Button, IconButton } from "./button";
 import { Icon } from "./app-icons";
@@ -248,7 +248,8 @@ function AgentJoinDialog({
       group: t("沿用本机 Agent 的设置"),
     }));
     const runtimes: SelectOption[] = (local.providers ?? [])
-      .filter((provider) => provider.installed)
+      // 直接用运行时只授予只读权限。可写运行时必须先选好本机 Agent 的工作目录和权限。
+      .filter((provider) => provider.installed && supportsReadOnlyAccess(provider.provider))
       .map((provider) => ({
         value: `${RUNTIME_PREFIX}${provider.provider}`,
         label: agentProviderLabel(provider.provider),

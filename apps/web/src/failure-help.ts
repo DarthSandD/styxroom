@@ -59,6 +59,8 @@ const CLI_TOOLS: readonly string[] = [
   "dsh",
   "qwen",
   "codebuddy",
+  "mcode",
+  "hermes",
   "kiro",
 ];
 

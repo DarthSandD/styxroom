@@ -120,6 +120,8 @@ export const TOOLS: Record<AgentCliTool, ToolSpec> = {
     package: "@tencent-ai/codebuddy-code",
     officialUpdate: "update",
   },
+  mcode: { name: "MiniMax Code", package: "@minimax-ai/code", officialUpdate: "update" },
+  hermes: { name: "Hermes Agent", officialUpdate: "update", prefersOfficial: true },
   // Kiro CLI 不在 npm 上：官方脚本装单个原生程序到 ~/.local/bin/kiro-cli，`kiro-cli update` 自升级
   kiro: { name: "Kiro CLI", officialUpdate: "update", prefersOfficial: true, command: "kiro-cli" },
 };
@@ -166,6 +168,16 @@ export const OFFICIAL_INSTALLERS = {
     shell: "bash",
     binDir: ".kimi-code/bin",
   },
+  mcode: {
+    url: "https://filecdn.minimax.chat/public/install.sh",
+    shell: "bash",
+    binDir: ".local/bin",
+  },
+  hermes: {
+    url: "https://hermes-agent.nousresearch.com/install.sh",
+    shell: "bash",
+    binDir: ".local/bin",
+  },
   // 不是 root 时装到 ~/.local/bin，脚本往 shell 配置里加这个目录的 PATH
   kiro: { url: "https://cli.kiro.dev/install", shell: "bash", binDir: ".local/bin" },
 } as const satisfies Partial<
@@ -180,8 +192,8 @@ export function installerCommand(tool: keyof typeof OFFICIAL_INSTALLERS): string
 }
 
 /**
- * 这些工具新装时先跑官方脚本：claude、opencode、grok、Qoder、Kimi Code 失败再退回 npm，
- * omp、agy、Kiro CLI 只用官方脚本
+ * 这些工具新装时先跑官方脚本：claude、opencode、grok、Qoder、Kimi Code、MiniMax Code 失败再退回 npm，
+ * omp、agy、Hermes、Kiro CLI 只用官方脚本
  */
 const SCRIPT_FIRST_INSTALL: ReadonlySet<AgentCliTool> = new Set([
   "claude",
@@ -192,18 +204,20 @@ const SCRIPT_FIRST_INSTALL: ReadonlySet<AgentCliTool> = new Set([
   "qoder",
   "qodercn",
   "kimi",
+  "mcode",
+  "hermes",
   "kiro",
 ]);
 
 /** 只跑官方脚本、不退回 npm 的 */
-function scriptOnly(tool: AgentCliTool): tool is "omp" | "agy" | "kiro" {
-  return tool === "omp" || tool === "agy" || tool === "kiro";
+function scriptOnly(tool: AgentCliTool): tool is "omp" | "agy" | "kiro" | "hermes" {
+  return tool === "omp" || tool === "agy" || tool === "kiro" || tool === "hermes";
 }
 
 /** 先跑官方脚本、失败再退回 npm 的 */
 function scriptThenNpm(
   tool: AgentCliTool,
-): tool is "claude" | "opencode" | "grok" | "qoder" | "qodercn" | "kimi" {
+): tool is "claude" | "opencode" | "grok" | "qoder" | "qodercn" | "kimi" | "mcode" {
   return SCRIPT_FIRST_INSTALL.has(tool) && !scriptOnly(tool);
 }
 
@@ -953,7 +967,7 @@ export function planUpdate(
         ? `npm_config_allow_scripts=${spec.package} npm_config_ignore_scripts=false npm_config_include=optional `
         : "";
     const update = `${scripts}${official}`;
-    // omp、agy、Kiro CLI：自带的 update 失败就重跑官方脚本（cc-switch 的 `omp update || <installer>`）
+    // omp、agy、Hermes、Kiro CLI：自带的 update 失败就重跑官方脚本（cc-switch 的 `omp update || <installer>`）
     const chained = scriptOnly(tool)
       ? installerCommand(tool)
       : fallback && "command" in fallback
@@ -982,13 +996,13 @@ export type InstallContext = {
 
 /**
  * 没装的工具怎么装（cc-switch 的 posix_install_command_for）：
- * - claude、opencode、grok、Qoder（两个版本）、Kimi Code：先跑官方安装脚本，失败再用 `||` 退回 npm；没有 npm 就只跑脚本；
+ * - claude、opencode、grok、Qoder（两个版本）、Kimi Code、MiniMax Code：先跑官方安装脚本，失败再用 `||` 退回 npm；没有 npm 就只跑脚本；
  * - omp：只跑官方脚本（它有 bun 时用 bun 装，没有就下载校验预编译程序），不要求本机先有 bun；
- * - agy、Kiro CLI：不在 npm 上，只跑官方脚本；
+ * - agy、Hermes、Kiro CLI：不在 npm 上，只跑官方脚本；
  * - codex、copilot、openclaw、gemini、dsh、Qwen Code、CodeBuddy Code：npm。
  * npm 用登录 shell PATH 里实际的那个（绝对路径），同目录有 node 时把这个目录放到 PATH 最前。
  * 系统里没有 npm、用的是桌面端自带的 npm 时，加 --prefix 装进 <userData>/agent-clis。
- * Windows：只有桌面端（自带 npm）能一键装 npm 上的工具，装进 agent-clis；omp、agy、Kiro CLI 仍要手动。
+ * Windows：只有桌面端（自带 npm）能一键装 npm 上的工具，装进 agent-clis；omp、agy、Hermes、Kiro CLI 仍要手动。
  */
 export function planInstall(tool: AgentCliTool, context: InstallContext): AgentCliUpdatePlan {
   const spec = TOOLS[tool];
@@ -1682,14 +1696,26 @@ export class AgentCliManager {
         };
       }
     }
-    const result = await this.probe(command, args, { env, timeoutMs: PROBE_TIMEOUT_MS });
+    let result = await this.probe(command, args, { env, timeoutMs: PROBE_TIMEOUT_MS });
+    // Hermes 的 ACP 是单独的依赖，只有 hermes --version 成功还不够。
+    let check = "--version";
+    if (tool === "hermes" && result.code === 0 && !result.failedToRun) {
+      const acp = await this.probe(command, [...args.slice(0, -1), "acp", "--check"], {
+        env,
+        timeoutMs: PROBE_TIMEOUT_MS,
+      });
+      if (acp.code !== 0 || acp.failedToRun) {
+        result = acp;
+        check = "hermes acp --check";
+      }
+    }
     const output = `${result.stdout}\n${result.stderr}`;
     const runnable = result.code === 0 && !result.failedToRun;
     const version = runnable ? (VERSION_RE.exec(output)?.[0] ?? null) : null;
     const error = runnable
       ? undefined
       : result.failedToRun === "timeout"
-        ? `--version timed out (${PROBE_TIMEOUT_MS / 1000}s)`
+        ? `${check} timed out (${PROBE_TIMEOUT_MS / 1000}s)`
         : tailLines(output, PROBE_ERROR_LINES) ||
           (result.failedToRun ?? `exit code ${String(result.code)}`);
     return {

@@ -228,6 +228,12 @@ const CLIS = [
     latest: "2.189.0",
     broken: "env: node: No such file or directory",
   },
+  { command: "mcode", pkg: "@minimax-ai/code", version: "0.8.4", latest: "0.8.4" },
+  {
+    command: "hermes",
+    version: "Hermes Agent v0.23.6",
+    native: { real: ".local/bin/hermes", bin: ".local/bin" },
+  },
   // Kiro CLI 官方脚本：~/.local/bin/kiro-cli 是单个程序（不在 npm 上）
   {
     command: "kiro-cli",

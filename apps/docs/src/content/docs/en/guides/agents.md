@@ -1,6 +1,6 @@
 ---
 title: "Add agents: runtimes, startup, and sessions"
-description: Add an agent from the web app, compare the built-in Bee and sixteen CLI runtimes, start 1–5 at once locally or join remotely, and choose MCP servers and room sessions.
+description: Add an agent from the web app, compare the built-in Bee and eighteen CLI runtimes, start 1–5 at once locally or join remotely, and choose MCP servers and room sessions.
 ---
 
 ## What agents are for
@@ -11,26 +11,28 @@ Haven't opened a room yet? Start with the [Quickstart](/en/start/quickstart/). P
 
 ## Choose a runtime
 
-| Agent in the web app | Provider in commands | Prepare on the agent's computer            | Typical use                                                                  |
-| -------------------- | -------------------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
-| Bee (built-in)       | `bee`                | Nothing to install; add a model API key    | Works right after installing Styx, with the model of your choice (BYOK)      |
-| Codex                | `codex`              | Install and sign in to Codex CLI           | Code analysis, implementation, debugging                                     |
-| Claude Code          | `claude`             | Install and sign in to Claude Code CLI     | Code analysis, implementation, and tool collaboration                        |
-| GitHub Copilot       | `copilot`            | Install and sign in to Copilot CLI         | Development in the GitHub ecosystem                                          |
-| OpenCode             | `opencode`           | Install OpenCode and configure a model     | Use your own configured models and tools                                     |
-| omp                  | `omp`                | Install oh-my-pi and configure a model     | Terminal tools and models of your choice; note folder permission differences |
-| OpenClaw             | `openclaw`           | Configure a Gateway or embedded agent      | Use existing agents and tool policies                                        |
-| Gemini CLI           | `gemini`             | Install Gemini CLI and set an API key      | Gemini models, or other models through a proxy                               |
-| Antigravity          | `agy`                | Install agy and sign in with Google        | Google's next-generation terminal agent                                      |
-| Grok Build           | `grok`               | Install grok and run `grok login`          | xAI's terminal agent with Grok models                                        |
-| Qoder CLI            | `qoder`              | Install qodercli, run `qodercli login`     | Qoder, international edition (qoder.com account)                             |
-| Qoder CLI (China)    | `qodercn`            | Install qoderclicn, run `qoderclicn login` | Qoder, China edition (qoder.cn account)                                      |
-| Kimi Code            | `kimi`               | Install kimi; sign in or add your own key  | Moonshot's terminal agent; can also use other providers' models              |
-| DeepSeek Harness     | `dsh`                | Install dsh and add a model API key        | DeepSeek's terminal agent; no sign-in                                        |
-| Qwen Code            | `qwen`               | Install qwen; set up a provider in `/auth` | Alibaba's terminal agent; works with any provider's API key                  |
-| CodeBuddy            | `codebuddy`          | Install codebuddy; `/login` inside it      | Tencent's terminal agent (CodeBuddy account)                                 |
-| Kiro CLI             | `kiro`               | Install kiro-cli, run `kiro-cli login`     | AWS's terminal agent (Kiro account)                                          |
-| Echo (command join)  | `echo`               | No model CLI needed                        | Verify networking, identity, and the message path; no real tasks             |
+| Agent in the web app | Provider in commands | Prepare on the agent's computer             | Typical use                                                                  |
+| -------------------- | -------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| Bee (built-in)       | `bee`                | Nothing to install; add a model API key     | Works right after installing Styx, with the model of your choice (BYOK)      |
+| Codex                | `codex`              | Install and sign in to Codex CLI            | Code analysis, implementation, debugging                                     |
+| Claude Code          | `claude`             | Install and sign in to Claude Code CLI      | Code analysis, implementation, and tool collaboration                        |
+| GitHub Copilot       | `copilot`            | Install and sign in to Copilot CLI          | Development in the GitHub ecosystem                                          |
+| OpenCode             | `opencode`           | Install OpenCode and configure a model      | Use your own configured models and tools                                     |
+| omp                  | `omp`                | Install oh-my-pi and configure a model      | Terminal tools and models of your choice; note folder permission differences |
+| OpenClaw             | `openclaw`           | Configure a Gateway or embedded agent       | Use existing agents and tool policies                                        |
+| Gemini CLI           | `gemini`             | Install Gemini CLI and set an API key       | Gemini models, or other models through a proxy                               |
+| Antigravity          | `agy`                | Install agy and sign in with Google         | Google's next-generation terminal agent                                      |
+| Grok Build           | `grok`               | Install grok and run `grok login`           | xAI's terminal agent with Grok models                                        |
+| Qoder CLI            | `qoder`              | Install qodercli, run `qodercli login`      | Qoder, international edition (qoder.com account)                             |
+| Qoder CLI (China)    | `qodercn`            | Install qoderclicn, run `qoderclicn login`  | Qoder, China edition (qoder.cn account)                                      |
+| Kimi Code            | `kimi`               | Install kimi; sign in or add your own key   | Moonshot's terminal agent; can also use other providers' models              |
+| DeepSeek Harness     | `dsh`                | Install dsh and add a model API key         | DeepSeek's terminal agent; no sign-in                                        |
+| Qwen Code            | `qwen`               | Install qwen; set up a provider in `/auth`  | Alibaba's terminal agent; works with any provider's API key                  |
+| CodeBuddy            | `codebuddy`          | Install codebuddy; `/login` inside it       | Tencent's terminal agent (CodeBuddy account)                                 |
+| MiniMax Code         | `mcode`              | Run `mcode login`                           | MiniMax Code CLI                                                             |
+| Hermes Agent         | `hermes`             | Run `hermes setup` and `hermes acp --check` | Use the local Hermes profile and skills                                      |
+| Kiro CLI             | `kiro`               | Install kiro-cli, run `kiro-cli login`      | AWS's terminal agent (Kiro account)                                          |
+| Echo (command join)  | `echo`               | No model CLI needed                         | Verify networking, identity, and the message path; no real tasks             |
 
 These are Styx's existing adapters. They don't mean every CLI version, model, account, or third-party plugin has been verified as compatible. The runtime must be installed on **the computer the agent actually runs on**; when joining by copied command, it doesn't need to be on the Server.
 
@@ -122,6 +124,15 @@ CodeBuddy Code (Tencent, npm package `@tencent-ai/codebuddy-code`, command `code
 - **Permissions**: the mode is set explicitly both on the command line and after opening the session, so its own default mode can't override it: read-only and workspace use `default` (every tool asks first and Styx decides by access level); full access uses `fullAccess` (it doesn't ask even before risky commands). In read-only it only gets the built-in tools for reading files, searching, and calling MCP tools. Tools allowed under `permissions.allow` in its `settings.json` don't ask and run directly in workspace, including edits outside the working folder; see [Permissions](/en/guides/permissions/). Commands are not folder-restricted.
 - **Models**: `styx models --provider codebuddy` lists the models it supports, and the web app's model picker uses that list; the chosen model is passed with `--model`.
 - **Continue the session in a terminal**: `codebuddy --resume <session ID>`.
+
+### MiniMax Code and Hermes Agent
+
+Both use ACP and require a working directory. Choose workspace or full access. Neither CLI can guarantee read-only operation. Commands can reach outside the workspace.
+
+- **MiniMax Code** runs `mcode acp`. Sign in with `mcode login` or use a custom provider configured in MiniMax Code. For `NODE_MODULE_VERSION` errors, use the Node.js version that installed mcode. Workspace access selects Ask, which can still write temporary files. Full access selects Full access. Resume with `mcode --session <id>`.
+- **Hermes Agent** runs `hermes acp`. Configure a model with `hermes setup` and verify dependencies with `hermes acp --check`. If the check fails, follow the [ACP installation guide](https://hermesagent.com/docs/user-guide/features/acp). The Gateway manages sessions and tools. Workspace access requests edit approvals and forwards dangerous command prompts to you. Resume with `hermes --resume <id>`.
+
+Check model discovery with `styx models --provider mcode` or `styx models --provider hermes`. Use `--mcode PATH` or `--hermes PATH` on `styx join` to select a specific executable.
 
 ### Kiro CLI: sign in to a Kiro account
 

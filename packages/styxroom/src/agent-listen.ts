@@ -43,6 +43,7 @@ import {
 import { homedir, hostname, networkInterfaces } from "node:os";
 import path from "node:path";
 import WebSocket, { WebSocketServer, type RawData } from "ws";
+import { assertRuntimeAccess } from "./responder.js";
 import {
   CLOSE,
   MAX_MESSAGE_BYTES,
@@ -1002,6 +1003,8 @@ const SUPPORTED_PROVIDERS = new Set([
   "dsh",
   "qwen",
   "codebuddy",
+  "mcode",
+  "hermes",
   "kiro",
   "bee",
   "echo",
@@ -1094,6 +1097,7 @@ export function parseListenArgs(args: readonly string[]): ListenArgs {
   if (!["read-only", "workspace", "full"].includes(access)) {
     throw new Error(`Unsupported access "${access}"; available now: read-only, workspace, full.`);
   }
+  assertRuntimeAccess(provider, access);
   const cwdValue = values.get("--cwd");
   if (access !== "read-only" && !cwdValue) {
     throw new Error(

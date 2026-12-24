@@ -36,6 +36,10 @@ export function resumeCommand(input: {
         return `qwen --resume ${id}`;
       case "codebuddy":
         return `codebuddy --resume ${id}`;
+      case "mcode":
+        return `mcode --session ${id}`;
+      case "hermes":
+        return `hermes --resume ${id}`;
       case "kiro":
         return `kiro-cli chat --resume-id ${id}`;
       default:

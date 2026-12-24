@@ -65,6 +65,27 @@ function setup() {
 }
 
 describe("changing a local agent's access after it joined", () => {
+  it.each(["hermes", "mcode"] as const)(
+    "rejects read-only %s at creation and before restarting an existing agent",
+    async (provider) => {
+      const { supervisor, children, directory } = setup();
+      expect(() => supervisor.create({ provider, name: "h", access: "read-only" })).toThrow(
+        /只读|read-only/,
+      );
+      const agent = supervisor.create({
+        provider,
+        name: "h",
+        access: "workspace",
+        cwd: directory,
+      });
+      await vi.waitFor(() => expect(children).toHaveLength(1));
+      expect(() => supervisor.updateSettings(agent.id, { access: "read-only" })).toThrow(
+        /只读|read-only/,
+      );
+      expect(children[0]!.signals).toHaveLength(0);
+    },
+  );
+
   it("saves the new access and restarts an idle agent with it right away", async () => {
     const { database, supervisor, children, directory, accessOf, cwdOf } = setup();
     const agent = supervisor.create({ provider: "claude", name: "rd-a", access: "read-only" });

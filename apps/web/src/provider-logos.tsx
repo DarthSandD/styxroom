@@ -188,6 +188,12 @@ const logos: Record<ProviderLogoName, LogoDefinition> = {
       </>
     ),
   },
+  hermes: {
+    // 带翼的 H，跟随明暗主题
+    viewBox: "0 0 24 24",
+    fill: "currentColor",
+    render: () => <path d="M1 3h8v7h6V3h8l-2 3h-3v2h3l-2 3h-1v10h-3v-8H9v8H6V11H5L3 8h3V6H3Z" />,
+  },
   kiro: {
     // LobeHub 的 kiro-color：品牌紫底、白色幽灵、黑眼睛
     viewBox: "0 0 24 24",

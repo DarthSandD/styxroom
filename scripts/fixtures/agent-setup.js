@@ -2,7 +2,7 @@
 // 截图用的测试替身：接入向导第 1 步里没装的 CLI（安装中、失败、装好、一键装不了）。假装页面开在 Server 所在电脑上：
 //   pnpm screenshot --url "$SANDBOX_URL/?cli=failed" --init-script scripts/fixtures/agent-setup.js \
 //     --action 'click:.sidebar-agent-entry' --action 'wait-for:.provider-missing-card'
-// 假装 Server 所在电脑上 OpenClaw 没装，其余 15 个都装了（版本取自真实机器）。地址加 ?cli= 选状态：
+// 假装 Server 所在电脑上 OpenClaw 没装，其余 17 个都装了（版本取自真实机器）。地址加 ?cli= 选状态：
 //   idle（默认）    OpenClaw 右侧是「安装」；点了确认后开始装，过 ?polls=（默认 3）次查询装好，?then=fail 改成失败
 //   installing     打开向导时已经在装，一直停在进度上
 //   failed         打开向导时在装，第一次查询就失败（原因、输出末几行、完整输出、再试一次）
@@ -51,6 +51,8 @@
     dsh: "0.2.2-rc.5",
     qwen: "0.29.4",
     codebuddy: "2.189.0",
+    mcode: "0.8.4",
+    hermes: "Hermes Agent v0.23.6",
     kiro: "kiro-cli 3.8.2",
     openclaw: "2026.11.30",
   };
@@ -86,6 +88,8 @@
     dsh: "DeepSeek Harness",
     qwen: "Qwen Code",
     codebuddy: "CodeBuddy Code",
+    mcode: "MiniMax Code",
+    hermes: "Hermes Agent",
     kiro: "Kiro CLI",
   };
   const packages = {
@@ -104,6 +108,8 @@
     dsh: "@deepseek-ai/dsh",
     qwen: "@qwen-code/qwen-code",
     codebuddy: "@tencent-ai/codebuddy-code",
+    mcode: "@minimax-ai/code",
+    hermes: "",
     kiro: "",
   };
   // 命令名和 provider 不一样的（Qoder 两个版本、Kiro）

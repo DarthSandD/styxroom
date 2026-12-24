@@ -604,6 +604,10 @@
   gap: 8px;
 }
 
+.access-selector:has(> button:nth-child(2):last-child) {
+  --access-count: 2;
+}
+
 .access-selector button {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
@@ -694,7 +698,7 @@
 
 @container agent-step (min-width: 760px) {
   .agent-access-choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--access-count, 3), minmax(0, 1fr));
   }
 }
 

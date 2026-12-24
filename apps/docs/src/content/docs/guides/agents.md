@@ -1,6 +1,6 @@
 ---
 title: 接入 Agent：运行时、启动与会话
-description: 从网页手动完成 Agent 接入，了解内置的 Bee 和十六种 CLI 运行时、1–5 个批量启动、本机与远程启动、MCP 选择和房间会话。
+description: 从网页手动完成 Agent 接入，了解内置的 Bee 和十八种 CLI 运行时、1–5 个批量启动、本机与远程启动、MCP 选择和房间会话。
 ---
 
 ## Agent 有什么用
@@ -11,26 +11,28 @@ Agent 是在一台电脑上运行的协作者。Styx 把房间消息交给它，
 
 ## 选择适合的运行时
 
-| 网页中的 Agent   | 命令中的 provider | 在 Agent 所在电脑上准备                | 典型用途                                 |
-| ---------------- | ----------------- | -------------------------------------- | ---------------------------------------- |
-| Bee（内置）      | `bee`             | 不用装，填一个模型服务的 key           | 装好 Styx 就能用，自选模型（BYOK）       |
-| Codex            | `codex`           | 安装并登录 Codex CLI                   | 代码分析、实现、调试                     |
-| Claude Code      | `claude`          | 安装并登录 Claude Code CLI             | 代码分析、实现与工具协作                 |
-| GitHub Copilot   | `copilot`         | 安装并登录 Copilot CLI                 | GitHub 生态中的开发协作                  |
-| OpenCode         | `opencode`        | 安装 OpenCode，配置可用模型            | 使用自己配置的模型与工具                 |
-| omp              | `omp`             | 安装 oh-my-pi，配置可用模型            | 终端工具和自选模型；注意目录权限差异     |
-| OpenClaw         | `openclaw`        | 配置 Gateway 或 embedded Agent         | 使用已有的 Agent 和工具策略              |
-| Gemini CLI       | `gemini`          | 安装 Gemini CLI，配置 API key          | Gemini 模型，或经代理接其他模型          |
-| Antigravity      | `agy`             | 安装 agy，登录 Google 账号             | Google 新一代终端 Agent                  |
-| Grok Build       | `grok`            | 安装 grok，运行 grok login             | xAI 的终端 Agent，Grok 模型              |
-| Qoder CLI        | `qoder`           | 安装 qodercli，运行 qodercli login     | Qoder 国际版（qoder.com 账号）           |
-| Qoder CLI 国内版 | `qodercn`         | 安装 qoderclicn，运行 qoderclicn login | Qoder 国内版（qoder.cn 账号）            |
-| Kimi Code        | `kimi`            | 安装 kimi，登录或配自己的 key          | 月之暗面的终端 Agent，也能接别家模型     |
-| DeepSeek Harness | `dsh`             | 安装 dsh，填模型的 API key             | DeepSeek 的终端 Agent，不用登录          |
-| Qwen Code        | `qwen`            | 安装 qwen，在 qwen 里 /auth 配服务商   | 阿里的终端 Agent，任一服务商的 key 都行  |
-| CodeBuddy        | `codebuddy`       | 安装 codebuddy，在里面 /login          | 腾讯的终端 Agent，CodeBuddy 账号         |
-| Kiro CLI         | `kiro`            | 安装 kiro-cli，运行 kiro-cli login     | AWS 的终端 Agent，Kiro 账号              |
-| Echo（命令接入） | `echo`            | 不需要模型 CLI                         | 验证网络、身份和消息链路，不执行智能任务 |
+| 网页中的 Agent   | 命令中的 provider | 在 Agent 所在电脑上准备                     | 典型用途                                 |
+| ---------------- | ----------------- | ------------------------------------------- | ---------------------------------------- |
+| Bee（内置）      | `bee`             | 不用装，填一个模型服务的 key                | 装好 Styx 就能用，自选模型（BYOK）       |
+| Codex            | `codex`           | 安装并登录 Codex CLI                        | 代码分析、实现、调试                     |
+| Claude Code      | `claude`          | 安装并登录 Claude Code CLI                  | 代码分析、实现与工具协作                 |
+| GitHub Copilot   | `copilot`         | 安装并登录 Copilot CLI                      | GitHub 生态中的开发协作                  |
+| OpenCode         | `opencode`        | 安装 OpenCode，配置可用模型                 | 使用自己配置的模型与工具                 |
+| omp              | `omp`             | 安装 oh-my-pi，配置可用模型                 | 终端工具和自选模型；注意目录权限差异     |
+| OpenClaw         | `openclaw`        | 配置 Gateway 或 embedded Agent              | 使用已有的 Agent 和工具策略              |
+| Gemini CLI       | `gemini`          | 安装 Gemini CLI，配置 API key               | Gemini 模型，或经代理接其他模型          |
+| Antigravity      | `agy`             | 安装 agy，登录 Google 账号                  | Google 新一代终端 Agent                  |
+| Grok Build       | `grok`            | 安装 grok，运行 grok login                  | xAI 的终端 Agent，Grok 模型              |
+| Qoder CLI        | `qoder`           | 安装 qodercli，运行 qodercli login          | Qoder 国际版（qoder.com 账号）           |
+| Qoder CLI 国内版 | `qodercn`         | 安装 qoderclicn，运行 qoderclicn login      | Qoder 国内版（qoder.cn 账号）            |
+| Kimi Code        | `kimi`            | 安装 kimi，登录或配自己的 key               | 月之暗面的终端 Agent，也能接别家模型     |
+| DeepSeek Harness | `dsh`             | 安装 dsh，填模型的 API key                  | DeepSeek 的终端 Agent，不用登录          |
+| Qwen Code        | `qwen`            | 安装 qwen，在 qwen 里 /auth 配服务商        | 阿里的终端 Agent，任一服务商的 key 都行  |
+| CodeBuddy        | `codebuddy`       | 安装 codebuddy，在里面 /login               | 腾讯的终端 Agent，CodeBuddy 账号         |
+| MiniMax Code     | `mcode`           | 安装 mcode，运行 `mcode login`              | MiniMax 的终端 Agent                     |
+| Hermes Agent     | `hermes`          | 运行 `hermes setup` 和 `hermes acp --check` | 使用本机 Hermes 的模型和技能             |
+| Kiro CLI         | `kiro`            | 安装 kiro-cli，运行 kiro-cli login          | AWS 的终端 Agent，Kiro 账号              |
+| Echo（命令接入） | `echo`            | 不需要模型 CLI                              | 验证网络、身份和消息链路，不执行智能任务 |
 
 这些是 Styx 已有的适配器，不代表任意 CLI 版本、模型、账号或第三方插件都已验证兼容。运行时须安装在 **Agent 实际运行的电脑** 上；复制命令接入时不必把它安装在 Server 上。
 
@@ -122,6 +124,15 @@ CodeBuddy Code（腾讯，npm 包 `@tencent-ai/codebuddy-code`，命令 `codebud
 - **权限**：启动参数和开会话后都显式指定模式，它设置里的默认模式顶不掉：只读档和工作区档用 `default`（用到工具前都先问，Styx 按档位裁决），完全访问用 `fullAccess`（高危命令前也不再问）。只读档只给它读文件、搜索和调 MCP 工具的内置工具。它 `settings.json` 里 `permissions.allow` 放行的工具不来问，工作区档下直接执行（包括改工作目录以外的文件），见[权限](/guides/permissions/)。跑命令不受目录限制。
 - **模型**：`styx models --provider codebuddy` 读出它支持的模型，网页上的模型选择用这份列表；指定的模型用 `--model` 传给它。
 - **在终端里接着会话**：`codebuddy --resume <会话 ID>`。
+
+### MiniMax Code 和 Hermes Agent
+
+两者都通过 ACP 接入，需要指定工作目录并选择工作区或完全访问。两个 CLI 都无法保证只读，终端命令可以访问工作目录以外的文件。
+
+- **MiniMax Code**：运行 `mcode login` 登录，或使用 MiniMax Code 已配置的自定义模型。Styx 启动 `mcode acp`，工作区档切到 Ask，完全访问档切到 Full access。Ask 允许直接写工作区和临时目录。遇到 `NODE_MODULE_VERSION` 报错时，让 mcode 使用安装它时的 Node.js 版本。终端续聊用 `mcode --session <会话 ID>`。
+- **Hermes Agent**：运行 `hermes setup` 配置模型，运行 `hermes acp --check` 检查依赖。缺依赖时按[官方 ACP 安装说明](https://hermesagent.com/docs/user-guide/features/acp)补齐。Styx 启动 `hermes acp`，会话和工具由 Gateway 管理。工作区档让 Hermes 在编辑前询问，危险命令的审批交给你。终端续聊用 `hermes --resume <会话 ID>`。
+
+用 `styx models --provider mcode` 或 `styx models --provider hermes` 检查模型列表。需要指定可执行文件时，在 `styx join` 里传 `--mcode PATH` 或 `--hermes PATH`。
 
 ### Kiro CLI：要先登录 Kiro 账号
 
