@@ -70,7 +70,8 @@ function positive(value: string | undefined): number | undefined {
 export function slowOpsSettingsFromEnv(env: NodeJS.ProcessEnv = process.env): SlowOpsSettings {
   return {
     thresholdMs: positive(env.STYXROOM_SLOW_OP_MS) ?? DEFAULT_SLOW_OPS.thresholdMs,
-    requestThresholdMs: positive(env.STYXROOM_SLOW_REQUEST_MS) ?? DEFAULT_SLOW_OPS.requestThresholdMs,
+    requestThresholdMs:
+      positive(env.STYXROOM_SLOW_REQUEST_MS) ?? DEFAULT_SLOW_OPS.requestThresholdMs,
     capacity: positive(env.STYXROOM_SLOW_OP_HISTORY) ?? DEFAULT_SLOW_OPS.capacity,
     alertMs: positive(env.STYXROOM_SLOW_ALERT_MS) ?? DEFAULT_SLOW_OPS.alertMs,
     lockWaitAlertMs: positive(env.STYXROOM_SLOW_LOCK_ALERT_MS) ?? DEFAULT_SLOW_OPS.lockWaitAlertMs,

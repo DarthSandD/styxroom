@@ -468,7 +468,11 @@ test("the dev loader uses cached JavaScript while keeping original source URLs a
     ],
     {
       cwd: root,
-      env: { ...process.env, STYXROOM_DEV_SERVER_SOURCE: sourceDir, STYXROOM_DEV_SERVER_OUTPUT: outputDir },
+      env: {
+        ...process.env,
+        STYXROOM_DEV_SERVER_SOURCE: sourceDir,
+        STYXROOM_DEV_SERVER_OUTPUT: outputDir,
+      },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );

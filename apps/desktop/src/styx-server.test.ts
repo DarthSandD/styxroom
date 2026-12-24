@@ -251,14 +251,20 @@ describe("server environment", () => {
       "/Users/rd",
       { STYXROOM_PORT: "8787" },
     );
-    expect(env).toEqual({ PATH: "/usr/bin", STYXROOM_LAUNCH_DIR: "/Users/rd", STYXROOM_PORT: "8787" });
+    expect(env).toEqual({
+      PATH: "/usr/bin",
+      STYXROOM_LAUNCH_DIR: "/Users/rd",
+      STYXROOM_PORT: "8787",
+    });
   });
 
   it("keeps a STYXROOM_LAUNCH_DIR the user set, and ignores a blank one", () => {
     expect(serverEnv({ STYXROOM_LAUNCH_DIR: "/srv/work" }, "/Users/rd").STYXROOM_LAUNCH_DIR).toBe(
       "/srv/work",
     );
-    expect(serverEnv({ STYXROOM_LAUNCH_DIR: "  " }, "/Users/rd").STYXROOM_LAUNCH_DIR).toBe("/Users/rd");
+    expect(serverEnv({ STYXROOM_LAUNCH_DIR: "  " }, "/Users/rd").STYXROOM_LAUNCH_DIR).toBe(
+      "/Users/rd",
+    );
   });
 
   it("forks the server in the home directory with STYXROOM_LAUNCH_DIR set", async () => {

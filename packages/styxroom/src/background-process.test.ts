@@ -59,7 +59,10 @@ describe("spawnBackground", () => {
     const { impl, calls } = fakeSpawn((call, child) => {
       // PowerShell 把真正的 pid 写进文件后退出
       setImmediate(() => {
-        writeFileSync(String((call.options.env as NodeJS.ProcessEnv).STYXROOM_BG_PID_FILE), "31337");
+        writeFileSync(
+          String((call.options.env as NodeJS.ProcessEnv).STYXROOM_BG_PID_FILE),
+          "31337",
+        );
         child.emit("close", 0);
       });
     });

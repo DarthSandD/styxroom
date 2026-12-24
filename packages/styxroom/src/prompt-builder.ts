@@ -43,7 +43,9 @@ export function workspaceLines(workspace: WorkspaceInfo, access: AgentAccessMode
       : "";
   lines.push(`Your current working directory: ${workspace.cwd}${suffix}`);
   if (workspace.note) lines.push(workspace.note);
-  lines.push("Use the current working directory when reading or writing project files, with relative paths; do not go looking for code in other directories on a guess.");
+  lines.push(
+    "Use the current working directory when reading or writing project files, with relative paths; do not go looking for code in other directories on a guess.",
+  );
   return `${lines.join("\n")}\n`;
 }
 
@@ -241,7 +243,8 @@ export function formatAnswerNote(answer: ChatMessage, answered: AnsweredQuestion
     const args = JSON.stringify({ messageId: questionId, offset: 0, maxChars: 4000 });
     return `${note}The question's original text could not be read (it may have been withdrawn or cannot be loaded right now): read it with styx_room_read(${args}) before answering, and if you cannot read it, say so instead of guessing what was asked.`;
   }
-  if (inContext) return `${note}The question's original text is in the public context above, at #${question.seq}.`;
+  if (inContext)
+    return `${note}The question's original text is in the public context above, at #${question.seq}.`;
   const content = question.content;
   let end = Math.min(content.length, QUESTION_EXCERPT_CHARS);
   const high = content.charCodeAt(end - 1);
@@ -316,13 +319,21 @@ export function snapshotMembers(members: Participant[], self: string): PromptCon
 function formatContextUpdate(update: PromptContextUpdate, kind: "whiteboard" | "members"): string {
   const board = kind === "whiteboard";
   if (update.mode === "full") {
-    const scope = board ? "Whiteboard summary (at most 10 entries per column)" : "Member list (not including yourself)";
+    const scope = board
+      ? "Whiteboard summary (at most 10 entries per column)"
+      : "Member list (not including yourself)";
     return `Full snapshot, replacing the earlier ${scope}:\n${renderContextEntries(update.entries) || (board ? "(The whiteboard is empty)" : "(No other members)")}`;
   }
-  const lines = ["Incremental update: update per entry, keep entries not listed; the column and status in this update are authoritative."];
+  const lines = [
+    "Incremental update: update per entry, keep entries not listed; the column and status in this update are authoritative.",
+  ];
   if (update.entries.length) lines.push(renderContextEntries(update.entries));
   if (update.removed.length) {
-    lines.push(board ? "Removed from the summary (this does not mean the whiteboard entry itself was deleted):" : "Removed from the member list:");
+    lines.push(
+      board
+        ? "Removed from the summary (this does not mean the whiteboard entry itself was deleted):"
+        : "Removed from the member list:",
+    );
     lines.push(...update.removed.map((label) => `- ${label}`));
   }
   return lines.join("\n");
@@ -566,7 +577,8 @@ export function buildMentionPrompt(input: MentionPromptInput): string {
     !membersUpdate && input.membersUnchanged ? "Member list" : "",
     !whiteboardUpdate && input.whiteboardUnchanged ? "Whiteboard" : "",
   ].filter(Boolean);
-  if (unchanged.length) sections.push(`${unchanged.join(", ")}: same as above, unchanged since last time.`);
+  if (unchanged.length)
+    sections.push(`${unchanged.join(", ")}: same as above, unchanged since last time.`);
   if (publicContext || !brief) {
     sections.push(
       `<public_chat_context>\n${publicContext || "(No new public messages)"}\n</public_chat_context>`,
@@ -608,7 +620,9 @@ export function buildMentionPrompt(input: MentionPromptInput): string {
   // When every trigger came from an agent, empty polite back-and-forth is most likely, so remind once more at the end that not replying is allowed
   const fromAgentsOnly = input.triggers.every((message) => message.senderType === "agent");
   sections.push(
-    fromAgentsOnly ? `${closing}If these messages need no reply from you, output only ${silentToken}.` : closing,
+    fromAgentsOnly
+      ? `${closing}If these messages need no reply from you, output only ${silentToken}.`
+      : closing,
   );
   return sections.join("\n\n");
 }
