@@ -25,13 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -39,11 +39,13 @@ jobs:
           # does not target npmjs.org for the OIDC exchange (ENEEDAUTH).
           registry-url: https://registry.npmjs.org
 
-      # setup-node writes a placeholder _authToken line (expanding the
-      # unset token env) into the npmrc. Left in place, npm treats auth
-      # as configured and skips the OIDC exchange. Delete that line
-      # only; the registry line from setup-node stays. No token env is
-      # set anywhere in this workflow.
+      # setup-node@v4 wrote a placeholder _authToken line and injected a
+      # dummy NODE_AUTH_TOKEN env; either makes npm treat auth as
+      # configured and skip the OIDC exchange (ENEEDAUTH on run
+      # 51627814545). v7 matches styx-router, whose publish reached the
+      # OIDC exchange. Keep clearing any _authToken line; the registry
+      # line from setup-node stays. No token env is set in this workflow,
+      # and the publish step explicitly unsets NODE_AUTH_TOKEN.
       - name: Clear placeholder npm auth token for OIDC
         run: |
           npmrc="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
@@ -85,6 +87,8 @@ jobs:
         if: github.event_name == 'push' || inputs.dry_run == false
         working-directory: packages/styxroom
         run: |
+          # Never let a dummy/inherited token env shadow OIDC.
+          unset NODE_AUTH_TOKEN
           version="$(node -p "require('./package.json').version")"
           if npm view "styxroom@${version}" version >/dev/null 2>&1; then
             echo "styxroom@${version} already published, skipping"
