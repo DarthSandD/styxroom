@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  acpHiveMcpServer,
   claudeHiveMcpConfig,
   codexHiveMcpEnv,
   codexHiveMcpOverrides,
@@ -29,6 +30,13 @@ describe("Styx MCP provider configuration", () => {
       "X-Styx-Room": "general",
       "X-Styx-Agent-Name": encodeURIComponent("小明-codex"),
     });
+  });
+
+  it("asks the server for the Gemini tool schema only when requested", () => {
+    const plain = acpHiveMcpServer(connection);
+    expect(plain.headers.map((header) => header.name)).not.toContain("X-Styx-Schema");
+    const gemini = acpHiveMcpServer({ ...connection, toolSchema: "gemini" });
+    expect(gemini.headers).toContainEqual({ name: "X-Styx-Schema", value: "gemini" });
   });
 
   it("generates provider-native remote MCP configuration", () => {
