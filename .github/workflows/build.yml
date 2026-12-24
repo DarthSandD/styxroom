@@ -31,6 +31,10 @@ jobs:
           pnpm --filter @styxroom/web exec vitest run src/model-picker.test.tsx src/plugin-host.test.ts src/plugin-channel.test.ts src/plugins.test.tsx src/testing-plugin.test.tsx
           pnpm --filter @styxroom/protocol exec vitest run src/plugin-sdk.test.ts src/plugin-resources.test.ts
           pnpm --filter @styxroom/server exec vitest run src/plugin-records.test.ts src/plugins.test.ts
+          pnpm --filter styxroom exec vitest run src/mcode-client.test.ts src/hermes-client.test.ts src/silent-reply.test.ts src/models-command.test.ts src/agent-listen.test.ts
+          pnpm --filter @styxroom/protocol exec vitest run src/agent-avatar.test.ts src/agent-session.test.ts
+          pnpm --filter @styxroom/server exec vitest run src/local-agent-access.test.ts src/remote-join-routes.test.ts
+          pnpm --filter @styxroom/web exec vitest run src/agent-setup-providers.test.tsx src/invite-dialog.test.tsx src/agent-settings-dialog.test.tsx
 
       - name: Verify the CLI entry point
         run: |
