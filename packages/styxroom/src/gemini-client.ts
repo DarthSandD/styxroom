@@ -114,7 +114,7 @@ export function createGeminiResponder(
       ],
       ...(Object.keys(env).length ? { env } : {}),
       cwd: options.cwd,
-      styx: options.styx,
+      styx: { ...options.styx, toolSchema: "gemini" },
       access,
       isHiveTool: isGeminiHiveTool,
       auth: { hint: GEMINI_AUTH_HINT },

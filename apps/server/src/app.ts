@@ -129,6 +129,7 @@ import {
   type IncidentToolReport,
 } from "./styx-mcp.js";
 import { pickInbox } from "./inbox.js";
+import { adaptGeminiToolList } from "./gemini-tool-schema.js";
 import { mailNoticeNote, readMessageContent } from "./message-content.js";
 import { gitBranch } from "./git-branch.js";
 import {
@@ -8684,6 +8685,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           }),
     });
     const transport = new StreamableHTTPServerTransport();
+    if (request.headers["x-styx-schema"] === "gemini") adaptGeminiToolList(transport, request.body);
     try {
       await mcpServer.connect(transport as unknown as Transport);
       reply.hijack();

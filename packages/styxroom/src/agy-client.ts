@@ -52,7 +52,7 @@ export function createAgyResponder(
       args: ["acp", ...agyAccessArgs(access)],
       ...(Object.keys(env).length ? { env } : {}),
       cwd: options.cwd,
-      styx: options.styx,
+      styx: { ...options.styx, toolSchema: "gemini" },
       access,
       isHiveTool: isAgyHiveTool,
       // 没登录 Google 账号时，环境里有 GEMINI_API_KEY 就用它登录（会连 GOOGLE_GEMINI_BASE_URL 指的接口）

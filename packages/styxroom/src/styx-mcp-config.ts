@@ -7,6 +7,8 @@ export type StyxMcpConnection = {
   serverUrl: string;
   roomId: string;
   username: string;
+  /** agy / Gemini 只认 OpenAPI 子集。带上后 Server 在 tools/list 里去掉它们会拒收的字段。 */
+  toolSchema?: "gemini";
   token: string;
 };
 
@@ -76,7 +78,10 @@ export function acpHiveMcpServer(connection: StyxMcpConnection): AcpMcpServer {
     type: "http",
     name: "styx",
     url: styxMcpUrl(connection),
-    headers: Object.entries(styxMcpHeaders(connection)).map(([name, value]) => ({ name, value })),
+    headers: Object.entries({
+      ...styxMcpHeaders(connection),
+      ...(connection.toolSchema === "gemini" ? { "X-Styx-Schema": "gemini" } : {}),
+    }).map(([name, value]) => ({ name, value })),
   };
 }
 
