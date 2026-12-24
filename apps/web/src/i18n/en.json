@@ -2102,6 +2102,7 @@
   "新增：": "Added: ",
   "新密码": "New password",
   "新密码（至少 {0} 个字符）": "New password (at least {0} {0|character|characters})",
+  "新建": "Create",
   "新建房间": "New room",
   "新建终端": "New terminal",
   "新开的会话就能用；正在运行的 Agent 要重启后才看得到。可以在「已安装 → 技能」里开关。": "New sessions can use it right away; running agents see it after a restart. Turn it on or off under Installed → Skills.",
