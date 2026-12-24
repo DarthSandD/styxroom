@@ -106,7 +106,9 @@ if (databasePath !== ":memory:") {
     serverLock = holdServerLock(path.dirname(databasePath), {
       holder: {
         pid: process.pid,
-        ...(process.env.STYXROOM_INSTANCE_ID ? { instanceId: process.env.STYXROOM_INSTANCE_ID } : {}),
+        ...(process.env.STYXROOM_INSTANCE_ID
+          ? { instanceId: process.env.STYXROOM_INSTANCE_ID }
+          : {}),
         startedAt: new Date().toISOString(),
       },
     });

@@ -241,7 +241,8 @@ export function piToolKind(tool: PiToolSource): PiToolKind {
     if (tool.name.startsWith(STYXROOM_TOOL_PREFIX)) return "styx";
     return PI_BUILTIN_TOOLS.includes(tool.name) ? "builtin" : "third-party";
   }
-  if (source === `${BUILTIN_PREFIX}mcp` && tool.namespace?.name === STYXROOM_NAMESPACE) return "styx";
+  if (source === `${BUILTIN_PREFIX}mcp` && tool.namespace?.name === STYXROOM_NAMESPACE)
+    return "styx";
   if (source === `${BUILTIN_PREFIX}${tool.name}` && PI_BUILTIN_TOOLS.includes(tool.name))
     return "builtin";
   if (source === `${BUILTIN_PREFIX}codemode` || source === `${BUILTIN_PREFIX}tool-search`)
@@ -312,7 +313,9 @@ function denyReason(
 }
 
 function truncate(text: string, max: number): string {
-  const line = String(text ?? "").replace(/\s+/g, " ").trim();
+  const line = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 

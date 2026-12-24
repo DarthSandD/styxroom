@@ -38,7 +38,9 @@ if (process.platform !== "darwin") {
     });
     console.log("[icons] wrote build/icon.png, icon.icns, icon.ico");
   } catch {
-    console.log("[icons] icon.png done; icon.icns / icon.ico need macOS (sips, iconutil) or python3 + Pillow (scripts/icons-linux.py)");
+    console.log(
+      "[icons] icon.png done; icon.icns / icon.ico need macOS (sips, iconutil) or python3 + Pillow (scripts/icons-linux.py)",
+    );
   }
   process.exit(0);
 }

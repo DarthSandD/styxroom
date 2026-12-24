@@ -72,16 +72,19 @@ describe("receipt result context", () => {
     { ...result, roomId: "other" },
     { ...result, senderId: "other" },
     { ...result, seq: 9 },
-  ])("when a result is unavailable or does not match, state the gap and do not pass on the body", async (fetched) => {
-    const receiptResults = await loadReceiptResults(
-      [receipt],
-      [],
-      vi.fn().mockResolvedValue(fetched),
-    );
-    const prompt = buildMentionPrompt({ messages: [], triggers: [receipt], receiptResults });
-    expect(prompt).toContain("could not be read");
-    expect(prompt).not.toContain("结尾证据");
-  });
+  ])(
+    "when a result is unavailable or does not match, state the gap and do not pass on the body",
+    async (fetched) => {
+      const receiptResults = await loadReceiptResults(
+        [receipt],
+        [],
+        vi.fn().mockResolvedValue(fetched),
+      );
+      const prompt = buildMentionPrompt({ messages: [], triggers: [receipt], receiptResults });
+      expect(prompt).toContain("could not be read");
+      expect(prompt).not.toContain("结尾证据");
+    },
+  );
 
   it("读取失败给出补读说明；原始边界标签被中和", async () => {
     const receiptResults = await loadReceiptResults(

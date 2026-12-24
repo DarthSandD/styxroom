@@ -15,13 +15,7 @@
   --hl-c2: #a78bfa;
   --hl-c3: #c4b5fd;
   --hl-c4: #7c3aed;
-  --hl-grad: linear-gradient(
-    100deg,
-    #5ee7ff 0%,
-    #a78bfa 45%,
-    #c4b5fd 70%,
-    #7c3aed 100%
-  );
+  --hl-grad: linear-gradient(100deg, #5ee7ff 0%, #a78bfa 45%, #c4b5fd 70%, #7c3aed 100%);
   --hl-glow-a: rgb(94 231 255 / 0.28);
   --hl-glow-b: rgb(167 139 250 / 0.18);
   --hl-ok: #4cc38a;
@@ -62,13 +56,7 @@
   --hl-c2: #7c3aed;
   --hl-c3: #a78bfa;
   --hl-c4: #6d28d9;
-  --hl-grad: linear-gradient(
-    100deg,
-    #0ea5c6 0%,
-    #7c3aed 40%,
-    #a78bfa 70%,
-    #6d28d9 100%
-  );
+  --hl-grad: linear-gradient(100deg, #0ea5c6 0%, #7c3aed 40%, #a78bfa 70%, #6d28d9 100%);
   --hl-glow-a: rgb(14 165 198 / 0.16);
   --hl-glow-b: rgb(124 58 237 / 0.14);
   --hl-ok: #1f8a5b;

@@ -78,7 +78,9 @@ describe("semantic prompt context", () => {
       triggers: [trigger],
       whiteboardUpdate: update,
     });
-    expect(prompt).toContain("Removed from the summary (this does not mean the whiteboard entry itself was deleted):");
+    expect(prompt).toContain(
+      "Removed from the summary (this does not mean the whiteboard entry itself was deleted):",
+    );
   });
 
   it("excludes archived entries from the current whiteboard summary window", () => {
@@ -124,7 +126,9 @@ describe("semantic prompt context", () => {
       whiteboardUpdate: update,
     });
     expect(prompt).toContain("the column and status in this update are authoritative");
-    expect(prompt).toContain("Removed from the summary (this does not mean the whiteboard entry itself was deleted):");
+    expect(prompt).toContain(
+      "Removed from the summary (this does not mean the whiteboard entry itself was deleted):",
+    );
     expect(prompt).not.toContain("Summary of b");
   });
 

@@ -153,7 +153,10 @@ describe("/api/local/remote-joins", () => {
       "--background",
     ]);
     expect(args.join(" ")).not.toContain("secret-token");
-    expect(env).toMatchObject({ STYXROOM_AGENT_TOKEN: "secret-token", STYXROOM_REMOTE_JOINS_DIR: dir });
+    expect(env).toMatchObject({
+      STYXROOM_AGENT_TOKEN: "secret-token",
+      STYXROOM_REMOTE_JOINS_DIR: dir,
+    });
     expect(env).not.toHaveProperty("STYXROOM_SUPERVISOR_PID");
 
     // 同一个名字已经在跑：不再起第二个

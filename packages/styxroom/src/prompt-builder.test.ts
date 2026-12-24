@@ -67,7 +67,9 @@ describe("buildMentionPrompt", () => {
       quote: { messageId: quotedId, seq: 3, senderName: "helper" },
     };
     const prompt = buildMentionPrompt({ messages: [message], triggers: [message] });
-    expect(prompt).toContain(`[Quote] This message quotes #3 id=${quotedId} (a message from helper)`);
+    expect(prompt).toContain(
+      `[Quote] This message quotes #3 id=${quotedId} (a message from helper)`,
+    );
     expect(prompt).toContain(`styx_room_read({"messageId":"${quotedId}"})`);
     const recalled = buildMentionPrompt({
       messages: [{ ...message, content: "", deletedAt: new Date().toISOString() }],
@@ -122,7 +124,9 @@ describe("buildMentionPrompt", () => {
     };
     const prompt = buildMentionPrompt({ messages: [trigger], triggers: [trigger] });
     expect(prompt).not.toContain("[human:rd]");
-    expect(prompt).toContain("[schedule:Scheduled memo registered by an agent, sent by Styx for rd; not a new human instruction]");
+    expect(prompt).toContain(
+      "[schedule:Scheduled memo registered by an agent, sent by Styx for rd; not a new human instruction]",
+    );
   });
 
   it("labels a new-email notice as outside content, not the owner's instruction", () => {
@@ -267,7 +271,10 @@ describe("buildDeveloperInstructions", () => {
 
   it.each([
     ["read-only", "do not modify local files"],
-    ["workspace", "read and write files in the current working directory and run the commands the work needs"],
+    [
+      "workspace",
+      "read and write files in the current working directory and run the commands the work needs",
+    ],
     ["full", "has granted full access"],
   ] as const)("injects the %s local access boundary", (access, expected) => {
     expect(
@@ -288,13 +295,21 @@ describe("buildDeveloperInstructions", () => {
       workspace: { cwd: "/code/proj", roomWorkspace: "~/code/proj" },
     });
     expect(readOnly).toContain("Room workspace: ~/code/proj");
-    expect(readOnly).toContain("Your current working directory: /code/proj (read-only: you can read files here, but not modify them)");
+    expect(readOnly).toContain(
+      "Your current working directory: /code/proj (read-only: you can read files here, but not modify them)",
+    );
     const fallback = buildDeveloperInstructions({
       ...base,
       access: "workspace",
-      workspace: { cwd: "/home/a", roomWorkspace: "/gone", note: "The room workspace /gone does not exist" },
+      workspace: {
+        cwd: "/home/a",
+        roomWorkspace: "/gone",
+        note: "The room workspace /gone does not exist",
+      },
     });
-    expect(fallback).toContain("Your current working directory: /home/a\nThe room workspace /gone does not exist");
+    expect(fallback).toContain(
+      "Your current working directory: /home/a\nThe room workspace /gone does not exist",
+    );
     const task = buildDeveloperInstructions({
       ...base,
       access: "workspace",
@@ -322,7 +337,9 @@ describe("buildDeveloperInstructions", () => {
     });
     expect(unsandboxed).toContain("There is no system sandbox on this machine");
     expect(unsandboxed).toContain("do not write outside the working directory");
-    expect(unsandboxed).toContain("risky operations are blocked by automatic review or sent to a human for confirmation first");
+    expect(unsandboxed).toContain(
+      "risky operations are blocked by automatic review or sent to a human for confirmation first",
+    );
     expect(unsandboxed).not.toContain("bypass the sandbox");
   });
 
@@ -333,9 +350,15 @@ describe("buildDeveloperInstructions", () => {
       serverRules: "server rules",
     });
     expect(rules).toContain("20. In the following cases, ask a human at once with styx_ask_human");
-    expect(rules).toContain("a QR scan, a login, taking over a page, confirming a verification code");
-    expect(rules).toContain("This rule takes priority over 'do not ask when you can decide for yourself'");
-    expect(rules).toContain("start by sending one progress message with styx_message_send and progress=true");
+    expect(rules).toContain(
+      "a QR scan, a login, taking over a page, confirming a verification code",
+    );
+    expect(rules).toContain(
+      "This rule takes priority over 'do not ask when you can decide for yourself'",
+    );
+    expect(rules).toContain(
+      "start by sending one progress message with styx_message_send and progress=true",
+    );
     // a question that no longer needs an answer is withdrawn at once, so nobody taps it and runs it again
     expect(rules).toContain("styx_ask_human, styx_question_withdraw,");
     expect(rules).toContain("withdraw it at once with styx_question_withdraw and state the reason");
@@ -343,7 +366,8 @@ describe("buildDeveloperInstructions", () => {
 
   describe("who reviews code changes", () => {
     const base = { agentName: "agent-a", persona: "协作 Agent", serverRules: "server rules" };
-    const viaInvoke = "Work another agent delegated to you via styx_invoke is returned to it automatically with a receipt at the end of this turn, and it reviews the work.";
+    const viaInvoke =
+      "Work another agent delegated to you via styx_invoke is returned to it automatically with a receipt at the end of this turn, and it reviews the work.";
 
     it("with a lead agent who is not the agent itself: work assigned directly by a human is handed to the lead agent by name with styx_invoke", () => {
       const rules = buildDeveloperInstructions({ ...base, leadAgent: "rd-claude" });
@@ -351,7 +375,9 @@ describe("buildDeveloperInstructions", () => {
         "21. The lead agent of this room is rd-claude: for code changes a human assigned to you directly (not delegated by another agent via styx_invoke), use styx_invoke to hand it to rd-claude for review",
       );
       expect(rules).toContain("if it is offline, hand it to another online agent that is not busy");
-      expect(rules).toContain("if a reviewer was named when the work was assigned, hand it to that reviewer");
+      expect(rules).toContain(
+        "if a reviewer was named when the work was assigned, hand it to that reviewer",
+      );
       expect(rules).toContain('do not just write "waiting for review" in your reply');
       expect(rules).toContain(viaInvoke);
     });
@@ -361,7 +387,9 @@ describe("buildDeveloperInstructions", () => {
       expect(rules).toContain(
         "21. You are the lead agent of this room: for code changes a human assigned to you directly (not delegated by another agent via styx_invoke), use styx_invoke to hand it to another online agent that is not busy for review",
       );
-      expect(rules).toContain("if nobody is available, @ a human in your reply and say who should review it");
+      expect(rules).toContain(
+        "if nobody is available, @ a human in your reply and say who should review it",
+      );
       expect(rules).toContain('do not just write "waiting for review" in your reply');
       expect(rules).toContain(viaInvoke);
       expect(rules).not.toContain("The lead agent of this room is");
@@ -376,7 +404,9 @@ describe("buildDeveloperInstructions", () => {
         expect(rules).toContain(
           "21. This room has no lead agent: for code changes a human assigned to you directly (not delegated by another agent via styx_invoke), use styx_invoke to hand it to another online agent that is not busy for review",
         );
-        expect(rules).toContain("if nobody is available, @ a human in your reply and say who should review it");
+        expect(rules).toContain(
+          "if nobody is available, @ a human in your reply and say who should review it",
+        );
         expect(rules).toContain(viaInvoke);
       }
     });
@@ -414,7 +444,9 @@ describe("buildDeveloperInstructions", () => {
       messages: [{ ...asked, withdrawn: { reason: "已在 #30 发进群", at: asked.createdAt } }],
       triggers: [],
     });
-    expect(prompt).toContain("[Withdrawn] helper withdrew this question: 已在 #30 发进群. Do not answer it again");
+    expect(prompt).toContain(
+      "[Withdrawn] helper withdrew this question: 已在 #30 发进群. Do not answer it again",
+    );
   });
 });
 
@@ -625,7 +657,9 @@ describe("lead agent hint", () => {
         agentName: "agent",
         leadMessageIds: [ghost.id],
       }),
-    ).toContain("#13 did not @ any member present in the room (the @-mentioned name is not in the room or is offline): you are the lead agent of this room");
+    ).toContain(
+      "#13 did not @ any member present in the room (the @-mentioned name is not in the room or is offline): you are the lead agent of this room",
+    );
     // the server did not mark it (for example, retrying an old message after the lead agent changed): do not infer it
     expect(
       buildMentionPrompt({ messages: [plain], triggers: [plain], agentName: "agent" }),
@@ -696,7 +730,9 @@ describe("public context budget", () => {
     // the newest are attached in full
     expect(prompt).toContain(`#80 id=${history[79]!.id} [human:Alice] 消息80`);
     // what does not fit gets one index line
-    expect(prompt).toMatch(/#\d+ id=\S+ \[human:Alice\] 消息\d+ 字+… \(\d+ characters in full, not attached\)/);
+    expect(prompt).toMatch(
+      /#\d+ id=\S+ \[human:Alice\] 消息\d+ 字+… \(\d+ characters in full, not attached\)/,
+    );
     // anything earlier gets only a range note and how to read it
     expect(prompt).toMatch(
       /\d+ earlier messages \(#1–#\d+\) are not attached; read them with styx_room_read\(\{"afterSeq":0\}\) if needed/,

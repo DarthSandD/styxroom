@@ -94,7 +94,9 @@ describe("answers to questions", () => {
       triggers: [answer],
       answeredQuestions: answered,
     });
-    expect(prompt).toContain("The question's original text is in the public context above, at #6504");
+    expect(prompt).toContain(
+      "The question's original text is in the public context above, at #6504",
+    );
     expect(prompt).not.toContain("Excerpt of the question's original text");
     // 提问原文只在公共上下文里出现一次
     expect(prompt.split("群-351 选哪种做法")).toHaveLength(2);
@@ -176,24 +178,27 @@ describe("answers to questions", () => {
     ["seq mismatch", { ...question, seq: 6503 }],
     ["not a question", { ...question, kind: undefined }],
     ["unreadable", undefined],
-  ])("question %s: state the gap and how to read the rest, do not attach the text", async (_label, fetched) => {
-    const answered = await loadAnsweredQuestions(
-      [answer],
-      [],
-      vi.fn().mockResolvedValue(fetched),
-      vi.fn(),
-    );
-    expect(answered[0]).toMatchObject({ questionId: question.id, inContext: false });
-    expect(answered[0]?.question).toBeUndefined();
-    const prompt = buildMentionPrompt({
-      messages: [],
-      triggers: [answer],
-      answeredQuestions: answered,
-    });
-    expect(prompt).toContain("The question's original text could not be read");
-    expect(prompt).toContain(`styx_room_read({"messageId":"${question.id}"`);
-    expect(prompt).not.toContain("群-351");
-  });
+  ])(
+    "question %s: state the gap and how to read the rest, do not attach the text",
+    async (_label, fetched) => {
+      const answered = await loadAnsweredQuestions(
+        [answer],
+        [],
+        vi.fn().mockResolvedValue(fetched),
+        vi.fn(),
+      );
+      expect(answered[0]).toMatchObject({ questionId: question.id, inContext: false });
+      expect(answered[0]?.question).toBeUndefined();
+      const prompt = buildMentionPrompt({
+        messages: [],
+        triggers: [answer],
+        answeredQuestions: answered,
+      });
+      expect(prompt).toContain("The question's original text could not be read");
+      expect(prompt).toContain(`styx_room_read({"messageId":"${question.id}"`);
+      expect(prompt).not.toContain("群-351");
+    },
+  );
 
   it("a failed fetch does not affect this turn", async () => {
     const answered = await loadAnsweredQuestions(
@@ -230,6 +235,8 @@ describe("answers to questions", () => {
       vi.fn().mockResolvedValue(question),
       vi.fn(),
     );
-    expect(buildSteerPrompt(answer, undefined, answered)).toContain("[Answer to question] This is rd's answer to question #6504");
+    expect(buildSteerPrompt(answer, undefined, answered)).toContain(
+      "[Answer to question] This is rd's answer to question #6504",
+    );
   });
 });
