@@ -1695,27 +1695,35 @@ describe("AgentBridge", () => {
     ]);
   });
 
-  it("stays silent on NO_REPLY but still completes and remembers the mention", async () => {
-    await startBridge(baseState());
-    const mention = chat({
-      senderName: "agent-b",
-      senderType: "agent",
-      content: "@agent-a 我这边结论和你一致",
-    });
-    room.messages.push(mention);
-    room.handlers.onMention(mention, mention.seq, false);
-    await waitUntil(() => responder.calls.length === 1);
-    // 全部由 Agent 唤醒时，结尾提醒可以不回
-    expect(responder.calls[0]!.prompt).toContain("output only NO_REPLY");
+  it.each([
+    ["codex", "NO_REPLY"],
+    ["hermes", "STYXROOM_SILENT"],
+  ] as const)(
+    "stays silent on %s with %s but still completes and remembers the mention",
+    async (provider, token) => {
+      bridgeProvider = provider;
+      await startBridge(baseState());
+      const mention = chat({
+        senderName: "agent-b",
+        senderType: "agent",
+        content: "@agent-a 我这边结论和你一致",
+      });
+      room.messages.push(mention);
+      room.handlers.onMention(mention, mention.seq, false);
+      await waitUntil(() => responder.calls.length === 1);
+      // 全部由 Agent 唤醒时，结尾提醒可以不回
+      expect(responder.calls[0]!.prompt).toContain(`output only ${token}`);
+      expect(responder.calls[0]!.instructions).toContain(`output only ${token}`);
 
-    responder.finish("**NO_REPLY**");
-    await waitUntil(() => room.statuses(mention.id).includes("completed"));
-    expect(room.sent).toHaveLength(0);
-    const completed = room.reports.find((report) => report.status === "completed");
-    expect(completed).toMatchObject({ detail: "无需回复" });
-    expect(completed?.replyMessageId).toBeUndefined();
-    expect((await store.load())?.processedMessageIds).toContain(mention.id);
-  });
+      responder.finish(`**${token}**`);
+      await waitUntil(() => room.statuses(mention.id).includes("completed"));
+      expect(room.sent).toHaveLength(0);
+      const completed = room.reports.find((report) => report.status === "completed");
+      expect(completed).toMatchObject({ detail: "无需回复" });
+      expect(completed?.replyMessageId).toBeUndefined();
+      expect((await store.load())?.processedMessageIds).toContain(mention.id);
+    },
+  );
 
   it("strips a stray NO_REPLY from a real answer and only reminds about it for agent triggers", async () => {
     await startBridge(baseState());

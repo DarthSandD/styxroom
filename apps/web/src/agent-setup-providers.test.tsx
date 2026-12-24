@@ -46,6 +46,8 @@ const providersWithout = (...missing: string[]): LocalProviderInfo[] =>
       "dsh",
       "qwen",
       "codebuddy",
+      "mcode",
+      "hermes",
       "kiro",
       "openclaw",
     ] as const
@@ -188,13 +190,13 @@ describe("agent setup step 1: providers", () => {
     ).toEqual(["bee"]);
     expect(builtin.textContent).toContain("Styx 自带，不用另装");
 
-    // 第三方 CLI：装了的 14 个，标出个数；没有 Bee，也没有没装的
+    // 第三方 CLI：装了的 16 个，标出个数；没有 Bee，也没有没装的
     const clis = screen.getByRole("group", { name: "第三方 CLI" });
     const cliRadios = within(clis).getAllByRole("radio");
-    expect(cliRadios).toHaveLength(14);
+    expect(cliRadios).toHaveLength(16);
     expect(cliRadios.some((radio) => radio.dataset.provider === "bee")).toBe(false);
     expect(cliRadios.some((radio) => radio.dataset.provider === "grok")).toBe(false);
-    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("14");
+    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("16");
     expect(clis.textContent).toContain("已经装好");
 
     // 未安装：不是单选项，个数也标出来
@@ -220,11 +222,11 @@ describe("agent setup step 1: providers", () => {
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     expect(chosenLog.at(-1)).toBe("kiro");
     expect((document.activeElement as HTMLElement).dataset.provider).toBe("kiro");
-    // 再往上：没装的 DeepSeek Harness 跳过，到 Kimi Code
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
-    expect(chosenLog.at(-1)).toBe("kimi");
+    // 依次经过新增的运行时，跳过没装的 DeepSeek Harness。
+    for (const provider of ["hermes", "mcode", "codebuddy", "qwen", "kimi"]) {
+      fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
+      expect(chosenLog.at(-1)).toBe(provider);
+    }
   });
 
   it("shows the version as a short tag after the name, the full output on hover", async () => {
@@ -265,7 +267,7 @@ describe("agent setup step 1: providers", () => {
     const group = screen.getByRole("radiogroup");
     const radios = within(group).getAllByRole("radio");
     // 内置的 Bee 排第一、恒为已装
-    expect(radios).toHaveLength(16);
+    expect(radios).toHaveLength(18);
     expect(radios[0]!.textContent).toContain("Bee");
     expect(within(group).queryByRole("radio", { name: /OpenClaw/ })).toBeNull();
     // 默认停在第一个装了的上，没有选中任何一个
@@ -306,9 +308,9 @@ describe("agent setup step 1: providers", () => {
     );
     expect(await hoverTooltip(reason)).toContain("Consider adding one of the following versions");
     expect(card.textContent).toContain("跑不起来");
-    // 装了的都算在「第三方 CLI」的个数里：14 个能选 + 1 个跑不起来
-    expect(within(clis).getAllByRole("radio")).toHaveLength(14);
-    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("15");
+    // 装了的都算在「第三方 CLI」的个数里：16 个能选 + 1 个跑不起来
+    expect(within(clis).getAllByRole("radio")).toHaveLength(16);
+    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("17");
     // 不在「未安装」里，也不给「安装」
     const missing = screen.getByRole("group", { name: "未安装" });
     expect(missing.querySelector('[data-provider="codex"]')).toBeNull();
@@ -331,7 +333,7 @@ describe("agent setup step 1: providers", () => {
     // 在最上面那一行，排在所有单选项前面；它自己不是单选项，点了也不选中
     const group = screen.getByRole("radiogroup");
     const radios = within(group).getAllByRole("radio");
-    expect(radios).toHaveLength(15);
+    expect(radios).toHaveLength(17);
     expect(radios.some((radio) => radio.textContent?.includes("Bee"))).toBe(false);
     expect(bee.compareDocumentPosition(radios[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(radios[0]!.getAttribute("tabindex")).toBe("0");
@@ -364,6 +366,8 @@ describe("agent setup step 1: providers", () => {
         "dsh",
         "qwen",
         "codebuddy",
+        "mcode",
+        "hermes",
         "kiro",
         "openclaw",
       ],
@@ -559,11 +563,11 @@ describe("agent setup step 1: providers", () => {
     );
     expect(where("kimi")).toEqual([outdated]);
     expect(where("openclaw")).toEqual([missing]);
-    // 能选的只有装了、跑得起来、版本也够新的：16 个里去掉没装、跑不起来、太旧的各 1 个
+    // 能选的只有装了、跑得起来、版本也够新的：18 个里去掉没装、跑不起来、太旧的各 1 个
     const radios = within(clis).getAllByRole("radio");
-    expect(radios).toHaveLength(13);
+    expect(radios).toHaveLength(15);
     expect(radios.map((radio) => radio.dataset.provider)).not.toContain("kimi");
-    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("14");
+    expect(clis.querySelector(".provider-group-count")?.textContent).toBe("16");
     await within(missing).findByRole("button", { name: "安装 OpenClaw" });
   });
 
@@ -577,11 +581,13 @@ describe("agent setup step 1: providers", () => {
 
 describe("agent setup dialog step 1", () => {
   function renderDialog(options: {
+    access?: "read-only" | "workspace" | "full";
     provider: SelectableAgentProvider;
     chosen: boolean;
     providers?: LocalProviderInfo[];
   }) {
     const openRuntimeSettings = vi.fn();
+    const chooseAgentAccess = vi.fn();
     const local = {
       enabled: true,
       mode: "local",
@@ -600,16 +606,16 @@ describe("agent setup dialog step 1", () => {
     const noop = () => undefined;
     render(
       <AgentSetupDialog
-        agentAccess="full"
+        agentAccess={options.access ?? "full"}
         agentConnected={false}
         agentDialogCloseRef={{ current: null }}
         agentDialogRef={{ current: null }}
         agentProvider={options.provider}
         agentProviderChosen={options.chosen}
-        agentStep={1}
+        agentStep={options.access ? 2 : 1}
         agentStepHeadingRef={{ current: null }}
         base="http://127.0.0.1:8787"
-        chooseAgentAccess={noop}
+        chooseAgentAccess={chooseAgentAccess}
         closeAgentDialog={noop}
         commandCopied={false}
         copyCommand={async () => undefined}
@@ -626,7 +632,7 @@ describe("agent setup dialog step 1", () => {
         username="rd"
       />,
     );
-    return { openRuntimeSettings };
+    return { openRuntimeSettings, chooseAgentAccess };
   }
 
   const next = () => screen.getByRole("button", { name: /下一步/ }) as HTMLButtonElement;
@@ -680,6 +686,23 @@ describe("agent setup dialog step 1", () => {
     await screen.findByRole("button", { name: "安装 OpenClaw" });
   });
 
+  it.each(["hermes", "mcode"] as const)(
+    "does not silently grant write access when switching to %s from read-only",
+    (provider) => {
+      const { chooseAgentAccess } = renderDialog({ provider, chosen: true, access: "read-only" });
+      expect(next().disabled).toBe(true);
+      expect(screen.getAllByRole("radio")).toHaveLength(2);
+      expect(screen.queryByRole("radio", { name: /只读/ })).toBeNull();
+      expect(screen.getByText(/终端命令不受工作目录限制/)).toBeTruthy();
+      const [workspace, full] = screen.getAllByRole("radio");
+      expect(chooseAgentAccess).not.toHaveBeenCalled();
+      workspace!.focus();
+      fireEvent.keyDown(workspace!, { key: "ArrowRight" });
+      expect(document.activeElement).toBe(full);
+      expect(chooseAgentAccess).toHaveBeenCalledWith("full");
+    },
+  );
+
   it("says Claude Code will bill the API key in the environment once it's picked", async () => {
     const withKey = providersWithout("openclaw").map((item) =>
       item.provider === "claude" ? { ...item, apiKeyEnv: "ANTHROPIC_API_KEY" } : item,
@@ -710,6 +733,8 @@ describe("agent setup dialog step 1", () => {
     ["dsh", /DeepSeek Harness/, /不用登录.*DEEPSEEK_API_KEY/],
     ["qwen", /Qwen Code/, /输入 \/auth 选一个服务商.*OPENAI_API_KEY/],
     ["codebuddy", /CodeBuddy/, /输入 \/login 登录 CodeBuddy 账号.*CODEBUDDY_API_KEY/],
+    ["mcode", /MiniMax Code/, /mcode login/],
+    ["hermes", /Hermes Agent/, /hermes setup.*hermes acp --check/],
     ["kiro", /Kiro CLI/, /kiro-cli login.*KIRO_API_KEY/],
   ] as const)(
     "lists %s with its own logo and says how to log in once picked",

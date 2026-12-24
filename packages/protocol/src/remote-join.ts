@@ -58,6 +58,8 @@ const remoteJoinProviderSchema = z.enum([
   "dsh",
   "qwen",
   "codebuddy",
+  "mcode",
+  "hermes",
   "kiro",
   "bee",
 ]);

@@ -257,6 +257,8 @@
     dsh: "0.2.2-rc.5",
     qwen: "0.29.4",
     codebuddy: "2.189.0",
+    mcode: "0.8.4",
+    hermes: "Hermes Agent v0.23.6",
     kiro: "kiro-cli 3.8.2",
     openclaw: "2026.11.30",
   };
@@ -276,6 +278,8 @@
     dsh: "DeepSeek Harness",
     qwen: "Qwen Code",
     codebuddy: "CodeBuddy Code",
+    mcode: "MiniMax Code",
+    hermes: "Hermes Agent",
     kiro: "Kiro CLI",
   };
   const field = (set, masked, location) => ({

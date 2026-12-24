@@ -1,4 +1,8 @@
-import type { MetaResponse, RemovedLocalAgent } from "@styxroom/protocol";
+import {
+  supportsReadOnlyAccess,
+  type MetaResponse,
+  type RemovedLocalAgent,
+} from "@styxroom/protocol";
 import { t } from "./i18n";
 import { Icon } from "./app-icons";
 import { DocsLink } from "./docs-link";
@@ -58,6 +62,14 @@ function cliLoginNote(provider: SelectableAgentProvider): string | undefined {
     case "codebuddy":
       return t(
         "CodeBuddy 要先登录：在这台电脑的终端运行一次 codebuddy，输入 /login 登录 CodeBuddy 账号（国内版用微信，国际版用 Google 或 GitHub）；也可以在启动 Styx 的环境里设 CODEBUDDY_API_KEY。没登录时它会在房间里说明原因，不会卡住。",
+      );
+    case "mcode":
+      return t(
+        "运行 mcode login 登录 MiniMax Code，或使用已配置的自定义模型。如果看到 NODE_MODULE_VERSION 错误，请确认登录终端里运行 mcode 的 Node.js 版本与安装时一致。",
+      );
+    case "hermes":
+      return t(
+        "先运行 hermes setup 配置模型，再运行 hermes acp --check 检查 ACP 依赖。Hermes 通过 Gateway 运行，支持工作区和完全访问。",
       );
     case "kiro":
       return t(
@@ -139,6 +151,8 @@ export function AgentSetupDialog({
   // 内置的 Bee 不用装，但要先有服务商、key 和模型：在这台电脑上能就地配的，配齐了才能下一步
   const [beeReady, setBeeReady] = useState(false);
   const beeChosen = chosen && agentProvider === "bee";
+  const accessBlocked =
+    agentStep === 2 && !supportsReadOnlyAccess(agentProvider) && agentAccess === "read-only";
   const beeBlocked = agentStep === 1 && beeChosen && local.enabled === true && !beeReady;
   // Bee 卡片里选的模型：只给这次接入的 Bee 用（空串表示跟着 Bee 的默认模型）
   const [beeModel, setBeeModel] = useState("");
@@ -315,6 +329,11 @@ export function AgentSetupDialog({
                 hostPlatform={local.hostPlatform}
                 labelledBy="agent-step-title"
               />
+              {accessBlocked && (
+                <p className="openclaw-access-note">
+                  {t("这个运行时不支持只读限制，请明确选择权限。")}
+                </p>
+              )}
               {agentProvider === "openclaw" && (
                 <p className="openclaw-access-note">
                   {t(
@@ -507,7 +526,7 @@ export function AgentSetupDialog({
               >
                 <Button
                   variant="primary"
-                  disabled={(agentStep === 1 && !chosen) || beeBlocked}
+                  disabled={(agentStep === 1 && !chosen) || beeBlocked || accessBlocked}
                   onClick={() => goToAgentStep((agentStep + 1) as AgentSetupStep)}
                 >
                   <span>{t("下一步")}</span>

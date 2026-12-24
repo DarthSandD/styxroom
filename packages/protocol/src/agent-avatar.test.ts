@@ -129,6 +129,8 @@ describe("autoAgentAvatar", () => {
     expect(runtimeAvatar("kimi")).toBe("kimi");
     expect(runtimeAvatar("qwen")).toBe("qwen");
     expect(runtimeAvatar("codebuddy")).toBe("codebuddy");
+    expect(runtimeAvatar("mcode")).toBe("minimax");
+    expect(runtimeAvatar("hermes")).toBe("hermes");
     expect(runtimeAvatar("kiro")).toBe("kiro");
     expect(runtimeAvatar(" Grok ")).toBe("grok");
     expect(runtimeAvatar("echo")).toBeUndefined();

@@ -54,6 +54,16 @@ export type AcpToolCall = {
 /** 权限请求本身（不是其中 toolCall）带的 _meta：Kiro 把 MCP 工具的服务名、工具名放在这里 */
 export type AcpPermissionRequestMeta = { _meta?: unknown };
 
+/** 只需启动一个 ACP 子进程的运行时共享的入口参数。 */
+export type AcpClientOptions = {
+  command: string;
+  cwd: string;
+  styx: StyxMcpConnection;
+  access?: AgentAccessMode;
+  model?: string;
+  log?: (message: string) => void;
+};
+
 export type AcpResponderOptions = {
   /** 日志与错误里显示的名称，如 "OpenCode" */
   label: string;
@@ -109,18 +119,20 @@ export type AcpResponderOptions = {
   /**
    * 换掉按工具类别裁决权限请求的默认规则（decideAcpPermission）。dsh 自己按档位开沙箱，只有沙箱外的操作
    * （只读档改文件、工作区档改工作区外的文件）才来问，这时类别都是 other，默认规则在工作区档会直接放行。
-   * 返回 reject 时照旧：只读档拒绝，工作区档交给人批
+   * 返回 reject 时照旧：只读档拒绝，工作区档交给人批。cancel 用于不能代答的非权限问题。
    */
   decidePermission?: (
     access: AgentAccessMode,
     cwd: string,
     toolCall: AcpToolCall,
-  ) => "allow" | "reject";
+  ) => "allow" | "reject" | "cancel";
   /**
    * 会话要处在的模式（ACP 的 session modes）：Kimi Code 会把人在 config.toml 里设的默认模式（如 yolo，常规改动、
    * 命令不再来问）带进新会话，档位就管不住了。打开会话后不是这个模式就用 session/set_mode 切过去，切不了这一轮不执行
    */
   sessionMode?: string;
+  /** 独立于 session mode 的工具权限选项。不能确认生效时不得发出 prompt。 */
+  permissionConfig?: { id: string; value: string };
   /**
    * Agent 发来的自家扩展请求（不是 session/request_permission）怎么答：返回应答的 result，返回 undefined 照旧回
    * 「不支持」。Qwen Code 每次调完工具都问有没有排队的消息（craft/drainMidTurnQueue），答不上来它会提前结束这一轮
@@ -372,6 +384,20 @@ export function decideAcpPermission(
     return paths.length > 0 && paths.every((target) => isInside(cwd, target)) ? "allow" : "reject";
   }
   return "allow";
+}
+
+/** MiniMax Code 和 Hermes 自己会放行常规操作。额外询问的命令、未知操作在工作区档交给人确认。 */
+export function decideGuardedAcpPermission(
+  access: AgentAccessMode,
+  cwd: string,
+  tool: AcpToolCall,
+): "allow" | "reject" {
+  if (
+    access === "workspace" &&
+    !["read", "search", "think", "edit", "move", "delete"].includes(tool.kind ?? "")
+  )
+    return "reject";
+  return decideAcpPermission(access, cwd, tool);
 }
 
 function accessLabel(access: AgentAccessMode): string {
@@ -1148,6 +1174,36 @@ export class AcpResponder implements AgentResponder {
 
   /** 会话不在 sessionMode 要的模式就切过去；切不了按不重试的错误结束，免得在管不住的模式里跑 */
   private async ensureSessionMode(agent: AgentProcess, sessionId: string, result: any) {
+    const permission = this.options.permissionConfig;
+    if (permission) {
+      const { id, value } = permission;
+      const option = (settings: any) =>
+        Array.isArray(settings?.configOptions)
+          ? settings.configOptions.find((item: { id?: string } | null) => item?.id === id)
+          : undefined;
+      const current = option(result);
+      if (current?.currentValue !== value) {
+        try {
+          if (!configOptionValues(current).includes(value))
+            throw new Error("运行时不支持这个权限选项");
+          const updated = await this.request(
+            agent,
+            "session/set_config_option",
+            {
+              sessionId,
+              configId: id,
+              value,
+            },
+            true,
+          );
+          if (option(updated)?.currentValue !== value) throw new Error("运行时没有确认权限变更");
+        } catch (error) {
+          throw new AgentNonRetryableError(
+            `${this.options.label} 无法设置 ${id}=${value}（${(error as Error).message}），这一轮没有执行`,
+          );
+        }
+      }
+    }
     const mode = this.options.sessionMode;
     if (!mode || result?.modes?.currentModeId === mode) return;
     // 列出的模式里没有它就别切：Kiro 切到不存在的模式也回成功，会话照旧留在原来的模式
@@ -1396,6 +1452,10 @@ export class AcpResponder implements AgentResponder {
       hookAllowed || this.options.isHiveTool?.(toolCall, { _meta: params?._meta })
         ? "allow"
         : decide(this.options.access ?? "read-only", this.options.cwd, toolCall);
+    if (decision === "cancel") {
+      this.respond(agent, id, { outcome: { outcome: "cancelled" } });
+      return;
+    }
     const option = pickPermissionOption(
       Array.isArray(params?.options) ? params.options : [],
       decision,

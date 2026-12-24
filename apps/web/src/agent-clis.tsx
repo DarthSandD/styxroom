@@ -72,6 +72,8 @@ export const TOOL_NAMES: Record<AgentCliTool, string> = {
   dsh: "DeepSeek Harness",
   qwen: "Qwen Code",
   codebuddy: "CodeBuddy Code",
+  mcode: "MiniMax Code",
+  hermes: "Hermes Agent",
   kiro: "Kiro CLI",
 };
 

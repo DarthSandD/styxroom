@@ -1,4 +1,4 @@
-import type { MetaResponse, Participant } from "@styxroom/protocol";
+import { supportsReadOnlyAccess, type MetaResponse, type Participant } from "@styxroom/protocol";
 import { agentNameFor, type SelectableAgentProvider } from "./agent-name";
 import { localized, t } from "./i18n";
 
@@ -22,6 +22,8 @@ export const selectableAgentProviders = [
   "dsh",
   "qwen",
   "codebuddy",
+  "mcode",
+  "hermes",
   "kiro",
   "openclaw",
 ] as const;
@@ -43,6 +45,8 @@ export const agentProviderDescriptions: Record<SelectableAgentProvider, string> 
   dsh: t("DeepSeek Harness 命令行版（CLI），填好 API key 就能用"),
   qwen: t("阿里 Qwen Code 命令行版（CLI），配好服务商的 API key 就能用"),
   codebuddy: t("腾讯 CodeBuddy Code 命令行版（CLI），用 CodeBuddy 账号"),
+  mcode: t("MiniMax Code 命令行版（CLI），使用 MiniMax 账号或自定义模型"),
+  hermes: t("Nous Research 的 Hermes Agent，使用本机的模型和技能"),
   kiro: t("AWS Kiro 命令行版（CLI），用 Kiro 账号"),
 }));
 
@@ -101,6 +105,8 @@ export function agentProviderLabel(provider?: string): string {
   if (provider === "dsh") return "DeepSeek Harness";
   if (provider === "qwen") return "Qwen Code";
   if (provider === "codebuddy") return "CodeBuddy";
+  if (provider === "mcode") return "MiniMax Code";
+  if (provider === "hermes") return "Hermes Agent";
   if (provider === "kiro") return "Kiro CLI";
   if (provider === "echo") return "Echo";
   return provider || "Agent";
@@ -114,6 +120,7 @@ export function agentCommandFor(
   takenNames?: ReadonlySet<string>,
 ): string {
   const agentName = agentNameFor(ownerUsername, provider, takenNames);
+  if (access === "read-only" && !supportsReadOnlyAccess(provider)) return "";
   return (meta.agentCommand ?? "")
     .replace(" join ", ` join --provider ${provider} `)
     .replace("--room general ", "")
@@ -126,11 +133,21 @@ export function agentCommandFor(
  * 访客「带入我的 Agent」的命令：服务端给的命令没有运行时；补上 --provider，再加 --background，
  * 关掉终端也在线（Windows 用户常常跑完就把终端关了，Agent 随之离线）。
  */
-export function guestAgentCommand(command: string, provider: SelectableAgentProvider): string {
+export function guestAgentCommand(
+  command: string,
+  provider: SelectableAgentProvider,
+  allowWorkspace = false,
+): string {
+  if (!supportsReadOnlyAccess(provider) && !allowWorkspace) return "";
   const withProvider = / --provider /.test(command)
     ? command
     : command.replace(" join ", ` join --provider ${provider} `);
   return withProvider
+    .concat(
+      !supportsReadOnlyAccess(provider) && !/ --access[= ]/.test(withProvider)
+        ? " --access workspace --cwd ."
+        : "",
+    )
     .concat(provider === "openclaw" ? " --openclaw-configure-mcp" : "")
     .concat(/ --background\b/.test(withProvider) ? "" : " --background");
 }

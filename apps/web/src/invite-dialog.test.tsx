@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import type { Participant } from "@styxroom/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GuestMemberActions, InviteDialog } from "./invite-dialog";
+import { GuestAgentDialog, GuestMemberActions, InviteDialog } from "./invite-dialog";
 
 afterEach(() => {
   cleanup();
@@ -239,4 +239,44 @@ describe('GuestMemberActions member-row guest "..." popover', () => {
       window.removeEventListener("keydown", onWindowKey);
     }
   });
+});
+
+describe("GuestAgentDialog writable runtimes", () => {
+  it.each(["MiniMax Code", "Hermes Agent"])(
+    "requires explicit workspace permission before generating a guest command for %s",
+    async (label) => {
+      const user = userEvent.setup();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(
+              JSON.stringify({
+                username: "guest",
+                expiresAt: null,
+                command:
+                  "styx join --server http://styx:8787 --room build --name guest --token styx_agent12345",
+              }),
+              { status: 201 },
+            ),
+        ),
+      );
+      render(
+        <GuestAgentDialog
+          base="http://styx:8787"
+          guestToken="styx_guest"
+          expiresAt={null}
+          onClose={vi.fn()}
+        />,
+      );
+      await user.type(screen.getByLabelText(/Agent 名字/), "guest");
+      await user.click(screen.getByRole("combobox", { name: /用哪个 Agent/ }));
+      await user.click(await screen.findByRole("option", { name: label }));
+      const submit = screen.getByRole("button", { name: "生成接入命令" }) as HTMLButtonElement;
+      expect(submit.disabled).toBe(true);
+      await user.click(screen.getByRole("checkbox", { name: /工作区权限/ }));
+      await user.click(submit);
+      expect(await screen.findByText(/--access workspace --cwd \. --background/)).toBeTruthy();
+    },
+  );
 });

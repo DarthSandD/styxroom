@@ -863,7 +863,7 @@
 }
 
 .access-selector.compact {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--access-count, 3), minmax(0, 1fr));
 }
 
 .access-selector.compact button {
@@ -1094,4 +1094,11 @@
 /* 表单里的报错和按钮之间留点空 */
 .login-form-panel form .room-dialog-error {
   margin-top: 12px;
+}
+
+label.join-remote-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
 }

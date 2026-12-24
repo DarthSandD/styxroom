@@ -291,6 +291,41 @@ describe("listModels", () => {
     expect(listAcp).toHaveBeenLastCalledWith("qwen", "qwen");
   });
 
+  it.each(["mcode", "hermes"] as const)(
+    "reads %s models and effort choices over ACP",
+    async (provider) => {
+      const listAcp = vi.fn(async () => ({
+        configOptions: [
+          {
+            id: "model",
+            currentValue: "vendor/model",
+            options: [{ value: "vendor/model", name: "Local" }],
+          },
+          {
+            id: provider === "hermes" ? "reasoning_effort" : "thinkingEffort",
+            category: "thought_level",
+            currentValue: "low",
+            options: [{ value: "low" }, { value: "high" }],
+          },
+        ],
+      }));
+      expect(await listModels({ provider, listAcp })).toMatchObject({
+        provider,
+        source: "runtime",
+        models: [
+          {
+            id: "vendor/model",
+            label: "Local",
+            isDefault: true,
+            efforts: ["low", "high"],
+            defaultEffort: "low",
+          },
+        ],
+      });
+      expect(listAcp).toHaveBeenCalledWith(provider, provider);
+    },
+  );
+
   it("reads Kiro models from kiro-cli chat --list-models without opening a session", async () => {
     const run = vi.fn(async () =>
       JSON.stringify({

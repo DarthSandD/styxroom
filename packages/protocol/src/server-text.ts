@@ -1766,6 +1766,10 @@ export const serverTexts = {
     zh: "这个 Agent 类型暂不支持在 Styx 里切换思考强度。",
     en: "Styx can't change the reasoning effort for this kind of agent yet.",
   },
+  "error.localAgent.readOnlyUnsupported": {
+    zh: "这个运行时不支持只读限制，请选择工作区或完全访问并指定工作目录。",
+    en: "This runtime does not support read-only access. Choose workspace or full access and specify a working directory.",
+  },
   "error.localAgent.contextUnsupported": {
     zh: "只有 Claude Code 能在 Styx 里设置自动压缩和缓存时长。",
     en: "Only Claude Code agents have auto-compact and cache duration settings in Styx.",

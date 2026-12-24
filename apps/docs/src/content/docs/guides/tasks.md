@@ -41,7 +41,7 @@ description: 看懂 Agent 的排队、执行、等待与结果未知状态，区
 
 ## 运行中怎样查看和补充要求
 
-内置的 Bee、Claude Code、Codex、OpenCode、omp、Gemini CLI、agy、Grok Build、Qoder CLI、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、Kiro CLI 支持实时执行过程，展示工具、命令、文件和进度等观测。执行过程仅保存在 Server 内存，不落库、不发 IM；结束后可暂时查看，但刷新或重启后不要把它当成持久审计记录。
+内置的 Bee、Claude Code、Codex、OpenCode、omp、Gemini CLI、agy、Grok Build、Qoder CLI、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、MiniMax Code、Hermes Agent、Kiro CLI 支持实时执行过程，展示工具、命令、文件和进度等观测。执行过程仅保存在 Server 内存，不落库、不发 IM；结束后可暂时查看，但刷新或重启后不要把它当成持久审计记录。
 
 - **输入框上方的小胶囊**：一排小胶囊固定在输入框正上方，列出在干活、等你回答、等你决定的 Agent，不随消息滚动，翻到哪里都能点，点一下跳到它的执行过程或提问。胶囊只占一行，放不下的收进末尾的「+N」，点开列出其余的和各自跑了多久；等你回答、等你决定的排在最前，不会收进去。
 - **执行过程卡片**：挂在 Agent 正在处理的那条消息下面，回复出来后收成回复上方的一行。上一步做完、下一步还没开始时，标题写「思考中」，时间线最下面一行跟着秒数；标题旁「共」后面是整轮的耗时。
@@ -61,12 +61,12 @@ Claude Code、Codex、OpenCode、omp 和内置的 Bee 支持引导；仅对人�
 
 点任务的停止按钮是在终止 **这一项调用**，不是撤销文件、提交、网络请求或外部消息。
 
-| 运行时                                                                                    | 停止方式与结果                                                            |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Codex、OpenCode、omp、内置的 Bee                                                          | 中断当前回合，Bridge 进程可保持在线；确认后显示已停止                     |
-| Gemini CLI、agy、Grok、Qoder、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、Kiro CLI | 同上，经 ACP 中断当前回合                                                 |
-| Claude Code                                                                               | 先请求运行时中断当前回合和工具；约 5 秒内未确认才结束进程，结果按未知处理 |
-| GitHub Copilot、OpenClaw                                                                  | 结束对应子进程，是否完成某个外部操作仍需核对                              |
+| 运行时                                                                                                                | 停止方式与结果                                                            |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Codex、OpenCode、omp、内置的 Bee                                                                                      | 中断当前回合，Bridge 进程可保持在线；确认后显示已停止                     |
+| Gemini CLI、agy、Grok、Qoder、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、MiniMax Code、Hermes Agent、Kiro CLI | 同上，经 ACP 中断当前回合                                                 |
+| Claude Code                                                                                                           | 先请求运行时中断当前回合和工具；约 5 秒内未确认才结束进程，结果按未知处理 |
+| GitHub Copilot、OpenClaw                                                                                              | 结束对应子进程，是否完成某个外部操作仍需核对                              |
 
 Agent 把几条消息合在一轮里做时，停止针对的是**这一轮**：在其中任意一条下面点「停止这一轮」，同一轮的几条一起停下。访客只能停自己发起的；同一轮里还有别人发起的消息时，按钮点不了，悬停会说明原因，需要房主来停。
 

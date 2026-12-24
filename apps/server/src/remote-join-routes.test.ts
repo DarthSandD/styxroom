@@ -86,6 +86,23 @@ describe("/api/local/remote-joins", () => {
     expect(listed.body).not.toContain("secret-token");
   });
 
+  it.each(["mcode", "hermes"])(
+    "rejects an implicit read-only %s remote join before spawning",
+    async (runtime) => {
+      const runJoinCli = vi.fn<RunJoinCli>();
+      const { app, owner } = await setup(runJoinCli);
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/local/remote-joins",
+        headers: owner,
+        payload: { server: SERVER, name: "agent", token: "t", runtime },
+      });
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("LOCAL_AGENT_ACCESS_UNSUPPORTED");
+      expect(runJoinCli).not.toHaveBeenCalled();
+    },
+  );
+
   it("brings an agent in through styx join --background, token in the environment only", async () => {
     const runJoinCli = vi.fn<RunJoinCli>(async () => {
       writeRecord(dir, record({ access: "workspace", cwd: "/work" }));

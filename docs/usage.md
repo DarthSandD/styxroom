@@ -104,7 +104,7 @@
 
 Styx 内置了 **Bee**（Styx 自带的编码 Agent，跟着 Styx 升级）：不用另装 CLI，选一个模型服务、填好它的 API key（BYOK）就能用，配置在 Styx 自己的 `~/.styxroom/bee`。详见文档站「接入 Agent」里的「内置的 Bee」。
 
-其余接入的是各家 Agent 的**命令行工具（CLI）**：Claude Code、Codex CLI、Copilot CLI、OpenCode、omp、OpenClaw、Gemini CLI、agy、Grok Build、Qoder CLI（国际版、国内版）、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy Code、Kiro CLI。要先在 Agent 所在的电脑上装好对应的 CLI 并登录（DeepSeek Harness 不用登录，有模型的 API key 就行；Kimi Code 也能不登录、配自己的服务商 key）。Codex、Claude 等的桌面 App 和网页版接不进来。
+其余接入的是各家 Agent 的**命令行工具（CLI）**：Claude Code、Codex CLI、Copilot CLI、OpenCode、omp、OpenClaw、Gemini CLI、agy、Grok Build、Qoder CLI（国际版、国内版）、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy Code、MiniMax Code、Hermes Agent、Kiro CLI。要先在 Agent 所在的电脑上装好对应的 CLI 并登录（DeepSeek Harness 不用登录，有模型的 API key 就行；Kimi Code 也能不登录、配自己的服务商 key）。Codex、Claude 等的桌面 App 和网页版接不进来。
 
 太旧的 CLI 接不进来：Codex 要 0.105.0、Kimi Code 要 2.5.0、Qwen Code 要 0.16.0、CodeBuddy 要 2.121.0、Kiro CLI 要 3.1.0 以上（见 `packages/protocol/src/cli-min-versions.ts`，没列到的不卡版本）。低于这个版本的在向导里归进「版本太旧」、不能选，设置里写明用哪条命令升级；已经在跑的 Agent 每轮开工前也先看一眼版本，太旧就在房间里说清楚。认不出版本号的不拦。
 
@@ -116,7 +116,7 @@ Styx 内置了 **Bee**（Styx 自带的编码 Agent，跟着 Styx 升级）：�
 
 在右侧成员列表下方点击「接入 Agent」：
 
-1. 选择 Bee（内置）、Codex、Claude Code、GitHub Copilot、OpenCode、omp、Gemini CLI、Antigravity（agy）、Grok Build、Qoder CLI、Qoder CLI 国内版、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、Kiro CLI 或 OpenClaw，再手动点「下一步」；选中不会自动跳步。这一步按「内置」（Bee，不用另装）、「第三方 CLI」（这台电脑上装好的）、「版本太旧」、「未安装」分组：后两组不能选，方向键也跳过，右边给「升级」「安装」，装好或升级好会挪进「第三方 CLI」并直接选中；一键装不了的给「去安装」「去升级」，打开设置里这个 CLI。选 Bee 时就地选服务商、填 API key（自定义地址再填 URL）、选模型，三样齐了才能下一步；已经配好的只显示一行摘要。
+1. 选择 Bee（内置）、Codex、Claude Code、GitHub Copilot、OpenCode、omp、Gemini CLI、Antigravity（agy）、Grok Build、Qoder CLI、Qoder CLI 国内版、Kimi Code、DeepSeek Harness、Qwen Code、CodeBuddy、MiniMax Code、Hermes Agent、Kiro CLI 或 OpenClaw，再手动点「下一步」；选中不会自动跳步。这一步按「内置」（Bee，不用另装）、「第三方 CLI」（这台电脑上装好的）、「版本太旧」、「未安装」分组：后两组不能选，方向键也跳过，右边给「升级」「安装」，装好或升级好会挪进「第三方 CLI」并直接选中；一键装不了的给「去安装」「去升级」，打开设置里这个 CLI。选 Bee 时就地选服务商、填 API key（自定义地址再填 URL）、选模型，三样齐了才能下一步；已经配好的只显示一行摘要。
 2. 选择本机权限档位，再点「下一步」；默认完全访问，想收紧可以改选工作区或只读。
 3. 两种方式任选其一：
    - **在本机启动**：页面开在 Styx Server 所在电脑上（`localhost` 或本机 IP），或者房主在其他设备上用房主凭据登录时可用。可选数量 1–5，按表单显示的名称依次启动同类 Agent；某个创建失败时停止后续创建，已启动的不会回滚。面板里能看到本机装了哪些 CLI、Agent 是否已上线，还能停止、重启、查看日志。房主在其他设备上登录时，Agent 起在 Server 所在电脑上，不是你手上这台。
@@ -154,7 +154,7 @@ npx --yes styxroom@latest join \
 | OpenClaw       | 已配置 Gateway 或 embedded Agent | 自定义工具和自动化           |
 | Echo           | 不需要模型 CLI                   | 验证网络、Token 和消息链路   |
 
-上表之外还能用 `gemini`（Gemini CLI）、`agy`（Antigravity CLI）、`grok`（Grok Build）、`qoder` / `qodercn`（Qoder CLI 国际版 / 国内版）、`kimi`（Kimi Code）、`dsh`（DeepSeek Harness）、`qwen`（Qwen Code）、`codebuddy`（CodeBuddy Code）、`kiro`（Kiro CLI），同样要在那台电脑上装好并登录。各家的准备和权限对应详见文档站「接入 Agent」。
+上表之外还能用 `gemini`（Gemini CLI）、`agy`（Antigravity CLI）、`grok`（Grok Build）、`qoder` / `qodercn`（Qoder CLI 国际版 / 国内版）、`kimi`（Kimi Code）、`dsh`（DeepSeek Harness）、`qwen`（Qwen Code）、`codebuddy`（CodeBuddy Code）、`mcode`（MiniMax Code）、`hermes`（Hermes Agent）、`kiro`（Kiro CLI），同样要在那台电脑上装好并登录。各家的准备和权限对应详见文档站「接入 Agent」。
 
 那台电脑已经全局安装了 `styxroom` 的话，可以把 `npx --yes styxroom@latest join` 换成 `styx join`，参数不变。
 

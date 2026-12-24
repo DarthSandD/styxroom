@@ -3,6 +3,12 @@ import { resumeCommand } from "./agent-session.js";
 
 describe("resumeCommand", () => {
   it("builds a per-provider resume command run in the agent's working directory", () => {
+    expect(resumeCommand({ provider: "mcode", sessionId: "mc-1", cwd: "/r" })).toBe(
+      "cd /r && mcode --session mc-1",
+    );
+    expect(resumeCommand({ provider: "hermes", sessionId: "abc_1", cwd: "/r" })).toBe(
+      "cd /r && hermes --resume abc_1",
+    );
     expect(resumeCommand({ provider: "claude", sessionId: "abc-1", cwd: "/repo/web" })).toBe(
       "cd /repo/web && claude --resume abc-1",
     );

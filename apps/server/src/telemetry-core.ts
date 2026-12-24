@@ -70,6 +70,8 @@ export const TELEMETRY_AGENT_PROVIDERS = [
   "dsh",
   "qwen",
   "codebuddy",
+  "mcode",
+  "hermes",
   "kiro",
   "bee",
 ] as const;

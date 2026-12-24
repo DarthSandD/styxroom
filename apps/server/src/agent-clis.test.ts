@@ -685,6 +685,8 @@ describe("AgentCliManager detection", () => {
       "dsh",
       "qwen",
       "codebuddy",
+      "mcode",
+      "hermes",
       "kiro",
     ]);
     const codex = list.find((item) => item.tool === "codex")!;
@@ -1177,6 +1179,27 @@ describe("AgentCliManager Qoder, Kimi Code and dsh", () => {
       latest: "0.2.2-rc.5",
       plan: { kind: "anchored", command: `${shellQuote(npm)} i -g @deepseek-ai/dsh@latest` },
     });
+  });
+});
+
+it("checks Hermes ACP dependencies even when the base CLI runs", async () => {
+  const { bin, script } = sandbox();
+  const local = bin(".local/bin");
+  script(
+    local,
+    "hermes",
+    'if [ "$*" = "acp --check" ]; then echo "missing ACP" >&2; exit 1; fi; echo "Hermes 1.0.0"',
+  );
+  script(local, "mcode", 'echo "0.8.4"');
+  const { clis } = manager({ loginPath: local });
+  const list = await clis.list();
+  expect(list.find((item) => item.tool === "hermes")?.installations[0]).toMatchObject({
+    runnable: false,
+    error: expect.stringContaining("missing ACP"),
+  });
+  expect(list.find((item) => item.tool === "mcode")).toMatchObject({
+    status: "ok",
+    version: "0.8.4",
   });
 });
 
@@ -2126,6 +2149,8 @@ describe("official installers", () => {
       qoder: "https://qoder.com/install",
       qodercn: "https://static.qoder.com.cn/qoder-cli-cn/install.sh",
       kimi: "https://code.kimi.ai/kimi-code/install.sh",
+      mcode: "https://filecdn.minimax.chat/public/install.sh",
+      hermes: "https://hermes-agent.nousresearch.com/install.sh",
       kiro: "https://cli.kiro.dev/install",
     });
     for (const tool of Object.keys(OFFICIAL_INSTALLERS) as Array<
