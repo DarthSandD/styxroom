@@ -1945,7 +1945,7 @@ describe("LocalAgentSupervisor", () => {
     release();
     const { providers, stale } = await pending;
     expect(stale).toBe(false);
-    expect(providers).toHaveLength(17);
+    expect(providers).toHaveLength(19);
   });
 
   describe("parent agent session stamps", () => {
