@@ -96,6 +96,24 @@ jobs:
             npm publish --access public
           fi
 
+      # A publish can land in npm staged approval instead of going live.
+      # Never report success until registry latest points at this version.
+      - name: Verify registry latest points at this version
+        if: github.event_name == 'push' || inputs.dry_run == false
+        run: |
+          version="$(node -p "require('./packages/styxroom/package.json').version")"
+          for i in $(seq 1 30); do
+            latest="$(npm view styxroom dist-tags.latest --prefer-online 2>/dev/null || true)"
+            echo "attempt $i: latest=$latest want=$version"
+            if [ "$latest" = "$version" ]; then
+              echo "styxroom@$version is live as latest" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::styxroom@$version is not live as latest. It may be waiting in npm Staged Packages for approval."
+          exit 1
+
       - name: 创建 GitHub Release
         if: github.event_name == 'push'
         env:
