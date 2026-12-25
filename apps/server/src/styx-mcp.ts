@@ -10,6 +10,7 @@ import {
   type Todo,
   type TodoInput,
   type TodoUpdate,
+  gitProjectSchema,
   messageContentSchema,
   type Attachment,
   type ChatMessage,
@@ -49,6 +50,8 @@ function untimed(name: string, args: unknown): boolean {
   if (UNTIMED_TOOLS.has(name)) return true;
   return name === "styx_message_send" && Boolean((args as { toImGroup?: unknown })?.toImGroup);
 }
+
+type MaybePromise<T> = T | Promise<T>;
 
 export type InboxDigest = {
   messages: Array<{
@@ -130,14 +133,19 @@ export type StyxMcpContext = {
   /** styx_room_read 已经把消息交给了 Agent，游标随之前移 */
   markRead: (seq: number) => void;
   /** 委派子任务：发出一条委派消息，被委派方结束后服务端自动把结果回执给调用方 */
-  invoke: (input: { agent: string; task: string; clientMessageId: string }) => {
+  invoke: (input: {
+    agent: string;
+    task: string;
+    clientMessageId: string;
+    gitProject?: string;
+  }) => MaybePromise<{
     invocation: Invocation;
     message: ChatMessage;
     targetOnline: boolean;
     targetBusy: boolean;
     /** 对方现在为什么是这个状态：离线、排在谁后面等，一句话 */
     targetState?: string;
-  };
+  }>;
   /** 向人提问：发出提问消息，当前调用转为等人回答 */
   askHuman: (input: {
     question: string;
@@ -547,6 +555,11 @@ attachmentIds：带上这个房间里已经发出的附件（图片、文件）�
         "把一个子任务委派给房间里的另一个 Agent，返回子任务调用 ID。委派消息挂在你当前的任务下，预算照常计算；它不算你这一轮的回复，你仍需给出自己的最终答复。被委派方结束后，服务端会自动给你发一条「子任务回执」并唤醒你，所以通常委派完直接结束本轮即可；只有子任务很快能完成、你想在本轮内用结果时才配合 styx_wait。不能委派给自己，也不能委派给仍在等待你这条委派链结果的上游。",
       inputSchema: {
         agent: z.string().trim().min(1).max(32).describe("被委派的 Agent 名称，不带 @"),
+        gitProject: gitProjectSchema
+          .optional()
+          .describe(
+            "仅在双方本机已授权同一项目时填写项目名。交接当前已提交的 HEAD，在独立工作树执行。若失败不要省略此参数重试。",
+          ),
         task: messageContentSchema.describe("交给对方的完整任务说明：要做什么、产出什么、完成标准"),
         clientMessageId: z
           .string()
@@ -556,9 +569,10 @@ attachmentIds：带上这个房间里已经发出的附件（图片、文件）�
           .describe("可选幂等键；重试同一次委派时复用，避免重复派活"),
       },
     },
-    async ({ agent, task, clientMessageId }) => {
+    async ({ agent, task, clientMessageId, gitProject }) => {
       try {
-        const result = context.invoke({
+        const result = await context.invoke({
+          ...(gitProject ? { gitProject } : {}),
           agent,
           task,
           clientMessageId: clientMessageId ?? randomUUID(),
@@ -571,6 +585,7 @@ attachmentIds：带上这个房间里已经发出的附件（图片、文件）�
               ? { blockReason: result.invocation.blockReason }
               : {}),
             ...(result.invocation.detail ? { detail: result.invocation.detail } : {}),
+            ...(result.message.gitHandoff ? { gitHandoff: result.message.gitHandoff } : {}),
             targetOnline: result.targetOnline,
             targetBusy: result.targetBusy,
             ...(result.targetState ? { targetState: result.targetState } : {}),

@@ -1,3 +1,4 @@
+import type { GitProject } from "./git-handoff.js";
 import { bridgeText, bridgeTextZh, said, type BridgeText } from "./bridge-text.js";
 import { loadAnsweredQuestions } from "./question-context.js";
 import { loadReceiptResults } from "./receipt-context.js";
@@ -208,6 +209,7 @@ export function isServerUnavailable(error: unknown): boolean {
 }
 
 type ActiveBatch = {
+  gitHead?: string;
   executionId: string;
   messages: ChatMessage[];
   controller: AbortController;
@@ -397,6 +399,7 @@ export class AgentBridge {
        * 同一进程的各个房间共用一份（见 remote-settings.ts）
        */
       remote?: RemoteAgentControl;
+      gitProject?: GitProject;
       taskWorkspace?: {
         resolve: (
           messageId: string,
@@ -476,9 +479,27 @@ export class AgentBridge {
               },
             }
           : {}),
+        ...(options.gitProject ? { gitProject: options.gitProject.project } : {}),
         ...(options.remote ? { features: REMOTE_CONTROL_FEATURES } : {}),
       },
       {
+        onGitPublish: async (request) => {
+          const active = this.active;
+          if (
+            !options.gitProject ||
+            !active?.accepting ||
+            !active.workspace ||
+            active.controller.signal.aborted ||
+            active.cancelled.has(request.messageId) ||
+            !active.messages.some((m) => m.id === request.messageId)
+          )
+            throw new AgentNonRetryableError("Git 发布需要正在执行的本机任务。");
+          return options.gitProject.publish(
+            active.workspace,
+            request.taskId,
+            active.controller.signal,
+          );
+        },
         onSnapshot: (snapshot) => this.onSnapshot(snapshot),
         onMention: (
           message,
@@ -991,6 +1012,8 @@ export class AgentBridge {
   /** 有正在执行、还能吸收新消息的一轮，而且这个运行时支持引导 */
   private canSteer(message?: ChatMessage): boolean {
     return Boolean(
+      !message?.gitHandoff &&
+      !this.active?.messages[0]?.gitHandoff &&
       this.active?.accepting &&
       this.responder.steer &&
       !this.active.controller.signal.aborted &&
@@ -1479,13 +1502,16 @@ export class AgentBridge {
         const first = this.pending[0]!;
         const candidates = this.pending.slice(
           0,
-          this.soloNext.has(first.id) ? 1 : this.tuning.maxBatchSize,
+          first.gitHandoff || this.soloNext.has(first.id) ? 1 : this.tuning.maxBatchSize,
         );
         let prepared: { path: TaskWorkspaceSelection } | undefined;
         let count = candidates.length;
         // 一轮只做同一道的消息：子任务和房间主对话各用各的会话
         const lane = this.laneOf(first.id);
-        const otherLane = candidates.findIndex((message) => this.laneOf(message.id) !== lane);
+        const otherLane = candidates.findIndex(
+          (message) =>
+            (message !== first && !!message.gitHandoff) || this.laneOf(message.id) !== lane,
+        );
         if (otherLane >= 0) count = otherLane;
         if (this.options.taskWorkspace) {
           try {
@@ -1650,7 +1676,14 @@ export class AgentBridge {
   }
 
   private reportAll(messages: ChatMessage[], report: Omit<InvocationReport, "type" | "messageId">) {
-    for (const message of messages) this.room.report({ messageId: message.id, ...report });
+    // 终态补报也要带实际检出的版本：断线期间 outbox 只留最新一条，不能把 running 那条的 gitHead 冲掉
+    const gitHead =
+      report.gitHead ??
+      (this.active?.gitHead && messages.some((m) => this.active!.messages.includes(m))
+        ? this.active.gitHead
+        : undefined);
+    for (const message of messages)
+      this.room.report({ messageId: message.id, ...report, ...(gitHead ? { gitHead } : {}) });
   }
 
   private async runBatch(
@@ -1819,6 +1852,21 @@ export class AgentBridge {
       }, this.tuning.heartbeatMs);
       heartbeat.unref?.();
 
+      const task = messages[0]!.gitHandoff;
+      if (task) {
+        if (!this.options.gitProject || !this.options.taskWorkspace || !this.defaultCwd)
+          throw new AgentNonRetryableError("本机未授权此 Git 交接，请配置项目后重试。");
+        reportProgress("Git · " + task.sha);
+        const checkout = await this.options.gitProject
+          .checkout(task, messages[0]!.id)
+          .catch((error: unknown) => {
+            if (error instanceof AgentNonRetryableError) throw error;
+            throw new AgentNonRetryableError("Git 交接暂停：请检查本机仓库和任务目录权限。");
+          });
+        active.gitHead = checkout.actual;
+        preparedWorkspace = { path: checkout.directory };
+        this.reportAll(active.messages, { status: "running", gitHead: checkout.actual });
+      }
       await this.selectTaskWorkspace(messages[0]!.id, preparedWorkspace, active.lane);
       // 没有任务目录的 Agent 也要换道：子任务在自己的会话里做
       if (this.currentLane() !== active.lane) {
@@ -1875,6 +1923,11 @@ export class AgentBridge {
           prompt = {
             ...prompt,
             text: `（系统提示）你上一轮调用 styx_worktree_create 后按 runtimeHandoff 结束了准备回合，但任务目录就是你当前所在的 ${this.options.cwd ?? "工作目录"}，不需要切换，会话也没有变。不要再停下等交接：接着把原任务做完。\n\n${prompt.text}`,
+          };
+        if (task)
+          prompt = {
+            ...prompt,
+            text: `（Git 交接）当前独立工作树已检出 ${task.sha}，基于此提交执行任务。发送方未提交的 ${task.excluded} 个文件不在其中。\n\n${prompt.text}`,
           };
         // 只在第一次开工时说：切到新任务目录之后，新会话里就不需要了
         const workspaceNote = handoff ? undefined : this.takeWorkspaceNote(messages);
@@ -2095,7 +2148,7 @@ export class AgentBridge {
             { cause: error, settled: true },
           );
         });
-        const selected = selections.get(messages[0]!.id);
+        const selected = task ? preparedWorkspace?.path : selections.get(messages[0]!.id);
         if (
           this.options.taskWorkspace &&
           active.messages.some(

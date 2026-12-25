@@ -35,6 +35,8 @@ jobs:
           pnpm --filter @styxroom/protocol exec vitest run src/agent-avatar.test.ts src/agent-session.test.ts
           pnpm --filter @styxroom/server exec vitest run src/local-agent-access.test.ts src/remote-join-routes.test.ts
           pnpm --filter @styxroom/web exec vitest run src/agent-setup-providers.test.tsx src/invite-dialog.test.tsx src/agent-settings-dialog.test.tsx
+          pnpm --filter styxroom exec vitest run src/git-handoff.test.ts src/room-client.test.ts src/bridge-behavior.test.ts
+          pnpm --filter @styxroom/web exec vitest run src/invocation-details.test.tsx
 
       - name: Verify the CLI entry point
         run: |

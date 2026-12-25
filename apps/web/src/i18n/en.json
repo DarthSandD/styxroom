@@ -1,4 +1,11 @@
 {
+  "Git 已检出": "Git checked out",
+  "Git 同步中": "Syncing Git",
+  "Git 同步失败": "Git sync failed",
+  "Git 未检出": "Git checkout pending",
+  "目标 {0}": "Target {0}",
+  "实际 {0}": "Actual {0}",
+  "未同步的本地改动文件数：{0}": "Files with local changes excluded: {0}",
   " [代码] ": " [code] ",
   " · 只看精简状态": " · status only",
   " · 可直接调度 Agent": " · Agents can be invoked directly",

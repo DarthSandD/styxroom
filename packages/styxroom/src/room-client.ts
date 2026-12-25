@@ -1,4 +1,5 @@
 import type {
+  GitHandoff,
   ChatMessage,
   Invocation,
   InvocationReport,
@@ -55,6 +56,7 @@ export type RoomClientOptions = {
   /** 在本房间实际的工作目录、房间设置的工作区、没用上的原因；加入时上报，旧版服务端会忽略 */
   workspace?: { cwd: string; roomWorkspace?: string; note?: string; noSandbox?: boolean };
   /** 这个 Bridge 认得的可选能力（settings、models）：加入时上报，Server 只给声明了的推对应消息 */
+  gitProject?: string;
   features?: string[];
   /** 被房主暂停（SESSION_PAUSED）后隔多久再试着重连；默认 45 秒 */
   pausedRetryMs?: number;
@@ -110,6 +112,7 @@ export type RoomClientHandlers = {
   onSettings?: (settings: { model: string | null; effort: string | null }) => void;
   /** 网页要看这台电脑上能用的模型：查好后用 reportModels 回 */
   onModelsRequest?: (requestId: string, refresh: boolean) => void;
+  onGitPublish?: (request: Extract<ServerEvent, { type: "git.publish" }>) => Promise<GitHandoff>;
   onError: (error: Error) => void;
 };
 
@@ -386,6 +389,7 @@ export class RoomClient {
           // 让 Server 知道这个进程跑的是哪份代码：落后时由本机 Server 在它空闲后重启
           version: this.options.version ?? runningCodeVersion(),
           ...(this.options.workspace ? { workspace: this.options.workspace } : {}),
+          ...(this.options.gitProject ? { gitProject: this.options.gitProject } : {}),
           ...(this.options.features?.length ? { features: this.options.features } : {}),
         }),
       );
@@ -413,6 +417,18 @@ export class RoomClient {
   }
 
   private handleEvent(event: ServerEvent): void {
+    // 旧服务端的 styx_invoke 会忽略 gitProject，不能让这种委派退化成在旧目录执行。
+    if (
+      this.options.gitProject &&
+      event.type === "room.snapshot" &&
+      !event.features?.includes("git-handoff")
+    ) {
+      this.handlers.onError(
+        new RoomClientError("服务端不支持 Git 交接，请升级后再接入。", "GIT_HANDOFF_UNSUPPORTED"),
+      );
+      this.stop();
+      return;
+    }
     if (event.type === "room.snapshot") {
       this.retry = 0;
       this.paused = false;
@@ -456,6 +472,7 @@ export class RoomClient {
       return;
     }
     if (event.type === "agent.mentioned") {
+      if (this.options.gitProject && (!this.joined || this.stopped)) return;
       this.handlers.onMention(
         event.message,
         event.latestSeq,
@@ -497,6 +514,26 @@ export class RoomClient {
     }
     if (event.type === "agent.models.request") {
       this.handlers.onModelsRequest?.(event.requestId, event.refresh === true);
+      return;
+    }
+    if (event.type === "git.publish") {
+      const socket = this.socket;
+      const publish = this.handlers.onGitPublish;
+      if (!publish || event.project !== this.options.gitProject || !this.joined) return;
+      const reply = (result: { handoff: GitHandoff } | { error: string }) => {
+        if (socket === this.socket)
+          this.sendRaw({ type: "git.published", requestId: event.requestId, ...result });
+      };
+      void publish(event).then(
+        (handoff) => reply({ handoff }),
+        (error) =>
+          reply({
+            error:
+              error instanceof Error && error.name === "AgentNonRetryableError"
+                ? error.message.slice(0, 300)
+                : "Git 发布失败，请检查本机仓库。",
+          }),
+      );
       return;
     }
     if (event.type === "message.deleted") {

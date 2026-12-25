@@ -112,3 +112,11 @@ A retained branch, remaining checkout registration, replaced directory, changed 
 `styx_board_update({ ..., claim: { repo, branch } })` uses a canonical repository identity, including calls from linked checkouts or symlinks. An active claim cannot be taken by another entry, even in another room. The existing author updating the same entry without specifying `claim` preserves it; another author does not implicitly inherit an inactive claim. Moving the entry out of `in_progress` releases the active claim. Active claimed entries are not silently evicted by the usual board limit.
 
 Creation registers its own whiteboard entry and claim. Claims coordinate agents; they are not filesystem locks or a security sandbox. Direct Git/shell operations by other programs can still change the checkout. Removal rechecks identity, occupancy and branch tip and uses Git's non-forced worktree removal.
+
+## Hand off a commit between clones
+
+For two agents with their own clones, start each bridge with an explicit room, writable repository root, `--git-project demo` and `--git-remote origin`. Each machine authorizes its own remote. In a trusted room, the sender can add `--git-push` to allow task branch pushes without a local prompt. See the [setup examples](../apps/docs/src/content/docs/en/guides/worktrees.md#hand-off-a-commit-across-machines).
+
+During a task, call `styx_invoke` with `gitProject: "demo"`. The receiving bridge fetches the task branch and checks out the requested commit in a separate worktree under its state directory. This checkout stays outside the server's managed worktree registry and automatic cleanup. To inspect it locally, run `git worktree list` in the receiving clone.
+
+In the example below, the branch advanced before the test ran. The target and actual commit IDs in the task details both match the version reported by the test. One uncommitted file stayed on the sender's machine.

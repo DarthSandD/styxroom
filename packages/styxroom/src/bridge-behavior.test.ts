@@ -264,6 +264,7 @@ describe("AgentBridge", () => {
   let remote: RemoteAgentControl | undefined;
   /** startBridge 建 RoomClient 时给的选项 */
   let roomOptions: ConstructorParameters<typeof RoomClient>[0] | undefined;
+  let gitProject: ConstructorParameters<typeof AgentBridge>[0]["gitProject"];
   let taskWorkspace: ConstructorParameters<typeof AgentBridge>[0]["taskWorkspace"];
   /** startBridge 用的运行时，默认 codex */
   let bridgeProvider: string | undefined;
@@ -287,6 +288,7 @@ describe("AgentBridge", () => {
         token: "t",
         ...(settingsFile ? { settingsFile } : {}),
         ...(remote ? { remote } : {}),
+        ...(gitProject ? { gitProject } : {}),
         ...(taskWorkspace ? { taskWorkspace, cwd: directory, access: "workspace" as const } : {}),
         tuning: {
           batchWindowMs: 20,
@@ -360,6 +362,7 @@ describe("AgentBridge", () => {
     settingsFile = undefined;
     remote = undefined;
     roomOptions = undefined;
+    gitProject = undefined;
     taskWorkspace = undefined;
     bridgeProvider = undefined;
     bridgeLead = undefined;
@@ -596,6 +599,39 @@ describe("AgentBridge", () => {
     expect(prompt).toContain("群-351 选哪种做法");
     responder.finish();
     await waitUntil(() => room.statuses(answer.id).includes("completed"));
+  });
+
+  it("isolates Git tasks from adjacent messages and never falls back to the original cwd", async () => {
+    const sha = "a".repeat(40);
+    const gitHandoff = { sha, project: "demo", branch: "styx/demo/" + "b".repeat(32), excluded: 0 };
+    const isolated = new ControlledResponder();
+    const factory = vi.fn((cwd: string) => (cwd === directory ? responder : isolated));
+    taskWorkspace = { resolve: async () => undefined, responder: factory };
+    const checkout = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("private path"))
+      .mockResolvedValue({ directory: path.join(directory, "task"), actual: sha });
+    gitProject = { project: "demo", checkout, publish: vi.fn() };
+    await startBridge();
+    const first = { ...chat(), gitHandoff };
+    const second = { ...chat(), gitHandoff };
+    const plain = chat();
+    room.messages.push(first, second, plain);
+    for (const item of room.messages) room.handlers.onMention(item, item.seq, false);
+    await waitUntil(() => isolated.calls.length === 1);
+    expect(room.statuses(first.id)).toContain("failed");
+    expect(JSON.stringify(room.reports)).not.toContain("private path");
+    expect(responder.calls).toHaveLength(0);
+    expect(isolated.calls[0]?.prompt).toContain(sha);
+    expect(room.reports).toContainEqual(
+      expect.objectContaining({ messageId: second.id, gitHead: sha }),
+    );
+    isolated.finish();
+    await waitUntil(() => responder.calls.length === 1);
+    expect(factory).toHaveBeenLastCalledWith(directory);
+    responder.finish();
+    await waitUntil(() => room.statuses(plain.id).includes("completed"));
+    expect(checkout).toHaveBeenCalledTimes(2);
   });
 
   it("hands off only after the setup turn ends, with a new cwd, session and full context", async () => {

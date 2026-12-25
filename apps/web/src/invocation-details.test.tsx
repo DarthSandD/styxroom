@@ -38,6 +38,22 @@ afterEach(() => {
 });
 
 describe("clickable invocation details", () => {
+  it("shows target and verified Git revisions separately, including after execution failed", () => {
+    const sha = "a".repeat(40);
+    const gitHandoff = { sha, branch: "styx/demo/" + "1".repeat(32), project: "demo", excluded: 2 };
+    const failed = { ...invocation, gitHandoff, status: "failed" as const };
+    const view = render(<InvocationChips {...props} invocations={[failed]} />);
+    expect(screen.getByText(/Git 同步失败/)).toBeTruthy();
+    expect(screen.queryByText(/实际 aaa/)).toBeNull();
+    view.rerender(<InvocationChips {...props} invocations={[{ ...failed, gitHead: sha }]} />);
+    expect(screen.getByText(/Git 已检出 · 目标 a{10} · 实际 a{10}/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /查看调用详情/ }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(gitHandoff.branch)).toBeTruthy();
+    expect(dialog.getByText("实际 " + sha)).toBeTruthy();
+    expect(dialog.getByText("未同步的本地改动文件数：2")).toBeTruthy();
+  });
+
   it("opens with keyboard, shows honest legacy fallback and restores focus on Escape", async () => {
     const user = userEvent.setup();
     render(<InvocationChips {...props} invocations={[invocation]} connectionState="online" />);

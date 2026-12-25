@@ -115,6 +115,8 @@ styx join --provider codex --access read-only \
 | `--agent-settings FILE` | Claude Code / Codex 的 MCP 开关 JSON，每轮重新读取；本机 Server 启动时会自动传入                                                                                                                                 |
 | `--background`          | 在后台运行，关掉终端也在线；日志写到 `~/.styxroom/remote-joins/`，见下一节                                                                                                                                       |
 
+跨电脑按提交交接时，双方分别指定 `--git-project ID --git-remote NAME`，发送端可用 `--git-push` 预授权推送任务分支。见 [Git 交接](/guides/worktrees/)。
+
 `--allow-root` 是房间工作目录的切换范围，不是让所有 Runtime 都具备同样的文件系统沙箱。`--trust-room-workspace` 直接跟随房间目录，是本机 Server 拉起 Agent 的机制；手工远程接入不要为了绕过目录拒绝随意启用。权限差异见 [权限指南](/guides/permissions/) 和 [工作区任务线](/guides/worktrees/)。
 
 ### 少用但需要核对的 Runtime 选项

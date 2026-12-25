@@ -77,6 +77,42 @@ function statusTone(invocation: Invocation): "active" | "done" | "attention" | "
   }
 }
 
+/** 同步状态和执行结果分开：基于正确版本执行的测试也可能失败。 */
+export function GitRevision({
+  invocation,
+  full = false,
+}: {
+  invocation: Invocation;
+  full?: boolean;
+}) {
+  const task = invocation.gitHandoff;
+  if (!task) return null;
+  const format = (sha: string) => (full ? sha : sha.slice(0, 10));
+  const status = invocation.gitHead
+    ? t("Git 已检出")
+    : invocation.status === "running"
+      ? t("Git 同步中")
+      : invocation.status === "failed"
+        ? t("Git 同步失败")
+        : t("Git 未检出");
+  const target = t("目标 {0}", { 0: format(task.sha) });
+  const actual = invocation.gitHead ? t("实际 {0}", { 0: format(invocation.gitHead) }) : null;
+  const excluded = task.excluded ? t("未同步的本地改动文件数：{0}", { 0: task.excluded }) : null;
+  return full ? (
+    <div className="invocation-details-origin">
+      <strong>{status}</strong>
+      <code>{task.branch}</code>
+      <code>{target}</code>
+      {actual && <code>{actual}</code>}
+      {excluded && <span>{excluded}</span>}
+    </div>
+  ) : (
+    <span className="invocation-progress">
+      {[status, target, actual, excluded].filter(Boolean).join(" · ")}
+    </span>
+  );
+}
+
 export function InvocationDetails({
   invocation,
   steps,
@@ -222,6 +258,7 @@ export function InvocationDetails({
           </span>
           <span className="invocation-details-live">{liveLabel}</span>
         </div>
+        <GitRevision invocation={invocation} full />
         <dl className="invocation-details-stats" aria-live="off">
           <div>
             <dt>{inProgress ? t("已等待") : t("本次耗时")}</dt>
