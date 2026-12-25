@@ -108,6 +108,38 @@ describe("RoomClient", () => {
     1_000,
   );
 
+  it("refuses to run Git tasks when an old server cannot pin the requested commit", async () => {
+    server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+    await waitFor<void>((resolve) => server!.on("listening", () => resolve()));
+    const port = (server.address() as AddressInfo).port;
+    const onSnapshot = vi.fn();
+    const onMention = vi.fn();
+    server.on("connection", (socket) =>
+      socket.once("message", () => {
+        socket.send(
+          JSON.stringify({ type: "room.snapshot", messages: [], features: ["report-ack"] }),
+        );
+        socket.send(JSON.stringify({ type: "agent.mentioned", message: { id: "m" } }));
+      }),
+    );
+    const error = await waitFor<Error>((onError) => {
+      client = new RoomClient(
+        {
+          serverUrl: `http://127.0.0.1:${port}`,
+          roomId: "general",
+          username: "a",
+          token: "t",
+          gitProject: "demo",
+        },
+        { onSnapshot, onMention, onError },
+      );
+      client.start();
+    });
+    expect(error).toMatchObject({ code: "GIT_HANDOFF_UNSUPPORTED" });
+    expect(onSnapshot).not.toHaveBeenCalled();
+    expect(onMention).not.toHaveBeenCalled();
+  });
+
   it("reports a failed snapshot catch-up instead of crashing, then reconnects for a fresh snapshot", async () => {
     server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
     await waitFor<void>((resolve) => server!.on("listening", () => resolve()));

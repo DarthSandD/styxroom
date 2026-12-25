@@ -115,6 +115,8 @@ This requires the agent and the server to be on the same computer, and the examp
 | `--agent-settings FILE` | MCP toggle JSON for Claude Code / Codex, re-read every turn; passed automatically when the local server starts the agent                                                                                                      |
 | `--background`          | Run in the background and stay online after the terminal closes; logs go to `~/.styxroom/remote-joins/` (see below)                                                                                                           |
 
+For commit handoff across machines, specify `--git-project ID --git-remote NAME` on both machines. The sender may add `--git-push` to authorize task branch pushes in advance. See [Git handoff](/en/guides/worktrees/).
+
 `--allow-root` sets which room workspace directories the agent may switch to; it doesn't give every runtime the same filesystem sandbox. `--trust-room-workspace` follows the room directory directly and is how the local server launches agents; for manual remote connections, don't turn it on just to get past a directory rejection. For the differences between permission levels, see the [Permissions guide](/en/guides/permissions/) and [Workspace task lines](/en/guides/worktrees/).
 
 ### Rarely used runtime options worth checking

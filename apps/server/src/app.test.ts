@@ -959,13 +959,18 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     await app.listen({ host: "127.0.0.1", port: 0 });
     closeApp = () => app.close();
     const port = (app.server.address() as AddressInfo).port;
-    const join = async (username: string, participantType: "human" | "agent") => {
+    const join = async (
+      username: string,
+      participantType: "human" | "agent",
+      gitProject?: string,
+    ) => {
       const peer = await TestPeer.connect(`ws://127.0.0.1:${port}/ws`);
       peers.push(peer);
       peer.send({
         type: "participant.join",
         username,
         participantType,
+        ...(gitProject ? { gitProject } : {}),
         roomId: "general",
         token: "test-token",
       });
@@ -2219,11 +2224,11 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
 
   describe("styx_invoke delegation", () => {
     /** Alice @ planner，planner 开工后用 styx_invoke 把子任务派给 worker */
-    async function delegationRoom(sweepMs?: number, now?: () => number) {
+    async function delegationRoom(sweepMs?: number, now?: () => number, gitProject?: string) {
       const room = await startRoom(sweepMs, now);
       const { peer: alice } = await room.join("Alice", "human");
-      const { peer: planner } = await room.join("planner", "agent");
-      const { peer: worker } = await room.join("worker", "agent");
+      const { peer: planner } = await room.join("planner", "agent", gitProject);
+      const { peer: worker } = await room.join("worker", "agent", gitProject);
       alice.send({ type: "message.send", clientMessageId: "root", content: "@planner 做个计划" });
       const mentioned = await planner.next((event) => event.type === "agent.mentioned");
       const trigger = mentioned.type === "agent.mentioned" ? mentioned.message : undefined;
@@ -2244,6 +2249,116 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
       };
       return { ...room, alice, planner, worker, trigger: trigger!, plannerMcp, workerMcp, invoke };
     }
+
+    it("requires both local Git grants, binds publication to the active sender and pins retries", async () => {
+      const { planner, worker, alice, trigger, invoke } = await delegationRoom(
+        undefined,
+        undefined,
+        "demo",
+      );
+      const args = {
+        agent: "worker",
+        task: "test",
+        gitProject: "demo",
+        clientMessageId: "task-one",
+      };
+      expect((await invoke({ ...args, gitProject: "other" })).result.isError).toBe(true);
+      expect((await invoke({ ...args, task: "also @Alice" })).result.isError).toBe(true);
+      const pending = invoke(args);
+      const request = await planner.next((e) => e.type === "git.publish");
+      if (request.type !== "git.publish") throw new Error("expected git.publish");
+      expect(request.messageId).toBe(trigger.id);
+      const gitHandoff = {
+        project: "demo",
+        sha: "a".repeat(40),
+        branch: "styx/demo/" + "b".repeat(32),
+        excluded: 1,
+      };
+      const result = { type: "git.published", requestId: request.requestId, handoff: gitHandoff };
+      worker.send({ ...result, error: "not the publisher", handoff: undefined });
+      planner.send(result);
+      const { data } = await pending;
+      expect(data.gitHandoff).toEqual(gitHandoff);
+      expect((await invoke(args)).data.invocationId).toBe(data.invocationId);
+      expect(await worker.next((e) => e.type === "agent.mentioned")).toMatchObject({
+        message: { gitHandoff },
+      });
+      const report = { type: "invocation.report", messageId: data.messageId };
+      worker.send({ ...report, status: "running", gitHead: gitHandoff.sha });
+      await alice.next(
+        (e) => e.type === "invocation.updated" && e.invocation.gitHead === gitHandoff.sha,
+      );
+      worker.send({ ...report, status: "failed", detail: "test failed" });
+      await alice.next((e) => e.type === "invocation.updated" && e.invocation.status === "failed");
+      const receipt = () =>
+        planner.next((e) => e.type === "agent.mentioned" && e.message.kind === "receipt");
+      expect(await receipt()).toMatchObject({
+        message: { content: expect.stringContaining("失败") },
+      });
+      alice.send({ type: "invocation.retry", invocationId: data.invocationId });
+      const retry = invocationOf(
+        await alice.next(
+          (e) =>
+            e.type === "invocation.updated" &&
+            e.invocation.id === data.invocationId &&
+            e.invocation.attempts === 2,
+        ),
+      );
+      expect(retry.gitHead).toBeUndefined();
+      expect(retry.gitHandoff).toEqual(gitHandoff);
+      expect(await worker.next((e) => e.type === "agent.mentioned")).toMatchObject({
+        retry: true,
+        message: { gitHandoff },
+      });
+      worker.send({ ...report, status: "running", attempt: 2 });
+      worker.send({ ...report, status: "completed", attempt: 2, gitHead: gitHandoff.sha });
+      expect(await receipt()).toMatchObject({
+        message: { content: expect.stringContaining("已完成") },
+      });
+      expect(
+        invocationOf(
+          await alice.next(
+            (e) =>
+              e.type === "invocation.updated" &&
+              e.invocation.id === data.invocationId &&
+              e.invocation.status === "completed",
+          ),
+        ),
+      ).toMatchObject({ gitHead: gitHandoff.sha, attempts: 2 });
+    });
+
+    it("shares a pending Git publication across simultaneous retries of the same delegation", async () => {
+      const { planner, worker, invoke } = await delegationRoom(undefined, undefined, "demo");
+      const args = { agent: "worker", task: "test", gitProject: "demo", clientMessageId: "shared" };
+      const first = invoke(args);
+      const request = await planner.next((e) => e.type === "git.publish");
+      if (request.type !== "git.publish") throw new Error("expected git.publish");
+      const retry = invoke(args);
+      expect((await invoke({ ...args, gitProject: undefined })).result.isError).toBe(true);
+      await expect(planner.next((e) => e.type === "git.publish", 150)).rejects.toThrow();
+      const handoff = {
+        project: "demo",
+        sha: "a".repeat(40),
+        branch: "styx/demo/" + "b".repeat(32),
+        excluded: 0,
+      };
+      planner.send({ type: "git.published", requestId: request.requestId, handoff });
+      const [a, b] = await Promise.all([first, retry]);
+      expect(a.data.invocationId).toBeTruthy();
+      expect(b.data.invocationId).toBe(a.data.invocationId);
+      await worker.next((e) => e.type === "agent.mentioned");
+      expect(worker.drain((e) => e.type === "agent.mentioned")).toHaveLength(0);
+    });
+
+    it("never dispatches an ordinary task after Git publication fails", async () => {
+      const { planner, worker, invoke } = await delegationRoom(undefined, undefined, "demo");
+      const pending = invoke({ agent: "worker", task: "test", gitProject: "demo" });
+      const request = await planner.next((e) => e.type === "git.publish");
+      if (request.type !== "git.publish") throw new Error("expected git.publish");
+      planner.send({ type: "git.published", requestId: request.requestId, error: "push denied" });
+      expect((await pending).result.isError).toBe(true);
+      await expect(worker.next((e) => e.type === "agent.mentioned", 150)).rejects.toThrow();
+    });
 
     it("delegates without completing the caller and returns the receipt to it", async () => {
       const { alice, planner, worker, trigger, plannerMcp, workerMcp, invoke } =

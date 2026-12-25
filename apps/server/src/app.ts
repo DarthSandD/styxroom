@@ -25,6 +25,7 @@ import {
   resolveAgentAvatar,
 } from "@styxroom/protocol";
 import { errorText, styxErrorBody, wsText } from "./texts.js";
+import { BridgeRequests } from "./bridge-requests.js";
 import { resolveRoom, roomsNamedLike } from "./room-lookup.js";
 import { observeRuntime } from "./runtime-observation.js";
 import { feedbackInfo, hostDiagnostics } from "./feedback-info.js";
@@ -239,6 +240,7 @@ type Principal =
   { kind: "admin"; deviceId?: string } | { kind: "guest"; resolved: ResolvedSession };
 
 type Connection = {
+  gitProject?: string;
   socket: WebSocket;
   participant?: Participant;
   principal?: Principal;
@@ -1275,6 +1277,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   function disconnect(connection: Connection): void {
     connections.delete(connection);
     remoteModels.dropFor(connection);
+    gitRequests.dropFor(connection);
     const participant = connection.participant;
     if (!participant) return;
     const key = participantKey(participant.roomId, participant.username);
@@ -1302,6 +1305,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   /* ---------- 用房主凭据 styx join 接进来的 Agent：网页上改模型、思考强度（见 remote-agent-settings.ts） ---------- */
   const remoteSettings = new RemoteAgentSettingsStore(database);
   const remoteModels = new RemoteModelRequests();
+  const gitRequests = new BridgeRequests<Extract<ClientEvent, { type: "git.published" }>>(
+    "git.publish",
+    90_000,
+  );
 
   /** 这个名字在各房间在线的、凭房主凭据接入的 Agent 连接（同一个 styx join 进程进的多个房间） */
   function ownerAgentConnections(name: string): Connection[] {
@@ -3023,7 +3030,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         {
           content: zhText(text),
           text,
-          clientMessageId: `receipt-${child.id}`,
+          clientMessageId: child.gitHandoff
+            ? `receipt-${child.id}-${child.attempts}`
+            : `receipt-${child.id}`,
           parentMessageId: delegation.id,
           kind: "receipt",
         },
@@ -3064,7 +3073,18 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ): void {
     const target = onlineAgent(message.roomId, agent.username);
     if (!target) return;
-    const laneKey = database.getInvocationFor(message.id, agent.id)?.laneKey;
+    const invocation = database.getInvocationFor(message.id, agent.id);
+    if (invocation?.gitHandoff && target.gitProject !== invocation.gitHandoff.project) {
+      emitInvocation(
+        database.updateInvocation(invocation.id, {
+          status: "failed",
+          finishedAt: new Date(clock()).toISOString(),
+          detail: "接收端未授权此 Git 项目。请重新接入后重试。",
+        }),
+      );
+      return;
+    }
+    const laneKey = invocation?.laneKey;
     send(target.socket, {
       type: "agent.mentioned",
       message,
@@ -5631,6 +5651,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return database.updateInvocation(invocation.id, {
       status: "queued",
       attempts: invocation.attempts + 1,
+      gitHead: null,
+      // 上一次同步失败的回执可能已经发出，重试后的实际结果也要交回委派方。
+      ...(invocation.gitHandoff && invocation.continuation
+        ? { continuation: "pending" as const }
+        : {}),
       blockReason: null,
       detail,
       progress: null,
@@ -5931,6 +5956,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         return;
       }
       invocation = database.createInvocation({ message, agent, status: "queued" }).invocation;
+    }
+    // 检出后断线时，带轮次的终态补报也能还原实际版本。
+    if (report.gitHead && !invocation.gitHead && report.gitHead === invocation.gitHandoff?.sha) {
+      invocation = database.updateInvocation(invocation.id, { gitHead: report.gitHead });
+      emitInvocation(invocation);
     }
     if (report.contextSeq !== undefined) {
       inboxCursors.set(agent.id, Math.max(inboxCursors.get(agent.id) ?? 0, report.contextSeq));
@@ -6289,13 +6319,37 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     };
   }
 
+  // 发布要等待本机 Git 和用户确认。消息尚未落库时，同一个幂等键也只能发起一次发布。
+  const pendingGitDelegations = new Map<
+    string,
+    { signature: string; result: ReturnType<typeof delegate> }
+  >();
+  async function invokeOnce(requester: Participant, input: Parameters<typeof delegate>[1]) {
+    const key = JSON.stringify([requester.id, input.clientMessageId]);
+    const pending = pendingGitDelegations.get(key);
+    if (!input.gitProject && !pending) return delegate(requester, input);
+    const signature = JSON.stringify([input.gitProject, input.agent, input.task]);
+    if (pending) {
+      if (pending.signature !== signature)
+        throw new StyxError("GIT_HANDOFF_CONFLICT", "此幂等键正在用于另一项委派。");
+      return pending.result;
+    }
+    const result = delegate(requester, input);
+    pendingGitDelegations.set(key, { signature, result });
+    try {
+      return await result;
+    } finally {
+      pendingGitDelegations.delete(key);
+    }
+  }
+
   /**
    * styx_invoke：以当前执行中的调用为上游发出委派消息，并为被委派方的调用登记待回执。
    * 委派消息不推进调用方自己的调用——它只是中间动作，最终答复仍由调用方给出。
    */
-  function delegate(
+  async function delegate(
     requester: Participant,
-    input: { agent: string; task: string; clientMessageId: string },
+    input: { agent: string; task: string; clientMessageId: string; gitProject?: string },
   ) {
     const target = database.findParticipant(requester.roomId, input.agent.replace(/^@/, ""));
     if (!target || target.type !== "agent") {
@@ -6327,6 +6381,56 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         );
       }
     }
+    const existing = database.findMessageByClientId(requester.id, input.clientMessageId);
+    let gitHandoff = existing?.gitHandoff;
+    if (
+      existing &&
+      (input.gitProject || gitHandoff) &&
+      (gitHandoff?.project !== input.gitProject ||
+        !database.getInvocationFor(existing.id, target.id))
+    )
+      throw new StyxError("GIT_HANDOFF_CONFLICT", "此幂等键已用于另一项委派。");
+    const project = input.gitProject;
+    if (project && !existing) {
+      const sender = onlineAgent(requester.roomId, requester.username);
+      const receiver = onlineAgent(requester.roomId, target.username);
+      if (
+        !parent ||
+        sender?.participant?.id !== requester.id ||
+        sender.gitProject !== project ||
+        receiver?.participant?.id !== target.id ||
+        receiver.gitProject !== project
+      )
+        throw new StyxError(
+          "GIT_UNAVAILABLE",
+          "Git 交接需要正在执行的任务，双方须在线并在本机授权同一项目。",
+        );
+      if (parseMentions(input.task).some((m) => m.toLowerCase() !== target.username.toLowerCase()))
+        throw new StyxError("GIT_TARGET", "一次 Git 交接只能 @ 被委派的 Agent。");
+      const result = await gitRequests.request(sender, (requestId) =>
+        send(sender.socket, {
+          type: "git.publish",
+          requestId,
+          messageId: parent.id,
+          project,
+          taskId: input.clientMessageId,
+        }),
+      );
+      if (result.handoff?.project !== project)
+        throw new StyxError(
+          "GIT_PUBLISH_FAILED",
+          result.error || "Git 发布失败，请检查本机项目授权。",
+        );
+      if (
+        inferExecutingParent(requester)?.id !== parent.id ||
+        onlineAgent(requester.roomId, target.username) !== receiver ||
+        onlineAgent(requester.roomId, requester.username) !== sender
+      )
+        throw new StyxError("GIT_DISCONNECTED", "交接期间任务或连接已变更，请重新委派。");
+      if (database.findMessageByClientId(requester.id, input.clientMessageId))
+        throw new StyxError("GIT_HANDOFF_CONFLICT", "发布期间此幂等键已用于其他消息。");
+      gitHandoff = result.handoff;
+    }
     const name = target.username.toLocaleLowerCase();
     const content = parseMentions(input.task).some(
       (mention) => mention.toLocaleLowerCase() === name,
@@ -6340,6 +6444,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         clientMessageId: input.clientMessageId,
         ...(parent ? { parentMessageId: parent.id } : {}),
         kind: "delegation",
+        ...(gitHandoff ? { gitHandoff } : {}),
       },
       { inferredParent: true, delegateTo: target.id },
     );
@@ -6404,6 +6509,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         throw new StyxError("INVOCATION_NOT_FOUND", serverText("error.invocation.notInRoom"));
       }
       const summary = {
+        ...(invocation.gitHandoff
+          ? { gitHandoff: invocation.gitHandoff, gitHead: invocation.gitHead }
+          : {}),
         invocationId: invocation.id,
         agent: invocation.agentName,
         status: invocation.status,
@@ -8594,7 +8702,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       takeInbox: () => takeInbox(participant),
       markRead: (seq) =>
         inboxCursors.set(participant.id, Math.max(inboxCursors.get(participant.id) ?? 0, seq)),
-      invoke: (input) => delegate(participant, input),
+      invoke: (input) => invokeOnce(participant, input),
       askHuman: (input) => askHuman(participant, input),
       withdrawQuestion: (input) => withdrawQuestion(participant, input),
       now: clock,
@@ -9810,7 +9918,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         approvals: [...approvals.values()]
           .filter((item) => item.roomId === roomId)
           .map((item) => item.questionId),
-        features: ["trace", "approval", "ask", "session", "tools", "room.switch"],
+        features: ["trace", "approval", "ask", "session", "tools", "room.switch", "git-handoff"],
       });
       if (isLocalOwner(connection)) {
         send(socket, { type: "slow-op.snapshot", ...slowOps.list() });
@@ -10033,6 +10141,20 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
               ...(event.persona ? { persona: event.persona } : {}),
               ...(event.provider ? { provider: event.provider } : {}),
             });
+          // 旧 Bridge 会把快照里的委派当成普通任务补跑。
+          if (
+            participant.type === "agent" &&
+            !event.gitProject &&
+            database.listOpenInvocationsForAgent(participant.id).some((i) => i.gitHandoff)
+          ) {
+            send(socket, {
+              type: "error",
+              code: "GIT_HANDOFF_REQUIRED",
+              message: "有待处理的 Git 交接，请升级 Bridge。",
+            });
+            socket.close(1008, "Git handoff required");
+            return;
+          }
           connection.participant = participant;
           connection.lastHeartbeat = Date.now();
           if (participant.type === "agent") {
@@ -10040,6 +10162,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             connection.version = event.version;
             connection.workspace = event.workspace;
             connection.features = event.features;
+            if (event.gitProject) connection.gitProject = event.gitProject;
           }
           const activeConnections = namedConnections ?? new Set<Connection>();
           activeConnections.add(connection);
@@ -10325,6 +10448,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       }
       if (event.type === "agent.models") {
         remoteModels.resolve(connection, event.requestId, event.list);
+        return;
+      }
+      if (event.type === "git.published") {
+        gitRequests.resolve(connection, event.requestId, event);
         return;
       }
       if (event.type === "agent.session") {

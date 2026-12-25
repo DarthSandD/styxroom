@@ -17,6 +17,8 @@ export type Participant = {
   lastActiveAt?: string;
 };
 
+export type GitHandoff = { project: string; branch: string; sha: string; excluded: number };
+
 export type ChatMessage = {
   id: string;
   roomId: string;
@@ -41,6 +43,7 @@ export type ChatMessage = {
   attachments?: Attachment[];
   /** 服务端代发消息的结构化正文（键见 protocol 的 server-text.ts），比如 roomPost.forwarded */
   text?: { key: string; params?: Record<string, unknown> };
+  gitHandoff?: GitHandoff;
   todoHandoff?: { todoId: string; notes: string };
   /** 网页「引用回复」引用的原消息；正文开头照样有给人看的 Markdown 引用块 */
   quote?: { messageId: string; seq: number; senderName: string };
@@ -132,6 +135,8 @@ export type InvocationStatus =
 
 /** 服务端对一次 @ 唤醒的追踪记录（Agent 侧只用到其中一部分字段） */
 export type Invocation = {
+  gitHandoff?: GitHandoff;
+  gitHead?: string;
   id: string;
   roomId: string;
   messageId: string;
@@ -227,6 +232,7 @@ export type AgentUsage = UsageBuckets & {
 };
 
 export type InvocationReport = {
+  gitHead?: string;
   type: "invocation.report";
   messageId: string;
   status: "received" | "running" | "completed" | "failed" | "cancelled" | "uncertain";
@@ -245,6 +251,7 @@ export type InvocationReport = {
 };
 
 export type ServerEvent =
+  | { type: "git.publish"; requestId: string; messageId: string; project: string; taskId: string }
   | { type: "plugins.changed" }
   | {
       type: "plugin.result";

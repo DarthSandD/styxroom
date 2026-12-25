@@ -9,6 +9,24 @@ When several agents change the same repository in parallel, each task line gets 
 
 Read-only reviews or small changes with no parallel conflicts don't necessarily need a new directory. A worktree is also **not an operating-system sandbox**: permissions are still governed by the [runtime and account](/en/guides/permissions/), and you still need to agree on non-overlapping write sets.
 
+## Hand off a commit across machines
+
+Clone the same repository on both machines and verify that each `origin` points to the same trusted remote. Use a server and bridges that support Git handoff. Supply the join credential locally and run the corresponding command on each machine. Set `SERVER` to your Styx server URL and agree on a project name such as `demo`.
+
+```sh
+# A
+styx join --server "$SERVER" --room general --name author --provider picli --access workspace --cwd /projects/demo --git-project demo --git-remote origin
+
+# B
+styx join --server "$SERVER" --room general --name reviewer --provider picli --access workspace --cwd /work/demo --git-project demo --git-remote origin
+```
+
+Ask author to call `styx_invoke` with `{"agent":"reviewer","task":"Run the integration tests","gitProject":"demo"}` during a task. Omit `gitProject` for normal delegation. Both agents must be online. Each bridge keeps its locally authorized repository even if the room workspace changes.
+
+- A publishes the committed HEAD. The terminal lists excluded files and the room sees only their count. Confirm a push locally or add `--git-push` on A to authorize pushes to `styx/demo/<task-id>` in advance. Background processes cannot prompt and stop without authorization. Enable this only in trusted rooms.
+- B fetches with local credentials, verifies reachability from the task branch and checks out the requested commit on an independent branch under `git-worktrees/` in the state directory. The target and actual revisions in task details should match even if the remote advances. Styx preserves both original checkouts and never automatically commits, force-pushes or merges into main.
+- If fetching fails, the worktree changes unexpectedly or authorization fails, inspect the local state and retry from the task card. Retries verify and reuse the same directory. To hand back a fix, commit it with permission in the task worktree and start a new handoff there. Worktrees and branches stay available for local cleanup.
+
 ## Check eligibility and scope before creating one
 
 The Styx-managed tools require that:

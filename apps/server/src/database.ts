@@ -32,6 +32,7 @@ import {
   type Todo,
   type TodoInput,
   type TodoUpdate,
+  gitHandoffSchema,
   todoHandoffSchema,
   mailNoticeSchema,
   messageQuoteSchema,
@@ -254,6 +255,8 @@ type InvocationRow = {
   reply_message_id: string | null;
   parent_invocation_id: string | null;
   continuation: InvocationContinuation | null;
+  git_handoff?: string | null;
+  git_head?: string | null;
   lane_key?: string | null;
   question_message_id?: string | null;
   question_seq?: number | null;
@@ -350,6 +353,8 @@ export const CONTINUATION_READY_STATUSES: readonly InvocationStatus[] = [
 ];
 
 export type InvocationPatch = {
+  gitHead?: string | null;
+  continuation?: "pending";
   status?: InvocationStatus;
   blockReason?: InvocationBlockReason | null;
   detail?: DetailInput;
@@ -449,6 +454,7 @@ export type CreateMessageInput = {
   attachments?: NonNullable<ChatMessage["attachments"]>;
   /** 服务端代发的系统消息的结构化正文（网页按语言渲染；content 是中文给 Agent 读） */
   text?: ServerText;
+  gitHandoff?: NonNullable<ChatMessage["gitHandoff"]>;
   todoHandoff?: NonNullable<ChatMessage["todoHandoff"]>;
   /** kind=mail 的结构化内容（网页画邮件卡片） */
   mail?: NonNullable<ChatMessage["mail"]>;
@@ -541,6 +547,7 @@ function parseMessageMeta(
   | "via"
   | "attachments"
   | "text"
+  | "gitHandoff"
   | "todoHandoff"
   | "quote"
   | "mail"
@@ -555,12 +562,14 @@ function parseMessageMeta(
       via?: unknown;
       attachments?: unknown;
       text?: unknown;
+      gitHandoff?: unknown;
       todoHandoff?: unknown;
       quote?: unknown;
       mail?: unknown;
       withdrawn?: unknown;
     };
     const text = serverTextSchema.safeParse(value.text);
+    const gitHandoff = gitHandoffSchema.safeParse(value.gitHandoff);
     const todoHandoff = todoHandoffSchema.safeParse(value.todoHandoff);
     const quote = messageQuoteSchema.safeParse(value.quote);
     const mail = mailNoticeSchema.safeParse(value.mail);
@@ -578,6 +587,7 @@ function parseMessageMeta(
       ...(via.success ? { via: via.data } : {}),
       ...(attachments.success ? { attachments: attachments.data } : {}),
       ...(text.success ? { text: text.data } : {}),
+      ...(gitHandoff.success ? { gitHandoff: gitHandoff.data } : {}),
       ...(todoHandoff.success ? { todoHandoff: todoHandoff.data } : {}),
       ...(quote.success ? { quote: quote.data } : {}),
       ...(mail.success ? { mail: mail.data } : {}),
@@ -652,6 +662,8 @@ function mapInvocation(row: InvocationRow): Invocation {
       : {}),
     ...(row.parent_invocation_id ? { parentInvocationId: row.parent_invocation_id } : {}),
     ...(row.continuation ? { continuation: row.continuation } : {}),
+    ...(row.git_handoff ? { gitHandoff: gitHandoffSchema.parse(JSON.parse(row.git_handoff)) } : {}),
+    ...(row.git_head ? { gitHead: row.git_head } : {}),
     ...(row.lane_key ? { laneKey: row.lane_key } : {}),
     status: row.status,
     ...(row.block_reason ? { blockReason: row.block_reason } : {}),
@@ -1213,6 +1225,12 @@ export class StyxDatabase {
       // 委派关系与子任务回执状态（见 Invocation.parentInvocationId / continuation）
       this.db.exec("ALTER TABLE invocations ADD COLUMN parent_invocation_id TEXT");
       this.db.exec("ALTER TABLE invocations ADD COLUMN continuation TEXT");
+    }
+    if (!invocationColumns.some((column) => column.name === "git_handoff")) {
+      this.db.exec("ALTER TABLE invocations ADD COLUMN git_handoff TEXT");
+    }
+    if (!invocationColumns.some((column) => column.name === "git_head")) {
+      this.db.exec("ALTER TABLE invocations ADD COLUMN git_head TEXT");
     }
     if (!invocationColumns.some((column) => column.name === "lane_key")) {
       // 这次调用属于 Agent 的哪一道会话（见 Invocation.laneKey）；老数据为空，按主道处理
@@ -2334,12 +2352,14 @@ export class StyxDatabase {
             input.via ||
             attachments ||
             input.text ||
+            input.gitHandoff ||
             input.todoHandoff ||
             input.mail ||
             quote
             ? JSON.stringify({
                 ...(quote ? { quote } : {}),
                 ...(input.mail ? { mail: input.mail } : {}),
+                ...(input.gitHandoff ? { gitHandoff: input.gitHandoff } : {}),
                 ...(input.todoHandoff ? { todoHandoff: input.todoHandoff } : {}),
                 ...(input.text ? { text: input.text } : {}),
                 ...(input.question ? { question: input.question } : {}),
@@ -2559,8 +2579,8 @@ export class StyxDatabase {
           id, room_id, message_id, agent_id, agent_name, requester_id, requester_name,
           requester_type, status, block_reason, detail, detail_text, parent_invocation_id,
           continuation, lane_key, on_behalf_of_id, on_behalf_of_name, attempts, created_at,
-          updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+          updated_at, git_handoff
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
       )
       .run(
         id,
@@ -2581,6 +2601,7 @@ export class StyxDatabase {
         onBehalfOf?.name ?? null,
         now,
         now,
+        input.message.gitHandoff ? JSON.stringify(input.message.gitHandoff) : null,
       );
     return { invocation: this.getInvocation(id)!, created: true };
   }
@@ -3097,6 +3118,8 @@ export class StyxDatabase {
       blockReason: "block_reason",
       detail: "detail",
       progress: "progress",
+      gitHead: "git_head",
+      continuation: "continuation",
       runtime: "runtime",
       replyMessageId: "reply_message_id",
       questionMessageId: "question_message_id",

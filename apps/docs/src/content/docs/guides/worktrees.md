@@ -9,6 +9,24 @@ description: 为并行开发建立独立 Git worktree，理解同 slug 复用、
 
 只读评审或没有并行冲突的小改动不一定需要新目录。Worktree 也 **不是操作系统沙箱**：权限仍由[运行时和账号](/guides/permissions/)约束，分工仍要约定不重叠的写集。
 
+## 跨电脑交接指定提交
+
+两台电脑分别 clone 同一仓库，确认各自的 `origin` 指向同一可信远端。双方使用支持 Git 交接的 Server 和 Bridge，在各自终端提供加入凭证后运行对应命令。示例中的 `SERVER` 是房间服务地址，`demo` 是约定的项目名。
+
+```sh
+# A
+styx join --server "$SERVER" --room general --name author --provider picli --access workspace --cwd /projects/demo --git-project demo --git-remote origin
+
+# B
+styx join --server "$SERVER" --room general --name reviewer --provider picli --access workspace --cwd /work/demo --git-project demo --git-remote origin
+```
+
+让 author 在任务中调用 `styx_invoke`，参数为 `{"agent":"reviewer","task":"运行集成测试","gitProject":"demo"}`。省略 `gitProject` 就是普通委派。Git 交接要求双方在线，工作目录固定在各自授权的仓库，不跟随房间目录切换。
+
+- A 只发布已提交的 HEAD。终端列出不会同步的未提交文件，房间仅显示数量。需要推送时在本机确认，或在 A 的启动命令中加 `--git-push`，预先允许向 `styx/demo/<任务标识>` 推送。后台进程无法询问，未预授权就暂停。请只在可信房间启用。
+- B 用本机凭据拉取任务分支，确认指定提交可达，在状态目录的 `git-worktrees/` 下检出独立分支。即使远端继续更新，任务详情里的目标和实际检出版本仍应一致。原工作区不变，Styx 不自动提交、强推或合入主分支。
+- 拉取失败、工作树被改动或授权不符时，先核对本机状态，再在任务卡重试。重试会检查并复用同一目录。若要交回修复，在任务工作树中按授权提交，再从该目录发起新交接。工作树和分支保留，完成后按团队约定在本机清理。
+
 ## 创建前确认资格与范围
 
 Styx 托管工具要求：

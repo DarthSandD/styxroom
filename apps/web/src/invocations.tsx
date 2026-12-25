@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { InvocationDetails } from "./invocation-details";
+import { GitRevision, InvocationDetails } from "./invocation-details";
 import { invocationFailureHelp } from "./failure-help";
 import {
   explainInvocationState,
@@ -651,6 +651,7 @@ export function InvocationChips({
               </span>
               <span className="invocation-agent">@{invocation.agentName}</span>
               <span className="invocation-status">{label}</span>
+              <GitRevision invocation={invocation} />
               {/* 认得出的报错：先用几个字说是什么问题，原始报错照旧跟在后面 */}
               {help && <span className="invocation-help-tag">{help.tag}</span>}
               {invocation.status === "running" && !traced && invocation.progress && (

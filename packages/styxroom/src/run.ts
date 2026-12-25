@@ -60,6 +60,8 @@ import {
   type StyxMcpConnection,
 } from "./styx-mcp-config.js";
 import { fetchRooms } from "./room-client.js";
+import { createInterface } from "node:readline/promises";
+import { bindGitProject } from "./git-handoff.js";
 import { runningCodeVersion } from "./code-version.js";
 import type { RoomSummary } from "./styx-protocol.js";
 import { allowedWorkspaceRoots, resolveRoomWorkspace } from "./workspace.js";
@@ -116,6 +118,9 @@ Options:
   --persona TEXT    The Agent's role description
   --background      Run in the background: stays online after closing the terminal, logs in ~/.styxroom/remote-joins/.
                     Use styx agents to view, styx leave NAME to take it offline
+  --git-project ID  Optional Git handoff project name (requires explicit --room, --cwd, --git-remote and write access)
+  --git-remote NAME Only use this remote's credentials and address in the local repository
+  --git-push        Authorize pushing the committed version to a dedicated task branch (default: ask locally first)
   --allow-root PATH Allow following room workspace switches into this directory (repeatable); by default only --cwd and its parent
   --trust-room-workspace
                     Always follow the room workspace (used by Agents started by this machine's Styx Server:
@@ -241,6 +246,9 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
       access: { type: "string", default: "read-only" },
       persona: { type: "string" },
       cwd: { type: "string" },
+      "git-project": { type: "string" },
+      "git-remote": { type: "string" },
+      "git-push": { type: "boolean" },
       "allow-root": { type: "string", multiple: true },
       "trust-room-workspace": { type: "boolean", default: false },
       "state-dir": { type: "string" },
@@ -360,6 +368,46 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
     : agentWorkspaceDir(stateDir, { serverUrl, username, provider });
   if (!existsSync(cwd) || !statSync(cwd).isDirectory())
     throw new Error(`cwd 不是可访问的目录：${cwd}`);
+  const project = parsed.values["git-project"];
+  const remoteName = parsed.values["git-remote"];
+  let gitProject: Awaited<ReturnType<typeof bindGitProject>> | undefined;
+  if (project !== undefined || remoteName !== undefined || parsed.values["git-push"]) {
+    if (
+      !project ||
+      !remoteName ||
+      !roomId ||
+      !parsed.values.cwd ||
+      access === "read-only" ||
+      parsed.values["trust-room-workspace"]
+    )
+      throw new Error(
+        "Git 交接须明确 --git-project、--git-remote、--room、--cwd 和写入权限，且不能跟随房间切换目录。",
+      );
+    gitProject = await bindGitProject({
+      project,
+      remote: remoteName,
+      cwd,
+      stateDir,
+      identity: JSON.stringify([serverUrl, roomId, username]),
+      push: !!parsed.values["git-push"],
+      warn: (paths) =>
+        console.warn("[styx] Git 交接不会同步这些未提交文件：", JSON.stringify(paths)),
+      async confirm(branch, sha) {
+        if (!process.stdin.isTTY) return false;
+        const terminal = createInterface({ input: process.stdin, output: process.stderr });
+        try {
+          const reply = await terminal
+            .question(`[styx] 允许将 ${sha} 推送到 ${remoteName}/${branch}？[y/N] `, {
+              signal: AbortSignal.timeout(30000),
+            })
+            .catch(() => "");
+          return /^y(es)?$/i.test(reply.trim());
+        } finally {
+          terminal.close();
+        }
+      },
+    });
+  }
   const defaultPersonas: Record<AgentProvider, string> = {
     codex: "通用协作 Agent",
     claude: "通用协作 Agent",
@@ -715,7 +763,7 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
   function buildStack(room: RoomSummary, hooks?: Partial<StackHooks>): AgentBridge {
     const stackRoomId = room.id;
     const workspace = resolveRoomWorkspace({
-      roomWorkspace: room.workspace,
+      roomWorkspace: gitProject ? undefined : room.workspace,
       defaultCwd: cwd,
       allowedRoots,
       access,
@@ -797,23 +845,31 @@ export async function run(defaultProvider: "codex" | "echo"): Promise<void> {
         ...(process.env.STYXROOM_SUPERVISOR_PID ? { onShutdown: () => shutdownOnRequest() } : {}),
         ...(settingsFile ? { settingsFile } : {}),
         ...(remote ? { remote } : {}),
-        ...(settingsFile &&
-        process.env.STYXROOM_SUPERVISOR_PID &&
-        parsed.values["trust-room-workspace"] === true &&
-        access !== "read-only"
+        ...(gitProject
           ? {
+              gitProject,
               taskWorkspace: {
-                resolve: (messageId: string, onNotice?: TaskWorkspaceNoticeSink) =>
-                  resolveTaskWorkspace(styx, messageId, undefined, onNotice),
-                resolveMany: (
-                  messageIds: string[],
-                  onNotice?: TaskWorkspaceNoticeSink,
-                  options?: TaskWorkspaceLookupOptions,
-                ) => resolveTaskWorkspaces(styx, messageIds, undefined, onNotice, options),
+                resolve: async () => undefined,
                 responder: (directory: string) => buildResponder(styx, directory),
               },
             }
-          : {}),
+          : settingsFile &&
+              process.env.STYXROOM_SUPERVISOR_PID &&
+              parsed.values["trust-room-workspace"] === true &&
+              access !== "read-only"
+            ? {
+                taskWorkspace: {
+                  resolve: (messageId: string, onNotice?: TaskWorkspaceNoticeSink) =>
+                    resolveTaskWorkspace(styx, messageId, undefined, onNotice),
+                  resolveMany: (
+                    messageIds: string[],
+                    onNotice?: TaskWorkspaceNoticeSink,
+                    options?: TaskWorkspaceLookupOptions,
+                  ) => resolveTaskWorkspaces(styx, messageIds, undefined, onNotice, options),
+                  responder: (directory: string) => buildResponder(styx, directory),
+                },
+              }
+            : {}),
       },
       store,
       buildResponder(styx, workspace.cwd),
