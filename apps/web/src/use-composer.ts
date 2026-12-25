@@ -27,6 +27,7 @@ import {
 import { initialRoomId } from "./rooms";
 import { resizeComposer, highlightOffsetX } from "./composer-size";
 import { buildQuoteBlock, draftQuotes, insertQuote } from "./message-quote";
+import { STEERABLE_PROVIDERS } from "./invocations";
 import type { PendingMessages, PendingPayload } from "./pending-messages";
 
 /**
@@ -251,7 +252,7 @@ export function useComposer({
           participant.type === "agent" &&
           named.has(participant.username.toLocaleLowerCase()) &&
           running.has(participant.id) &&
-          ["claude", "codex", "opencode", "omp", "bee"].includes(participant.provider ?? ""),
+          STEERABLE_PROVIDERS.has(participant.provider ?? ""),
       )
       .map((participant) => participant.username);
   })();

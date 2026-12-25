@@ -63,6 +63,7 @@ export function createAgyResponder(
       },
       ...(options.model ? { defaultModel: options.model } : {}),
       systemPromptMeta: agySystemPromptMeta,
+      promptSteer: true,
       ...(options.log ? { log: options.log } : {}),
     },
     dependencies,
