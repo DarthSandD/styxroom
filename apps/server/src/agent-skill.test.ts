@@ -37,6 +37,23 @@ describe("skills/styxroom/SKILL.md", () => {
     expect(AGENT_INSTRUCTIONS).toContain("马上用 styx_question_withdraw 收回并写明原因");
   });
 
+  it("调研有具体实施建议时，由汇总方问一次是否启动，普通咨询和已有决定不追问", () => {
+    const rule = skillRules()
+      .split("\n")
+      .find((line) => line.includes("是否启动新工作"));
+    expect(rule).toContain("负责向人汇总");
+    expect(rule).toContain("答复前用 styx_ask_human");
+    expect(rule).toContain("先核对最新消息");
+    expect(rule).toContain("只问一次");
+    expect(rule).toContain("最先被点名的在线 Agent");
+    expect(rule).toContain("普通咨询");
+    expect(rule).toContain("只要分析");
+    expect(rule).toContain("已授权");
+    expect(rule).toContain("只记待办");
+    expect(rule).toContain("sourceMessageId");
+    expect(rule).toContain("暂不做");
+  });
+
   it("代码改动交给谁 review 写清楚：人直接派的交房间主 Agent，不能只写「等 review」", () => {
     // 人直接派的活没有上游委派方，只写「等 review」就一直没人接（rd #12151）
     expect(AGENT_INSTRUCTIONS).toContain("合入交 review 方，不能只在回复里写「等 review」");
