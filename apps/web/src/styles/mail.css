@@ -1,7 +1,7 @@
 /* 连接器：弹窗沿用 IM 连接的样式，这里是目录、邮箱图标、表单和说明 */
 
 .mail-mark.qqmail {
-  background: linear-gradient(135deg, #3aa8ff, #1677ff);
+  background: linear-gradient(135deg, #22d3ee, #0ea5c6);
 }
 
 .mail-mark.neteasemail {
