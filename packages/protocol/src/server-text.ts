@@ -2025,12 +2025,24 @@ export const serverTexts = {
   "error.request.invalid": { zh: "参数不正确。", en: "Invalid parameters." },
   "error.request.missingActor": { zh: "缺少操作人。", en: "The acting person is missing." },
   "error.agentCli.busy": {
-    zh: "{tool} 已经在安装或升级了，等它结束再试。",
-    en: "{tool} is already being installed or updated. Wait for it to finish.",
+    zh: "{tool} 还有操作在进行，等它结束再试。",
+    en: "Another operation on {tool} is in progress. Wait for it to finish.",
   },
   "error.agentCli.planChanged": {
-    zh: "{tool} 的安装情况变了，升级命令和你确认的不一样，没有执行。请刷新后重新确认。",
-    en: "{tool}'s installation changed and the update command no longer matches what you confirmed, so nothing was run. Refresh and confirm again.",
+    zh: "{tool} 的安装情况变了，命令和你确认的不一样，没有执行。请重新检测后再确认。",
+    en: "The command for {tool} has changed. Nothing was run. Click Check again and review the new command.",
+  },
+  "error.agentCli.notUninstallable": {
+    zh: "无法确认这份 {tool} 由 StyxRoom 托管，未执行卸载。请重新检测。",
+    en: "StyxRoom couldn't verify that it manages this copy of {tool}. Nothing was uninstalled. Click Check again.",
+  },
+  "error.agentCli.inUse": {
+    zh: "还有本机 Agent 在用 {tool}。请先在成员设置里点「下线」，再重新检测。",
+    en: "Local agents are using {tool}. Select Take offline in their member settings, then click Check again.",
+  },
+  "error.agentCli.uninstallIncomplete": {
+    zh: "无法确认已移除 StyxRoom 托管的 {tool} 程序和命令入口，请重新检测。",
+    en: "StyxRoom couldn't verify that the managed {tool} package and its launcher were removed. Click Check again.",
   },
   "error.agentCli.notUpgradable": {
     zh: "{tool} 现在不能一键升级：{reason}",
@@ -2107,6 +2119,10 @@ export const serverTexts = {
   "error.agentCli.exitCode": {
     zh: "命令出错退出（退出码 {code}）。",
     en: "The command failed (exit code {code}).",
+  },
+  "error.agentCli.npmRenameCollision": {
+    zh: "npm 升级时旧包的临时备份目录发生冲突（ENOTEMPTY）。请先检查完整输出中的 path 和 dest，确认没有其他 npm 更新，再将残留备份移到安全位置后重试。不要删除当前安装目录。",
+    en: "npm found a conflicting temporary package backup (ENOTEMPTY). Check path and dest in the full output, make sure no other npm update is running, then move the stale backup to a safe location and retry. Do not delete the current installation.",
   },
   "error.agentCli.windowsBusy": {
     zh: "{tool} 的文件正被占用，多半是有 Agent 或终端还开着它。先停掉用 {tool} 的 Agent、关掉开着它的终端，再试一次。",

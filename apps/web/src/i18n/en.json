@@ -3654,5 +3654,18 @@
   "，未提供重试次数": ", retry count not reported",
   "，记录到第 {0} 次重试": ", seen up to retry {0}",
   "：{0}": ": {0}",
-  "；": "; "
+  "；": "; ",
+  "操作前会显示命令供你确认，最多同时处理 3 个 CLI。这里只能卸载 StyxRoom 托管的版本。自行安装的 CLI 请用原来的安装方式卸载。": "Review each command before it runs. Up to 3 CLIs can be processed at once. Only copies managed by StyxRoom can be uninstalled here. For other copies, use the original installer or package manager.",
+  "StyxRoom 托管": "Managed by StyxRoom",
+  "要卸载，请先在 {0} 的成员设置里点「下线」，再点「重新检测」。": "To uninstall, select Take offline in the member settings for {0}, then click Check again.",
+  "卸载 StyxRoom 托管的 {0}？": "Uninstall the copy of {0} managed by StyxRoom?",
+  "只移除这份 CLI，保留其他安装版本、配置和历史记录。": "Only this copy of the CLI will be removed. Other installations, settings and history will be kept.",
+  "正在卸载 {0}，可以同时操作其它 CLI。": "Uninstalling {0}. You can work on other CLIs at the same time.",
+  "正在处理 {0} 个 CLI…": "Working on {0} {0|CLI|CLIs}…",
+  "正在卸载 {0}…": "Uninstalling {0}…",
+  "正在卸载…": "Uninstalling…",
+  "卸载失败，{0}": "Uninstall failed. {0}",
+  "已卸载 StyxRoom 托管的 {0}。": "Uninstalled the copy of {0} managed by StyxRoom.",
+  "排队中，等待其他 CLI 操作完成…": "Queued until another CLI operation finishes…",
+  "已保留 npm 旧包备份": "Preserved the old npm package backup"
 }
