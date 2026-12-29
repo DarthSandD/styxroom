@@ -538,3 +538,85 @@ describe("room loading and cache", () => {
     expect(result.current.messagesLoaded).toBe(false);
   });
 });
+
+describe("silent socket recovery", () => {
+  beforeEach(() => {
+    FakeSocket.instances = [];
+    vi.useFakeTimers();
+    vi.stubGlobal("WebSocket", FakeSocket);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ messages: [], latestSeq: 0 }))),
+    );
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  function startOnline() {
+    const hook = renderHook(useHarness);
+    const socket = FakeSocket.instances[0]!;
+    act(() => {
+      socket.open();
+      socket.receive(snapshot("general", [message("general", 1)]));
+    });
+    expect(hook.result.current.state).toBe("online");
+    return { ...hook, socket };
+  }
+
+  it("closes an OPEN socket that has gone silent past the threshold, then reconnects", () => {
+    vi.setSystemTime(new Date("2026-11-26T00:00:00Z"));
+    const { socket } = startOnline();
+    // Heartbeats alone must not count as liveness: only inbound frames do.
+    act(() => {
+      vi.advanceTimersByTime(15_000);
+    });
+    expect(socket.readyState).toBe(FakeSocket.OPEN);
+    act(() => {
+      vi.advanceTimersByTime(31_000);
+    });
+    expect(socket.readyState).toBe(3);
+    // The close handler schedules a backoff reconnect (500ms first retry).
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(FakeSocket.instances.length).toBeGreaterThan(1);
+  });
+
+  it("does not close a socket while frames keep arriving", () => {
+    vi.setSystemTime(new Date("2026-11-26T00:00:00Z"));
+    const { socket } = startOnline();
+    for (let round = 0; round < 4; round += 1) {
+      act(() => {
+        vi.advanceTimersByTime(15_000);
+      });
+      act(() => {
+        socket.receive({ type: "presence.changed", participant: person("general") });
+      });
+    }
+    expect(socket.readyState).toBe(FakeSocket.OPEN);
+    expect(FakeSocket.instances).toHaveLength(1);
+  });
+
+  it("closes a silent socket as soon as the page returns to the foreground", () => {
+    vi.setSystemTime(new Date("2026-11-26T00:00:00Z"));
+    const { socket } = startOnline();
+    // 30s of silence is under the interval threshold (45s), so the socket
+    // survives the heartbeat ticks.
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(socket.readyState).toBe(FakeSocket.OPEN);
+    // Time now passes while hidden (no interval check can be credited with
+    // the close), then the page becomes visible again: the foreground check
+    // must close the wedged socket immediately instead of waiting for a tick.
+    vi.setSystemTime(new Date("2026-11-26T00:01:00Z"));
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(socket.readyState).toBe(3);
+  });
+});

@@ -228,6 +228,7 @@ export function useRoomConnection({
     let reconnectAllowed = true;
     let reconnectPlugins = false;
     let snapshotTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastFrameAt = Date.now();
     let supportsSwitch = false;
     let joinedRoomId: string | undefined;
     let pendingRoomId: string | undefined;
@@ -245,6 +246,7 @@ export function useRoomConnection({
         }),
       );
       connectionRef.current = socket;
+      lastFrameAt = Date.now();
       socketRef.current = undefined;
       joinedRoomId = undefined;
       supportsSwitch = false;
@@ -282,6 +284,7 @@ export function useRoomConnection({
       });
       socket.addEventListener("message", (rawEvent) => {
         if (cancelled || connectionRef.current !== socket) return;
+        lastFrameAt = Date.now();
         const currentRoomId = activeRoomIdRef.current;
         const raw = JSON.parse(String(rawEvent.data)) as ServerEvent;
         // 插件数据里的 text、message 等字段是业务内容，不能按服务端文案翻译。
@@ -774,15 +777,39 @@ export function useRoomConnection({
     };
 
     connect();
+    // The server's ws keepAlive pings every 20s, but a host process frozen by
+    // the OS never runs its timers, so those pings simply never arrive. The
+    // close handler only fires on error/close, which a silently wedged OPEN
+    // socket never produces - the page can sit "online" forever while no
+    // frame lands. So liveness is judged here, on inbound frames: if the
+    // socket is OPEN but silent past SILENT_CLOSE_MS, close it. The existing
+    // close handler then reconnects with backoff, rejoins, takes a fresh
+    // snapshot and resends pending messages - no page reload, no lost draft.
+    const SILENT_CLOSE_MS = 45_000;
+    const closeIfSilent = () => {
+      const current = connectionRef.current;
+      if (!current || current.readyState !== WebSocket.OPEN) return;
+      if (Date.now() - lastFrameAt > SILENT_CLOSE_MS) current.close();
+    };
     const heartbeat = window.setInterval(() => {
+      closeIfSilent();
       if (connectionRef.current?.readyState === WebSocket.OPEN) {
         connectionRef.current.send(JSON.stringify({ type: "presence.heartbeat" }));
       }
     }, 15_000);
+    // Returning to the tab is when the freeze usually lifts: check at once
+    // instead of waiting for the next interval tick.
+    const onForeground = () => {
+      if (document.visibilityState === "visible") closeIfSilent();
+    };
+    document.addEventListener("visibilitychange", onForeground);
+    window.addEventListener("focus", onForeground);
 
     return () => {
       cancelled = true;
       clearTimeout(snapshotTimer);
+      document.removeEventListener("visibilitychange", onForeground);
+      window.removeEventListener("focus", onForeground);
       window.clearInterval(heartbeat);
       window.clearTimeout(reconnectTimerRef.current);
       connectionRef.current?.close();
