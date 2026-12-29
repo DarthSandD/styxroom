@@ -41,7 +41,8 @@ async function setup() {
       ownerName: "Alice",
       ownerActorId: `${channel}-owner`,
       label: channel,
-      config: { appId: "test", cardCallbacks: "1" },
+      // These tests assert the Chinese strings; unset locale now defaults to English.
+      config: { appId: "test", cardCallbacks: "1", locale: "zh-CN" },
       secret: "test",
     });
   const request = vi.fn(() => true);

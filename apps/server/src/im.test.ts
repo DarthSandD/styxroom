@@ -378,6 +378,8 @@ describe("IM 连接", () => {
       const started = await api("POST", "/api/rooms/general/im/login", {
         channel: "feishu",
         ownerName: "rd",
+        // These tests assert the Chinese strings; unset locale now defaults to English.
+        locale: "zh-CN",
       });
       expect(started.status).toBe(201);
       await until(() => fake.login);
@@ -1544,6 +1546,7 @@ describe("IM 连接", () => {
       channel: "wechat",
       ownerName: "rd",
       acceptRisk: true,
+      locale: "zh-CN",
     });
     expect(started.status).toBe(201);
     await until(() => fake.login);
@@ -1628,7 +1631,8 @@ describe("IM 推送档位", () => {
       richCards?: boolean;
       webUrl?: string;
       localAgents?: boolean;
-      locale?: "zh-CN" | "en";
+      /** 默认 zh-CN（本文件断言中文文案）；"unset" 表示扫码时不带语言，测英文默认 */
+      locale?: "zh-CN" | "en" | "unset";
       capabilities?: string[];
       /** 扫码开通了哪些能力（不设时像旧应用，只开卡片回调） */
       grant?: string[];
@@ -1704,7 +1708,7 @@ describe("IM 推送档位", () => {
     const started = await api("POST", "/api/rooms/general/im/login", {
       channel: "feishu",
       ownerName: "rd",
-      ...(options.locale ? { locale: options.locale } : {}),
+      ...(options.locale === "unset" ? {} : { locale: options.locale ?? "zh-CN" }),
     });
     await until(() => fake.login);
     fake.login!.resolve("owner-open-id");
@@ -2919,6 +2923,13 @@ describe("IM 推送档位", () => {
     );
   });
 
+  it("English-first：扫码时没带语言的新连接默认英文，不再默认中文", async () => {
+    const { fake, api } = await setup({ locale: "unset" });
+    expect((await api("GET", "/api/rooms/general/im")).body.connections[0].locale).toBe("en");
+    fake.emit({ text: "/help" });
+    await until(() => fake.sent.find((item) => item.text.startsWith("Using StyxRoom:")));
+  });
+
   it("English：新连接跟随扫码时网页的语言；文字渠道的提问按英文重排，选项原文照旧", async () => {
     const { fake, api, helper, app } = await setup({ locale: "en" });
     expect((await api("GET", "/api/rooms/general/im")).body.connections[0].locale).toBe("en");
@@ -3697,12 +3708,9 @@ describe("IM 推送档位", () => {
     // 删除绑了群的房间：自动解绑，飞书群里同样静默不发消息
     const { room } = await ownerAddsBot(fake, api, "oc_del", "Delete Me");
     const sentBeforeDelete = fake.sent.length;
-    const { ownerToken } = (
-      await app.inject({
-        url: "/api/local/session",
-        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
-      })
-    ).json() as { ownerToken: string };
+    const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json() as {
+      ownerToken: string;
+    };
     const deleted = await app.inject({
       method: "POST",
       url: `/api/local/rooms/${room.id}/delete`,
