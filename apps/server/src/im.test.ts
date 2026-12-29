@@ -1545,6 +1545,7 @@ describe("IM 连接", () => {
       channel: "wechat",
       ownerName: "rd",
       acceptRisk: true,
+      locale: "zh-CN",
     });
     expect(started.status).toBe(201);
     await until(() => fake.login);
@@ -3699,10 +3700,7 @@ describe("IM 推送档位", () => {
     const { room } = await ownerAddsBot(fake, api, "oc_del", "Delete Me");
     const sentBeforeDelete = fake.sent.length;
     const { ownerToken } = (
-      await app.inject({
-        url: "/api/local/session",
-        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
-      })
+      await app.inject({ url: "/api/local/session" })
     ).json() as { ownerToken: string };
     const deleted = await app.inject({
       method: "POST",
