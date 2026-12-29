@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { localizeServerPayload, serverError } from "./server-text";
 import type {
   AgentCodeVersion,
+  AgentCliAction,
   AgentCliInfo,
   AgentCliJob,
   AgentCliTool,
@@ -191,6 +192,8 @@ export type LocalAgentsState = {
   upgradeAgentCli(tool: AgentCliTool, command: string): Promise<AgentCliJob>;
   /** 本机：执行页面确认过的全局安装命令 */
   installAgentCli(tool: AgentCliTool, command: string): Promise<AgentCliJob>;
+  /** 只卸载服务端确认由 StyxRoom 托管的那份 */
+  uninstallAgentCli(tool: AgentCliTool, command: string): Promise<AgentCliJob>;
   /** 本机：正在跑（或最近一次）的安装、升级任务 */
   /** 各 CLI 还没结束（或最近一次）的任务 */
   agentCliCurrent(): Promise<AgentCliJob[]>;
@@ -1407,7 +1410,7 @@ export function useLocalAgents(
     [request],
   );
   const startAgentCli = useCallback(
-    async (tool: AgentCliTool, action: "install" | "upgrade", command: string) => {
+    async (tool: AgentCliTool, action: AgentCliAction, command: string) => {
       const response = await request(`/api/local/agent-clis/${tool}/${action}`, {
         method: "POST",
         body: JSON.stringify({ command }),
@@ -1422,6 +1425,10 @@ export function useLocalAgents(
   );
   const installAgentCli = useCallback(
     (tool: AgentCliTool, command: string) => startAgentCli(tool, "install", command),
+    [startAgentCli],
+  );
+  const uninstallAgentCli = useCallback(
+    (tool: AgentCliTool, command: string) => startAgentCli(tool, "uninstall", command),
     [startAgentCli],
   );
   const agentCliCurrent = useCallback(async () => {
@@ -1790,6 +1797,7 @@ export function useLocalAgents(
     agentClis,
     upgradeAgentCli,
     installAgentCli,
+    uninstallAgentCli,
     agentCliCurrent,
     agentCliJob,
     keepAwake,
