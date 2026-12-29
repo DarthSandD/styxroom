@@ -7,7 +7,7 @@ import {
   FEISHU_IMAGES_VISIBLE,
   FEISHU_OVERFLOW_MAX_OPTIONS,
   FEISHU_SELECT_MAX_OPTIONS,
-  renderFeishuCard,
+  renderFeishuCard as renderFeishuCardRaw,
   renderFeishuCardInfo,
   splitLongBody,
   textWidth,
@@ -16,6 +16,10 @@ import { normalizeCardAction } from "./feishu.js";
 import { redactRichForGroup } from "./im-groups.js";
 import { imLocaleOf, imText } from "./im-texts.js";
 import type { ImRich, ImRichImage } from "./types.js";
+
+// Tests assert the zh-CN rendering; product default locale is English-first.
+const renderFeishuCard = (rich: ImRich) =>
+  renderFeishuCardRaw({ locale: "zh-CN", ...rich });
 
 const question: ImRich = {
   title: "helper 想问你",

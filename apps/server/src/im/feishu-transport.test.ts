@@ -87,7 +87,7 @@ async function started(
   config: Record<string, string> = {},
 ) {
   const transport: ImTransport = feishuDriver.createTransport({
-    config: { appId: "cli_app", ...config },
+    config: { appId: "cli_app", locale: "zh-CN", ...config },
     secret: "secret",
     kv: { get: () => undefined, set: () => undefined, delete: () => undefined },
   });

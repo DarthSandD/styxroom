@@ -41,7 +41,7 @@ async function setup() {
       ownerName: "Alice",
       ownerActorId: `${channel}-owner`,
       label: channel,
-      config: { appId: "test", cardCallbacks: "1" },
+      config: { appId: "test", cardCallbacks: "1", locale: "zh-CN" },
       secret: "test",
     });
   const request = vi.fn(() => true);

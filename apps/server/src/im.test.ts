@@ -1704,7 +1704,7 @@ describe("IM 推送档位", () => {
     const started = await api("POST", "/api/rooms/general/im/login", {
       channel: "feishu",
       ownerName: "rd",
-      ...(options.locale ? { locale: options.locale } : {}),
+      locale: options.locale ?? "zh-CN",
     });
     await until(() => fake.login);
     fake.login!.resolve("owner-open-id");
