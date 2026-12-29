@@ -101,7 +101,8 @@ class FakeChannel {
   downloadErrors = new Map<string, Error>();
   events: ImTransportEvents | undefined;
   login:
-    { callbacks: ImLoginCallbacks; resolve: (owner: string, appId?: string) => void } | undefined;
+    | { callbacks: ImLoginCallbacks; resolve: (owner: string, appId?: string) => void }
+    | undefined;
   transports = 0;
   closes = 0;
   /** 群成员、群的名字（飞书接口返回的） */
@@ -378,6 +379,7 @@ describe("IM 连接", () => {
       const started = await api("POST", "/api/rooms/general/im/login", {
         channel: "feishu",
         ownerName: "rd",
+        locale: "zh-CN",
       });
       expect(started.status).toBe(201);
       await until(() => fake.login);
