@@ -9,7 +9,10 @@ export const IM_LOCALES = ["zh-CN", "en"] as const;
 export type ImLocale = (typeof IM_LOCALES)[number];
 
 export function imLocaleOf(value: string | undefined): ImLocale {
-  return value === "en" ? "en" : "zh-CN";
+  // Unknown/unset locale defaults to English. An explicit en/zh choice is
+  // honoured as-is; only the silent fallback changes, so server notices no
+  // longer appear in Mandarin for rooms that never picked a language.
+  return value === "zh-CN" || value === "zh" ? "zh-CN" : "en";
 }
 
 /** 「en」「English」「英文」→ en，「zh」「中文」→ zh-CN；认不出返回 undefined */

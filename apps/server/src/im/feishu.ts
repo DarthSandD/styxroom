@@ -178,7 +178,7 @@ function normalizeFeishu(
       (options.appId && ids.app_id === options.appId) || (botOpenId && ids.open_id === botOpenId),
     );
   const senderName = fromBot && !fromSelf ? sender?.sender_name?.trim() : undefined;
-  const locale = options.locale ?? "zh-CN";
+  const locale = options.locale ?? "en";
   const content = parseFeishuContent(message.message_type, message.content, { locale });
   // 谁进群了、谁改了群名之类的系统消息不记
   if (content.skip) return undefined;

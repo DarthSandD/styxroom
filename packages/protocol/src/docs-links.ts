@@ -50,7 +50,7 @@ export const DOCS_LINKS = {
 
 export type DocsLinkKey = keyof typeof DOCS_LINKS;
 
-export function docsUrl(key: DocsLinkKey, locale: DocsLocale = "zh-CN"): string {
+export function docsUrl(key: DocsLinkKey, locale: DocsLocale = "en"): string {
   const link: DocsLink = DOCS_LINKS[key];
   const prefix = locale === "en" ? "en/" : "";
   const hash = link.anchor ? `#${encodeURIComponent(link.anchor[locale])}` : "";
