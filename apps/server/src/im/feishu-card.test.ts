@@ -7,8 +7,8 @@ import {
   FEISHU_IMAGES_VISIBLE,
   FEISHU_OVERFLOW_MAX_OPTIONS,
   FEISHU_SELECT_MAX_OPTIONS,
-  renderFeishuCard,
-  renderFeishuCardInfo,
+  renderFeishuCard as renderFeishuCardRaw,
+  renderFeishuCardInfo as renderFeishuCardInfoRaw,
   splitLongBody,
   textWidth,
 } from "./feishu-card.js";
@@ -16,6 +16,15 @@ import { normalizeCardAction } from "./feishu.js";
 import { redactRichForGroup } from "./im-groups.js";
 import { imLocaleOf, imText } from "./im-texts.js";
 import type { ImRich, ImRichImage } from "./types.js";
+
+/**
+ * These card tests assert the Chinese strings, so they pin zh-CN explicitly:
+ * an unset locale now defaults to English (English-first), and a test that
+ * wants English passes locale: "en" itself, which wins over this default.
+ */
+const renderFeishuCard = (rich: ImRich) => renderFeishuCardRaw({ locale: "zh-CN", ...rich });
+const renderFeishuCardInfo = (rich: ImRich, dropImages?: boolean) =>
+  renderFeishuCardInfoRaw({ locale: "zh-CN", ...rich }, dropImages);
 
 const question: ImRich = {
   title: "helper 想问你",

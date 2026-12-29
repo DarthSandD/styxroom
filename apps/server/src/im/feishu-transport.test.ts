@@ -88,6 +88,8 @@ async function started(
 ) {
   const transport: ImTransport = feishuDriver.createTransport({
     config: { appId: "cli_app", ...config },
+    // These tests assert the Chinese strings; unset locale now defaults to English.
+    locale: () => "zh-CN",
     secret: "secret",
     kv: { get: () => undefined, set: () => undefined, delete: () => undefined },
   });
