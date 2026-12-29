@@ -1934,7 +1934,6 @@
   "排查指南": "Troubleshooting",
   "排队": "Queued",
   "排队中": "Queued",
-  "排队中，等别的 CLI 升完…": "Queued until another CLI finishes…",
   "接入": "Connection",
   "接入 Agent": "Add agent",
   "接入一个 Agent": "Add an agent",
@@ -2381,7 +2380,6 @@
   "检查网络；在国内用海外模型服务时，多半要给本机 Agent 配网络代理。网络恢复后会自动接着做。": "Check the network. Using an overseas model service from mainland China usually needs a network proxy for local Agents. Work resumes automatically once the network is back.",
   "检查连接": "Check connections",
   "检测到改动，即将更新…": "Changes detected, updating…",
-  "检测这台电脑上装了哪些 Agent CLI、版本和安装位置（按登录终端的 PATH 查找）。安装和升级会在这台电脑上执行包管理器命令，执行前先给你确认，最多同时跑 3 个。": "Detects which agent CLIs are installed on this computer, their versions and locations (using the login shell's PATH). Installs and updates run package manager commands on this computer; you confirm each command first, and up to 3 run at once.",
   "模型": "Model",
   "模型与思考强度": "Model and reasoning effort",
   "模型名": "Model name",
@@ -3667,5 +3665,6 @@
   "卸载失败，{0}": "Uninstall failed. {0}",
   "已卸载 StyxRoom 托管的 {0}。": "Uninstalled the copy of {0} managed by StyxRoom.",
   "排队中，等待其他 CLI 操作完成…": "Queued until another CLI operation finishes…",
-  "已保留 npm 旧包备份": "Preserved the old npm package backup"
+  "已保留 npm 旧包备份": "Preserved the old npm package backup",
+  "卸载": "Uninstall"
 }
