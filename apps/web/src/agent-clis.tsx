@@ -745,11 +745,10 @@ function ManagedCli({
 }) {
   const [error, setError] = useState<string>();
   const active = info.agents.filter(({ status }) => status !== "stopped" && status !== "crashed");
-  const uninstall = async (button: HTMLButtonElement, openingClick: MouseEvent) => {
+  const uninstall = async (button: HTMLButtonElement) => {
     setError(undefined);
     const confirmed = await confirmAction({
       danger: true,
-      openingClick,
       title: t("卸载 StyxRoom 托管的 {0}？", { 0: info.name }),
       message: (
         <>
@@ -779,7 +778,7 @@ function ManagedCli({
           size="sm"
           disabled={busy || active.length > 0}
           aria-haspopup="dialog"
-          onClick={(event) => void uninstall(event.currentTarget, event.nativeEvent)}
+          onClick={(event) => void uninstall(event.currentTarget)}
         >
           {t("卸载")}
         </Button>
