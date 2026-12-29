@@ -3700,7 +3700,9 @@ describe("IM 推送档位", () => {
     const { room } = await ownerAddsBot(fake, api, "oc_del", "Delete Me");
     const sentBeforeDelete = fake.sent.length;
     const { ownerToken } = (
-      await app.inject({ url: "/api/local/session" })
+      await app.inject({
+        url: "/api/local/session",
+      })
     ).json() as { ownerToken: string };
     const deleted = await app.inject({
       method: "POST",
