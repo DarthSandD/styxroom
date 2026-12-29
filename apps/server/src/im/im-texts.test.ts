@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { englishForms, englishHardcodedPlurals, type ServerTextEntry } from "@styxroom/protocol";
-import { imText, imTexts, parseImLocale, renderImMessage } from "./im-texts.js";
+import { imLocaleOf, imText, imTexts, parseImLocale, renderImMessage } from "./im-texts.js";
 
 const CJK = /[㐀-鿿、-〿！（），：；？]/u;
 /** 英文里故意留的中文：切到中文的按钮、告诉人可以填 zh（中文） */
@@ -106,5 +106,10 @@ describe("IM 文案目录", () => {
     expect(parseImLocale("中文")).toBe("zh-CN");
     expect(parseImLocale("zh")).toBe("zh-CN");
     expect(parseImLocale("fr")).toBeUndefined();
+    // Silent fallback: unset/unknown locale is English; explicit zh stays zh.
+    expect(imLocaleOf(undefined)).toBe("en");
+    expect(imLocaleOf("fr")).toBe("en");
+    expect(imLocaleOf("en")).toBe("en");
+    expect(imLocaleOf("zh-CN")).toBe("zh-CN");
   });
 });

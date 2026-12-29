@@ -9347,7 +9347,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           username: z.string().trim().min(1).max(32),
           agentId: z.string().uuid(),
           clientMessageId: z.string().min(1).max(100),
-          locale: z.enum(["zh-CN", "en"]).default("zh-CN"),
+          locale: z.enum(["zh-CN", "en"]).default("en"),
         })
         .safeParse(request.body);
       if (!params.success || !body.success)

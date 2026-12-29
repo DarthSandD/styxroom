@@ -210,7 +210,7 @@ export function publicConnection(
 ): ImConnection {
   return {
     level: connection.level,
-    locale: connection.config.locale === "en" ? "en" : "zh-CN",
+    locale: connection.config.locale === "zh-CN" ? "zh-CN" : "en",
     // 没设过的（包括以前的连接）都是「所有房间」
     scope: connection.config.scope === "current" ? "current" : "all",
     crossRoomAll: connection.config.crossRoomAll === "true",

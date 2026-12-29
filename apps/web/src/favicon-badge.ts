@@ -21,7 +21,7 @@ export function pickFaviconBadge(state: {
 
 const badgeColors: Record<FaviconBadge, string> = {
   attention: "#e5484d",
-  running: "#3b82f6",
+  running: "#0ea5c6",
   unseen: "#30a46c",
 };
 
