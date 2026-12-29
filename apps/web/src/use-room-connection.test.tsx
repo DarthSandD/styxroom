@@ -575,8 +575,14 @@ describe("silent socket recovery", () => {
       vi.advanceTimersByTime(15_000);
     });
     expect(socket.readyState).toBe(FakeSocket.OPEN);
+    // At the 45s tick the silence is exactly at the threshold, not past it;
+    // the next heartbeat tick (60s) is the first one that closes it.
     act(() => {
-      vi.advanceTimersByTime(31_000);
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(socket.readyState).toBe(FakeSocket.OPEN);
+    act(() => {
+      vi.advanceTimersByTime(15_000);
     });
     expect(socket.readyState).toBe(3);
     // The close handler schedules a backoff reconnect (500ms first retry).
