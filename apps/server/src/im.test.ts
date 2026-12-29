@@ -101,8 +101,7 @@ class FakeChannel {
   downloadErrors = new Map<string, Error>();
   events: ImTransportEvents | undefined;
   login:
-    | { callbacks: ImLoginCallbacks; resolve: (owner: string, appId?: string) => void }
-    | undefined;
+    { callbacks: ImLoginCallbacks; resolve: (owner: string, appId?: string) => void } | undefined;
   transports = 0;
   closes = 0;
   /** 群成员、群的名字（飞书接口返回的） */
