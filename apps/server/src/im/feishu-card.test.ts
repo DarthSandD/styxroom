@@ -18,8 +18,7 @@ import { imLocaleOf, imText } from "./im-texts.js";
 import type { ImRich, ImRichImage } from "./types.js";
 
 // Tests assert the zh-CN rendering; product default locale is English-first.
-const renderFeishuCard = (rich: ImRich) =>
-  renderFeishuCardRaw({ locale: "zh-CN", ...rich });
+const renderFeishuCard = (rich: ImRich) => renderFeishuCardRaw({ locale: "zh-CN", ...rich });
 
 const question: ImRich = {
   title: "helper 想问你",

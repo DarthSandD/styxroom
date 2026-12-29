@@ -268,7 +268,11 @@ describe("飞书私聊免切房间", () => {
       omp: await join("rd-omp", "agent", "proj"),
       codex: await join("rd-codex", "agent", "zwork"),
     };
-    await api("POST", "/api/rooms/general/im/login", { channel: "feishu", ownerName: "rd", locale: "zh-CN" });
+    await api("POST", "/api/rooms/general/im/login", {
+      channel: "feishu",
+      ownerName: "rd",
+      locale: "zh-CN",
+    });
     await until(() => fake.resolveLogin);
     fake.resolveLogin!("owner-open-id");
     const connection = await until(async () => {
