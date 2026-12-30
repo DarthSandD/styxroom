@@ -1,0 +1,58 @@
+name: PR checks
+
+# Full type/test/format gate, ported from upstream's pr-checks.yml and
+# rebranded. Build (build.yml) stays as the fast targeted check; this
+# workflow is the complete gate the Release workflow used to be the only
+# place to run, so failures surface on the PR instead of at publish time.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Styx Room CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # pull_request checks out the pre-merge commit by default. Do not
+      # leave Git credentials around for PR scripts.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Integration tests commit inside temporary Git repositories.
+      - name: Configure Git for tests
+        run: |
+          git config --global user.name "StyxRoom CI"
+          git config --global user.email "ci@styxroom.invalid"
+
+      - name: Typecheck and test
+        run: pnpm test
+        env:
+          VITEST_MAX_FORKS: 2
+
+      - name: ESLint and Prettier
+        run: pnpm lint
+
+      - run: pnpm build
