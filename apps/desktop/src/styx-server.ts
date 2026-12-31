@@ -547,6 +547,8 @@ export async function startServer(options: {
   });
   // 没打包时也不能从外面继承（比如从安装包里的 Agent 终端又起了一个开发版桌面端）
   if (!options.packaged) delete env.STYXROOM_DESKTOP_PACKAGED;
+  // 桌面端没有 --trust-loopback 开关：不让继承来的环境变量悄悄把本机鉴权降级（#42）
+  delete env.STYXROOM_TRUST_LOOPBACK;
 
   const child = await options.fork(options.serverEntry, env, options.home);
   const logFd = openSync(logPath, "a", 0o600);

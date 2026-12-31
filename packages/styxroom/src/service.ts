@@ -32,6 +32,8 @@ type ServiceStartOptions = {
   publicUrl?: string;
   /** 仅在关闭时记录 false，restart 时沿用 */
   localAgents?: false;
+  /** 仅在开启时记录 true，restart / autostart 时沿用 */
+  trustLoopback?: true;
 };
 
 export type ServiceState = {
@@ -58,6 +60,7 @@ Options:
   --public-url URL   Public access address; use with a reverse proxy or multiple network cards
   --token TOKEN      Fixed Join Token; auto-generated on first start by default
   --no-local-agents  Turn off "Start Agent on this machine" on the web page
+  --trust-loopback   Restore the old "loopback means owner" behavior (only for a standalone machine with no proxy/TCP forwarding in front; never enable behind one)
   --foreground       Run in the foreground, do not start a background process
   --no-open          Do not open the web page in the default browser after starting
 `;
@@ -65,6 +68,16 @@ Options:
 const stopUsage = `
 Usage:
   styx stop [--data-dir PATH]
+`;
+
+const openUsage = `
+Usage:
+  styx open [options]
+
+Options:
+  --data-dir PATH    Data, PID and log directory (default ~/.styxroom)
+  --port PORT        Port to use (defaults to the running instance's port)
+  --print            Only print the owner-credential link, do not open the browser (this link is equivalent to owner credentials; do not share it)
 `;
 
 const restartUsage = `
@@ -86,6 +99,8 @@ Options:
   --token TOKEN      Update the fixed Join Token
   --no-local-agents  Turn off "Start Agent on this machine" on the web page
   --local-agents     Turn "Start Agent on this machine" on the web page back on
+  --trust-loopback   Restore the old "loopback means owner" behavior (only for a standalone machine with no forwarding)
+  --no-trust-loopback Turn off --trust-loopback, back to the default local-secret owner check
   --open             Open the web page in the default browser after restarting (default: do not open, an already open page refreshes)
   --foreground       Run in the foreground after restarting
   --wait             When handover is not possible, do not ask; wait for local Agents to finish their tasks then restart (up to 30 minutes)
@@ -136,6 +151,7 @@ function readState(statePath: string): ServiceState | undefined {
             port: rawStartOptions.port,
             ...(rawStartOptions.publicUrl ? { publicUrl: rawStartOptions.publicUrl } : {}),
             ...(rawStartOptions.localAgents === false ? { localAgents: false as const } : {}),
+            ...(rawStartOptions.trustLoopback === true ? { trustLoopback: true as const } : {}),
           }
         : undefined;
     return {
@@ -377,11 +393,94 @@ export function openBrowser(url: string, env: NodeJS.ProcessEnv = process.env): 
   }
 }
 
+export const LOCAL_SECRET_FILENAME = "local-secret";
+
+/** 读取数据目录下的本机密钥文件；不存在或为空时返回 undefined */
+export function readLocalSecret(dataDir: string): string | undefined {
+  try {
+    const value = readFileSync(path.join(dataDir, LOCAL_SECRET_FILENAME), "utf8").trim();
+    return value || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function localBrowserUrl(origin: string, dataDir: string): string {
+  const secret = readLocalSecret(dataDir);
+  return secret ? `${origin}/#local=${encodeURIComponent(secret)}` : origin;
+}
+
 function openWebUi(state: ServiceState, enabled: boolean): void {
   if (!enabled) return;
   const local = new URL(state.healthUrl).origin;
-  if (openBrowser(local))
+  if (openBrowser(localBrowserUrl(local, state.dataDir)))
     console.log(`[styx] 已在默认浏览器打开 ${local}（不想自动打开可加 --no-open）`);
+}
+
+export async function openService(
+  args = process.argv.slice(3),
+  deps: { openBrowser?: (url: string) => boolean } = {},
+): Promise<void> {
+  const parsed = parseArgs({
+    args,
+    options: {
+      "data-dir": { type: "string" },
+      port: { type: "string" },
+      print: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  if (parsed.values.help) {
+    console.log(openUsage);
+    return;
+  }
+
+  let requestedPort: number | undefined;
+  if (parsed.values.port !== undefined) {
+    requestedPort = Number.parseInt(parsed.values.port, 10);
+    if (!Number.isSafeInteger(requestedPort) || requestedPort < 1 || requestedPort > 65_535) {
+      throw new Error(`端口无效：${parsed.values.port}`);
+    }
+  }
+
+  const servicePaths = pathsFor(parsed.values["data-dir"]);
+  const state = await runningState(servicePaths.statePath);
+  if (!state) {
+    throw new Error("没有找到正在运行的 Styx Server，请先运行 styx start。");
+  }
+
+  const originUrl = new URL(state.healthUrl);
+  const runningPort = Number.parseInt(
+    originUrl.port || (originUrl.protocol === "https:" ? "443" : "80"),
+    10,
+  );
+  if (requestedPort !== undefined && requestedPort !== runningPort) {
+    throw new Error(
+      `指定端口 ${requestedPort} 与正在运行的 Styx 实例（${originUrl.origin}）不一致；如使用了自定义数据目录请加上 --data-dir。`,
+    );
+  }
+
+  const origin = originUrl.origin;
+  const secret = readLocalSecret(state.dataDir);
+  if (!secret && !state.startOptions?.trustLoopback) {
+    console.warn(
+      `[styx] 警告：未找到本机密钥文件（${LOCAL_SECRET_FILENAME}），将不带本机凭证打开。`,
+    );
+  }
+  const url = localBrowserUrl(origin, state.dataDir);
+  if (parsed.values.print) {
+    console.log(url);
+    console.log("[styx] 提示：以上链接等同房主凭证，请勿发给他人。");
+    return;
+  }
+
+  const launch = deps.openBrowser ?? openBrowser;
+  if (launch(url)) {
+    console.log(`[styx] 已在默认浏览器打开 ${origin}`);
+    return;
+  }
+  console.log(`[styx] 无法自动打开浏览器，请在本机浏览器打开：${url}`);
+  console.log("[styx] 提示：以上链接等同房主凭证，请勿发给他人。");
 }
 
 export async function startService(
@@ -400,6 +499,7 @@ export async function startService(
       "public-url": { type: "string" },
       token: { type: "string" },
       "no-local-agents": { type: "boolean", default: false },
+      "trust-loopback": { type: "boolean", default: false },
       foreground: { type: "boolean", default: false },
       "no-open": { type: "boolean", default: false },
       help: { type: "boolean", short: "h" },
@@ -457,6 +557,7 @@ async function startLocked(
       "public-url"?: string | undefined;
       token?: string | undefined;
       "no-local-agents"?: boolean | undefined;
+      "trust-loopback"?: boolean | undefined;
       foreground?: boolean | undefined;
     };
   },
@@ -508,7 +609,13 @@ async function startLocked(
     ...(parsed.values["public-url"] ? { STYXROOM_PUBLIC_URL: parsed.values["public-url"] } : {}),
     ...(parsed.values.token ? { STYXROOM_TOKEN: parsed.values.token } : {}),
     ...(parsed.values["no-local-agents"] ? { STYXROOM_LOCAL_AGENTS: "0" } : {}),
+    ...(parsed.values["trust-loopback"] ? { STYXROOM_TRUST_LOOPBACK: "1" } : {}),
   };
+  if (parsed.values["trust-loopback"]) {
+    console.warn(
+      "[styx] 警告：已开启 --trust-loopback，回环地址且无代理头的请求会被直接认作房主；前面有反向代理或纯 TCP 转发时请勿开启。",
+    );
+  }
 
   if (parsed.values.foreground) {
     Object.assign(process.env, serverEnv);
@@ -526,6 +633,7 @@ async function startLocked(
         port,
         ...(parsed.values["public-url"] ? { publicUrl: parsed.values["public-url"] } : {}),
         ...(parsed.values["no-local-agents"] ? { localAgents: false as const } : {}),
+        ...(parsed.values["trust-loopback"] ? { trustLoopback: true as const } : {}),
       },
     };
     writeState(servicePaths.statePath, state);
@@ -591,6 +699,7 @@ async function startLocked(
       port,
       ...(parsed.values["public-url"] ? { publicUrl: parsed.values["public-url"] } : {}),
       ...(parsed.values["no-local-agents"] ? { localAgents: false as const } : {}),
+      ...(parsed.values["trust-loopback"] ? { trustLoopback: true as const } : {}),
     },
   };
   writeState(servicePaths.statePath, state);
@@ -698,6 +807,7 @@ export function savedStartArgs(dataDir?: string): string[] {
   if (options && options.port !== 8787) args.push("--port", String(options.port));
   if (options?.publicUrl) args.push("--public-url", options.publicUrl);
   if (options?.localAgents === false) args.push("--no-local-agents");
+  if (options?.trustLoopback) args.push("--trust-loopback");
   if (dataDir) args.push("--data-dir", servicePaths.dataDir);
   return args;
 }
@@ -725,6 +835,8 @@ export async function restartService(args = process.argv.slice(3)): Promise<void
       token: { type: "string" },
       "no-local-agents": { type: "boolean" },
       "local-agents": { type: "boolean" },
+      "trust-loopback": { type: "boolean" },
+      "no-trust-loopback": { type: "boolean" },
       foreground: { type: "boolean", default: false },
       open: { type: "boolean", default: false },
       force: { type: "boolean", default: false },
@@ -750,6 +862,10 @@ export async function restartService(args = process.argv.slice(3)): Promise<void
     ? false
     : (parsed.values["no-local-agents"] ?? previousOptions?.localAgents === false);
   if (localAgentsOff) startArgs.push("--no-local-agents");
+  const trustLoopback = parsed.values["no-trust-loopback"]
+    ? false
+    : (parsed.values["trust-loopback"] ?? previousOptions?.trustLoopback === true);
+  if (trustLoopback) startArgs.push("--trust-loopback");
   if (parsed.values.foreground) startArgs.push("--foreground");
   // 重启时网页多半已经开着（刷新即可），默认不再新开一个标签页
   if (!parsed.values.open) startArgs.push("--no-open");

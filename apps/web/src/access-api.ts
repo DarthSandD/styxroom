@@ -23,6 +23,35 @@ export function parseInviteHash(hash: string): { roomId?: string; token?: string
   return { ...(room ? { roomId: room } : {}), ...(token ? { token } : {}) };
 }
 
+/**
+ * 本机启动链接带的一次性/当前进程密钥（`#local=<密钥>` 或 `#build?local=<密钥>`）：
+ * 返回密钥原文与去掉 `local` 参数后的目标 hash（为空串时调用方应清掉 `#`）。
+ */
+export function parseLocalHash(hash: string): { secret?: string; nextHash: string } {
+  const value = hash.replace(/^#/, "");
+  if (!value) return { nextHash: hash };
+  const qIndex = value.indexOf("?");
+  if (qIndex >= 0) {
+    const room = value.slice(0, qIndex);
+    const params = new URLSearchParams(value.slice(qIndex + 1));
+    const secret = params.get("local")?.trim() || undefined;
+    if (!secret) return { nextHash: hash };
+    params.delete("local");
+    const rest = params.toString();
+    const prefix = room ? `#${room}` : "";
+    return { secret, nextHash: rest ? `${prefix}?${rest}` : prefix };
+  }
+  if (value.startsWith("local=") || value.includes("&local=")) {
+    const params = new URLSearchParams(value);
+    const secret = params.get("local")?.trim() || undefined;
+    if (!secret) return { nextHash: hash };
+    params.delete("local");
+    const rest = params.toString();
+    return { secret, nextHash: rest ? `#${rest}` : "" };
+  }
+  return { nextHash: hash };
+}
+
 /** 邀请时长选项（分钟）；null 为永久 */
 export const DURATION_PRESETS: Array<{ label: string; minutes: number | null }> = localized(() => [
   { label: t("1 小时"), minutes: 60 },
@@ -71,7 +100,7 @@ async function call<T>(
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (rest.body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(url, { ...rest, headers });
+  const response = await fetch(url, { credentials: "include", ...rest, headers });
   const payload = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok) {
     throw new Error(serverError(payload) ?? t("请求失败 ({0})", { 0: response.status }));
@@ -85,6 +114,19 @@ export function fetchAccess(
   signal?: AbortSignal,
 ): Promise<AccessResponse> {
   return call(`${base}/api/access`, { token, signal });
+}
+
+/** 用启动链接带来的本机密钥兑换 HttpOnly cookie */
+export function exchangeLocalSecret(
+  base: string,
+  secret: string,
+  signal?: AbortSignal,
+): Promise<{ ok: true }> {
+  return call(`${base}/api/local/exchange`, {
+    method: "POST",
+    body: JSON.stringify({ secret }),
+    ...(signal ? { signal } : {}),
+  });
 }
 
 export type InvitePreview = {
@@ -243,10 +285,15 @@ export async function ownerPasswordSetup(
   return result.token;
 }
 
+/** 判断主机名是否属于本机回环地址 */
+export function isLocalBrowserHost(hostname: string): boolean {
+  return /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|::1)$/i.test(hostname);
+}
+
 /** 明文 HTTP 且不是本机地址：密码会明文经过网络，提示配 HTTPS（不拦着） */
 export function insecurePasswordTransport(location: Pick<Location, "protocol" | "hostname">) {
   if (location.protocol !== "http:") return false;
-  return !/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|::1)$/i.test(location.hostname);
+  return !isLocalBrowserHost(location.hostname);
 }
 
 /** 房主密码至少几个字符：和服务端一致 */

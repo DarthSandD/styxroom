@@ -208,6 +208,8 @@ const localApi: {
   clearFailure?: string;
   /** Server 所在电脑的平台（/api/local/session 的 hostPlatform）；不给时模拟旧版 Server */
   hostPlatform?: string;
+  /** 本机 Agent 关着时返回的房主凭证（模拟 --no-local-agents / 沙箱） */
+  ownerOnly?: { mode: "local"; ownerToken: string; hostLabel: string };
   /** Whether the owner password is set (GET /api/local/owner-password); a PUT carrying a password counts as setting it */
   ownerPassword: { set: boolean };
 } = {
@@ -260,6 +262,7 @@ describe("App mention autocomplete", () => {
     whiteboardApi.entries = [];
     whiteboardApi.requests = [];
     localApi.enabled = false;
+    delete localApi.ownerOnly;
     localApi.agents = [];
     localApi.removedAgents = [];
     delete localApi.hostPlatform;
@@ -337,7 +340,8 @@ describe("App mention autocomplete", () => {
           return jsonResponse({ invites: [] });
         }
         if (url.includes("/api/local/")) {
-          if (!localApi.enabled) return jsonResponse({ error: "not found" }, 404);
+          if (!localApi.enabled && !localApi.ownerOnly)
+            return jsonResponse({ error: "not found" }, 404);
           const method = init?.method ?? "GET";
           const owner = new Headers(init?.headers).get("X-Styx-Owner");
           localApi.requests.push({
@@ -347,6 +351,13 @@ describe("App mention autocomplete", () => {
             ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
           });
           if (url.endsWith("/api/local/session")) {
+            if (!localApi.enabled) {
+              return jsonResponse({
+                enabled: false,
+                reason: "本机 Agent 已在服务端关闭。",
+                owner: localApi.ownerOnly,
+              });
+            }
             return jsonResponse({
               enabled: true,
               mode: "local",
@@ -356,6 +367,11 @@ describe("App mention autocomplete", () => {
             });
           }
           if (owner !== "owner-secret") return jsonResponse({ error: "unauthorized" }, 401);
+          if (url.endsWith("/api/local/owner-devices")) return jsonResponse({ devices: [] });
+          if (url.endsWith("/api/local/owner-token")) return jsonResponse({ token: "join-secret" });
+          if (url.endsWith("/api/local/public-url")) {
+            if (!localApi.enabled) return jsonResponse({ error: "not found" }, 404);
+          }
           if (url.endsWith("/api/local/owner-password")) {
             if (method === "PUT") {
               const body = JSON.parse(String(init?.body ?? "{}")) as { password?: string };
@@ -4445,6 +4461,47 @@ describe("App mention autocomplete", () => {
     expect(within(panel).getByRole("heading", { name: "在其他设备登录" })).toBeTruthy();
     expect(within(panel).getByText(/直接以房主身份进入/)).toBeTruthy();
     expect(within(panel).getByRole("button", { name: "显示登录二维码" })).toBeTruthy();
+  });
+
+  it("shows 「在其他设备登录」 and 「设备」 tab and copies owner token even when local agents are disabled", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("styxroom.username", "Alice");
+    localApi.enabled = false;
+    localApi.ownerOnly = { mode: "local", ownerToken: "owner-secret", hostLabel: "alice-mac" };
+    render(<App />);
+    await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+    const socket = FakeWebSocket.instances[0]!;
+    act(() => socket.open());
+    const self = participant("00000000-0000-4000-8000-000000000001", "Alice", "human");
+    act(() =>
+      socket.serverEvent({
+        type: "room.snapshot",
+        self,
+        participants: [self],
+        messages: [],
+        latestSeq: 0,
+      }),
+    );
+
+    // 本机 Agent 相关入口仍收起，但头像菜单有「在其他设备登录」
+    await user.click(screen.getByRole("button", { name: "用户菜单" }));
+    const userMenu = screen.getByRole("menu", { name: "用户菜单" });
+    const entry = within(userMenu).getByRole("menuitem", { name: "在其他设备登录" });
+    await user.click(entry);
+
+    const dialog = await screen.findByRole("dialog", { name: "在其他设备登录" });
+    expect(within(dialog).getByRole("button", { name: "显示登录二维码" })).toBeTruthy();
+    await user.click(within(dialog).getByText("房主接入令牌（高级）"));
+    await user.click(within(dialog).getByRole("button", { name: "复制令牌" }));
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toBe("join-secret"));
+    await user.click(within(dialog).getByRole("button", { name: "关闭" }));
+
+    // 设置里开出「设备」「插件」页签，Agent 运行时保持隐藏
+    await user.click(screen.getByRole("button", { name: "设置" }));
+    const settingsDialog = screen.getByRole("dialog", { name: "偏好设置" });
+    expect(await within(settingsDialog).findByRole("tab", { name: /^设备/ })).toBeTruthy();
+    expect(within(settingsDialog).queryByRole("tab", { name: /Agent 运行时/ })).toBeNull();
+    expect(within(settingsDialog).queryByRole("tab", { name: /^插件/ })).toBeTruthy();
   });
 
   it("launches an agent on this machine with one click when the page is local", async () => {

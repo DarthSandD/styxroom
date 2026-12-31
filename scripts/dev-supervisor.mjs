@@ -792,6 +792,10 @@ export async function main() {
   const probeHost = ["0.0.0.0", "::", "localhost"].includes(host) ? "127.0.0.1" : host;
   const formattedHost = probeHost.includes(":") ? `[${probeHost}]` : probeHost;
   const serverEntry = path.join(repoRoot, "apps/server/src/index.ts");
+  // Server 以 apps/server 为 cwd 启动，数据库默认在 apps/server/data；local-secret 就在数据库同目录
+  const dataDir = process.env.STYXROOM_DATABASE
+    ? path.dirname(path.resolve(repoRoot, "apps/server", process.env.STYXROOM_DATABASE))
+    : path.join(repoRoot, "apps/server/data");
   // 上一代 supervisor 意外退出时 Server 和 Vite 会留下来占着端口：Server 交给第一次换代按交接流程接管
   // （编译通过前它照常服务，本机 Agent 不掉线），Vite 不带状态，直接结束重起
   const reclaim = async () => {
@@ -811,6 +815,7 @@ export async function main() {
   const marker = new DevPortMarker({
     port,
     repoRoot,
+    dataDir,
     pid: Number(process.env.STYXROOM_DEV_LAUNCHER_PID) || process.pid,
   });
   const otherDev = marker.heldByOther();
@@ -881,7 +886,23 @@ export async function main() {
   });
   supervisor.adopt(orphan);
   marker.update({ generation: supervisor.generation });
-  supervisor.on("status", (status) => marker.update(status));
+  let printedLocalUrl = false;
+  supervisor.on("status", (status) => {
+    marker.update(status);
+    if (!printedLocalUrl && status.state === "ready") {
+      try {
+        const secret = fs.readFileSync(path.join(dataDir, "local-secret"), "utf8").trim();
+        if (secret) {
+          printedLocalUrl = true;
+          console.log(
+            `[dev] 本机房主入口：http://localhost:${webPort}/#local=${encodeURIComponent(secret)}`,
+          );
+        }
+      } catch {
+        // 首次尚未写入或被禁用时忽略
+      }
+    }
+  });
   marker.start();
   // Windows 上的 pnpm.cmd 由 startProcess 解析成 node + pnpm.cjs 直接运行
   const pnpm = "pnpm";
@@ -1023,7 +1044,12 @@ export async function main() {
       ],
       {
         cwd: repoRoot,
-        env: process.env,
+        env: {
+          ...process.env,
+          ...(port !== 8787 && !process.env.VITE_STYXROOM_SERVER
+            ? { VITE_STYXROOM_SERVER_PORT: String(port) }
+            : {}),
+        },
       },
     );
     console.log(

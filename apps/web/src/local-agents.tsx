@@ -601,6 +601,7 @@ export function useLocalAgents(
   const loadSession = useCallback(async () => {
     try {
       const response = await fetch(`${base}/api/local/session`, {
+        credentials: "include",
         ...(deviceToken ? { headers: { Authorization: `Bearer ${deviceToken}` } } : {}),
       });
       const value = response.ok
@@ -621,13 +622,14 @@ export function useLocalAgents(
     void loadSession();
   }, [loadSession]);
 
-  // 旧版 Server 不返回 mode：那时只有本机这一种
-  const mode = session?.enabled ? (session.mode ?? "local") : undefined;
-  // 带哪种凭证：本机 Agent 关着时按房主身份（owner）走，只用于不需要本机 Agent 的房主操作
-  const credentialMode = mode ?? (session && !session.enabled ? session.owner?.mode : undefined);
+  // 旧版 Server 不返回 mode：那时只有本机这一种；本机 Agent 关着时从 session.owner 读，
+  // 只用于不需要本机 Agent 的房主操作（在其他设备登录、房主密码、对外访问地址、消息保留）
+  const mode = session?.enabled ? (session.mode ?? "local") : session?.owner?.mode;
+  const credentialMode = mode;
   const request = useCallback(
     async (path: string, init: RequestInit = {}, extra: Record<string, string> = {}) => {
       const response = await fetch(`${base}${path}`, {
+        credentials: "include",
         ...init,
         headers: {
           ...(credentialMode === "device" && deviceRef.current
@@ -642,12 +644,15 @@ export function useLocalAgents(
         // 设备被退出或会话过期：本机功能整体收起，停掉轮询
         if (error.code === "DEVICE_SESSION_INVALID") {
           setSession({ enabled: false, reason: error.message });
+        } else if (response.status === 401 && credentialMode === "local" && tokenRef.current) {
+          tokenRef.current = undefined;
+          void loadSession();
         }
         throw error;
       }
       return response;
     },
-    [base, credentialMode],
+    [base, credentialMode, loadSession],
   );
 
   const worktrees = useCallback(
@@ -1785,9 +1790,15 @@ export function useLocalAgents(
     enabled,
     reason: session && !session.enabled ? session.reason : undefined,
     mode,
-    hostLabel: session?.enabled ? session.hostLabel : undefined,
+    hostLabel: session?.enabled ? session.hostLabel : session?.owner?.hostLabel,
     hostPlatform: session?.enabled ? session.hostPlatform : undefined,
-    deviceId: session?.enabled && session.mode === "device" ? session.deviceId : undefined,
+    deviceId: session?.enabled
+      ? session.mode === "device"
+        ? session.deviceId
+        : undefined
+      : session?.owner?.mode === "device"
+        ? session.owner.deviceId
+        : undefined,
     canManage,
     ownerAccess,
     revokeAllOwnerDevices,

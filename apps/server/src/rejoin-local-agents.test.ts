@@ -98,7 +98,12 @@ describe("removed local agent recovery", () => {
       },
     });
     cleanup.push(() => app.close());
-    const session = (await app.inject({ url: "/api/local/session" })).json();
+    const session = (
+      await app.inject({
+        url: "/api/local/session",
+        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+      })
+    ).json();
     const headers = { "x-styx-owner": session.ownerToken as string };
     const create = (payload: Record<string, unknown> = {}) =>
       app.inject({

@@ -3216,6 +3216,7 @@
   "输入": "Input",
   "输入 token": "Input tokens",
   "输入关键词，或按房间、成员筛选。↑↓ 选择，Enter 跳到原文。": "Type to search, or filter by room or member. ↑↓ to select, Enter to jump to the message.",
+  "在桌面端「文件 → 在浏览器中打开」或命令行运行 styx open，可直接以房主身份打开；也可以用启动日志里的一次性链接设置房主密码": "Use File → Open in Browser in the desktop app, or run styx open in the terminal, to open as the local owner; or use the one-time link from the server startup log to set an owner password",
   "输入房主密码，以房主身份进入。不是房主请向房主要邀请链接。": "Enter the owner password to come in as the owner. Not the owner? Ask the owner for an invite link.",
   "输入房主接入令牌，以房主身份进入。": "Enter the owner access token to come in as the owner.",
   "输入房间名「{0}」确认": "Type the room name \"{0}\" to confirm",

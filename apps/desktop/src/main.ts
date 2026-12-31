@@ -29,6 +29,7 @@ import {
   type WebPreferences,
 } from "electron";
 import { execFile, spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -84,7 +85,7 @@ import {
 } from "./remote-embed.js";
 import { keychainSwitches } from "./keychain.js";
 import { createPickFilesHandler, createWorkspaceLookup, readPickedFiles } from "./file-picker.js";
-import { createLocalHiveGet } from "./local-styx.js";
+import { createLocalHiveGet, localBrowserUrl } from "./local-styx.js";
 import { busyAgentNames, RestartGate } from "./restart-gate.js";
 import { isLoopbackOrigin, isTrustedSender, originAnswer, originOf } from "./ipc-guard.js";
 import { loginShellEnv, mergePath, mergeProxyEnv } from "./shell-env.js";
@@ -297,6 +298,28 @@ function runApp(): void {
   let quitting = false;
   let shutdownDone = false;
   const dataDir = styxroomHome();
+  let secretDataDir = dataDir;
+  const readConnectedLocalSecret = (): string | undefined => {
+    try {
+      const value = readFileSync(path.join(secretDataDir, "local-secret"), "utf8").trim();
+      return value || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const setDevSecretDir = (repo: string | undefined) => {
+    if (repo) {
+      const legacyDir = path.join(repo, "apps", "server", "data");
+      if (
+        existsSync(path.join(legacyDir, "styx.sqlite")) &&
+        existsSync(path.join(legacyDir, "local-secret"))
+      ) {
+        secretDataDir = legacyDir;
+        return;
+      }
+    }
+    secretDataDir = dataDir;
+  };
 
   // ---------- 终端 ----------
   let ptySpawn: PtySpawn | undefined;
@@ -390,7 +413,11 @@ function runApp(): void {
 
   // ---------- 输入框「添加附件」：系统选文件窗口默认打开房间工作区 ----------
   // 网页只给房间 ID；起始目录由主进程自己向本机 Styx 查，选中的文件按上传上限读回去
-  const roomWorkspace = createWorkspaceLookup({ origin: () => allowedOrigin, fetch });
+  const roomWorkspace = createWorkspaceLookup({
+    origin: () => allowedOrigin,
+    fetch,
+    localSecret: readConnectedLocalSecret,
+  });
   ipcMain.handle(
     IPC.pickFiles,
     createPickFilesHandler<IpcMainInvokeEvent>({
@@ -510,7 +537,12 @@ function runApp(): void {
     return installer;
   };
   // 「重启以更新」前先看本机 Agent 有没有在执行任务（口径和网页版更新一致，见 restart-gate.ts）
-  const localHive = createLocalHiveGet({ origin: () => owned?.origin, fetch, timeoutMs: 5_000 });
+  const localHive = createLocalHiveGet({
+    origin: () => owned?.origin,
+    fetch,
+    localSecret: readConnectedLocalSecret,
+    timeoutMs: 5_000,
+  });
   let gate: RestartGate | undefined;
   const restartGate = (): RestartGate => {
     gate ??= new RestartGate({
@@ -1948,6 +1980,7 @@ function runApp(): void {
   }
 
   async function launchOwned(port: number): Promise<OwnedServer> {
+    secretDataDir = dataDir;
     const server = await startServer({
       fork,
       serverEntry: path.join(styxroomRoot, "dist", "server", "index.js"),
@@ -2050,6 +2083,11 @@ function runApp(): void {
       start: (port) => launchOwned(port),
     });
     if (found.kind === "existing") {
+      if (found.state?.dataDir) secretDataDir = found.state.dataDir;
+      else if (found.source === "dev") {
+        if (found.dev?.dataDir) secretDataDir = found.dev.dataDir;
+        else setDevSecretDir(found.dev?.repo);
+      } else secretDataDir = dataDir;
       onPhase("connecting");
       console.log(`[styxroom-desktop] ${t("connectedExisting", { origin: found.origin })}`);
       serverInfo = {
@@ -2125,7 +2163,13 @@ function runApp(): void {
           serverInfo = { kind: "connected", origin: successor.origin, via: successor.source };
           pushLan();
           if (successor.state) watchExternal(successor.state);
-          if (successor.origin === allowedOrigin) return; // 同一个地址：网页自己会重连
+          secretDataDir = successor.state?.dataDir ?? dataDir;
+          if (successor.origin === allowedOrigin) {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              void syncLocalCookie(mainWindow, successor.origin);
+            }
+            return; // 同一个地址：网页自己会重连
+          }
           if (!mainWindow || mainWindow.isDestroyed()) mainWindow = createMainWindow();
           showSplash(mainWindow, "connecting");
           openHive(mainWindow, successor.origin);
@@ -2144,14 +2188,37 @@ function runApp(): void {
       });
   }
 
+  async function syncLocalCookie(window: BrowserWindow, origin: string): Promise<boolean> {
+    const secret = readConnectedLocalSecret();
+    if (!secret) return true;
+    try {
+      await window.webContents.session.cookies.set({
+        url: origin,
+        name: "styx_local",
+        value: secret,
+        path: "/",
+        httpOnly: true,
+        sameSite: "strict",
+        expirationDate: Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** 在主窗口里载入本机 Styx 的网页（加载层还盖着，网页画好了再退场） */
   function openHive(window: BrowserWindow, origin: string): void {
     if (!isLoopbackOrigin(origin)) throw new Error(`Refusing non-loopback origin ${origin}`);
     allowedOrigin = origin;
     splash?.controller.setPhase("loading");
     buildMenu();
-    // 网页在加载层下面载入；preload 载入时向主进程要地址，换了地址也不用重建窗口
-    void window.loadURL(origin).catch(() => undefined);
+    // 网页在加载层下面载入；先种好本机 HttpOnly cookie（写失败则回退到 #local= fragment），换了地址也不用重建窗口
+    void syncLocalCookie(window, origin).then((cookieReady) => {
+      if (window.isDestroyed()) return;
+      const secret = !cookieReady ? readConnectedLocalSecret() : undefined;
+      void window.loadURL(localBrowserUrl(origin, secret)).catch(() => undefined);
+    });
   }
 
   let booting = false;
@@ -2245,7 +2312,9 @@ function runApp(): void {
           {
             label: t("openInBrowser"),
             enabled: Boolean(allowedOrigin),
-            click: () => allowedOrigin && void shell.openExternal(allowedOrigin),
+            click: () =>
+              allowedOrigin &&
+              void shell.openExternal(localBrowserUrl(allowedOrigin, readConnectedLocalSecret())),
           },
           { type: "separator" },
           isMac ? { role: "close" } : { role: "quit" },
