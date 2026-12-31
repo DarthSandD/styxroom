@@ -6,14 +6,14 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { desktopDir, serverAlive } from "./flows.js";
+import { desktopDir, serverAlive, smokeEnv } from "./flows.js";
 
 const cli = path.join(desktopDir, ".stage/app/styxroom/dist/cli.js");
 
 test("connects to the Styx that styx start is already running", async () => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-existing-"));
   const port = 18_500 + Math.floor(Math.random() * 90);
-  const env = { ...process.env, STYXROOM_NO_OPEN: "1" };
+  const env = smokeEnv({ STYXROOM_NO_OPEN: "1" });
   execFileSync(
     process.execPath,
     [cli, "start", "--data-dir", dataDir, "--port", String(port), "--no-open"],
@@ -27,11 +27,13 @@ test("connects to the Styx that styx start is already running", async () => {
     const app = await electron.launch({
       args: [path.join(desktopDir, ".stage/app")],
       // 首选端口故意给另一个：要按 server.json 找到 styx start 起的那个
-      env: {
-        ...env,
-        STYXROOM_DESKTOP_DATA_DIR: dataDir,
-        STYXROOM_DESKTOP_PORT: String(port + 1),
-      } as Record<string, string>,
+      env: smokeEnv(
+        {
+          STYXROOM_DESKTOP_DATA_DIR: dataDir,
+          STYXROOM_DESKTOP_PORT: String(port + 1),
+        },
+        env,
+      ),
     });
     let url = "";
     await expect

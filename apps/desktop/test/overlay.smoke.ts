@@ -18,7 +18,7 @@ import {
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { desktopDir, enterRoom, shotDir } from "./flows.js";
+import { desktopDir, enterRoom, shotDir, smokeEnv } from "./flows.js";
 
 let app: ElectronApplication;
 let page: Page;
@@ -254,12 +254,11 @@ test.beforeAll(async () => {
   dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-overlay-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
-    env: {
-      ...process.env,
+    env: smokeEnv({
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
       STYXROOM_NO_OPEN: "1",
-    } as Record<string, string>,
+    }),
   });
   page = await mainWindow(app);
   await page.waitForLoadState("domcontentloaded");

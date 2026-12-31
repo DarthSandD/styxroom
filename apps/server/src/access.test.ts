@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -82,20 +85,47 @@ describe("限时邀请与访客会话", () => {
     };
   }
 
-  it("远程访问拿不到共享凭证；本机房主仍能拿到", async () => {
+  it("远程或无凭证回环访问拿不到共享凭证；带本机凭证的本机房主能拿到", async () => {
     const { app } = await start();
+    const localSecret = (app as unknown as { localSecret: string }).localSecret;
     const remote = await app.inject({ url: "/api/meta", remoteAddress: "203.0.113.5" });
     expect(remote.json().joinToken).toBeUndefined();
     expect(remote.json().agentCommand).toBeUndefined();
     const remoteAccess = await app.inject({ url: "/api/access", remoteAddress: "203.0.113.5" });
     expect(remoteAccess.json()).toEqual({ role: "none", reason: "no_invite" });
-    const local = await app.inject({ url: "/api/access", remoteAddress: "127.0.0.1" });
+
+    // Issue #42 PoC: 回环地址 + 伪造 Host 但无本机凭证 -> 不能拿房主权限
+    const unauthLoopbackMeta = await app.inject({
+      url: "/api/meta",
+      remoteAddress: "127.0.0.1",
+      headers: { host: "127.0.0.1:8787" },
+    });
+    expect(unauthLoopbackMeta.json().joinToken).toBeUndefined();
+    const unauthLoopbackAccess = await app.inject({
+      url: "/api/access",
+      remoteAddress: "127.0.0.1",
+      headers: { host: "127.0.0.1:8787" },
+    });
+    expect(unauthLoopbackAccess.json()).toEqual({ role: "none", reason: "no_invite" });
+
+    const local = await app.inject({
+      url: "/api/access",
+      remoteAddress: "127.0.0.1",
+      headers: { "x-styx-owner": localSecret },
+    });
     expect(local.json()).toMatchObject({ role: "owner", joinToken: "test-token" });
   });
 
-  it("/api/meta owner block follows /api/access: local gets it, remote unauthenticated does not", async () => {
+  it("/api/meta owner block follows /api/access: credentialed local gets it, remote and unauthenticated loopback do not", async () => {
     const { app } = await start();
-    const local = await app.inject({ url: "/api/meta", remoteAddress: "127.0.0.1" });
+    const localSecret = (app as unknown as { localSecret: string }).localSecret;
+    const unauth = await app.inject({ url: "/api/meta", remoteAddress: "127.0.0.1" });
+    expect(unauth.json().joinToken).toBeUndefined();
+    const local = await app.inject({
+      url: "/api/meta",
+      remoteAddress: "127.0.0.1",
+      headers: { "x-styx-owner": localSecret },
+    });
     expect(local.json().joinToken).toBe("test-token");
     expect(local.json().agentCommand).toContain("--token test-token");
     const remote = await app.inject({ url: "/api/meta", remoteAddress: "203.0.113.5" });
@@ -546,5 +576,363 @@ describe("限时邀请与访客会话", () => {
     expect(
       alice.events.some((event) => event.type === "rooms.changed" && event.room.id === "secret"),
     ).toBe(false);
+  });
+});
+
+describe("Issue #42 本机密钥信任、/api/local/exchange 与 --trust-loopback", () => {
+  let close: (() => Promise<void>) | undefined;
+  afterEach(async () => {
+    await close?.();
+    close = undefined;
+  });
+
+  async function startLocal(options: { trustLoopback?: boolean; databasePath?: string } = {}) {
+    let now = 1_700_000_000_000;
+    const app = await buildApp({
+      databasePath: options.databasePath ?? ":memory:",
+      token: "test-token",
+      staticDir: "/definitely-not-present",
+      now: () => now,
+      ...(options.trustLoopback ? { trustLoopback: true } : {}),
+      localAgents: {
+        cli: { command: "/usr/bin/node", args: ["/opt/styxroom/dist/cli.js"] },
+        serverUrl: "http://127.0.0.1:8787",
+        spawn: () => {
+          throw new Error("no spawn");
+        },
+        probe: async () => ({ installed: true, version: "1.0.0" }),
+      },
+    });
+    close = () => app.close();
+    const localSecret = (app as unknown as { localSecret: string }).localSecret;
+    return {
+      app,
+      localSecret,
+      advance: (ms: number) => {
+        now += ms;
+      },
+    };
+  }
+
+  it("POST /api/local/exchange 校验网络本机与密钥、签发 HttpOnly/SameSite=Strict cookie，并对错误尝试限速", async () => {
+    const { app, localSecret, advance } = await startLocal();
+
+    // 1. 经代理或远端请求即使拿到密钥也不能兑换
+    const proxied = await app.inject({
+      method: "POST",
+      url: "/api/local/exchange",
+      remoteAddress: "127.0.0.1",
+      headers: { "x-forwarded-for": "203.0.113.9" },
+      payload: { secret: localSecret },
+    });
+    expect(proxied.statusCode).toBe(403);
+    expect(proxied.headers["set-cookie"]).toBeUndefined();
+
+    // 2. 错误密钥 401，且不能解锁
+    const wrong = await app.inject({
+      method: "POST",
+      url: "/api/local/exchange",
+      remoteAddress: "127.0.0.1",
+      payload: { secret: "wrong-secret" },
+    });
+    expect(wrong.statusCode).toBe(401);
+    expect(wrong.headers["set-cookie"]).toBeUndefined();
+
+    // 3. 正确密钥兑换成功：Set-Cookie 带 HttpOnly、SameSite=Strict
+    const ok = await app.inject({
+      method: "POST",
+      url: "/api/local/exchange",
+      remoteAddress: "127.0.0.1",
+      payload: { secret: localSecret },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.headers["cache-control"]).toBe("no-store");
+    expect(ok.json()).toEqual({ ok: true });
+    const rawCookie = String(ok.headers["set-cookie"]);
+    expect(rawCookie).toContain(`styx_local=${localSecret}`);
+    expect(rawCookie).toContain("Max-Age=31536000");
+    expect(rawCookie).toContain("HttpOnly");
+    expect(rawCookie).toContain("SameSite=Strict");
+    expect(rawCookie).toContain("Path=/");
+
+    // 4. 凭该 cookie 在本机可正常访问房主接口
+    const cookieHeader = { cookie: `styx_local=${localSecret}` };
+    expect(
+      (
+        await app.inject({ url: "/api/meta", remoteAddress: "127.0.0.1", headers: cookieHeader })
+      ).json().joinToken,
+    ).toBe("test-token");
+    expect(
+      (
+        await app.inject({ url: "/api/access", remoteAddress: "127.0.0.1", headers: cookieHeader })
+      ).json(),
+    ).toMatchObject({ role: "owner", joinToken: "test-token" });
+    const sessionResponse = await app.inject({
+      url: "/api/local/session",
+      remoteAddress: "127.0.0.1",
+      headers: cookieHeader,
+    });
+    expect(sessionResponse.headers["cache-control"]).toBe("no-store");
+    const sessionOwnerToken = sessionResponse.json().ownerToken as string;
+    // /api/local/session 下发的 ownerToken 是每次启动生成的临时令牌，绝不泄露磁盘持久化 localSecret
+    expect(sessionOwnerToken).toMatch(/^[0-9a-f]{64}$/);
+    expect(sessionOwnerToken).not.toBe(localSecret);
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/agents",
+          remoteAddress: "127.0.0.1",
+          headers: { "x-styx-owner": sessionOwnerToken },
+        })
+      ).statusCode,
+    ).toBe(200);
+    // 临时 ownerToken 不能用于 /api/local/exchange 换取长期 cookie，也不能直接冒充 styx_local cookie
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: "/api/local/exchange",
+          remoteAddress: "127.0.0.1",
+          payload: { secret: sessionOwnerToken },
+        })
+      ).statusCode,
+    ).toBe(401);
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/agents",
+          remoteAddress: "127.0.0.1",
+          headers: { cookie: `styx_local=${sessionOwnerToken}` },
+        })
+      ).statusCode,
+    ).toBe(401);
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/agents",
+          remoteAddress: "127.0.0.1",
+          headers: cookieHeader,
+        })
+      ).statusCode,
+    ).toBe(200);
+
+    // 5. 同样的 cookie 若经代理或远端发来仍被拒绝
+    expect(
+      (
+        await app.inject({
+          url: "/api/access",
+          remoteAddress: "127.0.0.1",
+          headers: { ...cookieHeader, "cf-connecting-ip": "198.51.100.2" },
+        })
+      ).json(),
+    ).toEqual({ role: "none", reason: "no_invite" });
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/agents",
+          remoteAddress: "203.0.113.5",
+          headers: cookieHeader,
+        })
+      ).statusCode,
+    ).toBe(403);
+
+    // 6. 连续错误尝试达到上限后触发 429 限速，过窗口恢复（前面已累计 2 次失败，再失败 8 次达到上限 10 次）
+    for (let i = 0; i < 8; i++) {
+      const attempt = await app.inject({
+        method: "POST",
+        url: "/api/local/exchange",
+        remoteAddress: "127.0.0.1",
+        payload: { secret: "bad" },
+      });
+      expect(attempt.statusCode).toBe(401);
+    }
+    const limited = await app.inject({
+      method: "POST",
+      url: "/api/local/exchange",
+      remoteAddress: "127.0.0.1",
+      payload: { secret: localSecret },
+    });
+    expect(limited.statusCode).toBe(429);
+    expect(limited.json().code).toBe("LOCAL_EXCHANGE_RATE_LIMITED");
+
+    advance(11 * 60_000);
+    const recovered = await app.inject({
+      method: "POST",
+      url: "/api/local/exchange",
+      remoteAddress: "127.0.0.1",
+      payload: { secret: localSecret },
+    });
+    expect(recovered.statusCode).toBe(200);
+  });
+
+  it("本机 Agent 仅持 joinToken 在回环地址上无法越权访问 /api/local/*", async () => {
+    const { app } = await startLocal();
+    const joinAuth = { authorization: "Bearer test-token" };
+    // 带 joinToken 可以过网络本机限制（如本地附件路径解析，文件不存在回 404 而非 403）
+    expect(
+      (
+        await app.inject({
+          url: "/api/attachments/missing-id/local-path",
+          remoteAddress: "127.0.0.1",
+          headers: joinAuth,
+        })
+      ).statusCode,
+    ).toBe(404);
+    expect(
+      (
+        await app.inject({
+          url: "/api/attachments/missing-id/local-path",
+          remoteAddress: "203.0.113.5",
+          headers: joinAuth,
+        })
+      ).statusCode,
+    ).toBe(403);
+    // 但拿不到 /api/local/session 的 ownerToken，也过不了 /api/local/agents
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/session",
+          remoteAddress: "127.0.0.1",
+          headers: joinAuth,
+        })
+      ).json().ownerToken,
+    ).toBeUndefined();
+    expect(
+      (
+        await app.inject({
+          url: "/api/local/agents",
+          remoteAddress: "127.0.0.1",
+          headers: { ...joinAuth, "x-styx-owner": "test-token" },
+        })
+      ).statusCode,
+    ).toBe(401);
+  });
+
+  it("启用 trustLoopback 时恢复旧的回环地址即房主行为", async () => {
+    const { app } = await startLocal({ trustLoopback: true });
+    expect(
+      (
+        await app.inject({
+          url: "/api/meta",
+          remoteAddress: "127.0.0.1",
+          headers: { host: "127.0.0.1:8787" },
+        })
+      ).json().joinToken,
+    ).toBe("test-token");
+    expect(
+      (await app.inject({ url: "/api/access", remoteAddress: "127.0.0.1" })).json(),
+    ).toMatchObject({ role: "owner", joinToken: "test-token" });
+    expect(
+      (await app.inject({ url: "/api/local/session", remoteAddress: "127.0.0.1" })).json()
+        .ownerToken,
+    ).toEqual(expect.any(String));
+  });
+
+  it("同一数据目录重启后沿用 local-secret，旧浏览器 cookie 仍可访问房主接口；损坏时 warn 并重生成", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "styx-secret-restart-"));
+    const dbPath = path.join(dir, "styx.sqlite");
+    const secretPath = path.join(dir, "local-secret");
+    try {
+      const { app: app1 } = await startLocal({ databasePath: dbPath });
+      const secret1 = readFileSync(secretPath, "utf8").trim();
+      expect(secret1).toMatch(/^[0-9a-f]{64}$/);
+      const ex = await app1.inject({
+        method: "POST",
+        url: "/api/local/exchange",
+        remoteAddress: "127.0.0.1",
+        payload: { secret: secret1 },
+      });
+      expect(ex.statusCode).toBe(200);
+      expect(String(ex.headers["set-cookie"])).toContain("Max-Age=31536000");
+      const session1Token = (
+        await app1.inject({
+          url: "/api/local/session",
+          remoteAddress: "127.0.0.1",
+          headers: { cookie: `styx_local=${secret1}` },
+        })
+      ).json().ownerToken as string;
+      expect(session1Token).toMatch(/^[0-9a-f]{64}$/);
+      expect(session1Token).not.toBe(secret1);
+      await app1.close();
+      close = undefined;
+
+      // 第二次在同一个数据目录启动：沿用同一个密钥，旧 cookie 仍然有效；临时 ownerToken 每次启动重新生成
+      const { app: app2 } = await startLocal({ databasePath: dbPath });
+      expect(readFileSync(secretPath, "utf8").trim()).toBe(secret1);
+      const cookieHeader = { cookie: `styx_local=${secret1}` };
+      expect(
+        (
+          await app2.inject({
+            url: "/api/access",
+            remoteAddress: "127.0.0.1",
+            headers: cookieHeader,
+          })
+        ).json(),
+      ).toMatchObject({ role: "owner", joinToken: "test-token" });
+      expect(
+        (
+          await app2.inject({ url: "/api/meta", remoteAddress: "127.0.0.1", headers: cookieHeader })
+        ).json().joinToken,
+      ).toBe("test-token");
+      const session2Token = (
+        await app2.inject({
+          url: "/api/local/session",
+          remoteAddress: "127.0.0.1",
+          headers: cookieHeader,
+        })
+      ).json().ownerToken as string;
+      expect(session2Token).toMatch(/^[0-9a-f]{64}$/);
+      expect(session2Token).not.toBe(secret1);
+      expect(session2Token).not.toBe(session1Token);
+      expect(
+        (
+          await app2.inject({
+            url: "/api/local/agents",
+            remoteAddress: "127.0.0.1",
+            headers: { "x-styx-owner": session2Token },
+          })
+        ).statusCode,
+      ).toBe(200);
+      expect(
+        (
+          await app2.inject({
+            url: "/api/local/agents",
+            remoteAddress: "127.0.0.1",
+            headers: { "x-styx-owner": session1Token },
+          })
+        ).statusCode,
+      ).toBe(401);
+      expect(
+        (
+          await app2.inject({
+            url: "/api/local/agents",
+            remoteAddress: "127.0.0.1",
+            headers: cookieHeader,
+          })
+        ).statusCode,
+      ).toBe(200);
+      await app2.close();
+      close = undefined;
+
+      // 密钥文件损坏时：重生成合法的新密钥（warn 日志在 local-access.test.ts 单测验证）
+      writeFileSync(secretPath, "corrupted-secret\n");
+      const { app: app3 } = await startLocal({ databasePath: dbPath });
+      const regenerated = readFileSync(secretPath, "utf8").trim();
+      expect(regenerated).toMatch(/^[0-9a-f]{64}$/);
+      expect(regenerated).not.toBe("corrupted-secret");
+      expect(
+        (
+          await app3.inject({
+            url: "/api/access",
+            remoteAddress: "127.0.0.1",
+            headers: cookieHeader,
+          })
+        ).json(),
+      ).toEqual({ role: "none", reason: "no_invite" });
+    } finally {
+      await close?.();
+      close = undefined;
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

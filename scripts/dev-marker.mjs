@@ -63,6 +63,7 @@ export class DevPortMarker {
   constructor({
     port,
     repoRoot,
+    dataDir,
     pid = process.pid,
     supervisorPid = process.pid,
     file = devMarkerPath(port),
@@ -76,6 +77,7 @@ export class DevPortMarker {
       supervisorPid,
       port,
       repo: repoRoot,
+      ...(dataDir ? { dataDir } : {}),
       state: "starting",
       generation: 0,
       startedAt: new Date().toISOString(),

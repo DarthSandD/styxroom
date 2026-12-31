@@ -6,7 +6,7 @@ import { _electron as electron, expect, test, type Page } from "@playwright/test
 import { chmodSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { desktopDir, shotDir } from "./flows.js";
+import { desktopDir, shotDir, smokeEnv } from "./flows.js";
 
 test("shows an error with Retry when the local Styx can't start, and Retry recovers", async () => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-splash-"));
@@ -16,13 +16,12 @@ test("shows an error with Retry when the local Styx can't start, and Retry recov
   const port = 18_400 + Math.floor(Math.random() * 90);
   const app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
-    env: {
-      ...process.env,
+    env: smokeEnv({
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
       STYXROOM_NO_OPEN: "1",
       LANG: "zh_CN.UTF-8",
-    } as Record<string, string>,
+    }),
   });
   try {
     let splash: Page | undefined;

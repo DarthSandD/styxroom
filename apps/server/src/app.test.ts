@@ -110,7 +110,11 @@ describe("Styx WebSocket protocol", () => {
     });
     closeApp = () => app.close();
 
-    const response = await app.inject({ method: "GET", url: "/api/meta" });
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/meta",
+      headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+    });
     expect(response.json()).toMatchObject({
       httpUrl: "https://styx.example.com",
       wsUrl: "wss://styx.example.com/ws",
@@ -180,7 +184,11 @@ describe("Styx WebSocket protocol", () => {
     });
     closeApp = () => app.close();
 
-    const response = await app.inject({ method: "GET", url: "/api/meta" });
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/meta",
+      headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+    });
     expect(response.json().agentCommand).toBe(
       "pnpm agent join --server http://10.0.0.8:8787 --name my-agent --token test-token",
     );
@@ -685,7 +693,13 @@ describe("Styx WebSocket protocol", () => {
     await client.close();
 
     // 清空房间：需要本机房主凭证，操作人必须是房间里的人类成员
-    const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
+    const session = (
+      await app.inject({
+        method: "GET",
+        url: "/api/local/session",
+        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+      })
+    ).json() as {
       ownerToken: string;
       hostPlatform?: string;
     };
@@ -1192,7 +1206,13 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     });
 
     // 清空房间：话题分隔写进去之前就要把旧会话的去掉，之后也不能再从账本补回来
-    const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
+    const session = (
+      await app.inject({
+        method: "GET",
+        url: "/api/local/session",
+        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+      })
+    ).json() as {
       ownerToken: string;
     };
     const cleared = await app.inject({
@@ -3921,7 +3941,12 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     await alice.next((event) => event.type === "whiteboard.updated");
     alice.send({ type: "message.send", clientMessageId: "room-clear-chat", content: "old chat" });
     await alice.next((event) => event.type === "message.created");
-    const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json();
+    const { ownerToken } = (
+      await app.inject({
+        url: "/api/local/session",
+        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+      })
+    ).json();
     const response = await app.inject({
       method: "POST",
       url: "/api/local/rooms/general/clear",
@@ -3989,7 +4014,12 @@ describe("invocation lifecycle, budgets, whiteboard and inbox", () => {
     const entry = await update("ready", "old");
     alice.send({ type: "message.send", clientMessageId: "protected-chat", content: "keep chat" });
     await alice.next((event) => event.type === "message.created");
-    const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json();
+    const { ownerToken } = (
+      await app.inject({
+        url: "/api/local/session",
+        headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+      })
+    ).json();
     const clear = (payload: object, credential = ownerToken) =>
       app.inject({
         method: "POST",

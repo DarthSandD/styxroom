@@ -410,7 +410,13 @@ describe("routes", () => {
       },
     });
     try {
-      const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
+      const session = (
+        await app.inject({
+          method: "GET",
+          url: "/api/local/session",
+          headers: { "x-styx-owner": (app as unknown as { localSecret: string }).localSecret },
+        })
+      ).json() as {
         ownerToken: string;
       };
       const owner = { "x-styx-owner": session.ownerToken };

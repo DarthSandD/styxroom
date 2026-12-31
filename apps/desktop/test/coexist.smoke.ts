@@ -17,7 +17,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { desktopDir, enterRoom, serverAlive, shotDir } from "./flows.js";
+import { desktopDir, enterRoom, serverAlive, shotDir, smokeEnv } from "./flows.js";
 
 const cli = path.join(desktopDir, ".stage/app/styxroom/dist/cli.js");
 const run = promisify(execFile);
@@ -39,13 +39,12 @@ async function launch(
 ): Promise<ElectronApplication> {
   const app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
-    env: {
-      ...process.env,
+    env: smokeEnv({
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
       STYXROOM_NO_OPEN: "1",
       LANG: "zh_CN.UTF-8",
-    } as Record<string, string>,
+    }),
   });
   // 加载画面跟随系统配色：固定成浅色或深色截图
   await app.evaluate(({ nativeTheme }, value) => {
@@ -68,7 +67,7 @@ function splashPage(app: ElectronApplication): Page | undefined {
   return app.windows().find((win) => win.url().startsWith("data:text/html"));
 }
 
-const cliEnv = { ...process.env, STYXROOM_NO_OPEN: "1", STYXROOM_LOCAL_AGENTS: "0" };
+const cliEnv = smokeEnv({ STYXROOM_NO_OPEN: "1", STYXROOM_LOCAL_AGENTS: "0" });
 
 test("styx restart replaces the app's Styx: the window reconnects; styx stop shows it was stopped", async () => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-coexist-"));

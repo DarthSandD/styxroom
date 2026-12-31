@@ -14,7 +14,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { desktopDir, enterRoom, shotDir } from "./flows.js";
+import { desktopDir, enterRoom, shotDir, smokeEnv } from "./flows.js";
 
 let app: ElectronApplication;
 let page: Page;
@@ -38,14 +38,13 @@ test.beforeAll(async () => {
   remoteDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-remote-smoke-"));
   const styxroom = path.join(desktopDir, ".stage/app/styxroom");
   remote = spawn(process.execPath, [path.join(styxroom, "dist/server/index.js")], {
-    env: {
-      ...process.env,
+    env: smokeEnv({
       STYXROOM_HOST: "127.0.0.1",
       STYXROOM_PORT: String(remotePort),
       STYXROOM_DATABASE: path.join(remoteDir, "styx.sqlite"),
       STYXROOM_STATIC_DIR: path.join(styxroom, "web"),
       STYXROOM_LOCAL_AGENTS: "0",
-    },
+    }),
     stdio: "ignore",
   });
   await waitFor(async () => (await fetch(`${remoteOrigin}/health`)).ok);
@@ -53,12 +52,11 @@ test.beforeAll(async () => {
   dataDir = mkdtempSync(path.join(os.tmpdir(), "styxroom-desktop-smoke-"));
   app = await electron.launch({
     args: [path.join(desktopDir, ".stage/app")],
-    env: {
-      ...process.env,
+    env: smokeEnv({
       STYXROOM_DESKTOP_DATA_DIR: dataDir,
       STYXROOM_DESKTOP_PORT: String(port),
       STYXROOM_NO_OPEN: "1",
-    } as Record<string, string>,
+    }),
   });
   const deadline = Date.now() + 60_000;
   while (!page && Date.now() < deadline) {

@@ -123,7 +123,17 @@ function styxStart(port: number): Promise<{ code: number | null; output: string;
       ],
       {
         cwd: root,
-        env: { ...process.env, HOME: home, USERPROFILE: home, CI: "1", STYXROOM_NO_OPEN: "1" },
+        env: (() => {
+          const env = {
+            ...process.env,
+            HOME: home,
+            USERPROFILE: home,
+            CI: "1",
+            STYXROOM_NO_OPEN: "1",
+          };
+          delete env.STYXROOM_TRUST_LOOPBACK;
+          return env;
+        })(),
         stdio: ["ignore", "pipe", "pipe"],
       },
     );
@@ -178,17 +188,21 @@ try {
   log(`isolated copy ${root}, HOME=${home}, Server port ${port}, Web port ${webPort}`);
   child = startProcess(process.execPath, [path.join(root, "scripts/dev.mjs")], {
     cwd: root,
-    env: {
-      ...process.env,
-      HOME: home,
-      USERPROFILE: home,
-      STYXROOM_HOST: "127.0.0.1",
-      STYXROOM_PORT: String(port),
-      STYXROOM_DEV_WEB_PORT: String(webPort),
-      STYXROOM_DATABASE: path.join(root, "test.sqlite"),
-      STYXROOM_LOCAL_AGENTS: "0",
-      VITE_STYXROOM_SERVER: `http://127.0.0.1:${port}`,
-    },
+    env: (() => {
+      const env = {
+        ...process.env,
+        HOME: home,
+        USERPROFILE: home,
+        STYXROOM_HOST: "127.0.0.1",
+        STYXROOM_PORT: String(port),
+        STYXROOM_DEV_WEB_PORT: String(webPort),
+        STYXROOM_DATABASE: path.join(root, "test.sqlite"),
+        STYXROOM_LOCAL_AGENTS: "0",
+        VITE_STYXROOM_SERVER: `http://127.0.0.1:${port}`,
+      };
+      delete env.STYXROOM_TRUST_LOOPBACK;
+      return env;
+    })(),
     stdio: ["ignore", "pipe", "pipe"],
     stopGraceMs: 20_000,
   }) as Child;

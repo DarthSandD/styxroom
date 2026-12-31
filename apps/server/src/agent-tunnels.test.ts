@@ -305,7 +305,14 @@ describe("agent tunnels", () => {
       // Second build in the restart case: the room already exists
       expect([200, 201, 409], created.body).toContain(created.statusCode);
     }
-    const session = (await app.inject({ method: "GET", url: "/api/local/session" })).json() as {
+    const localSecret = (app as unknown as { localSecret: string }).localSecret;
+    const session = (
+      await app.inject({
+        method: "GET",
+        url: "/api/local/session",
+        headers: { "x-styx-owner": localSecret },
+      })
+    ).json() as {
       ownerToken?: string;
     };
     const owner = { "x-styx-owner": session.ownerToken ?? "" };

@@ -16,7 +16,13 @@ import { isListenJoin, listenCommand } from "./agent-listen.js";
 import { agentsCommand, leaveCommand } from "./remote-join-command.js";
 import { run } from "./run.js";
 import { redirectOutputToLog } from "./self-log.js";
-import { restartService, serviceRunning, startService, stopService } from "./service.js";
+import {
+  openService,
+  restartService,
+  serviceRunning,
+  startService,
+  stopService,
+} from "./service.js";
 import { readSkill } from "./skill.js";
 import { skillInstallCommand, skillStatusCommand, skillUninstallCommand } from "./skill-command.js";
 import { telemetryCommand } from "./telemetry-command.js";
@@ -45,6 +51,7 @@ StyxRoom (command: styx; if not installed globally, use npx styxroom instead of 
 Usage:
   styx [options]         Same as styx start: start your Styx Server and open it in the browser (opens directly if already running)
   styx start [options]   Start your own Styx Server and Web UI
+  styx open [options]    Open the running Styx in the browser with local owner credentials (--print only prints the link)
   styx stop [options]    Stop the Server started by styx start (also accepts styx off)
   styx restart [options] Restart the Server, keeping the original launch config
   styx update [--check]  Update to the latest version; if the Server is running it restarts with the new version automatically
@@ -141,6 +148,7 @@ async function main(): Promise<void> {
     );
   }
   if (command === "start") return startService();
+  if (command === "open") return openService();
   if (command === "stop" || command === "off") return stopService();
   if (command === "restart") return restartService();
   if (command === "autostart") return autostartCommand(process.argv.slice(3));
