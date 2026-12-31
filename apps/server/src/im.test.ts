@@ -3708,7 +3708,13 @@ describe("IM 推送档位", () => {
     // 删除绑了群的房间：自动解绑，飞书群里同样静默不发消息
     const { room } = await ownerAddsBot(fake, api, "oc_del", "Delete Me");
     const sentBeforeDelete = fake.sent.length;
-    const { ownerToken } = (await app.inject({ url: "/api/local/session" })).json() as {
+    const localSecret = (app as unknown as { localSecret: string }).localSecret;
+    const { ownerToken } = (
+      await app.inject({
+        url: "/api/local/session",
+        headers: { "x-styx-owner": localSecret },
+      })
+    ).json() as {
       ownerToken: string;
     };
     const deleted = await app.inject({
